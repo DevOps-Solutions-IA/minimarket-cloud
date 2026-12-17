@@ -1,0 +1,36 @@
+{
+  "id": "F01-DELEGATED-offline-queue",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-DELIVERY-001.json",
+  "base_sha": "94841e3128b91492fd2345cc5a5c5598c9ff1331",
+  "worker_sha": "cad7dc17c1675a4636aeabe95be1362ec8c51036",
+  "contract": "B14",
+  "contract_status": "PARTIAL",
+  "files": {
+    "services/offline-terminal/README.md": "1d99d270b694262129190319ab2917c0955a99a749c61956b3105ec8412d8e41",
+    "services/offline-terminal/queue.mjs": "39dd590d2eee5822587cc81cf4f367740222851d564ae8fa1c56e3654ec57df7",
+    "services/offline-terminal/queue.test.mjs": "f547c86a8a7517c0d208253e590af0193cd268e2da5bd9e4455e7ec08446c8b9"
+  },
+  "checks": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "services/offline-terminal/queue.test.mjs"
+      ],
+      "exit": 0,
+      "sha256": "cd9c920ec22933582142656d2d06d1db2af1bf5543d996cb06bb270c20de84a4"
+    }
+  ],
+  "provider": "antigravity",
+  "usage": {
+    "input_tokens": 147246,
+    "output_tokens": 58392,
+    "thinking_tokens": 21391,
+    "cache_read_tokens": 1981083,
+    "total_tokens": 205638
+  },
+  "limitations": "Isolated implementation and selected tests; no complete contract or external acceptance."
+}
