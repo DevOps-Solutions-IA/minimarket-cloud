@@ -119,9 +119,9 @@
     {
       "id": "B17",
       "status": "PARTIAL",
-      "implemented": "Pinned restricted Docker image and Terraform AWS blueprint (ALB HTTPS, private Fargate, private encrypted RDS, scoped IAM, secret references) with six mock-plan tests",
+      "implemented": "Pinned restricted Docker image and Terraform AWS blueprint (ALB HTTPS, private Fargate, private encrypted RDS, scoped IAM, secret references) with six mock-plan tests; exact local 0022 image startup/disconnect/reconnect and restricted runtime PASS",
       "remaining": "D04 authorized account, budget, network, ECR signature, secrets, actual plan/review and staging deploy; end-to-end TLS and runtime volume acceptance",
-      "reference": "F01-DIRECT-INTEGRATION-001"
+      "reference": "F01-IMAGE-ADMISSION-001"
     },
     {
       "id": "B18",
@@ -154,9 +154,9 @@
     {
       "id": "B22",
       "status": "PARTIAL",
-      "implemented": "Locked CI/API/domain/Rust/DB, deterministic reachable Node package inventory with graph tests; CI image capture and artifact upload configured",
-      "remaining": "Actual candidate image SBOM capture, OS/native SBOM, signed registry digest, reproducible builds, external scanning/independent acceptance",
-      "reference": "F01-INVENTORY-OPERATIONS-001"
+      "implemented": "Locked CI/API/domain/Rust/DB, actual local built-image reachable Node application SBOM (144 components, 235 edges), deterministic repeat and hashes, CI artifact capture configured; container isolation and recovery PASS",
+      "remaining": "Complete OS/native SBOM, signed registry digest and authenticated provenance, reproducible image builds, applicable scanner/independent acceptance",
+      "reference": "F01-IMAGE-ADMISSION-001"
     },
     {
       "id": "B23",
@@ -402,9 +402,16 @@
       {
         "id": "B21-FULL-NUMERICAL-BOUNDS",
         "criterion": "Historical aaa0ca6 actual full duration numerical bounds only, not operational closure",
-        "status": "LOCAL_PASS",
+        "status": "LAB_BOUNDS_MET",
         "candidate": "aaa0ca64af5be9fda401838ff8953a65004c7e51",
         "test": "evidence/f01-b21-full/AAA0CA6.json"
+      },
+      {
+        "id": "B22-ACTUAL-APP-SBOM",
+        "criterion": "Actual built-image installed app graph, deterministic repeat, verified hash and local runtime isolation/recovery",
+        "status": "LOCAL_PASS",
+        "candidate": "3eef351d8f3db5e017b675e4d46c80b02289a241",
+        "test": "evidence/f01-image-admission/provenance.json"
       }
     ]
   }

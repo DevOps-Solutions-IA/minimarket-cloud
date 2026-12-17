@@ -1,0 +1,11 @@
+{
+  "image_config_id": "sha256:364a794db634eece0c6cfdcdce58a113897a2f69c5296a3d964c3264c8345a11",
+  "source_commit": "3eef351d8f3db5e017b675e4d46c80b02289a241",
+  "lock_sha256": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2",
+  "application_components": 144,
+  "edges": 235,
+  "application_sbom_sha256": "071f8fc9c1d3d087c9cb73ba68774f6a906fb93c0648909e9b8f3eedfb63a8f6",
+  "layer_list_sha256": "a7dcadb172c03a63969f3af4b0fa61db588a5e72bb65196df07d3760717b9459",
+  "deterministic_inventory": true,
+  "scope": "Actual local image reachable Node production packages; not OS/native-binary SBOM, signature, registry digest or reproducible image proof."
+}
