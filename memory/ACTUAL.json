@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DIRECT-RUNTIME-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-service.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Collect independently checked hardware service handoff, then continue B12/B14 and B17-B23 residual contracts. Preserve F02 lock and external gates.",
+  "next_action": "Review delegated partial slices and complete residual contracts; preserve provider holds and F02 lock.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -115,6 +115,10 @@
     {
       "checkpoint": "F01-DIRECT-RUNTIME-001",
       "purpose": "Actual restricted API image and bounded DB readiness with disconnect/recovery evidence"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-hardware-service",
+      "purpose": "Scoped delegated implementation hardware-service"
     }
   ],
   "delegated_slices": {
@@ -135,6 +139,12 @@
       "status": "PARTIAL",
       "checkpoint": "memory/checkpoints/F01-DELEGATED-offline-queue.json",
       "worker_sha": "cad7dc17c1675a4636aeabe95be1362ec8c51036"
+    },
+    "hardware-service": {
+      "contract": "B13",
+      "status": "PARTIAL",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-service.json",
+      "worker_sha": "ffe55967ab3528b6453779ea7269943cc182eead"
     }
   }
 }

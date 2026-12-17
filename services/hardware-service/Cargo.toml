@@ -1,0 +1,11 @@
+[package]
+name = "hardware-service"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Local Linux Unix-domain socket service for hardware-bridge version handshake and readiness (B13 partial)."
+
+[dependencies]
+hardware-bridge = { path = "../hardware-bridge" }
+
+[dev-dependencies]
