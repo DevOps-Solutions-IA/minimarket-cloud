@@ -27,7 +27,7 @@ export const purchaseReportSchema=z.strictObject({orderId:id});
 export const purchaseSnapshotSchema=z.object({id,supplierId:id,status:z.enum(["OPEN","PARTIAL","RECEIVED"]),receivedCostMinor:z.string(),lines:z.array(z.object({productId:id,ordered:positive,received:integer,remaining:integer,unitCostMinor:integer,receivedCostMinor:integer}))});
 export const supplyReportSchema=z.strictObject({productId:id});
 export const supplyResultSchema=z.object({id,version:positive.optional(),priceMinor:integer.optional(),quantity:positive.optional(),costMinor:integer.optional(),remaining:integer.optional()});
-export const supplySnapshotSchema=z.object({id,sku:z.string(),quantity:integer,valuationKnown:z.boolean(),stockVersion:integer,valueMinor:integer.nullable(),minimum:integer.nullable(),maximum:integer.nullable(),sellable:integer.nullable(),alert:z.enum(["UNKNOWN","OUT","LOW","NORMAL","EXCESS"]),lotCount:integer,lots:z.array(z.object({id,batch:z.string(),expiresOn:z.string().nullable(),remaining:positive})),sales:z.object({revenueMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable()}),refundMinor:z.string(),returnedCostMinor:z.string(),wasteCostMinor:z.string()});
+export const supplySnapshotSchema=z.object({id,sku:z.string(),quantity:integer,valuationKnown:z.boolean(),stockVersion:integer,valueMinor:integer.nullable(),minimum:integer.nullable(),maximum:integer.nullable(),sellable:integer.nullable(),alert:z.enum(["UNKNOWN","OUT","LOW","NORMAL","EXCESS"]),lotCount:integer,lots:z.array(z.object({id,batch:z.string(),expiresOn:z.string().nullable(),remaining:positive,reserved:integer})),sales:z.object({revenueMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable()}),refundMinor:z.string(),returnedCostMinor:z.string(),wasteCostMinor:z.string()});
 export const reconcileSchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("refund"),saleId:id,productId:id,lotId:id,shiftId:id,quantity:positive,resellable:z.literal(true),reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("count"),productId:id,lotId:id,expectedVersion:integer,countedQuantity:integer,addedCostMinor:integer.nullable(),reason:label(500)}),
@@ -37,6 +37,17 @@ export const reconcileResultSchema=z.object({id,quantity:positive.optional(),ref
 export const financePeriodSchema=z.strictObject({from:z.iso.date(),to:z.iso.date()});
 export const financeSnapshotSchema=z.object({from:z.string(),to:z.string(),grossSalesMinor:z.string(),refundMinor:z.string(),netSalesMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable(),wasteCostMinor:z.string(),inventoryAdjustmentMinor:z.string(),cashExpenseMinor:z.string(),receiptsMinor:z.string(),recordedSupplierPaymentsMinor:z.string()});
 export const liabilitySchema=z.object({orderId:id,receivedMinor:z.string(),paidMinor:z.string(),outstandingMinor:z.string()});
+const cartBase={requestId:id,shiftId:id};
+export const cartSchema=z.discriminatedUnion("action",[
+ z.strictObject({...cartBase,action:z.literal("hold"),ttlSeconds:z.number().int().min(30).max(1800),lines:checkoutSchema.shape.lines.max(50)}),
+ z.strictObject({...cartBase,action:z.literal("release"),cartId:id}),
+ z.strictObject({...cartBase,action:z.literal("checkout"),cartId:id,receivedMinor:integer})
+]);
+export const cartListSchema=z.strictObject({shiftId:id});
+export const cartResultSchema=z.object({id,status:z.enum(["HELD","RELEASED","EXPIRED","SOLD"]),expiresAt:z.string().optional(),saleId:id.optional(),totalMinor:integer.optional(),changeMinor:integer.optional()});
+export const cartSnapshotSchema=z.array(z.object({id,status:z.literal("HELD"),expiresAt:z.string(),lines:checkoutSchema.shape.lines}));
+export const cashDailySchema=z.strictObject({day:z.iso.date()});
+export const cashDailySnapshotSchema=z.object({day:z.string(),basis:z.literal("SHIFT_CLOSE_DATE"),closedShifts:integer,openingMinor:z.string(),salesMinor:z.string(),refundMinor:z.string(),entriesMinor:z.string(),withdrawalsMinor:z.string(),expensesMinor:z.string(),expectedMinor:z.string(),countedMinor:z.string(),differenceMinor:z.string(),ledgerDifferenceMinor:z.string()});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -67,6 +78,8 @@ export function openApi(){
     if(operationId==="supplyReport")operation.parameters=[{name:"productId",in:"query",required:true,schema:jsonSchema(id)}];
     if(operationId==="purchaseReport"||operationId==="liability")operation.parameters=[{name:"orderId",in:"query",required:true,schema:jsonSchema(id)}];
     if(operationId==="financePeriod")operation.parameters=["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())}));
+    if(operationId==="cartList")operation.parameters=[{name:"shiftId",in:"query",required:true,schema:jsonSchema(id)}];
+    if(operationId==="cashDaily")operation.parameters=[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}];
     paths[path]={[method]:operation};
   };
   add("/v1/auth/login","post","login",false,loginSchema,responseSchemas.login);
@@ -83,6 +96,9 @@ export function openApi(){
   add("/v1/reconciliation/commands","post","reconcileCommand",true,reconcileSchema,reconcileResultSchema);
   add("/v1/reconciliation/liability","get","liability",true,undefined,liabilitySchema);
   add("/v1/finance/period","get","financePeriod",true,undefined,financeSnapshotSchema);
+  add("/v1/cart/commands","post","cartCommand",true,cartSchema,cartResultSchema);
+  add("/v1/cart/held","get","cartList",true,undefined,cartSnapshotSchema);
+  add("/v1/cash/daily","get","cashDaily",true,undefined,cashDailySnapshotSchema);
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
   return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
 }

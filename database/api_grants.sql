@@ -16,3 +16,7 @@ GRANT EXECUTE ON FUNCTION retail.auth_lookup(uuid,uuid,text),retail.auth_issue(u
 GRANT EXECUTE ON FUNCTION retail.api_supply_command(text,uuid,text,jsonb),retail.api_supply_report(text,uuid),retail.api_purchase_report(text,uuid) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.api_reconcile_command(text,uuid,text,jsonb),retail.api_liability(text,uuid),retail.api_finance_period(text,date,date) TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.api_cart_command(text,uuid,text,jsonb),retail.api_cart_list(text,uuid),retail.expire_one_cart() TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.api_cash_daily(text,date) TO retail_api_runtime;

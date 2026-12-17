@@ -36,7 +36,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,15);
+ assert.equal(Object.keys(doc.paths).length,18);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -358,6 +358,92 @@ test("concurrent counts on same observed version accept at most one mutation",as
  const results=await Promise.all([reconcile(cmd("count",b)),reconcile(cmd("count",b))]);
  assert.equal(results.filter(x=>x.status===200).length,1);error(results.find(x=>x.status!==200),409,"STALE_STOCK_COUNT");
  const after=await report();assert.equal(after.quantity,"700");assert.equal(BigInt(after.stockVersion),BigInt(v.stockVersion)+1n);
+});
+let cartShift,adminShift,heldCart,holdBody,otherCart;
+const cart=(b,token=cashier)=>post("/v1/cart/commands",b,token);
+const cartHold=(shiftId,quantity,price_version="2")=>cmd("hold",{shiftId,ttlSeconds:300,lines:[{product_id:supplyProduct,quantity,price_version}]});
+const cartList=async(shiftId,token=cashier)=>ok(await http("/v1/cart/held?shiftId="+shiftId,{token}));
+test("terminal-owned reservation reduces sellable stock without changing physical stock or valuation",async()=>{
+ const register=randomUUID();
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.register(tenant_id,store_id,id,name) VALUES(${ids.tenant}::uuid,${ids.store}::uuid,${register}::uuid,'Fixture second register')`);
+ cartShift=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ adminShift=ok(await post("/v1/cash/open",{registerId:register,requestId:randomUUID(),openingMinor:"10000"},admin)).id;
+ const prior=await report();
+ holdBody=cartHold(cartShift,"500");const r=ok(await cart(holdBody));heldCart=r.id;
+ assert.equal(r.status,"HELD");assert.deepEqual(ok(await cart(holdBody)),r);
+ error(await cart({...holdBody,ttlSeconds:301}),409,"IDEMPOTENCY_CONFLICT");
+ const v=await report();assert.equal(v.quantity,prior.quantity);assert.equal(v.valueMinor,prior.valueMinor);assert.equal(v.sellable,"200");assert.equal(v.lots[0].reserved,"500");
+ const list=await cartList(cartShift);assert.equal(list.length,1);assert.equal(list[0].id,heldCart);assert.deepEqual(list[0].lines,holdBody.lines);
+ error(await http("/v1/cart/held?shiftId="+cartShift,{token:admin}),403,"FORBIDDEN");
+ error(await cart(cmd("release",{shiftId:adminShift,cartId:heldCart}),admin),403,"FORBIDDEN");
+ error(await post("/v1/cash/close",{shiftId:cartShift,requestId:randomUUID(),countedMinor:"10000"},cashier),409,"SHIFT_HAS_HELD_CARTS");
+});
+test("parallel terminals cannot oversell or overreserve stock",async()=>{
+ error(await post("/v1/cash/checkout",{shiftId:adminShift,requestId:randomUUID(),receivedMinor:"5000",lines:[{product_id:supplyProduct,quantity:"201",price_version:"2"}]},admin),409,"INSUFFICIENT_AVAILABLE_STOCK");
+ const outcomes=await Promise.all([cart(cartHold(adminShift,"200"),admin),cart(cartHold(adminShift,"200"),admin)]);
+ assert.equal(outcomes.filter(x=>x.status===200).length,1);error(outcomes.find(x=>x.status!==200),409,"INSUFFICIENT_AVAILABLE_STOCK");
+ otherCart=outcomes.find(x=>x.status===200).body.id;
+ const v=await report();assert.equal(v.sellable,"0");assert.equal(v.lots[0].reserved,"700");
+ error(await supply(cmd("waste",{productId:supplyProduct,quantity:"1",reason:"Fixture reserved waste"})),409,"INSUFFICIENT_AVAILABLE_STOCK");
+ error(await reconcile(cmd("count",{productId:supplyProduct,lotId:returnLot,expectedVersion:v.stockVersion,countedQuantity:"699",addedCostMinor:null,reason:"Fixture reserved count"})),409,"INSUFFICIENT_AVAILABLE_STOCK");
+ const released=cmd("release",{shiftId:adminShift,cartId:otherCart});
+ assert.equal(ok(await cart(released,admin)).status,"RELEASED");assert.equal(ok(await cart(released,admin)).status,"RELEASED");
+ assert.equal((await report()).sellable,"200");
+});
+test("suspended checkout atomic replay and insufficient cash preserve reservation",async()=>{
+ const b=cmd("checkout",{shiftId:cartShift,cartId:heldCart,receivedMinor:"1"});
+ error(await cart(b),400,"INSUFFICIENT_CASH");assert.equal((await report()).lots[0].reserved,"500");
+ const good={...b,receivedMinor:"3000"};
+ const results=await Promise.all(Array.from({length:5},()=>cart(good)));results.forEach(ok);
+ assert.ok(results.every(x=>x.body.saleId===results[0].body.saleId));assert.equal(results[0].body.totalMinor,"2500");assert.equal(results[0].body.changeMinor,"500");
+ const v=await report();assert.equal(v.quantity,"200");assert.equal(v.sellable,"200");assert.equal(v.lots[0].reserved,"0");
+ assert.deepEqual(await cartList(cartShift),[]);
+ const [row]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale WHERE id=${results[0].body.saleId}::uuid`);assert.equal(row.n,1n);
+ error(await cart({...good,requestId:randomUUID()}),409,"CART_NOT_HELD");
+});
+test("price changes fail closed and suspended cart can be released",async()=>{
+ const b=cartHold(cartShift,"50");const r=ok(await cart(b));
+ ok(await supply(cmd("price",{productId:supplyProduct,priceMinor:"6000",expectedVersion:"2"})));
+ error(await cart(cmd("checkout",{shiftId:cartShift,cartId:r.id,receivedMinor:"1000"})),409,"STALE_PRICE");
+ assert.equal((await report()).lots[0].reserved,"50");
+ ok(await cart(cmd("release",{shiftId:cartShift,cartId:r.id})));
+ assert.equal((await report()).sellable,"200");
+ error(await cart(cartHold(cartShift,"1")),409,"STALE_PRICE");
+});
+test("expiry worker automatically releases due carts and never consumes stock",async()=>{
+ const prior=await report();const r=ok(await cart(cartHold(cartShift,"100","3")));
+ // Advance only the synthetic fixture's expiry, not the host clock.
+ await owner.$executeRaw(Prisma.sql`UPDATE retail.suspended_cart SET created_at=clock_timestamp()-interval '2 minutes',expires_at=clock_timestamp()-interval '1 second' WHERE id=${r.id}::uuid`);
+ const deadline=Date.now()+10000;
+ let status;
+ while(Date.now()<deadline){
+  const [row]=await owner.$queryRaw(Prisma.sql`SELECT status FROM retail.suspended_cart WHERE id=${r.id}::uuid`);status=row.status;
+  if(status==="EXPIRED")break;
+  await new Promise(resolve=>setTimeout(resolve,100));
+ }
+ assert.equal(status,"EXPIRED");
+ const v=await report();assert.equal(v.quantity,prior.quantity);assert.equal(v.valueMinor,prior.valueMinor);assert.equal(v.sellable,"200");assert.equal(v.lots[0].reserved,"0");
+ error(await cart(cmd("checkout",{shiftId:cartShift,cartId:r.id,receivedMinor:"1000"})),409,"CART_NOT_HELD");
+ const c=ok(await post("/v1/cash/close",{shiftId:cartShift,requestId:randomUUID(),countedMinor:"12500"},cashier));assert.equal(c.difference_minor,"0");
+ ok(await post("/v1/cash/close",{shiftId:adminShift,requestId:randomUUID(),countedMinor:"10000"},admin));
+});
+test("cart stock event audit and restricted runtime",async()=>{
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.cart_lot`),/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.cart_stock_event WHERE cart_id=${heldCart}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ const [r]=await owner.$queryRaw(Prisma.sql`SELECT b.reserved::text AS aggregate,(SELECT sum(l.reserved)::text FROM retail.stock_lot l WHERE l.tenant_id=b.tenant_id AND l.store_id=b.store_id AND l.product_id=b.product_id) AS lots FROM retail.stock_balance b WHERE b.product_id=${supplyProduct}::uuid`);
+ assert.deepEqual(r,{aggregate:"0",lots:"0"});
+});
+test("daily cash consolidation reconciles closed shifts without double counting",async()=>{
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const path="/v1/cash/daily?day="+day;
+ error(await http(path,{token:cashier}),403,"FORBIDDEN");
+ const r=ok(await http(path,{token:admin}));
+ assert.equal(r.basis,"SHIFT_CLOSE_DATE");assert.equal(r.closedShifts,"8");assert.equal(r.ledgerDifferenceMinor,"0");
+ assert.equal(r.salesMinor,"22999");assert.equal(r.refundMinor,"5000");assert.equal(r.entriesMinor,"2000");
+ assert.equal(r.differenceMinor,"-166");
+ assert.equal(BigInt(r.expectedMinor),BigInt(r.openingMinor)+BigInt(r.salesMinor)-BigInt(r.refundMinor)+BigInt(r.entriesMinor)-BigInt(r.withdrawalsMinor)-BigInt(r.expensesMinor));
+ assert.equal(BigInt(r.countedMinor)-BigInt(r.expectedMinor),BigInt(r.differenceMinor));
+ const none=ok(await http("/v1/cash/daily?day=2000-01-01",{token:admin}));assert.equal(none.closedShifts,"0");assert.equal(none.expectedMinor,"0");
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});

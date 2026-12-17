@@ -14,3 +14,6 @@ Adds purchase orders/receipts, stock lots, immutable allocations and valuation. 
 
 ## Fifth migration
 Adds immutable sale refunds, inventory counts and supplier payments, and extends the existing valuation and closing functions additively. Prisma maps 31 tables. See [ADR-0004](../docs/architecture/ADR-0004-reconciliation.md).
+
+## Sixth migration
+Adds five suspended-cart and reservation journal tables, lot reserved quantities, a bounded expiry primitive and daily cash aggregation. Prisma maps 36 tables. See [ADR-0005](../docs/architecture/ADR-0005-suspended-cart.md).

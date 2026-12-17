@@ -7,8 +7,8 @@ import {AuthService} from "./auth.js";
 import {RetailService} from "./retail.js";
 import {bearer,openApi} from "./contracts.js";
 
-const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE","LEGACY_STOCK_RECONCILIATION_REQUIRED","INSUFFICIENT_UNEXPIRED_STOCK","RECEIPT_EXCEEDS_ORDER","TRACKED_MOVEMENT_UNSUPPORTED","REFUND_EXCEEDS_SALE","REFUND_EXCEEDS_LOT","REFUND_LOT_EXPIRED","REFUND_UNKNOWN_COST","REFUND_CASH_INSUFFICIENT","STALE_STOCK_COUNT","PAYMENT_EXCEEDS_LIABILITY"];
-const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT","INVALID_SUPPLY_COMMAND","INVALID_RECEIPT","SUPPLIER_UNAVAILABLE","SUPPLY_PRODUCT_UNAVAILABLE","PURCHASE_UNAVAILABLE","INVALID_RECONCILE_COMMAND","INVALID_REFUND","REFUND_SALE_UNAVAILABLE","INVALID_STOCK_COUNT","INVALID_SUPPLIER_PAYMENT","INVALID_FINANCE_PERIOD"];
+const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE","LEGACY_STOCK_RECONCILIATION_REQUIRED","INSUFFICIENT_UNEXPIRED_STOCK","RECEIPT_EXCEEDS_ORDER","TRACKED_MOVEMENT_UNSUPPORTED","REFUND_EXCEEDS_SALE","REFUND_EXCEEDS_LOT","REFUND_LOT_EXPIRED","REFUND_UNKNOWN_COST","REFUND_CASH_INSUFFICIENT","STALE_STOCK_COUNT","PAYMENT_EXCEEDS_LIABILITY","LOT_RESERVED","SHIFT_HAS_HELD_CARTS","CART_LIMIT","CART_TRACKED_STOCK_REQUIRED","CART_NOT_HELD","CART_EXPIRED"];
+const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT","INVALID_SUPPLY_COMMAND","INVALID_RECEIPT","SUPPLIER_UNAVAILABLE","SUPPLY_PRODUCT_UNAVAILABLE","PURCHASE_UNAVAILABLE","INVALID_RECONCILE_COMMAND","INVALID_REFUND","REFUND_SALE_UNAVAILABLE","INVALID_STOCK_COUNT","INVALID_SUPPLIER_PAYMENT","INVALID_FINANCE_PERIOD","INVALID_CART"];
 @Catch()
 class ApiErrorFilter implements ExceptionFilter {
   catch(e:unknown,host:ArgumentsHost){
@@ -53,6 +53,9 @@ class ApiController {
   @Post("reconciliation/commands") @HttpCode(200) reconcile(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.reconcileCommand(bearer(value),q);}
   @Get("reconciliation/liability") liability(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.liability(bearer(value),q);}
   @Get("finance/period") finance(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.financePeriod(bearer(value),q);}
+  @Post("cart/commands") @HttpCode(200) cart(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.cartCommand(bearer(value),q);}
+  @Get("cart/held") held(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.cartList(bearer(value),q);}
+  @Get("cash/daily") daily(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.cashDaily(bearer(value),q);}
   @Post("cash/movements") @HttpCode(200) movement(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.movement(bearer(value),q);}
 }
 @Module({controllers:[ApiController],providers:[Database,AuthService,RetailService]})

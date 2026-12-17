@@ -77,6 +77,12 @@ The fifth canonical migration adds cash refunds linked to the original sale and 
 
 [Reconciliation ADR](docs/architecture/ADR-0004-reconciliation.md) · [OpenAPI v1](docs/api/openapi.v1.json)
 
+## Suspended carts and daily cash
+
+Tracked lots can be reserved by the authenticated shift owner. Suspended carts support recovery, transactional cash checkout, expiry and release while preserving valuation. Closed shifts can be consolidated by business day. Mixed payment confirmation and final daily closure remain pending.
+
+[Reservations and daily cash ADR](docs/architecture/ADR-0005-suspended-cart.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -50,6 +50,21 @@ export class RetailService {
   async financePeriod(token:string,raw:unknown){
     const q=parse(financePeriodSchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_finance_period(${tokenHash(token)},${q.from}::date,${q.to}::date) AS result`);
+    return row.result;
+  }
+  async cartCommand(token:string,raw:unknown){
+    const {requestId,action,...input}=parse(cartSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_cart_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
+    return row.result;
+  }
+  async cartList(token:string,raw:unknown){
+    const q=parse(cartListSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_cart_list(${tokenHash(token)},${q.shiftId}::uuid) AS result`);
+    return row.result;
+  }
+  async cashDaily(token:string,raw:unknown){
+    const q=parse(cashDailySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_cash_daily(${tokenHash(token)},${q.day}::date) AS result`);
     return row.result;
   }
   movement(token:string,raw:unknown){

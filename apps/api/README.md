@@ -23,3 +23,6 @@ Three authenticated administrator endpoints now support supply commands, product
 
 ## Reconciliation slice
 Three administrator endpoints support identified-lot cash refunds, version-checked physical counts, recorded external supplier payments, order liability and period finance. See [ADR-0004](../../docs/architecture/ADR-0004-reconciliation.md). Mixed payments, terminal reservations, complete returns and identity recovery remain pending.
+
+## Suspended carts and daily cash
+The cart command and held-cart endpoints support terminal-owned reservations and cash recovery. A bounded API worker releases due carts; the daily cash endpoint aggregates closed shifts. See [ADR-0005](../../docs/architecture/ADR-0005-suspended-cart.md) for limits and operational requirements.

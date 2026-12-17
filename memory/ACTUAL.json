@@ -7,13 +7,13 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DIRECT-RECONCILIATION-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-CART-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes."
   ],
-  "next_action": "Implement per-terminal lot-aware reservation ownership and expiry/release/consume, then confirmed mixed tenders and reconciliation. Complete identity enrollment/recovery, remaining inventory and supplier residuals, without reopening completed slices.",
+  "next_action": "Implement mixed tenders with independently verified external payment boundary, cash-only movement reconciliation and safe refund/whole-sale cancellation; then identity provisioning/recovery and persisted analytics. Preserve all preceding evidence, F02 lock and provider quota hold.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -74,6 +74,10 @@
     {
       "checkpoint": "F01-DIRECT-RECONCILIATION-001",
       "purpose": "Direct cash refunds, stock count adjustments, supplier payment records and period finance"
+    },
+    {
+      "checkpoint": "F01-DIRECT-CART-001",
+      "purpose": "Direct terminal reservations, suspended cart recovery, expiry worker and daily cash summary"
     }
   ],
   "delegated_slices": {

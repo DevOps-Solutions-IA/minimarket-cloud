@@ -1,0 +1,99 @@
+{
+  "id": "F01-DIRECT-CART-001",
+  "phase": "F01",
+  "parent_sha": "7b09213800a3e0b8bfa33b236458a9f61fff1785",
+  "recorded_at": "2026-12-17T08:47:18.136395+00:00",
+  "scope": "Terminal-owned suspended carts, lot reservations, expiry worker and daily cash summary; partial contracts only",
+  "source_sha256": {
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/api_grants.sql": "d478229f64bba5b1ef7cd32b6a255f748027d0fa215b132e27c39fddbc6fb1c3",
+    "database/tests/test_stock.py": "93d673ea367ef8deae5d51ed0be68ef0f772783020c48bfb0b1ef9321dd8f0c8",
+    "apps/api/src/app.ts": "0b95d07c2063e8586e29f10b4cd48d0e3d12836038b77eed67a8392d7ef71a63",
+    "apps/api/src/contracts.ts": "f399d50c7b188c1633af22c888b9f66e52560dde8bf58d6c18a060df6a4612d7",
+    "apps/api/src/db.ts": "3cdc1536f6fd81a48435e7d496c8054f09fb7cf52179d376f59e2c722073c9c7",
+    "apps/api/src/retail.ts": "373731967f2cdd6924c5d1afd59e648087cde666e4e5968203e768fef8b0730b",
+    "apps/api/tests/lab.py": "296a6cf5d8392bb1f3ea831b31bb1779dc04cdc0acaa46d72de9b40158b61424",
+    "apps/api/tests/http.test.mjs": "a1cd4031db20729ed03623c50688efd148b8159efd8c13816b8d3eac1efe01e0",
+    "docs/api/openapi.v1.json": "ade2a584fcb140c09e4d95ad2d99676207f5a3bb2cfcc8b93a242a1d81797dd2",
+    "packages/api-client/src/schema.ts": "56fe8c55dc7826e62be2651cb4e8a93d7b8130885279beaef94b219be2b48d3a",
+    "prisma/schema.prisma": "11c841c06759067c406145aed9e1ed573ce1dad7e61d1766bd4330576b560cf9",
+    "docs/architecture/ADR-0005-suspended-cart.md": "dadffd999c4b18abf3a2e97867c64cf280024c548499161d5de50195468d0807"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4"
+  },
+  "private_log_sha256": {
+    "api-final.log": "472e105f8606384e52b74f14283f99c25dbb4e3535e7cd859ef95bd824581e15",
+    "api-first.log": "2eb65ed949a2c782e24dedc0aba72388304d2d0e81dfc0fb535c276b8a7dfe32",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "governance.log": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5",
+    "postgres-final.log": "133a5564b2fb6f9e0bde715781881aafcfe7241c91e830449c0c6ff6103a3020",
+    "postgres-first.log": "ddf2b40c0758b6b275c6d837bea50ec034c7f34035f20a55b14576505cf87405",
+    "prisma-introspect.log": "8be0eda6c3e8ca66ee456a373650f5e300968b2f9cfa53ef9e29e237066f4f6d",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": {
+      "passed": 41,
+      "new": 7
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 36,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-RECONCILIATION-001",
+      "reason": "No changes to those implementations; official CI repeats them"
+    }
+  },
+  "historical_failure": {
+    "result": "41/42 PostgreSQL regression; new cart_stock_event foreign key rejects ledger truncation before trigger",
+    "resolution": "Original failure retained; both FK and immutable-trigger rejection tested in isolated lab; final 42/42 PASS"
+  },
+  "contracts": {
+    "B05": {
+      "status": "PARTIAL",
+      "implemented": "Shift-owner scoped reservations of tracked stock, FEFO lot holds, release, available-stock protection, immutable reservation events and automatic due-cart worker",
+      "remaining": "Operational worker recovery with no active actor, multi-instance load, opening reconciliation, untracked cart policy and residual inventory contracts"
+    },
+    "B07": {
+      "status": "PARTIAL",
+      "implemented": "Persistent suspended carts, same-owner recovery, transactional cash checkout, revalidated prices, idempotency and concurrency",
+      "remaining": "Mixed tenders, cart editing/transfer, whole-sale cancellation and remaining fiscal contracts"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "implemented": "Shift close refuses held carts; daily closed-shift cash summary with ledger reconciliation",
+      "remaining": "Mixed tenders, verified external payments, final daily closure, offline closure gates"
+    },
+    "B09": {
+      "status": "PARTIAL",
+      "implemented": "Daily closed-shift cash consolidation, refund-aware expected cash and count differences",
+      "remaining": "Bank reconciliation, payment media, complete operating profit and accounting"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Sixth additive SQL migration, 36 actual Prisma models and previous migration preservation",
+      "remaining": "Operational TLS, backup/restore and staging"
+    }
+  },
+  "contracts_closed": [],
+  "policy_decisions": [
+    "Tracked stock only; cart bound to shift owner/register, TTL 30–1800 seconds, 20 held carts per shift, 50 lines per cart",
+    "Checkout atomically releases reservation and reuses cash sale kernel with current FEFO and price validation; not exact reserved-lot consumption guarantee",
+    "Expiry worker requires running API and eligible active actor; skips unresolved carts without actor",
+    "Daily summary uses shift-close date in America/Bogota, not final daily closure"
+  ],
+  "limitations": "No mixed or bank-confirmed payment, full sale cancellation, identity provisioning/recovery, or persistent analytics in this slice. No production or CLI inference. User-reviewed connector call executed successfully."
+}

@@ -39,6 +39,69 @@ model auth_session {
   @@index([tenant_id, staff_id, expires_at], map: "auth_session_staff")
 }
 
+model cart_command {
+  tenant_id   String      @db.Uuid
+  store_id    String      @db.Uuid
+  request_id  String      @db.Uuid
+  actor_id    String      @db.Uuid
+  action      String
+  input       Json
+  result      Json
+  created_at  DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart_line {
+  tenant_id        String             @db.Uuid
+  store_id         String             @db.Uuid
+  cart_id          String             @db.Uuid
+  product_id       String             @db.Uuid
+  quantity         BigInt
+  price_version    BigInt
+  suspended_cart   suspended_cart     @relation(fields: [tenant_id, store_id, cart_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  product_price    product_price      @relation(fields: [tenant_id, store_id, product_id, price_version], references: [tenant_id, store_id, product_id, version], onDelete: NoAction, onUpdate: NoAction)
+  cart_lot         cart_lot[]
+  cart_stock_event cart_stock_event[]
+
+  @@id([tenant_id, store_id, cart_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart_lot {
+  tenant_id  String    @db.Uuid
+  store_id   String    @db.Uuid
+  cart_id    String    @db.Uuid
+  product_id String    @db.Uuid
+  lot_id     String    @db.Uuid
+  quantity   BigInt
+  cart_line  cart_line @relation(fields: [tenant_id, store_id, cart_id, product_id], references: [tenant_id, store_id, cart_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot  stock_lot @relation(fields: [tenant_id, store_id, lot_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, cart_id, product_id, lot_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model cart_stock_event {
+  tenant_id      String         @db.Uuid
+  store_id       String         @db.Uuid
+  request_id     String         @db.Uuid
+  cart_id        String         @db.Uuid
+  product_id     String         @db.Uuid
+  actor_id       String         @db.Uuid
+  kind           stock_kind
+  quantity       BigInt
+  staff_store    staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  cart_line      cart_line      @relation(fields: [tenant_id, store_id, cart_id, product_id], references: [tenant_id, store_id, cart_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement stock_movement @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+  @@unique([tenant_id, store_id, cart_id, product_id, kind])
+}
+
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model cash_movement {
   tenant_id    String      @db.Uuid
@@ -62,26 +125,27 @@ model cash_movement {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model cash_shift {
-  tenant_id                                                             String          @db.Uuid
-  store_id                                                              String          @db.Uuid
-  id                                                                    String          @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  register_id                                                           String          @db.Uuid
-  actor_id                                                              String          @db.Uuid
-  open_request_id                                                       String          @db.Uuid
+  tenant_id                                                             String           @db.Uuid
+  store_id                                                              String           @db.Uuid
+  id                                                                    String           @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  register_id                                                           String           @db.Uuid
+  actor_id                                                              String           @db.Uuid
+  open_request_id                                                       String           @db.Uuid
   opening_minor                                                         BigInt
-  opened_at                                                             DateTime        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  close_request_id                                                      String?         @db.Uuid
-  closed_at                                                             DateTime?       @db.Timestamptz(6)
-  close_actor_id                                                        String?         @db.Uuid
+  opened_at                                                             DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  close_request_id                                                      String?          @db.Uuid
+  closed_at                                                             DateTime?        @db.Timestamptz(6)
+  close_actor_id                                                        String?          @db.Uuid
   expected_minor                                                        BigInt?
   counted_minor                                                         BigInt?
   difference_minor                                                      BigInt?
   cash_movement                                                         cash_movement[]
-  staff_store_cash_shift_tenant_id_store_id_actor_idTostaff_store       staff_store     @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store", fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  staff_store_cash_shift_tenant_id_store_id_close_actor_idTostaff_store staff_store?    @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store", fields: [tenant_id, store_id, close_actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  register                                                              register        @relation(fields: [tenant_id, store_id, register_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff_store_cash_shift_tenant_id_store_id_actor_idTostaff_store       staff_store      @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store", fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  staff_store_cash_shift_tenant_id_store_id_close_actor_idTostaff_store staff_store?     @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store", fields: [tenant_id, store_id, close_actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  register                                                              register         @relation(fields: [tenant_id, store_id, register_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
   sale                                                                  sale[]
   sale_refund                                                           sale_refund[]
+  suspended_cart                                                        suspended_cart[]
 
   @@id([tenant_id, store_id, id])
   @@unique([tenant_id, store_id, close_request_id])
@@ -214,6 +278,7 @@ model product_price {
   version       BigInt
   price_minor   BigInt
   created_at    DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  cart_line     cart_line[]
   current_price current_price[]
   product       product        @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
   store         store          @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
@@ -291,22 +356,23 @@ model register {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model sale {
-  tenant_id           String         @db.Uuid
-  store_id            String         @db.Uuid
-  id                  String         @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  request_id          String         @db.Uuid
-  shift_id            String         @db.Uuid
-  actor_id            String         @db.Uuid
+  tenant_id           String          @db.Uuid
+  store_id            String          @db.Uuid
+  id                  String          @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  request_id          String          @db.Uuid
+  shift_id            String          @db.Uuid
+  actor_id            String          @db.Uuid
   request_lines       Json
-  currency            String         @default("COP")
+  currency            String          @default("COP")
   total_minor         BigInt
   cash_received_minor BigInt
   change_minor        BigInt
-  created_at          DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  created_at          DateTime        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
   cash_movement       cash_movement?
-  staff_store         staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  cash_shift          cash_shift     @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff_store         staff_store     @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift          cash_shift      @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
   sale_line           sale_line[]
+  suspended_cart      suspended_cart?
 
   @@id([tenant_id, store_id, id])
   @@unique([tenant_id, store_id, request_id])
@@ -379,6 +445,8 @@ model staff_store {
   active                                                               Boolean            @default(true)
   admin_command                                                        admin_command[]
   auth_session                                                         auth_session[]
+  cart_command                                                         cart_command[]
+  cart_stock_event                                                     cart_stock_event[]
   cash_movement                                                        cash_movement[]
   cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store       cash_shift[]       @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
   cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store cash_shift[]       @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
@@ -391,6 +459,7 @@ model staff_store {
   store                                                                store              @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
   stock_movement                                                       stock_movement[]
   supplier_payment                                                     supplier_payment[]
+  suspended_cart                                                       suspended_cart[]
 
   @@id([tenant_id, store_id, staff_id])
 }
@@ -421,6 +490,8 @@ model stock_lot {
   expires_on       DateTime?         @db.Date
   received_at      DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
   remaining        BigInt
+  reserved         BigInt            @default(0)
+  cart_lot         cart_lot[]
   inventory_count  inventory_count[]
   lot_allocation   lot_allocation[]
   sale_refund      sale_refund[]
@@ -446,6 +517,7 @@ model stock_movement {
   reserved_after   BigInt
   balance_version  BigInt
   created_at       DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  cart_stock_event cart_stock_event?
   lot_allocation   lot_allocation[]
   purchase_receipt purchase_receipt?
   sale_line        sale_line?
@@ -535,6 +607,28 @@ model supplier_payment {
   @@id([tenant_id, store_id, id])
   @@unique([tenant_id, store_id, reference])
   @@index([tenant_id, store_id, order_id], map: "supplier_payment_order")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model suspended_cart {
+  tenant_id     String      @db.Uuid
+  store_id      String      @db.Uuid
+  id            String      @db.Uuid
+  shift_id      String      @db.Uuid
+  actor_id      String      @db.Uuid
+  request_lines Json
+  created_at    DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  expires_at    DateTime    @db.Timestamptz(6)
+  status        String      @default("HELD")
+  finished_at   DateTime?   @db.Timestamptz(6)
+  sale_id       String?     @db.Uuid
+  cart_line     cart_line[]
+  staff_store   staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  sale          sale?       @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift    cash_shift  @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, sale_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
