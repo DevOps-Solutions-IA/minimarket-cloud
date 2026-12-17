@@ -14,7 +14,7 @@
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Review delegated partial slices and complete residual contracts; preserve provider holds and F02 lock.",
+  "next_action": "Complete B12 real provisioner adapter and durable worker, B14 authoritative server allocation and reconciliation, and B13 local service. Continue independent infrastructure and acceptance contracts. Preserve F02 lock and external gates.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",

@@ -41,6 +41,8 @@ jobs:
         run: npx --yes pnpm@10.16.0 typecheck
       - name: Exact domain tests
         run: npx --yes pnpm@10.16.0 test:domain
+      - name: Durable offline SQLite queue
+        run: node --test services/offline-terminal/queue.test.mjs
   postgres-invariants:
     name: postgres-invariants
     runs-on: ubuntu-24.04

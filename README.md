@@ -113,6 +113,14 @@ New closures capture immutable financial and inventory facts and support private
 
 [Closure report ADR](docs/architecture/ADR-0011-closure-reports.md)
 
+## Document delivery and offline terminal
+
+The daily closure delivery queue has explicit versioned targets, scoped worker claims, retry limits and uncertain-outcome quarantine. Actual Baileys connection and authorized delivery are still pending.
+
+The terminal-local SQLite journal supports exact cash-only intents, stock budgets, immutable versioned pricing, restart, idempotent replay and conflict quarantine. It is not yet connected to authoritative server leases or a synchronization service.
+
+[Delivery architecture](docs/architecture/ADR-0012-document-delivery.md) · [Offline terminal](services/offline-terminal/README.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

@@ -1,6 +1,6 @@
 {
   "phase": "F01",
-  "baseline_sha": "94841e3128b91492fd2345cc5a5c5598c9ff1331",
+  "baseline_sha": "c55ba6d378b6e49ae7a01722f5518cfbfd23da35",
   "baseline_ci": 50064070446,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
@@ -98,9 +98,9 @@
     {
       "id": "B14",
       "status": "PARTIAL",
-      "implemented": "Online terminal holds and idempotent sale commands",
-      "remaining": "Durable SQLite offline queue, offline leases/reconciliation and restart tests",
-      "reference": "F01-DIRECT-CART-001"
+      "implemented": "Durable terminal-local SQLite cash-only queue, exact price/version and stock budgets, idempotent replay, restart, concurrency, unresolved-intent close guard and quarantine",
+      "remaining": "Authoritative signed server allocation/revocation, HTTP synchronization, authenticated reconciliation, real terminal and power-loss acceptance",
+      "reference": "F01-DELEGATED-offline-queue"
     },
     {
       "id": "B15",
