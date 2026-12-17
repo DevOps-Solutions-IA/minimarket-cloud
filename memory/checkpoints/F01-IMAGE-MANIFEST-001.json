@@ -1,0 +1,44 @@
+{
+  "id": "F01-IMAGE-MANIFEST-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-IMAGE-ADMISSION-001.json",
+  "parent_sha": "7073e9e1b4fd9a37c33a7fe3e5ec2a50af5ab0d1",
+  "evidence": "evidence/f01-image-admission/MANIFEST-VERIFICATION.json",
+  "evidence_sha256": "cf9b1a926a3c59058cc17bb61f6c5b63b7c509029c13b94192bba530bea4f8c7",
+  "local_results": {
+    "api": 90,
+    "postgres": 42,
+    "governance": 48,
+    "observability": 2,
+    "sbom": 4,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Exact prior official CI 50129276837; unchanged source"
+    },
+    "total": 278,
+    "executed": 186,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 72,
+    "openapi_operations": 47
+  },
+  "recovery": {
+    "tables": 73,
+    "elapsed_seconds": 14.05,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "86b9310fb57cb17d5bd3a22f87590966ce90a1e068b98af37a3135aa5ccc5b2d",
+    "manifest_sha256": "1eef44524eb8257f709d7394e14f6e28c20111104e137d6881e217ec86140611"
+  },
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "c22b16e66b29269e16019876e9b68dce8a3fefbf4254334183b875729395a126",
+  "next_action": "Verify exact official CI and uploaded SBOM. Complete B14 flexible trusted-device budget and exception workflow, B18 durable operational incident telemetry, B21 measured comparable successor profile, B22 OS/native SBOM/reproducibility and authorized signing. External hardware/fiscal/AWS/provider and independent gates remain. F02 locked."
+}

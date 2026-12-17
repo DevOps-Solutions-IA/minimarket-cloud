@@ -7,7 +7,7 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-IMAGE-ADMISSION-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-IMAGE-MANIFEST-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
@@ -171,6 +171,10 @@
     {
       "checkpoint": "F01-IMAGE-ADMISSION-001",
       "purpose": "Exact candidate image runtime and deterministic application SBOM capture"
+    },
+    {
+      "checkpoint": "F01-IMAGE-MANIFEST-001",
+      "purpose": "Complete published image evidence manifest from existing original capture"
     }
   ],
   "delegated_slices": {
