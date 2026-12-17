@@ -1,0 +1,19 @@
+# Minimarket Cloud API — F01 laboratory
+Actual NestJS + Prisma + PostgreSQL service. Scope: authentication, current identity and logout, paginated catalog, cash shift opening, cash checkout, administrative cash movement and blind shift close. All commercial writes call existing transactional SQL; no direct table mutations.
+
+## Reproduce
+From repository root:
+```bash
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm test:api
+pnpm check:contract
+pnpm check:sdk
+```
+The API laboratory starts an isolated disposable PostgreSQL 16 container on an ephemeral loopback port. It upgrades an existing synthetic sale from migration 0002 to 0003, verifies old data, checksum rejection and history divergence, creates non-login owner and restricted runtime roles, generates Prisma Client and runs real HTTP tests. It removes only its own container. No real credentials are printed.
+
+[OpenAPI 3.1](../../docs/api/openapi.v1.json) · [ADR-0002](../../docs/architecture/ADR-0002-authenticated-api.md) · [Typed SDK](../../packages/api-client/src/client.ts)
+
+## Runtime configuration
+`DATABASE_URL` must refer to a separately provisioned, least-privilege runtime login. `MFA_ENCRYPTION_KEY` is a private 32-byte random key encoded as lowercase hex, supplied via secret management, never Git. No default credentials. The runtime binds to loopback, and `/v1/health` is a liveness endpoint only. No exposed production server has been started. Production provisioning, TLS, distributed rate limits, audit and recovery remain explicit gates.
+
+The canonical migration runner is `python3 database/migrate.py` using an explicitly selected psql environment. Do not run it against any existing database without verified migration history and authorization. Prisma is a mapping/parameterized access layer, not a second migration authority. The initial identities in tests are synthetic fixtures only; production account enrollment is not implemented in this slice.

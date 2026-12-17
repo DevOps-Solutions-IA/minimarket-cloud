@@ -1,5 +1,7 @@
 # Transaction core — implemented F01 slice
 
+Historical F01-DIRECT-001 scope. A later authenticated NestJS/Prisma API now exposes part of this kernel; see [ADR-0002](ADR-0002-authenticated-api.md). The historical boundary notes below remain evidence of the original slice.
+
 ## Modules and dependency direction
 
 ```mermaid

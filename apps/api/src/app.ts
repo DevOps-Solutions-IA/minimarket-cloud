@@ -1,0 +1,62 @@
+import "reflect-metadata";
+import {type ArgumentsHost,Body,Catch,Controller,type ExceptionFilter,Get,Headers,HttpCode,HttpException,Ip,Module,Post,Query} from "@nestjs/common";
+import {NestFactory} from "@nestjs/core";
+import type {NestExpressApplication} from "@nestjs/platform-express";
+import {Database,Prisma} from "./db.js";
+import {AuthService} from "./auth.js";
+import {RetailService} from "./retail.js";
+import {bearer,openApi} from "./contracts.js";
+
+const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE"];
+const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT"];
+@Catch()
+class ApiErrorFilter implements ExceptionFilter {
+  catch(e:unknown,host:ArgumentsHost){
+    const response=host.switchToHttp().getResponse<{status(n:number):{json(x:unknown):void}}>();
+    let status=500,code="INTERNAL_ERROR";
+    if(e instanceof HttpException){
+      status=e.getStatus();const x=e.getResponse();
+      code=typeof x==="object"&&x!==null&&"code" in x&&typeof x.code==="string"?x.code:status===400?"INVALID_INPUT":status===404?"NOT_FOUND":"REQUEST_REJECTED";
+    } else if(e instanceof Prisma.PrismaClientKnownRequestError){
+      if(e.code==="P2010"){
+        const sqlstate=String(e.meta?.code??"");
+        const msg=String(e.meta?.message??"");
+        const has=(x:string)=>new RegExp("\\b"+x+"\\b").test(msg);
+        if(has("AUTH_DENIED")||has("SESSION_INVALID")){status=401;code=has("AUTH_DENIED")?"AUTH_DENIED":"SESSION_INVALID";}
+        else if(sqlstate==="42501"){status=403;code="FORBIDDEN";}
+        else if(conflictCodes.some(has)){status=409;code=conflictCodes.find(has)!;}
+        else if(validationCodes.some(has)){status=400;code=validationCodes.find(has)!;}
+        else if(sqlstate==="23505"){status=409;code="RESOURCE_CONFLICT";}
+        else if(sqlstate==="22003"){status=400;code="INTEGER_OVERFLOW";}
+        else if(["40001","40P01","55P03"].includes(sqlstate)){status=409;code="RETRY_TRANSACTION";}
+      } else if(["P1001","P1002","P2024"].includes(e.code)){status=503;code="DATABASE_UNAVAILABLE";}
+    } else if(e instanceof Prisma.PrismaClientInitializationError){status=503;code="DATABASE_UNAVAILABLE";}
+    response.status(status).json({code});
+  }
+}
+@Controller("v1")
+class ApiController {
+  constructor(private readonly auth:AuthService,private readonly retail:RetailService){}
+  @Get("health") health(){return {status:"ok"};}
+  @Get("openapi.json") contract(){return openApi();}
+  @Post("auth/login") @HttpCode(200) login(@Body() body:unknown,@Ip() ip:string){return this.auth.login(body,ip);}
+  @Get("auth/me") me(@Headers("authorization") value:unknown){return this.auth.identity(bearer(value));}
+  @Post("auth/logout") @HttpCode(200) logout(@Headers("authorization") value:unknown){return this.auth.logout(bearer(value));}
+  @Get("catalog") catalog(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.catalog(bearer(value),q);}
+  @Post("cash/open") @HttpCode(200) open(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.open(bearer(value),q);}
+  @Post("cash/checkout") @HttpCode(200) checkout(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.checkout(bearer(value),q);}
+  @Post("cash/close") @HttpCode(200) close(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.close(bearer(value),q);}
+  @Post("cash/movements") @HttpCode(200) movement(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.movement(bearer(value),q);}
+}
+@Module({controllers:[ApiController],providers:[Database,AuthService,RetailService]})
+class ApiModule {}
+export async function createApi(){
+  const app=await NestFactory.create<NestExpressApplication>(ApiModule,{logger:false,bodyParser:false,abortOnError:false});
+  app.getHttpAdapter().getInstance().disable("x-powered-by");
+  app.useBodyParser("json",{limit:"32kb"});
+  app.use((_req:unknown,res:{setHeader(k:string,v:string):void},next:()=>void)=>{
+    res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");next();
+  });
+  app.useGlobalFilters(new ApiErrorFilter());
+  return app;
+}

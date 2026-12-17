@@ -57,6 +57,14 @@ pnpm test:domain
 pnpm test:database
 ```
 
+## Authenticated backend API
+
+The first NestJS API slice now exposes authenticated identity, paginated catalog, cash opening, cash checkout, administrative cash movements and blind closing. Prisma maps 18 actual PostgreSQL models; SQL remains the authoritative migration and transaction layer. Passwords use Argon2id, administrators require TOTP, sessions are opaque and revocable. The generated OpenAPI 3.1 contract and typed SDK are checked for drift.
+
+[API laboratory](apps/api/README.md) · [OpenAPI v1](docs/api/openapi.v1.json) · [SDK](packages/api-client/src/client.ts) · [Identity and migration ADR](docs/architecture/ADR-0002-authenticated-api.md)
+
+No production deployment, default credentials, external payment confirmation or fiscal acceptance is claimed. Identity provisioning, distributed throttling and remaining product contracts are pending.
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

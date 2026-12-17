@@ -1,0 +1,14 @@
+-- Run as a trusted schema owner in a target database, after creating a NOLOGIN
+-- retail_api_runtime role. Assign a separate restricted login to that role.
+-- Never grant low-level stock or cash functions, credential tables or raw DML.
+DO $$
+BEGIN
+  IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='retail_api_runtime' AND NOT (rolcanlogin OR rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication)) THEN
+    RAISE EXCEPTION 'INVALID_API_RUNTIME_ROLE';
+  END IF;
+  IF EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_roles r ON r.oid=p.proowner WHERE n.nspname='retail' AND p.prosecdef AND (r.rolsuper OR r.rolcanlogin OR r.rolbypassrls OR r.rolcreaterole OR r.rolcreatedb OR r.rolreplication)) THEN
+    RAISE EXCEPTION 'INVALID_SECURITY_DEFINER_OWNER';
+  END IF;
+END $$;
+GRANT USAGE ON SCHEMA retail TO retail_api_runtime;
+GRANT EXECUTE ON FUNCTION retail.auth_lookup(uuid,uuid,text),retail.auth_issue(uuid,uuid,uuid,bigint,retail.staff_role,text,bigint),retail.auth_identity(text),retail.auth_revoke(text),retail.api_catalog(text,uuid,integer),retail.api_open(text,uuid,uuid,bigint),retail.api_checkout(text,uuid,uuid,jsonb,bigint),retail.api_close(text,uuid,uuid,bigint),retail.api_cash_movement(text,uuid,uuid,retail.cash_kind,bigint,text) TO retail_api_runtime;

@@ -1,0 +1,51 @@
+import {BadRequestException,UnauthorizedException} from "@nestjs/common";
+import {z} from "zod";
+const id=z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+const integer=z.string().regex(/^(?:0|[1-9][0-9]{0,18})$/).refine(v=>BigInt(v)<=9223372036854775807n);
+const positive=integer.refine(v=>v!=="0");
+export const loginSchema=z.strictObject({tenantId:id,storeId:id,username:z.string().regex(/^[a-z0-9][a-z0-9._-]{2,63}$/),password:z.string().min(12).max(128),mfaCode:z.string().regex(/^[0-9]{6}$/).optional()});
+export const catalogSchema=z.strictObject({after:id.optional(),limit:z.string().regex(/^(?:[1-9]|[1-9][0-9]|100)$/).optional()});
+export const openSchema=z.strictObject({registerId:id,requestId:id,openingMinor:integer});
+export const checkoutSchema=z.strictObject({shiftId:id,requestId:id,receivedMinor:integer,lines:z.array(z.strictObject({product_id:id,quantity:positive,price_version:positive})).min(1).max(100)});
+export const closeSchema=z.strictObject({shiftId:id,requestId:id,countedMinor:integer});
+export const movementSchema=z.strictObject({shiftId:id,requestId:id,kind:z.enum(["ENTRY","WITHDRAWAL","EXPENSE"]),amountMinor:positive,reason:z.string().trim().min(1).max(500)});
+export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
+  const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
+}
+export function bearer(value:unknown):string {
+  if(typeof value!=="string"||!/^Bearer [A-Za-z0-9_-]{43}$/.test(value))throw new UnauthorizedException({code:"SESSION_INVALID"});
+  return value.slice(7);
+}
+export const responseSchemas={
+  identity:z.object({tenant_id:id,store_id:id,staff_id:id,role:z.enum(["ADMIN","CASHIER"])}),
+  login:z.object({accessToken:z.string(),expiresAt:z.string(),tokenType:z.literal("Bearer")}),
+  catalog:z.array(z.object({id,sku:z.string(),name:z.string(),base_unit:z.enum(["EACH","GRAM"]),price_minor:integer,price_version:positive,available:integer})),
+  open:z.object({id,opened_at:z.string(),opening_minor:integer}),
+  checkout:z.object({id,total_minor:integer,change_minor:integer,currency:z.literal("COP")}),
+  close:z.object({id,expected_minor:z.string(),counted_minor:integer,difference_minor:z.string(),closed_at:z.string()}),
+  movement:z.object({request_id:id,kind:z.enum(["ENTRY","WITHDRAWAL","EXPENSE"]),amount_minor:positive})
+};
+const jsonSchema=(s:z.ZodType)=>z.toJSONSchema(s,{target:"draft-2020-12"});
+export function openApi(){
+  const paths:Record<string,unknown>={};
+  const error=(description:string)=>({description,content:{"application/json":{schema:jsonSchema(z.object({code:z.string()}) )}}});
+  const add=(path:string,method:string,operationId:string,auth:boolean,body?:z.ZodType,result?:z.ZodType)=>{
+    const operation:Record<string,unknown>={operationId,security:auth?[{bearerAuth:[]}]:[],responses:{
+      "200":{description:"Successful operation",...(result?{content:{"application/json":{schema:jsonSchema(result)}}}:{})},
+      "400":error("Invalid request"),"401":error("Invalid credentials or session"),"403":error("Forbidden"),"409":error("Commercial conflict"),"413":error("Payload too large"),"429":error("Rate limit"),"500":error("Internal error"),"503":error("Unavailable")
+    }};
+    if(body)operation.requestBody={required:true,content:{"application/json":{schema:jsonSchema(body)}}};
+    if(operationId==="catalog")operation.parameters=[{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
+    paths[path]={[method]:operation};
+  };
+  add("/v1/auth/login","post","login",false,loginSchema,responseSchemas.login);
+  add("/v1/auth/me","get","identity",true,undefined,responseSchemas.identity);
+  add("/v1/auth/logout","post","logout",true,undefined,z.object({revoked:z.boolean()}));
+  add("/v1/catalog","get","catalog",true,undefined,responseSchemas.catalog);
+  add("/v1/cash/open","post","openShift",true,openSchema,responseSchemas.open);
+  add("/v1/cash/checkout","post","checkoutCash",true,checkoutSchema,responseSchemas.checkout);
+  add("/v1/cash/close","post","closeShift",true,closeSchema,responseSchemas.close);
+  add("/v1/cash/movements","post","cashMovement",true,movementSchema,responseSchemas.movement);
+  add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
+  return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
+}

@@ -7,13 +7,13 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DELEGATED-REVIEW-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-API-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes."
   ],
-  "next_action": "Complete B01/B02/B16 API, authenticated identity and Prisma adoption against existing SQL migrations, then integrate B10/B13 residuals. Avoid repeating delegated implementations. Antigravity quota remaining 68.58% at review; reserve for substantive tasks. Codex hold remains active.",
+  "next_action": "Implement catalog administration and purchase/receipt costing B03/B05/B06, identity enrollment/recovery residuals, then complete POS and financial contracts. Reuse existing authenticated API and SQL history. Keep F02 blocked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -62,6 +62,10 @@
     {
       "checkpoint": "F01-DELEGATED-REVIEW-001",
       "purpose": "Reconcile actual Antigravity handoffs, source and test hashes, measured quota and Rust CI coverage"
+    },
+    {
+      "checkpoint": "F01-DIRECT-API-001",
+      "purpose": "Direct implementation of authenticated NestJS/Prisma API and versioned SDK without CLI inference"
     }
   ],
   "delegated_slices": {
