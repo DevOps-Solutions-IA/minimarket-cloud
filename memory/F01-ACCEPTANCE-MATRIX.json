@@ -1,6 +1,6 @@
 {
   "phase": "F01",
-  "baseline_sha": "a968f08f08e0d36b323c5e5ca43eb0b18db8ce05",
+  "baseline_sha": "94841e3128b91492fd2345cc5a5c5598c9ff1331",
   "baseline_ci": 50064070446,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
@@ -83,10 +83,10 @@
     },
     {
       "id": "B12",
-      "status": "BLOCKED",
-      "implemented": "Owner-selected Baileys provisioner; immutable report and daily capture event in durable outbox",
-      "remaining": "Exact provisioner interface, version, session, delivery worker, authorized PDF delivery and reconnection evidence",
-      "reference": "ADR-0009-whatsapp-transport"
+      "status": "PARTIAL",
+      "implemented": "Versioned authorized target, persistent daily document job, scoped worker role, lease and retry/quarantine state machine, immutable events",
+      "remaining": "Exact Baileys interface, worker daemon, pre-send authorization, real linking/reconnection/delivery, operational reconciliation",
+      "reference": "F01-DIRECT-DELIVERY-001"
     },
     {
       "id": "B13",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "11 canonical migrations, real PostgreSQL constraints, isolated 51-table restore and TLS evidence",
+      "implemented": "12 canonical migrations, 54 relational models, 55-table restore and TLS",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-DIRECT-REPORTS-001"
+      "reference": "F01-DIRECT-DELIVERY-001"
     },
     {
       "id": "B17",
@@ -133,9 +133,9 @@
     {
       "id": "B19",
       "status": "PARTIAL",
-      "implemented": "Independent measured 51-table logical restore, TLS and permission negatives",
+      "implemented": "55-table logical restore with integrity and TLS verification",
       "remaining": "Encrypted scheduled backups, retention and agreed RPO/RTO",
-      "reference": "F01-DIRECT-REPORTS-001"
+      "reference": "F01-DIRECT-DELIVERY-001"
     },
     {
       "id": "B20",
@@ -211,13 +211,13 @@
   "progress": {
     "basis": "Equal-weight contract status index, not effort/time estimate or certification. CLOSED_PASS=1, PARTIAL=0.5, BLOCKED/NOT_STARTED=0. F02 all 20 not started.",
     "f01_counts": {
-      "PARTIAL": 19,
-      "BLOCKED": 3,
+      "PARTIAL": 20,
+      "BLOCKED": 2,
       "NOT_STARTED": 1
     },
-    "f01_addressed_percent": 82.6,
-    "f01_development_index_percent": 41.3,
-    "project_development_index_percent": 22.1,
+    "f01_addressed_percent": 87.0,
+    "f01_development_index_percent": 43.5,
+    "project_development_index_percent": 23.3,
     "f01_formal_closure_percent": 0,
     "project_formal_closure_percent": 0
   }

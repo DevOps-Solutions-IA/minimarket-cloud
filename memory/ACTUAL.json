@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DIRECT-REPORTS-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-DELIVERY-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "B12 durable document delivery worker with explicit Baileys adapter boundary; validate exact provisioner interface/version and authorized real test account. Continue independent B13/B14 and infrastructure without external activation. Preserve F02 lock and certification gates.",
+  "next_action": "Collect verified B14 offline queue handoff; real Baileys and server sync remain pending.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -103,6 +103,10 @@
     {
       "checkpoint": "F01-DIRECT-REPORTS-001",
       "purpose": "Immutable closure PDF and daily report capture event; progress matrix and real restore evidence"
+    },
+    {
+      "checkpoint": "F01-DIRECT-DELIVERY-001",
+      "purpose": "Scoped document delivery state machine and separate worker authority"
     }
   ],
   "delegated_slices": {

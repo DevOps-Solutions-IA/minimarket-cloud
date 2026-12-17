@@ -67,7 +67,7 @@ def verify_recovery(source,image):
             if ready.returncode==0:break
             time.sleep(.5)
         else:raise RuntimeError("restored PostgreSQL not ready")
-        sql(dest,"CREATE ROLE retail_schema_owner NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; ALTER DATABASE minimarket_api OWNER TO retail_schema_owner; CREATE ROLE retail_api_runtime NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; CREATE ROLE retail_payment_verifier NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; CREATE ROLE retail_api_login LOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS PASSWORD '"+runtime_pass+"'; GRANT retail_api_runtime TO retail_api_login; CREATE ROLE retail_verifier_login LOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS PASSWORD '"+verifier_pass+"'; GRANT retail_payment_verifier TO retail_verifier_login;")
+        sql(dest,"CREATE ROLE retail_schema_owner NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; ALTER DATABASE minimarket_api OWNER TO retail_schema_owner; CREATE ROLE retail_api_runtime NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; CREATE ROLE retail_payment_verifier NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; CREATE ROLE retail_document_worker NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; CREATE ROLE retail_document_login NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; GRANT retail_document_worker TO retail_document_login; CREATE ROLE retail_api_login LOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS PASSWORD '"+runtime_pass+"'; GRANT retail_api_runtime TO retail_api_login; CREATE ROLE retail_verifier_login LOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS PASSWORD '"+verifier_pass+"'; GRANT retail_payment_verifier TO retail_verifier_login;")
         call(["docker","exec","-i",dest,"pg_restore","--exit-on-error","--single-transaction","-U","postgres","-d","minimarket_api"],input=backup)
         restored=fingerprint(dest)
         if before!=restored:
@@ -94,6 +94,7 @@ def verify_recovery(source,image):
                 call(["docker","cp",str(p/name),dest+":/tmp/minimarket-"+name])
             call(["docker","exec","-u","0",dest,"chown","postgres:postgres","/tmp/minimarket-server.key"])
             call(["docker","exec","-u","0",dest,"chmod","0600","/tmp/minimarket-server.key"])
+            call(["docker","exec","-u","0",dest,"chmod","0644","/tmp/minimarket-server.pem","/tmp/minimarket-ca.pem","/tmp/minimarket-wrong.pem"])
             for statement in ("ALTER SYSTEM SET ssl='on';","ALTER SYSTEM SET ssl_cert_file='/tmp/minimarket-server.pem';","ALTER SYSTEM SET ssl_key_file='/tmp/minimarket-server.key';","ALTER SYSTEM SET ssl_min_protocol_version='TLSv1.3';"):
                 sql(dest,statement)
             # Restrict TCP in this disposable restore instance; local owner maintenance remains available.

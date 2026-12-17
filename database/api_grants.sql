@@ -31,3 +31,5 @@ GRANT EXECUTE ON FUNCTION retail.api_refund_mixed(text,uuid,text,jsonb),retail.a
 GRANT EXECUTE ON FUNCTION retail.api_replenishment_policy(text,uuid,uuid,bigint,integer,integer,integer),retail.api_replenishment(text,date,date,uuid,integer) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.api_closure_report(text,text,uuid) TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.api_delivery_target(text,uuid,bigint,text,boolean) TO retail_api_runtime;

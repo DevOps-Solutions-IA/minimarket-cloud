@@ -13,6 +13,7 @@ const secret=Buffer.from(process.env.FIXTURE_MFA_SECRET,"hex");
 const owner=new PrismaClient({datasources:{db:{url:process.env.FIXTURE_OWNER_URL}}});
 const runtime=new PrismaClient();
 const verifier=new PrismaClient({datasources:{db:{url:process.env.FIXTURE_VERIFIER_URL}}});
+const delivery=new PrismaClient({datasources:{db:{url:process.env.FIXTURE_DELIVERY_URL}}});
 let app,url,cashier,admin,shift,checkout,close;
 const base={tenantId:ids.tenant,storeId:ids.store,username:"fixture-cashier",password};
 async function http(path,{method="GET",token,body}={}){
@@ -25,7 +26,7 @@ const post=(path,body,token)=>http(path,{method:"POST",body,token});
 const ok=(r)=>{assert.equal(r.status,200,JSON.stringify(r.body));return r.body;};
 const error=(r,status,code)=>{assert.equal(r.status,status,JSON.stringify(r.body));assert.equal(r.body.code,code);};
 before(async()=>{app=await createApi();await app.listen(0,"127.0.0.1");url=await app.getUrl();});
-after(async()=>{await app?.close();await runtime.$disconnect();await verifier.$disconnect();await owner.$disconnect();});
+after(async()=>{await app?.close();await runtime.$disconnect();await verifier.$disconnect();await delivery.$disconnect();await owner.$disconnect();});
 test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
  const key=readMfaKey(process.env.MFA_ENCRYPTION_KEY);
  assert.equal(totp(Buffer.from("12345678901234567890"),1n),"287082");
@@ -38,7 +39,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,35);
+ assert.equal(Object.keys(doc.paths).length,36);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -577,6 +578,13 @@ test("multiline cash sale cancellation is atomic, exact and cannot partially rev
  const close=ok(await post("/v1/cash/close",{shiftId:operatingShift,requestId:randomUUID(),countedMinor:"9963"},cashier));
  assert.equal(close.expected_minor,"9963");assert.equal(close.difference_minor,"0");
 });
+test("delivery target requires admin and explicit versioned authorization",async()=>{
+ const q={requestId:randomUUID(),expectedVersion:"0",target:"synthetic-test-recipient",enabled:true};
+ error(await post("/v1/reports/delivery-target",q,cashier),403,"FORBIDDEN");
+ assert.deepEqual(ok(await post("/v1/reports/delivery-target",q,admin)),{version:"1",enabled:true});
+ assert.deepEqual(ok(await post("/v1/reports/delivery-target",q,admin)),{version:"1",enabled:true});
+ error(await post("/v1/reports/delivery-target",{...q,requestId:randomUUID()},admin),409,"STALE_DELIVERY_TARGET");
+});
 test("daily closure snapshots prior closed shifts once and cannot be rewritten",async()=>{
  const [dt]=await owner.$queryRaw(Prisma.sql`SELECT ((clock_timestamp() AT TIME ZONE 'America/Bogota')::date-1)::text AS day`);
  const day=dt.day;const register=randomUUID();const sh=randomUUID();const oldOpen=randomUUID();
@@ -857,6 +865,28 @@ test("daily PDF uses immutable original close and captured inventory, not later 
  assert.deepEqual((await pdfFacts(await fetchPDF("DAY",finalizedDay.id))).bytes,first.bytes);
  const [event]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.outbox WHERE aggregate_id=${finalizedDay.id}::uuid AND event_type='cash.day.report.captured.v1'`);
  assert.equal(event.n,1n);
+});
+test("durable document queue claims once, retries definite non-send, quarantines uncertainty",async()=>{
+ const claim=(lease,db=delivery,tenant=ids.tenant,store=ids.store)=>db.$queryRaw(Prisma.sql`SELECT retail.claim_document_delivery(${tenant}::uuid,${store}::uuid,${lease}::uuid) AS job`).then(r=>r[0].job);
+ const finish=(job,lease,outcome,digest=null,ref=null)=>delivery.$queryRaw(Prisma.sql`SELECT retail.finish_document_delivery(${ids.tenant}::uuid,${ids.store}::uuid,${job}::uuid,${lease}::uuid,${outcome},${digest},${ref}) AS state`).then(r=>r[0].state);
+ await assert.rejects(claim(randomUUID(),runtime),/permission denied/);
+ await assert.rejects(claim(randomUUID(),delivery,ids.other_tenant,ids.other_store),/DELIVERY_SCOPE_DENIED/);
+ await assert.rejects(delivery.$queryRaw(Prisma.sql`SELECT * FROM retail.closure_report`),/permission denied/);
+ const jobs=await Promise.all([claim(randomUUID()),claim(randomUUID())]);assert.equal(jobs.filter(Boolean).length,1);
+ const job=jobs.find(Boolean);assert.equal(job.snapshot.id,finalizedDay.id);assert.equal(job.target,"synthetic-test-recipient");assert.equal(job.attempt,1);
+ await assert.rejects(finish(job.id,randomUUID(),"NOT_SENT"),/DELIVERY_LEASE_INVALID/);
+ assert.equal(await finish(job.id,job.leaseId,"NOT_SENT"),"RETRY");
+ assert.equal(await claim(randomUUID()),null);
+ await owner.$executeRaw(Prisma.sql`UPDATE retail.document_delivery_job SET next_at=clock_timestamp()-interval '1 second' WHERE id=${job.id}::uuid`);
+ const second=await claim(randomUUID());assert.equal(second.attempt,2);assert.equal(second.id,job.id);
+ await owner.$executeRaw(Prisma.sql`UPDATE retail.document_delivery_job SET lease_until=clock_timestamp()-interval '1 second' WHERE id=${job.id}::uuid`);
+ assert.equal(await claim(randomUUID()),null);assert.equal(await claim(randomUUID()),null);
+ await assert.rejects(finish(job.id,second.leaseId,"NOT_SENT"),/INVALID_DELIVERY_OUTCOME/);
+ const pdf=await pdfFacts(await fetchPDF("DAY",finalizedDay.id));
+ assert.equal(await finish(job.id,second.leaseId,"DELIVERED",createHash("sha256").update(pdf.bytes).digest("hex"),"synthetic-confirmation"),"DELIVERED");
+ const states=await owner.$queryRaw(Prisma.sql`SELECT state FROM retail.document_delivery_event WHERE job_id=${job.id}::uuid ORDER BY id`);
+ assert.deepEqual(states.map(x=>x.state),["PENDING","CLAIMED","RETRY","CLAIMED","UNCERTAIN","DELIVERED"]);
+ assert.equal(await claim(randomUUID()),null);
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});

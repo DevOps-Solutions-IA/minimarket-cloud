@@ -180,13 +180,14 @@ model category {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model closure_report {
-  tenant_id   String   @db.Uuid
-  store_id    String   @db.Uuid
-  kind        String
-  closure_id  String   @db.Uuid
-  captured_at DateTime @db.Timestamptz(6)
-  snapshot    Json
-  store       store    @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenant_id             String                 @db.Uuid
+  store_id              String                 @db.Uuid
+  kind                  String
+  closure_id            String                 @db.Uuid
+  captured_at           DateTime               @db.Timestamptz(6)
+  snapshot              Json
+  store                 store                  @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  document_delivery_job document_delivery_job?
 
   @@id([tenant_id, store_id, kind, closure_id])
 }
@@ -265,6 +266,72 @@ model daily_reconciliation {
 
   @@id([tenant_id, store_id, day, version])
   @@unique([tenant_id, store_id, id])
+}
+
+model document_delivery_event {
+  tenant_id             String                @db.Uuid
+  store_id              String                @db.Uuid
+  id                    BigInt                @default(autoincrement())
+  job_id                String                @db.Uuid
+  state                 String
+  attempt               Int
+  reason                String
+  created_at            DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  document_delivery_job document_delivery_job @relation(fields: [tenant_id, store_id, job_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model document_delivery_job {
+  tenant_id                String                    @db.Uuid
+  store_id                 String                    @db.Uuid
+  id                       String                    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind                     String
+  closure_id               String                    @db.Uuid
+  target_version           BigInt
+  status                   String                    @default("PENDING")
+  attempts                 Int                       @default(0)
+  next_at                  DateTime                  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  lease_id                 String?                   @db.Uuid
+  lease_until              DateTime?                 @db.Timestamptz(6)
+  document_sha256          String?
+  provider_reference       String?
+  created_at               DateTime                  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  document_delivery_event  document_delivery_event[]
+  closure_report           closure_report            @relation(fields: [tenant_id, store_id, kind, closure_id], references: [tenant_id, store_id, kind, closure_id], onDelete: NoAction, onUpdate: NoAction)
+  document_delivery_target document_delivery_target  @relation(fields: [tenant_id, store_id, target_version], references: [tenant_id, store_id, version], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, kind, closure_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model document_delivery_target {
+  tenant_id             String                  @db.Uuid
+  store_id              String                  @db.Uuid
+  version               BigInt
+  actor_id              String                  @db.Uuid
+  request_id            String                  @db.Uuid
+  target                String
+  enabled               Boolean
+  created_at            DateTime                @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  document_delivery_job document_delivery_job[]
+  staff_store           staff_store             @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, version])
+  @@unique([tenant_id, store_id, request_id])
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model document_worker_scope {
+  login_role Unsupported("name")
+  tenant_id  String              @db.Uuid
+  store_id   String              @db.Uuid
+  store      store               @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([login_role, tenant_id, store_id])
+  @@ignore
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -673,26 +740,27 @@ model staff_admin_event {
 }
 
 model staff_store {
-  tenant_id                                                            String                 @db.Uuid
-  store_id                                                             String                 @db.Uuid
-  staff_id                                                             String                 @db.Uuid
-  active                                                               Boolean                @default(true)
+  tenant_id                                                            String                     @db.Uuid
+  store_id                                                             String                     @db.Uuid
+  staff_id                                                             String                     @db.Uuid
+  active                                                               Boolean                    @default(true)
   admin_command                                                        admin_command[]
   auth_session                                                         auth_session[]
   cart_command                                                         cart_command[]
   cart_stock_event                                                     cart_stock_event[]
   cash_movement                                                        cash_movement[]
-  cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store       cash_shift[]           @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
-  cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store cash_shift[]           @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
+  cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store       cash_shift[]               @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
+  cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store cash_shift[]               @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
   daily_reconciliation                                                 daily_reconciliation[]
+  document_delivery_target                                             document_delivery_target[]
   inventory_count                                                      inventory_count[]
   purchase_order                                                       purchase_order[]
   purchase_receipt                                                     purchase_receipt[]
   replenishment_policy                                                 replenishment_policy[]
   sale                                                                 sale[]
   sale_refund                                                          sale_refund[]
-  staff                                                                staff                  @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
-  store                                                                store                  @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff                                                                staff                      @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  store                                                                store                      @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
   stock_movement                                                       stock_movement[]
   supplier_payment                                                     supplier_payment[]
   suspended_cart                                                       suspended_cart[]
@@ -807,6 +875,7 @@ model store {
   id                    String                  @db.Uuid
   name                  String
   closure_report        closure_report[]
+  document_worker_scope document_worker_scope[] @ignore
   inventory_alert_event inventory_alert_event[]
   inventory_alert_scan  inventory_alert_scan?
   outbox                outbox[]

@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {z} from "zod";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,reportQuerySchema} from "./contracts.js";
+import {parse,reportQuerySchema,deliveryTargetSchema} from "./contracts.js";
 
 const scalar=z.union([z.string(),z.number(),z.boolean(),z.null()]);
 const facts=z.record(z.string(),scalar);
@@ -117,6 +117,12 @@ export async function renderClosureReport(raw:unknown):Promise<Uint8Array>{
 @Injectable()
 export class ReportService {
  constructor(private readonly db:Database){}
+ async deliveryTarget(token:string,raw:unknown){
+  const q=parse(deliveryTargetSchema,raw);
+  const [row]=await this.db.query<{result:unknown}>(Prisma.sql`SELECT retail.api_delivery_target(${tokenHash(token)},${q.requestId}::uuid,${BigInt(q.expectedVersion)}::bigint,${q.target},${q.enabled}) AS result`);
+  if(!row)throw new InternalServerErrorException({code:"UNEXPECTED_RESULT"});
+  return row.result;
+ }
  async closure(token:string,raw:unknown){
   const q=parse(reportQuerySchema,raw);
   const [row]=await this.db.query<{snapshot:unknown}>(Prisma.sql`SELECT retail.api_closure_report(${tokenHash(token)},${q.kind},${q.id}::uuid) AS snapshot`);
