@@ -139,6 +139,12 @@ Catalog import creates a bounded atomic batch with explicit prices, code uniquen
 
 [Commercial ADR](docs/architecture/ADR-0016-commercial-completion.md)
 
+## Supplier return and purchase conversion
+
+Original-lot returns against outstanding supplier debt are immutable and bounded by free stock, receipt quantity and unpaid balance. Credits and moving-average carrying value are separated in financial reports. Receipts support exact rational conversion to canonical quantity with retained input factors.
+
+[Supplier return ADR](docs/architecture/ADR-0017-supplier-return-conversion.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

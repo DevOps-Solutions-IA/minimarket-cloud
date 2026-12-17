@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-PERFORMANCE-HARDENING-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-SUPPLIER-RETURN-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Verify exact official CI. Close B06 supplier returns/credit and B04 conversions, then B07 discounts/receipts; actual B21 isolated capture and external acceptance. Keep F02 locked and all D02-D07 decisions explicit.",
+  "next_action": "Verify exact CI. Complete B07 discounts and immutable sale receipts; B04 versioned conversion factors and B06 credit terms; B09 operating profit. Preserve B21 actual benchmark and external gates, F02 locked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -147,6 +147,10 @@
     {
       "checkpoint": "F01-PERFORMANCE-HARDENING-001",
       "purpose": "Independently reviewed B21 evaluator, hardened evidence semantics, required CI regression"
+    },
+    {
+      "checkpoint": "F01-SUPPLIER-RETURN-001",
+      "purpose": "Exact purchase conversion, supplier lot return and credit/payable/stock reconciliation"
     }
   ],
   "delegated_slices": {

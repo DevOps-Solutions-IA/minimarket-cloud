@@ -2979,6 +2979,74 @@
                       },
                       "action": {
                         "type": "string",
+                        "const": "receive-converted"
+                      },
+                      "orderId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "productId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "quantity": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "sourceUnit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 50
+                      },
+                      "batch": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "expiresOn": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "action",
+                      "orderId",
+                      "productId",
+                      "quantity",
+                      "numerator",
+                      "denominator",
+                      "sourceUnit",
+                      "batch",
+                      "expiresOn"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "action": {
+                        "type": "string",
                         "const": "receive"
                       },
                       "orderId": {
@@ -3721,6 +3789,10 @@
                       "type": "string",
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
                     },
+                    "creditMinor": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                    },
                     "quantity": {
                       "type": "string",
                       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
@@ -4117,6 +4189,46 @@
                       },
                       "action": {
                         "type": "string",
+                        "const": "supplier-return"
+                      },
+                      "receiptId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "quantity": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "creditReference": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "action",
+                      "receiptId",
+                      "quantity",
+                      "creditReference",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "action": {
+                        "type": "string",
                         "const": "supplier-payment"
                       },
                       "orderId": {
@@ -4169,6 +4281,9 @@
                     "orderId": {
                       "type": "string",
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "supplierCreditMinor": {
+                      "type": "string"
                     },
                     "receivedMinor": {
                       "type": "string"
@@ -4424,6 +4539,15 @@
                       "type": "string"
                     },
                     "recordedSupplierPaymentsMinor": {
+                      "type": "string"
+                    },
+                    "supplierCreditMinor": {
+                      "type": "string"
+                    },
+                    "supplierReturnCostMinor": {
+                      "type": "string"
+                    },
+                    "supplierReturnVarianceMinor": {
                       "type": "string"
                     }
                   },
@@ -6551,6 +6675,15 @@
                         },
                         "recordedSupplierPaymentsMinor": {
                           "type": "string"
+                        },
+                        "supplierCreditMinor": {
+                          "type": "string"
+                        },
+                        "supplierReturnCostMinor": {
+                          "type": "string"
+                        },
+                        "supplierReturnVarianceMinor": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -6980,6 +7113,15 @@
                           "type": "string"
                         },
                         "recordedSupplierPaymentsMinor": {
+                          "type": "string"
+                        },
+                        "supplierCreditMinor": {
+                          "type": "string"
+                        },
+                        "supplierReturnCostMinor": {
+                          "type": "string"
+                        },
+                        "supplierReturnVarianceMinor": {
                           "type": "string"
                         }
                       },
@@ -8398,6 +8540,15 @@
                             },
                             "recordedSupplierPaymentsMinor": {
                               "type": "string"
+                            },
+                            "supplierCreditMinor": {
+                              "type": "string"
+                            },
+                            "supplierReturnCostMinor": {
+                              "type": "string"
+                            },
+                            "supplierReturnVarianceMinor": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -8607,6 +8758,15 @@
                               "type": "string"
                             },
                             "recordedSupplierPaymentsMinor": {
+                              "type": "string"
+                            },
+                            "supplierCreditMinor": {
+                              "type": "string"
+                            },
+                            "supplierReturnCostMinor": {
+                              "type": "string"
+                            },
+                            "supplierReturnVarianceMinor": {
                               "type": "string"
                             }
                           },
@@ -9073,6 +9233,15 @@
                               },
                               "recordedSupplierPaymentsMinor": {
                                 "type": "string"
+                              },
+                              "supplierCreditMinor": {
+                                "type": "string"
+                              },
+                              "supplierReturnCostMinor": {
+                                "type": "string"
+                              },
+                              "supplierReturnVarianceMinor": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -9282,6 +9451,15 @@
                                 "type": "string"
                               },
                               "recordedSupplierPaymentsMinor": {
+                                "type": "string"
+                              },
+                              "supplierCreditMinor": {
+                                "type": "string"
+                              },
+                              "supplierReturnCostMinor": {
+                                "type": "string"
+                              },
+                              "supplierReturnVarianceMinor": {
                                 "type": "string"
                               }
                             },

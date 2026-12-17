@@ -1946,6 +1946,18 @@ export interface operations {
                 } | {
                     requestId: string;
                     /** @constant */
+                    action: "receive-converted";
+                    orderId: string;
+                    productId: string;
+                    quantity: string;
+                    numerator: string;
+                    denominator: string;
+                    sourceUnit: string;
+                    batch: string;
+                    expiresOn: string | null;
+                } | {
+                    requestId: string;
+                    /** @constant */
                     action: "receive";
                     orderId: string;
                     productId: string;
@@ -2383,6 +2395,14 @@ export interface operations {
                 } | {
                     requestId: string;
                     /** @constant */
+                    action: "supplier-return";
+                    receiptId: string;
+                    quantity: string;
+                    creditReference: string;
+                    reason: string;
+                } | {
+                    requestId: string;
+                    /** @constant */
                     action: "supplier-payment";
                     orderId: string;
                     amountMinor: string;
@@ -2399,6 +2419,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         id: string;
+                        creditMinor?: string;
                         quantity?: string;
                         refundMinor?: string;
                         costMinor?: string;
@@ -2522,6 +2543,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         orderId: string;
+                        supplierCreditMinor?: string;
                         receivedMinor: string;
                         paidMinor: string;
                         outstandingMinor: string;
@@ -2650,6 +2672,9 @@ export interface operations {
                         cashExpenseMinor: string;
                         receiptsMinor: string;
                         recordedSupplierPaymentsMinor: string;
+                        supplierCreditMinor?: string;
+                        supplierReturnCostMinor?: string;
+                        supplierReturnVarianceMinor?: string;
                     };
                 };
             };
@@ -3603,6 +3628,9 @@ export interface operations {
                             cashExpenseMinor: string;
                             receiptsMinor: string;
                             recordedSupplierPaymentsMinor: string;
+                            supplierCreditMinor?: string;
+                            supplierReturnCostMinor?: string;
+                            supplierReturnVarianceMinor?: string;
                         };
                     };
                 };
@@ -3768,6 +3796,9 @@ export interface operations {
                             cashExpenseMinor: string;
                             receiptsMinor: string;
                             recordedSupplierPaymentsMinor: string;
+                            supplierCreditMinor?: string;
+                            supplierReturnCostMinor?: string;
+                            supplierReturnVarianceMinor?: string;
                         };
                     };
                 };
@@ -4357,6 +4388,9 @@ export interface operations {
                                 cashExpenseMinor: string;
                                 receiptsMinor: string;
                                 recordedSupplierPaymentsMinor: string;
+                                supplierCreditMinor?: string;
+                                supplierReturnCostMinor?: string;
+                                supplierReturnVarianceMinor?: string;
                             };
                         };
                         current: {
@@ -4410,6 +4444,9 @@ export interface operations {
                                 cashExpenseMinor: string;
                                 receiptsMinor: string;
                                 recordedSupplierPaymentsMinor: string;
+                                supplierCreditMinor?: string;
+                                supplierReturnCostMinor?: string;
+                                supplierReturnVarianceMinor?: string;
                             };
                         };
                         /** @enum {string} */
@@ -4583,6 +4620,9 @@ export interface operations {
                                 cashExpenseMinor: string;
                                 receiptsMinor: string;
                                 recordedSupplierPaymentsMinor: string;
+                                supplierCreditMinor?: string;
+                                supplierReturnCostMinor?: string;
+                                supplierReturnVarianceMinor?: string;
                             };
                         };
                         current: {
@@ -4636,6 +4676,9 @@ export interface operations {
                                 cashExpenseMinor: string;
                                 receiptsMinor: string;
                                 recordedSupplierPaymentsMinor: string;
+                                supplierCreditMinor?: string;
+                                supplierReturnCostMinor?: string;
+                                supplierReturnVarianceMinor?: string;
                             };
                         };
                         /** @enum {string} */

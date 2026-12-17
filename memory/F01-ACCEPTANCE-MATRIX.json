@@ -1,7 +1,7 @@
 {
   "phase": "F01",
-  "baseline_sha": "177c95664fa4debf1cb655688f73caa7713f20f1",
-  "baseline_ci": 50106607901,
+  "baseline_sha": "62c4dd24a225db66a03416a4bf4361334f61210c",
+  "baseline_ci": 50114106240,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
     {
@@ -28,9 +28,9 @@
     {
       "id": "B04",
       "status": "PARTIAL",
-      "implemented": "Exact weight arithmetic, tracked lots and FEFO",
-      "remaining": "Purchase-unit factors, variable-weight labels, physical scale",
-      "reference": "F01-DIRECT-SUPPLY-001"
+      "implemented": "Exact weight arithmetic, FEFO, per-receipt exact rational conversion into base units with audited original factors and cost",
+      "remaining": "Versioned supplier packaging factors, variable-weight labels, physical scale",
+      "reference": "F01-SUPPLIER-RETURN-001"
     },
     {
       "id": "B05",
@@ -42,9 +42,9 @@
     {
       "id": "B06",
       "status": "PARTIAL",
-      "implemented": "Orders, partial receipts, exact cost, supplier payments/liabilities, immutable pending-quantity cancellation and concurrent receipt guard",
-      "remaining": "Supplier returns, credit/invoice terms and complete contract acceptance",
-      "reference": "F01-COMMERCIAL-COMPLETION-001"
+      "implemented": "Orders, partial receipts, supplier liabilities/payments, pending cancellation, immutable original-lot supplier returns with cumulative credit, free-stock and payable caps, serialized payment/return",
+      "remaining": "Returns against settled payables, authentic vendor credit confirmation, credit/invoice terms and full contract acceptance",
+      "reference": "F01-SUPPLIER-RETURN-001"
     },
     {
       "id": "B07",
@@ -63,9 +63,9 @@
     {
       "id": "B09",
       "status": "PARTIAL",
-      "implemented": "Historical cost, period reports and daily revisions",
+      "implemented": "Historical sale costs, daily revisions and consistent financial reporting of vendor credit, carrying cost and variance separate from ordinary adjustments",
       "remaining": "Complete operating profit, accounting and real settlement",
-      "reference": "F01-DIRECT-CONTINUITY-001"
+      "reference": "F01-SUPPLIER-RETURN-001"
     },
     {
       "id": "B10",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "15 additive migrations, 57 introspected models and 58-table isolated restore/TLS",
+      "implemented": "16 additive migrations, 58 introspected models, 59-table isolated restore and TLS",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-COMMERCIAL-COMPLETION-001"
+      "reference": "F01-SUPPLIER-RETURN-001"
     },
     {
       "id": "B17",
@@ -133,9 +133,9 @@
     {
       "id": "B19",
       "status": "PARTIAL",
-      "implemented": "58-table isolated measured restore with ACL/sequence/DDL checks and TLS; RDS blueprint",
+      "implemented": "59-table isolated measured restore with ACL/sequence/DDL checks and TLS; RDS blueprint",
       "remaining": "Approved encrypted backup storage, schedule/retention, actual restore and accepted RPO/RTO",
-      "reference": "F01-COMMERCIAL-COMPLETION-001"
+      "reference": "F01-SUPPLIER-RETURN-001"
     },
     {
       "id": "B20",
@@ -226,29 +226,55 @@
       {
         "id": "B03-IMPORT",
         "criterion": "Validated atomic new-product import, exact initial prices and zero stock, rollback/replay and authorization",
-        "status": "LOCAL_PASS",
-        "test": "catalog import is atomic, scoped, priced, tracked and idempotent"
+        "status": "CI_PASS",
+        "test": "catalog import is atomic, scoped, priced, tracked and idempotent",
+        "ci_run": 50114106240
       },
       {
         "id": "B06-CANCEL",
         "criterion": "Cancel outstanding quantities without erasing received stock or liabilities; deny subsequent receipts; concurrent cancellation and receipt",
-        "status": "LOCAL_PASS",
+        "status": "CI_PASS",
         "tests": [
           "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",
           "concurrent purchase receipt and cancellation serialize without losing received stock"
-        ]
+        ],
+        "ci_run": 50114106240
       },
       {
         "id": "B10-CANCELLED-INCOMING",
         "criterion": "Exclude cancelled orders from incoming stock forecasts",
-        "status": "LOCAL_PASS",
-        "test": "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast"
+        "status": "CI_PASS",
+        "test": "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",
+        "ci_run": 50114106240
       },
       {
         "id": "B21-EVALUATOR",
         "criterion": "Reproducible percentile/error/invariant evaluator with evidence bounds; synthetic data cannot certify actual workload",
+        "status": "CI_PASS",
+        "test": "tools/performance/test_profile.py (13 tests)",
+        "ci_run": 50114106240
+      },
+      {
+        "id": "B04-EXACT-RECEIPT-CONVERSION",
+        "criterion": "Exact rational conversion of purchase quantity into base units with immutable input and canonical receipt; reject fractional and overreceipt",
         "status": "LOCAL_PASS",
-        "test": "tools/performance/test_profile.py (13 tests)"
+        "test": "converted purchase receipt is exact, audited and rejects fractional base units"
+      },
+      {
+        "id": "B06-SUPPLIER-RETURN-PAYABLE",
+        "criterion": "Original-lot supplier return against outstanding payable, cumulative rounding, reserve and payment concurrency safeguards",
+        "status": "LOCAL_PASS",
+        "tests": [
+          "supplier return reduces exact payable and specific free lot, with carrying cost separated",
+          "supplier return never invents a refund against a settled payable",
+          "supplier return respects reserved lot and races safely with payment"
+        ]
+      },
+      {
+        "id": "B09-SUPPLIER-RETURN-REPORT",
+        "criterion": "Separate credit, weighted carrying cost and variance from ordinary adjustment in a consistent financial snapshot",
+        "status": "LOCAL_PASS",
+        "test": "supplier return reduces exact payable and specific free lot, with carrying cost separated"
       }
     ]
   }

@@ -24,7 +24,7 @@ const labels:Record<string,string>={
  cashSalesMinor:"Ventas en efectivo",noncashSalesMinor:"Ventas electrónicas",cardMinor:"Tarjeta",transferMinor:"Transferencia",
  knownCostMinor:"Costo conocido",unknownCostLines:"Líneas sin costo conocido",refundMinor:"Devoluciones",
  cashRefundMinor:"Reintegros en efectivo",returnedCostMinor:"Costo recuperado",netSalesMinor:"Ventas netas",
- grossMarginMinor:"Margen bruto",wasteCostMinor:"Costo de mermas",inventoryAdjustmentMinor:"Ajuste de inventario",
+ grossMarginMinor:"Margen bruto",wasteCostMinor:"Costo de mermas",inventoryAdjustmentMinor:"Ajuste de inventario",supplierCreditMinor:"Créditos de proveedores",supplierReturnCostMinor:"Costo de mercancía devuelta",supplierReturnVarianceMinor:"Diferencia crédito y costo",
  cashExpenseMinor:"Gastos de caja",receiptsMinor:"Compras recibidas",recordedSupplierPaymentsMinor:"Pagos a proveedores",
  confirmedCardMinor:"Tarjeta confirmada",confirmedTransferMinor:"Transferencia confirmada",appliedConfirmedMinor:"Confirmaciones aplicadas",
  unappliedConfirmedMinor:"Confirmaciones pendientes",reversedConfirmedMinor:"Confirmaciones revertidas",unappliedCount:"Confirmaciones sin aplicar",

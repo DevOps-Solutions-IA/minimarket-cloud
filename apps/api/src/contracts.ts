@@ -22,6 +22,7 @@ export const supplySchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("price"),productId:id,priceMinor:integer,expectedVersion:integer}),
  z.strictObject({...commandBase,action:z.literal("track"),productId:id,minimum:integer,maximum:integer}),
  z.strictObject({...commandBase,action:z.literal("order"),supplierId:id,lines:z.array(z.strictObject({productId:id,quantity:positive,unitCostMinor:integer})).min(1).max(50)}),
+ z.strictObject({...commandBase,action:z.literal("receive-converted"),orderId:id,productId:id,quantity:positive,numerator:positive,denominator:positive,sourceUnit:label(50),batch:label(100),expiresOn:z.iso.date().nullable()}),
  z.strictObject({...commandBase,action:z.literal("receive"),orderId:id,productId:id,quantity:positive,batch:label(100),expiresOn:z.iso.date().nullable()}),
  z.strictObject({...commandBase,action:z.literal("waste"),productId:id,quantity:positive,reason:label(500)})
 ]);
@@ -34,12 +35,13 @@ export const reconcileSchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("refund"),saleId:id,productId:id,lotId:id,shiftId:id,quantity:positive,resellable:z.literal(true),reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("refund-mixed"),saleId:id,productId:id,lotId:id,shiftId:id,quantity:positive,resellable:z.literal(true),reason:label(500),cashRefundMinor:integer}),
  z.strictObject({...commandBase,action:z.literal("count"),productId:id,lotId:id,expectedVersion:integer,countedQuantity:integer,addedCostMinor:integer.nullable(),reason:label(500)}),
+ z.strictObject({...commandBase,action:z.literal("supplier-return"),receiptId:id,quantity:positive,creditReference:label(100),reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("supplier-payment"),orderId:id,amountMinor:positive,reference:label(100)})
 ]);
-export const reconcileResultSchema=z.object({id,quantity:positive.optional(),refundMinor:integer.optional(),costMinor:integer.optional(),remaining:integer.optional(),quantityDelta:z.string().optional(),costDeltaMinor:z.string().optional(),version:integer.optional(),amountMinor:positive.optional(),outstandingMinor:z.string().optional(),cashRefundMinor:integer.optional(),electronicRefundMinor:integer.optional()});
+export const reconcileResultSchema=z.object({id,creditMinor:integer.optional(),quantity:positive.optional(),refundMinor:integer.optional(),costMinor:integer.optional(),remaining:integer.optional(),quantityDelta:z.string().optional(),costDeltaMinor:z.string().optional(),version:integer.optional(),amountMinor:positive.optional(),outstandingMinor:z.string().optional(),cashRefundMinor:integer.optional(),electronicRefundMinor:integer.optional()});
 export const financePeriodSchema=z.strictObject({from:z.iso.date(),to:z.iso.date()});
-export const financeSnapshotSchema=z.object({from:z.string(),to:z.string(),grossSalesMinor:z.string(),refundMinor:z.string(),netSalesMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable(),wasteCostMinor:z.string(),inventoryAdjustmentMinor:z.string(),cashExpenseMinor:z.string(),receiptsMinor:z.string(),recordedSupplierPaymentsMinor:z.string()});
-export const liabilitySchema=z.object({orderId:id,receivedMinor:z.string(),paidMinor:z.string(),outstandingMinor:z.string()});
+export const financeSnapshotSchema=z.object({from:z.string(),to:z.string(),grossSalesMinor:z.string(),refundMinor:z.string(),netSalesMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable(),wasteCostMinor:z.string(),inventoryAdjustmentMinor:z.string(),cashExpenseMinor:z.string(),receiptsMinor:z.string(),recordedSupplierPaymentsMinor:z.string(),supplierCreditMinor:z.string().optional(),supplierReturnCostMinor:z.string().optional(),supplierReturnVarianceMinor:z.string().optional()});
+export const liabilitySchema=z.object({orderId:id,supplierCreditMinor:z.string().optional(),receivedMinor:z.string(),paidMinor:z.string(),outstandingMinor:z.string()});
 const cartBase={requestId:id,shiftId:id};
 export const cartSchema=z.discriminatedUnion("action",[
  z.strictObject({...cartBase,action:z.literal("hold"),ttlSeconds:z.number().int().min(30).max(1800),lines:checkoutSchema.shape.lines.max(50)}),

@@ -587,6 +587,7 @@ model purchase_line {
   purchase_order      purchase_order     @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
   stock_value         stock_value        @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
   purchase_receipt    purchase_receipt[]
+  supplier_return     supplier_return[]
 
   @@id([tenant_id, store_id, order_id, product_id])
 }
@@ -610,21 +611,22 @@ model purchase_order {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model purchase_receipt {
-  tenant_id      String         @db.Uuid
-  store_id       String         @db.Uuid
-  id             String         @db.Uuid
-  order_id       String         @db.Uuid
-  product_id     String         @db.Uuid
-  actor_id       String         @db.Uuid
-  quantity       BigInt
-  cost_minor     BigInt
-  batch          String
-  expires_on     DateTime?      @db.Date
-  created_at     DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  staff_store    staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  stock_movement stock_movement @relation(fields: [tenant_id, store_id, id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
-  purchase_line  purchase_line  @relation(fields: [tenant_id, store_id, order_id, product_id], references: [tenant_id, store_id, order_id, product_id], onDelete: NoAction, onUpdate: NoAction)
-  stock_lot      stock_lot?
+  tenant_id       String            @db.Uuid
+  store_id        String            @db.Uuid
+  id              String            @db.Uuid
+  order_id        String            @db.Uuid
+  product_id      String            @db.Uuid
+  actor_id        String            @db.Uuid
+  quantity        BigInt
+  cost_minor      BigInt
+  batch           String
+  expires_on      DateTime?         @db.Date
+  created_at      DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store     staff_store       @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement  stock_movement    @relation(fields: [tenant_id, store_id, id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_line   purchase_line     @relation(fields: [tenant_id, store_id, order_id, product_id], references: [tenant_id, store_id, order_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot       stock_lot?
+  supplier_return supplier_return[]
 
   @@id([tenant_id, store_id, id])
 }
@@ -822,6 +824,7 @@ model staff_store {
   store                                                                store                      @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
   stock_movement                                                       stock_movement[]
   supplier_payment                                                     supplier_payment[]
+  supplier_return                                                      supplier_return[]
   suspended_cart                                                       suspended_cart[]
 
   @@id([tenant_id, store_id, staff_id])
@@ -888,6 +891,7 @@ model stock_movement {
   staff_store      staff_store       @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
   stock_balance    stock_balance     @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
   stock_valuation  stock_valuation?
+  supplier_return  supplier_return?
 
   @@id([tenant_id, store_id, request_id])
   @@unique([tenant_id, store_id, product_id, balance_version])
@@ -975,6 +979,33 @@ model supplier_payment {
   @@id([tenant_id, store_id, id])
   @@unique([tenant_id, store_id, reference])
   @@index([tenant_id, store_id, order_id], map: "supplier_payment_order")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model supplier_return {
+  tenant_id           String           @db.Uuid
+  store_id            String           @db.Uuid
+  id                  String           @db.Uuid
+  order_id            String           @db.Uuid
+  receipt_id          String           @db.Uuid
+  product_id          String           @db.Uuid
+  actor_id            String           @db.Uuid
+  quantity            BigInt
+  credit_minor        BigInt
+  carrying_cost_minor BigInt
+  credit_reference    String
+  reason              String
+  created_at          DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store         staff_store      @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement      stock_movement   @relation(fields: [tenant_id, store_id, id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_line       purchase_line    @relation(fields: [tenant_id, store_id, order_id, product_id], references: [tenant_id, store_id, order_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_receipt    purchase_receipt @relation(fields: [tenant_id, store_id, receipt_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, credit_reference])
+  @@index([tenant_id, store_id, order_id], map: "supplier_return_order")
+  @@index([tenant_id, store_id, receipt_id], map: "supplier_return_receipt")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
