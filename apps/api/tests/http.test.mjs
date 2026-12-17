@@ -1185,6 +1185,67 @@ test("operating result reconciles recorded operations and does not claim complet
  assert.equal(x.operatingResultMinor,x.grossMarginMinor===null?null:(BigInt(x.grossMarginMinor)-BigInt(x.wasteCostMinor)+BigInt(x.inventoryAdjustmentMinor)-BigInt(x.cashExpenseMinor)-BigInt(x.outsideCashExpenseMinor??"0")+BigInt(x.supplierReturnVarianceMinor??"0")).toString());
  const empty=ok(await http("/v1/finance/operating-result?from=2000-01-01&to=2000-01-01",{token:admin}));assert.equal(empty.operatingResultMinor,"0");
 });
+test("authorized suspended cart discount preserves reservation on failure and sells exactly once",async()=>{
+ const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const lines=[{product_id:supplyProduct,quantity:"100",price_version:"3"}];
+ const held=ok(await cart(cmd("hold",{shiftId:sh,ttlSeconds:300,lines}))).id;
+ const before=await report();
+ const q=cmd("checkout",{shiftId:sh,cartId:held,receivedMinor:"500",discounts:[{product_id:supplyProduct,discount_minor:"100"}]});
+ error(await cart(q),409,"DISCOUNT_AUTHORIZATION_REQUIRED");
+ assert.deepEqual((await report()).lots,before.lots);
+ error(await cart({...q,discounts:[{product_id:ids.product,discount_minor:"1"}]}),400,"INVALID_CART_DISCOUNTS");
+ const auth={shiftId:sh,requestId:q.requestId,lines:[{...lines[0],discount_minor:"100"}],reason:"Fixture held cart discount"};
+ ok(await post("/v1/sales/discount-authorize",auth,admin));
+ error(await cart({...q,receivedMinor:"499"}),400,"INSUFFICIENT_CASH");
+ assert.deepEqual((await report()).lots,before.lots);
+ const results=await Promise.all([cart(q),cart(q),cart(q)]);results.forEach(ok);
+ const r=results[0].body;assert.equal(r.totalMinor,"500");assert.deepEqual(results[1].body,r);
+ assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)-100n);
+ const receipt=ok(await http("/v1/sales/receipt?saleId="+r.saleId,{token:cashier}));assert.equal(receipt.lines[0].discountMinor,"100");
+ assert.equal(ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10500"},cashier)).difference_minor,"0");
+});
+test("legacy receipt uses immutable original money and does not invent historic descriptions",async()=>{
+ const [old]=await owner.$queryRaw(Prisma.sql`SELECT s.id,s.total_minor::text AS total FROM retail.sale s WHERE s.tenant_id=${ids.tenant}::uuid AND s.store_id=${ids.store}::uuid AND NOT EXISTS(SELECT 1 FROM retail.sale_receipt r WHERE r.tenant_id=s.tenant_id AND r.store_id=s.store_id AND r.sale_id=s.id) ORDER BY s.created_at LIMIT 1`);
+ const path="/v1/sales/receipt?saleId="+old.id;
+ error(await http(path,{token:"invalid"}),401,"SESSION_INVALID");
+ const r=ok(await http(path,{token:admin}));assert.equal(r.provenance,"RECONSTRUCTED_IMMUTABLE_LEDGER");assert.equal(r.totalMinor,old.total);
+ assert.equal(r.store,null);assert.equal(r.register,null);assert.ok(r.lines.every(x=>x.name===null&&x.sku===null));
+ const pdfPath=url+"/v1/sales/receipt-pdf?saleId="+old.id;
+ const a=await pdfFacts(await fetch(pdfPath,{headers:{authorization:"Bearer "+admin}}));
+ assert.match(a.content,/registros hist/);assert.deepEqual((await pdfFacts(await fetch(pdfPath,{headers:{authorization:"Bearer "+admin}}))).bytes,a.bytes);
+ assert.equal((await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale_receipt WHERE sale_id=${old.id}::uuid`))[0].n,0n);
+});
+test("expense reversal preserves original journal and revises recorded result exactly once",async()=>{
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const path="/v1/finance/operating-result?from="+day+"&to="+day;
+ const prior=ok(await http(path,{token:admin}));
+ const q=cmd("operating-expense",{incurredOn:day,amountMinor:"321",category:"OTHER",reference:"expense-reversal-"+randomUUID(),reason:"Incorrect external record",outsideCashLedger:true});
+ ok(await reconcile(q));const reverse=cmd("operating-expense-reverse",{expenseId:q.requestId,reason:"Correct duplicate source record"});
+ error(await reconcile(reverse,cashier),403,"FORBIDDEN");
+ const results=await Promise.all([reconcile(reverse),reconcile(reverse)]);results.forEach(ok);
+ assert.deepEqual(results[0].body,results[1].body);
+ error(await reconcile({...reverse,requestId:randomUUID()}),409,"EXPENSE_ALREADY_REVERSED");
+ const after=ok(await http(path,{token:admin}));assert.deepEqual(after,prior);
+ assert.equal((await owner.$queryRaw(Prisma.sql`SELECT amount_minor FROM retail.operating_expense WHERE id=${q.requestId}::uuid`))[0].amount_minor,321n);
+});
+test("supplier credit offset reconciles two same-supplier orders without cash or duplicate recovery",async()=>{
+ const make=async()=>{const order=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"1000",unitCostMinor:"1000"}]}))).id;
+ const receipt=ok(await supply(cmd("receive",{orderId:order,productId:supplyProduct,quantity:"1000",batch:"offset-fixture",expiresOn:null}))).id;return {order,receipt};};
+ const source=await make(),target=await make();
+ ok(await reconcile(cmd("supplier-payment",{orderId:source.order,amountMinor:"1000",reference:"offset-paid-"+randomUUID()})));
+ const credit=ok(await reconcile(cmd("supplier-return",{receiptId:source.receipt,quantity:"600",creditReference:"offset-credit-"+randomUUID(),reason:"Vendor credit fixture",recognizeRecoverable:true})));
+ const q=cmd("supplier-credit-offset",{returnId:credit.id,targetOrderId:target.order,amountMinor:"400",reference:"offset-"+randomUUID()});
+ error(await reconcile(q,cashier),403,"FORBIDDEN");error(await reconcile({...q,targetOrderId:source.order}),400,"INVALID_SUPPLIER_OFFSET");
+ const r=await Promise.all([reconcile(q),reconcile(q)]);r.forEach(ok);assert.deepEqual(r[0].body,r[1].body);
+ assert.equal(r[0].body.recoverableMinor,"200");assert.equal(r[0].body.outstandingMinor,"600");
+ const src=await liability(source.order),dst=await liability(target.order);
+ assert.equal(src.offsetAppliedMinor,"400");assert.equal(src.recoveredMinor,"0");assert.equal(dst.offsetReceivedMinor,"400");assert.equal(dst.paidMinor,"0");
+ error(await reconcile(cmd("supplier-credit-recovery",{returnId:credit.id,amountMinor:"201",reference:"over-"+randomUUID()})),409,"RECOVERY_EXCEEDS_CREDIT");
+ error(await reconcile(cmd("supplier-payment",{orderId:target.order,amountMinor:"601",reference:"over-"+randomUUID()})),409,"PAYMENT_EXCEEDS_LIABILITY");
+ const [a,b]=await Promise.all([reconcile(cmd("supplier-credit-recovery",{returnId:credit.id,amountMinor:"200",reference:"race-recover-"+randomUUID()})),reconcile(cmd("supplier-credit-offset",{returnId:credit.id,targetOrderId:target.order,amountMinor:"200",reference:"race-offset-"+randomUUID()}))]);
+ assert.equal([a,b].filter(v=>v.status===200).length,1);error([a,b].find(v=>v.status!==200),409,"RECOVERY_EXCEEDS_CREDIT");
+ assert.equal((await liability(source.order)).recoverableMinor,"0");
+});
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});
  error(await http("/v1/auth/me",{token:cashier}),401,"SESSION_INVALID");

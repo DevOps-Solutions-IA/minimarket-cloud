@@ -41,27 +41,30 @@ export const reconcileSchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("refund-mixed"),saleId:id,productId:id,lotId:id,shiftId:id,quantity:positive,resellable:z.literal(true),reason:label(500),cashRefundMinor:integer}),
  z.strictObject({...commandBase,action:z.literal("count"),productId:id,lotId:id,expectedVersion:integer,countedQuantity:integer,addedCostMinor:integer.nullable(),reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("supplier-return"),receiptId:id,quantity:positive,creditReference:label(100),reason:label(500),recognizeRecoverable:z.literal(true).optional()}),
+ z.strictObject({...commandBase,action:z.literal("operating-expense-reverse"),expenseId:id,reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("operating-expense"),incurredOn:z.iso.date(),amountMinor:positive,category:z.enum(["RENT","UTILITIES","PAYROLL","SERVICES","OTHER"]),reference:label(100),reason:label(500),outsideCashLedger:z.literal(true)}),
+ z.strictObject({...commandBase,action:z.literal("supplier-credit-offset"),returnId:id,targetOrderId:id,amountMinor:positive,reference:label(100)}),
  z.strictObject({...commandBase,action:z.literal("supplier-credit-recovery"),returnId:id,amountMinor:positive,reference:label(100)}),
  z.strictObject({...commandBase,action:z.literal("supplier-payment"),orderId:id,amountMinor:positive,reference:label(100)})
 ]);
 export const reconcileResultSchema=z.object({id,creditMinor:integer.optional(),recoverableMinor:integer.optional(),quantity:positive.optional(),refundMinor:integer.optional(),costMinor:integer.optional(),remaining:integer.optional(),quantityDelta:z.string().optional(),costDeltaMinor:z.string().optional(),version:integer.optional(),amountMinor:positive.optional(),outstandingMinor:z.string().optional(),cashRefundMinor:integer.optional(),electronicRefundMinor:integer.optional()});
 export const financePeriodSchema=z.strictObject({from:z.iso.date(),to:z.iso.date()});
-export const financeSnapshotSchema=z.object({from:z.string(),to:z.string(),grossSalesMinor:z.string(),refundMinor:z.string(),netSalesMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable(),wasteCostMinor:z.string(),inventoryAdjustmentMinor:z.string(),cashExpenseMinor:z.string(),receiptsMinor:z.string(),recordedSupplierPaymentsMinor:z.string(),supplierCreditMinor:z.string().optional(),supplierReturnCostMinor:z.string().optional(),supplierReturnVarianceMinor:z.string().optional(),outsideCashExpenseMinor:z.string().optional(),supplierRecoveryMinor:z.string().optional()});
+export const financeSnapshotSchema=z.object({from:z.string(),to:z.string(),grossSalesMinor:z.string(),refundMinor:z.string(),netSalesMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable(),wasteCostMinor:z.string(),inventoryAdjustmentMinor:z.string(),cashExpenseMinor:z.string(),receiptsMinor:z.string(),recordedSupplierPaymentsMinor:z.string(),supplierCreditMinor:z.string().optional(),supplierReturnCostMinor:z.string().optional(),supplierReturnVarianceMinor:z.string().optional(),outsideCashExpenseMinor:z.string().optional(),supplierRecoveryMinor:z.string().optional(),supplierOffsetMinor:z.string().optional()});
 export const discountAuthorizationSchema=z.strictObject({requestId:id,shiftId:id,lines:checkoutSchema.shape.lines,reason:label(500)});
 export const discountAuthorizationResult=z.object({requestId:id,expiresAt:z.string()});
 export const receiptQuery=z.strictObject({saleId:id});
-export const saleReceiptSchema=z.object({saleId:id,createdAt:z.string(),currency:z.literal("COP"),store:z.string(),register:z.string(),cashierId:id,totalMinor:integer,cashMinor:integer,noncashMinor:integer,receivedMinor:integer,changeMinor:integer,kind:z.literal("COMMERCIAL_NON_FISCAL"),lines:z.array(z.object({productId:id,sku:z.string(),name:z.string(),unit:z.enum(["EACH","GRAM"]),quantity:positive,priceVersion:positive,priceMinor:integer,grossMinor:integer,discountMinor:integer,totalMinor:integer}))});
+export const saleReceiptSchema=z.object({saleId:id,createdAt:z.string(),currency:z.literal("COP"),store:z.string().nullable(),register:z.string().nullable(),cashierId:id,totalMinor:integer,cashMinor:integer,noncashMinor:integer,receivedMinor:integer,changeMinor:integer,kind:z.literal("COMMERCIAL_NON_FISCAL"),provenance:z.literal("RECONSTRUCTED_IMMUTABLE_LEDGER").optional(),lines:z.array(z.object({productId:id,sku:z.string().nullable(),name:z.string().nullable(),unit:z.enum(["EACH","GRAM"]),quantity:positive,priceVersion:positive,priceMinor:integer,grossMinor:integer,discountMinor:integer,totalMinor:integer}))});
 export const weightLabelQuery=z.strictObject({code:z.string().regex(/^[0-9]{13}$/)});
 export const weightLabelResult=z.object({productId:id,quantity:positive,priceVersion:positive,priceMinor:integer,totalMinor:integer});
 export const operatingResultSchema=financeSnapshotSchema.extend({operatingResultMinor:z.string().nullable(),basis:z.literal("RECORDED_OPERATIONS_ONLY"),isCompleteAccounting:z.literal(false)});
-export const liabilitySchema=z.object({orderId:id,recoverableMinor:z.string().optional(),recoveredMinor:z.string().optional(),dueDate:z.iso.date().optional(),creditReference:z.string().optional(),supplierCreditMinor:z.string().optional(),receivedMinor:z.string(),paidMinor:z.string(),outstandingMinor:z.string()});
+export const liabilitySchema=z.object({orderId:id,offsetReceivedMinor:z.string().optional(),offsetAppliedMinor:z.string().optional(),recoverableMinor:z.string().optional(),recoveredMinor:z.string().optional(),dueDate:z.iso.date().optional(),creditReference:z.string().optional(),supplierCreditMinor:z.string().optional(),receivedMinor:z.string(),paidMinor:z.string(),outstandingMinor:z.string()});
 const cartBase={requestId:id,shiftId:id};
+const cartDiscounts=z.array(z.strictObject({product_id:id,discount_minor:positive})).min(1).max(50).optional();
 export const cartSchema=z.discriminatedUnion("action",[
  z.strictObject({...cartBase,action:z.literal("hold"),ttlSeconds:z.number().int().min(30).max(1800),lines:z.array(baseCheckoutLine).min(1).max(50)}),
  z.strictObject({...cartBase,action:z.literal("release"),cartId:id}),
- z.strictObject({...cartBase,action:z.literal("checkout"),cartId:id,receivedMinor:integer}),
- z.strictObject({...cartBase,action:z.literal("checkout-mixed"),cartId:id,receivedMinor:integer,paymentIds:z.array(id).min(1).max(10)})
+ z.strictObject({...cartBase,action:z.literal("checkout"),cartId:id,receivedMinor:integer,discounts:cartDiscounts}),
+ z.strictObject({...cartBase,action:z.literal("checkout-mixed"),cartId:id,receivedMinor:integer,discounts:cartDiscounts,paymentIds:z.array(id).min(1).max(10)})
 ]);
 export const cartListSchema=z.strictObject({shiftId:id});
 export const cartResultSchema=z.object({id,status:z.enum(["HELD","RELEASED","EXPIRED","SOLD"]),expiresAt:z.string().optional(),saleId:id.optional(),totalMinor:integer.optional(),changeMinor:integer.optional(),cashMinor:integer.optional(),noncashMinor:integer.optional()});

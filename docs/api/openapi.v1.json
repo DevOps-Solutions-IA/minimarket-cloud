@@ -4411,6 +4411,35 @@
                       },
                       "action": {
                         "type": "string",
+                        "const": "operating-expense-reverse"
+                      },
+                      "expenseId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "action",
+                      "expenseId",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "action": {
+                        "type": "string",
                         "const": "operating-expense"
                       },
                       "incurredOn": {
@@ -4456,6 +4485,45 @@
                       "reference",
                       "reason",
                       "outsideCashLedger"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "action": {
+                        "type": "string",
+                        "const": "supplier-credit-offset"
+                      },
+                      "returnId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "targetOrderId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "amountMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "reference": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "action",
+                      "returnId",
+                      "targetOrderId",
+                      "amountMinor",
+                      "reference"
                     ],
                     "additionalProperties": false
                   },
@@ -4554,6 +4622,12 @@
                     "orderId": {
                       "type": "string",
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "offsetReceivedMinor": {
+                      "type": "string"
+                    },
+                    "offsetAppliedMinor": {
+                      "type": "string"
                     },
                     "recoverableMinor": {
                       "type": "string"
@@ -4841,6 +4915,9 @@
                       "type": "string"
                     },
                     "supplierRecoveryMinor": {
+                      "type": "string"
+                    },
+                    "supplierOffsetMinor": {
                       "type": "string"
                     }
                   },
@@ -5390,6 +5467,29 @@
                       "receivedMinor": {
                         "type": "string",
                         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "discounts": {
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "product_id": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                            },
+                            "discount_minor": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            }
+                          },
+                          "required": [
+                            "product_id",
+                            "discount_minor"
+                          ],
+                          "additionalProperties": false
+                        }
                       }
                     },
                     "required": [
@@ -5423,6 +5523,29 @@
                       "receivedMinor": {
                         "type": "string",
                         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "discounts": {
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "product_id": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                            },
+                            "discount_minor": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            }
+                          },
+                          "required": [
+                            "product_id",
+                            "discount_minor"
+                          ],
+                          "additionalProperties": false
+                        }
                       },
                       "paymentIds": {
                         "minItems": 1,
@@ -6991,6 +7114,9 @@
                         },
                         "supplierRecoveryMinor": {
                           "type": "string"
+                        },
+                        "supplierOffsetMinor": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -7435,6 +7561,9 @@
                           "type": "string"
                         },
                         "supplierRecoveryMinor": {
+                          "type": "string"
+                        },
+                        "supplierOffsetMinor": {
                           "type": "string"
                         }
                       },
@@ -8868,6 +8997,9 @@
                             },
                             "supplierRecoveryMinor": {
                               "type": "string"
+                            },
+                            "supplierOffsetMinor": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -9092,6 +9224,9 @@
                               "type": "string"
                             },
                             "supplierRecoveryMinor": {
+                              "type": "string"
+                            },
+                            "supplierOffsetMinor": {
                               "type": "string"
                             }
                           },
@@ -9573,6 +9708,9 @@
                               },
                               "supplierRecoveryMinor": {
                                 "type": "string"
+                              },
+                              "supplierOffsetMinor": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -9797,6 +9935,9 @@
                                 "type": "string"
                               },
                               "supplierRecoveryMinor": {
+                                "type": "string"
+                              },
+                              "supplierOffsetMinor": {
                                 "type": "string"
                               }
                             },
@@ -13146,10 +13287,16 @@
                       "const": "COP"
                     },
                     "store": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "register": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "cashierId": {
                       "type": "string",
@@ -13179,6 +13326,10 @@
                       "type": "string",
                       "const": "COMMERCIAL_NON_FISCAL"
                     },
+                    "provenance": {
+                      "type": "string",
+                      "const": "RECONSTRUCTED_IMMUTABLE_LEDGER"
+                    },
                     "lines": {
                       "type": "array",
                       "items": {
@@ -13189,10 +13340,16 @@
                             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
                           },
                           "sku": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "name": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "unit": {
                             "type": "string",
@@ -13735,6 +13892,9 @@
                       "type": "string"
                     },
                     "supplierRecoveryMinor": {
+                      "type": "string"
+                    },
+                    "supplierOffsetMinor": {
                       "type": "string"
                     },
                     "operatingResultMinor": {

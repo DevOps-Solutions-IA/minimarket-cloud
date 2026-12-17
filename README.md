@@ -151,6 +151,12 @@ Online discounts require an exact, expiring administrator approval. New sales re
 
 [Commercial contracts ADR](docs/architecture/ADR-0018-commercial-contracts.md) · [Performance capture](tools/performance/README.md)
 
+## Commercial reconciliation
+
+Online suspended carts support exact approved discounts. Historical commercial receipts distinguish reconstructed immutable monetary facts from missing descriptive metadata. External expense reversals and same-supplier credit offsets are append-only, bounded and separately reconciled without inventing cash movements.
+
+[Reconciliation ADR](docs/architecture/ADR-0019-commercial-reconciliation.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

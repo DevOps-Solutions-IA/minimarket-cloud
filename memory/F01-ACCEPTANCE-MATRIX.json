@@ -1,7 +1,7 @@
 {
   "phase": "F01",
-  "baseline_sha": "bada792ad8b8e5486b6f7e3f32153a9d35c089ff",
-  "baseline_ci": 50116990196,
+  "baseline_sha": "aaa0ca64af5be9fda401838ff8953a65004c7e51",
+  "baseline_ci": 50124639737,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
     {
@@ -42,16 +42,16 @@
     {
       "id": "B06",
       "status": "PARTIAL",
-      "implemented": "Orders, receipts, payable/payment ledger, immutable cancellation, lot returns, credit due date, settled-order recoverable and capped recorded recovery",
-      "remaining": "Authentic external credit/settlement evidence, invoice/fiscal scope, amendments/offsets if applicable and independent acceptance",
-      "reference": "F01-COMMERCIAL-CONTRACTS-001"
+      "implemented": "Orders, receipt, payable, payment, cancellation, lot returns, recoverable, recorded recovery and bounded same-supplier credit offsets, immutable original terms",
+      "remaining": "External authentic credit and settlement, amendments of terms, invoice/fiscal scope and independent acceptance",
+      "reference": "F01-COMMERCIAL-RECONCILIATION-001"
     },
     {
       "id": "B07",
       "status": "PARTIAL",
-      "implemented": "Canonical cash/mixed sales and refunds, exact expiring ADMIN discount authorization, immutable non-fiscal receipt snapshots and deterministic PDF with SHA-256",
-      "remaining": "Discounts in suspended/offline carts if required, legacy reprint limitations, physical receipt printing, fiscal/provider acceptance and independent review",
-      "reference": "F01-COMMERCIAL-CONTRACTS-001"
+      "implemented": "Atomic online sales and returns, approved direct/suspended discounts, original receipt PDF and historical immutable-ledger reconstruction",
+      "remaining": "Discounted mixed-cart focal test, offline discount authorization if required, physical printer, fiscal/payment provider acceptance and independent review",
+      "reference": "F01-COMMERCIAL-RECONCILIATION-001"
     },
     {
       "id": "B08",
@@ -63,9 +63,9 @@
     {
       "id": "B09",
       "status": "PARTIAL",
-      "implemented": "Historical cost, daily revisions, separate recorded external expenses and supplier recoveries, consistent recorded operating result with unknown costs null",
-      "remaining": "Completeness of external expense evidence, full accrual/fiscal accounting if applicable, actual settlement and independent acceptance",
-      "reference": "F01-COMMERCIAL-CONTRACTS-001"
+      "implemented": "Historical cost, daily revisions, external expense journal and immutable reversals; supplier recoveries and offsets separate from cash; recorded operating result",
+      "remaining": "External record completeness and settlement, full applicable accrual/fiscal scope, independent acceptance",
+      "reference": "F01-COMMERCIAL-RECONCILIATION-001"
     },
     {
       "id": "B10",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "17 canonical migrations, 65 introspected models, 66-table isolated restore and TLS; scoped keyset optimization",
+      "implemented": "18 additive migrations, 67 introspected models, 68-table isolated restore/TLS",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-COMMERCIAL-CONTRACTS-001"
+      "reference": "F01-COMMERCIAL-RECONCILIATION-001"
     },
     {
       "id": "B17",
@@ -133,9 +133,9 @@
     {
       "id": "B19",
       "status": "PARTIAL",
-      "implemented": "66-table isolated measured restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint",
+      "implemented": "68-table measured isolated restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint",
       "remaining": "Approved encrypted backup storage, schedule/retention, actual restore and accepted RPO/RTO",
-      "reference": "F01-COMMERCIAL-CONTRACTS-001"
+      "reference": "F01-COMMERCIAL-RECONCILIATION-001"
     },
     {
       "id": "B20",
@@ -282,38 +282,68 @@
       {
         "id": "B04-CONVERSION-LABEL",
         "criterion": "Versioned exact conversion and configured weight label resolution",
-        "status": "LOCAL_PASS",
-        "test": "versioned supplier factors reject stale version and weight label resolves exact grams"
+        "status": "CI_PASS",
+        "test": "versioned supplier factors reject stale version and weight label resolves exact grams",
+        "ci_run": 50124639737
       },
       {
         "id": "B06-SETTLED-CREDIT",
         "criterion": "Paid supplier return recoverable, immutable terms and capped recorded recovery",
-        "status": "LOCAL_PASS",
-        "test": "paid supplier return creates recoverable, never cash; credit terms and recorded recovery reconcile"
+        "status": "CI_PASS",
+        "test": "paid supplier return creates recoverable, never cash; credit terms and recorded recovery reconcile",
+        "ci_run": 50124639737
       },
       {
         "id": "B07-AUTHORIZED-DISCOUNT",
         "criterion": "Exact authorization bound to online checkout and proportional refund",
-        "status": "LOCAL_PASS",
-        "test": "administrator-authorized exact discount is bound to checkout and immutable receipt"
+        "status": "CI_PASS",
+        "test": "administrator-authorized exact discount is bound to checkout and immutable receipt",
+        "ci_run": 50124639737
       },
       {
         "id": "B07-RECEIPT-PDF",
         "criterion": "Immutable original sale snapshot and deterministic non-fiscal PDF",
-        "status": "LOCAL_PASS",
-        "test": "administrator-authorized exact discount is bound to checkout and immutable receipt"
+        "status": "CI_PASS",
+        "test": "administrator-authorized exact discount is bound to checkout and immutable receipt",
+        "ci_run": 50124639737
       },
       {
         "id": "B09-OPERATING-RESULT",
         "criterion": "Recorded operating result and unique external expense, without invented settlement or duplicate cash posting",
-        "status": "LOCAL_PASS",
-        "test": "operating result reconciles recorded operations and does not claim complete accounting"
+        "status": "CI_PASS",
+        "test": "operating result reconciles recorded operations and does not claim complete accounting",
+        "ci_run": 50124639737
       },
       {
         "id": "B21-SHORT-LATENCY",
         "criterion": "Real short HTTP workload meets latency/invariant thresholds; full-duration acceptance excluded",
+        "status": "CI_PASS",
+        "test": "benchmark-optimized.json (private hashed capture)",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B07-SUSPENDED-DISCOUNT",
+        "criterion": "Approved online cash suspended-cart discount, rollback of reservations and concurrent replay",
         "status": "LOCAL_PASS",
-        "test": "benchmark-optimized.json (private hashed capture)"
+        "test": "authorized suspended cart discount preserves reservation on failure and sells exactly once"
+      },
+      {
+        "id": "B07-LEGACY-RECEIPT",
+        "criterion": "Historical receipt with immutable monetary facts, explicit absent labels and deterministic PDF",
+        "status": "LOCAL_PASS",
+        "test": "legacy receipt uses immutable original money and does not invent historic descriptions"
+      },
+      {
+        "id": "B09-EXPENSE-REVERSAL",
+        "criterion": "Immutable expense correction with replay and duplicate reversal denial",
+        "status": "LOCAL_PASS",
+        "test": "expense reversal preserves original journal and revises recorded result exactly once"
+      },
+      {
+        "id": "B06-CREDIT-OFFSET",
+        "criterion": "Same-supplier credit offset bounded by source credit and target liability with concurrent recovery exclusion",
+        "status": "LOCAL_PASS",
+        "test": "supplier credit offset reconciles two same-supplier orders without cash or duplicate recovery"
       }
     ]
   }

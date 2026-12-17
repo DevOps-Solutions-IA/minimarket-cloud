@@ -437,21 +437,38 @@ model offline_sale_resolution {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model operating_expense {
-  tenant_id    String      @db.Uuid
-  store_id     String      @db.Uuid
-  id           String      @db.Uuid
-  actor_id     String      @db.Uuid
-  incurred_on  DateTime    @db.Date
-  amount_minor BigInt
-  category     String
-  reference    String
-  reason       String
-  created_at   DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  staff_store  staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  tenant_id                  String                      @db.Uuid
+  store_id                   String                      @db.Uuid
+  id                         String                      @db.Uuid
+  actor_id                   String                      @db.Uuid
+  incurred_on                DateTime                    @db.Date
+  amount_minor               BigInt
+  category                   String
+  reference                  String
+  reason                     String
+  created_at                 DateTime                    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store                staff_store                 @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  operating_expense_reversal operating_expense_reversal?
 
   @@id([tenant_id, store_id, id])
   @@unique([tenant_id, store_id, reference])
   @@index([tenant_id, store_id, incurred_on], map: "operating_expense_period")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model operating_expense_reversal {
+  tenant_id         String            @db.Uuid
+  store_id          String            @db.Uuid
+  id                String            @db.Uuid
+  expense_id        String            @db.Uuid
+  actor_id          String            @db.Uuid
+  reason            String
+  created_at        DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store       staff_store       @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  operating_expense operating_expense @relation(fields: [tenant_id, store_id, expense_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, expense_id])
 }
 
 model outbox {
@@ -646,18 +663,19 @@ model purchase_line {
 }
 
 model purchase_order {
-  tenant_id             String                 @db.Uuid
-  store_id              String                 @db.Uuid
-  id                    String                 @db.Uuid
-  supplier_id           String                 @db.Uuid
-  actor_id              String                 @db.Uuid
-  created_at            DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  purchase_cancellation purchase_cancellation?
-  purchase_credit_terms purchase_credit_terms?
-  purchase_line         purchase_line[]
-  staff_store           staff_store            @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  supplier              supplier               @relation(fields: [tenant_id, supplier_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
-  supplier_payment      supplier_payment[]
+  tenant_id              String                   @db.Uuid
+  store_id               String                   @db.Uuid
+  id                     String                   @db.Uuid
+  supplier_id            String                   @db.Uuid
+  actor_id               String                   @db.Uuid
+  created_at             DateTime                 @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  purchase_cancellation  purchase_cancellation?
+  purchase_credit_terms  purchase_credit_terms?
+  purchase_line          purchase_line[]
+  staff_store            staff_store              @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  supplier               supplier                 @relation(fields: [tenant_id, supplier_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  supplier_credit_offset supplier_credit_offset[]
+  supplier_payment       supplier_payment[]
 
   @@id([tenant_id, store_id, id])
 }
@@ -898,6 +916,7 @@ model staff_store {
   offline_sale_lease                                                                                 offline_sale_lease[]
   offline_sale_resolution                                                                            offline_sale_resolution[]
   operating_expense                                                                                  operating_expense[]
+  operating_expense_reversal                                                                         operating_expense_reversal[]
   purchase_cancellation                                                                              purchase_cancellation[]
   purchase_conversion                                                                                purchase_conversion[]
   purchase_credit_terms                                                                              purchase_credit_terms[]
@@ -911,6 +930,7 @@ model staff_store {
   staff                                                                                              staff                         @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
   store                                                                                              store                         @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
   stock_movement                                                                                     stock_movement[]
+  supplier_credit_offset                                                                             supplier_credit_offset[]
   supplier_credit_recovery                                                                           supplier_credit_recovery[]
   supplier_payment                                                                                   supplier_payment[]
   supplier_return                                                                                    supplier_return[]
@@ -1055,6 +1075,27 @@ model supplier {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model supplier_credit_offset {
+  tenant_id       String          @db.Uuid
+  store_id        String          @db.Uuid
+  id              String          @db.Uuid
+  return_id       String          @db.Uuid
+  target_order_id String          @db.Uuid
+  actor_id        String          @db.Uuid
+  amount_minor    BigInt
+  reference       String
+  created_at      DateTime        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store     staff_store     @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  supplier_return supplier_return @relation(fields: [tenant_id, store_id, return_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_order  purchase_order  @relation(fields: [tenant_id, store_id, target_order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, reference])
+  @@index([tenant_id, store_id, target_order_id], map: "supplier_offset_order")
+  @@index([tenant_id, store_id, return_id], map: "supplier_offset_return")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model supplier_credit_recovery {
   tenant_id       String          @db.Uuid
   store_id        String          @db.Uuid
@@ -1106,6 +1147,7 @@ model supplier_return {
   reason                   String
   created_at               DateTime                   @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
   recoverable_minor        BigInt                     @default(0)
+  supplier_credit_offset   supplier_credit_offset[]
   supplier_credit_recovery supplier_credit_recovery[]
   staff_store              staff_store                @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
   stock_movement           stock_movement             @relation(fields: [tenant_id, store_id, id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)

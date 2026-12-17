@@ -2520,6 +2520,12 @@ export interface operations {
                 } | {
                     requestId: string;
                     /** @constant */
+                    action: "operating-expense-reverse";
+                    expenseId: string;
+                    reason: string;
+                } | {
+                    requestId: string;
+                    /** @constant */
                     action: "operating-expense";
                     /** Format: date */
                     incurredOn: string;
@@ -2530,6 +2536,14 @@ export interface operations {
                     reason: string;
                     /** @constant */
                     outsideCashLedger: true;
+                } | {
+                    requestId: string;
+                    /** @constant */
+                    action: "supplier-credit-offset";
+                    returnId: string;
+                    targetOrderId: string;
+                    amountMinor: string;
+                    reference: string;
                 } | {
                     requestId: string;
                     /** @constant */
@@ -2681,6 +2695,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         orderId: string;
+                        offsetReceivedMinor?: string;
+                        offsetAppliedMinor?: string;
                         recoverableMinor?: string;
                         recoveredMinor?: string;
                         /** Format: date */
@@ -2820,6 +2836,7 @@ export interface operations {
                         supplierReturnVarianceMinor?: string;
                         outsideCashExpenseMinor?: string;
                         supplierRecoveryMinor?: string;
+                        supplierOffsetMinor?: string;
                     };
                 };
             };
@@ -2946,6 +2963,10 @@ export interface operations {
                     action: "checkout";
                     cartId: string;
                     receivedMinor: string;
+                    discounts?: {
+                        product_id: string;
+                        discount_minor: string;
+                    }[];
                 } | {
                     requestId: string;
                     shiftId: string;
@@ -2953,6 +2974,10 @@ export interface operations {
                     action: "checkout-mixed";
                     cartId: string;
                     receivedMinor: string;
+                    discounts?: {
+                        product_id: string;
+                        discount_minor: string;
+                    }[];
                     paymentIds: string[];
                 };
             };
@@ -3780,6 +3805,7 @@ export interface operations {
                             supplierReturnVarianceMinor?: string;
                             outsideCashExpenseMinor?: string;
                             supplierRecoveryMinor?: string;
+                            supplierOffsetMinor?: string;
                         };
                     };
                 };
@@ -3950,6 +3976,7 @@ export interface operations {
                             supplierReturnVarianceMinor?: string;
                             outsideCashExpenseMinor?: string;
                             supplierRecoveryMinor?: string;
+                            supplierOffsetMinor?: string;
                         };
                     };
                 };
@@ -4544,6 +4571,7 @@ export interface operations {
                                 supplierReturnVarianceMinor?: string;
                                 outsideCashExpenseMinor?: string;
                                 supplierRecoveryMinor?: string;
+                                supplierOffsetMinor?: string;
                             };
                         };
                         current: {
@@ -4602,6 +4630,7 @@ export interface operations {
                                 supplierReturnVarianceMinor?: string;
                                 outsideCashExpenseMinor?: string;
                                 supplierRecoveryMinor?: string;
+                                supplierOffsetMinor?: string;
                             };
                         };
                         /** @enum {string} */
@@ -4780,6 +4809,7 @@ export interface operations {
                                 supplierReturnVarianceMinor?: string;
                                 outsideCashExpenseMinor?: string;
                                 supplierRecoveryMinor?: string;
+                                supplierOffsetMinor?: string;
                             };
                         };
                         current: {
@@ -4838,6 +4868,7 @@ export interface operations {
                                 supplierReturnVarianceMinor?: string;
                                 outsideCashExpenseMinor?: string;
                                 supplierRecoveryMinor?: string;
+                                supplierOffsetMinor?: string;
                             };
                         };
                         /** @enum {string} */
@@ -6432,8 +6463,8 @@ export interface operations {
                         createdAt: string;
                         /** @constant */
                         currency: "COP";
-                        store: string;
-                        register: string;
+                        store: string | null;
+                        register: string | null;
                         cashierId: string;
                         totalMinor: string;
                         cashMinor: string;
@@ -6442,10 +6473,12 @@ export interface operations {
                         changeMinor: string;
                         /** @constant */
                         kind: "COMMERCIAL_NON_FISCAL";
+                        /** @constant */
+                        provenance?: "RECONSTRUCTED_IMMUTABLE_LEDGER";
                         lines: {
                             productId: string;
-                            sku: string;
-                            name: string;
+                            sku: string | null;
+                            name: string | null;
                             /** @enum {string} */
                             unit: "EACH" | "GRAM";
                             quantity: string;
@@ -6701,6 +6734,7 @@ export interface operations {
                         supplierReturnVarianceMinor?: string;
                         outsideCashExpenseMinor?: string;
                         supplierRecoveryMinor?: string;
+                        supplierOffsetMinor?: string;
                         operatingResultMinor: string | null;
                         /** @constant */
                         basis: "RECORDED_OPERATIONS_ONLY";

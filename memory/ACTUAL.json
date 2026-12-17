@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-COMMERCIAL-CONTRACTS-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-COMMERCIAL-RECONCILIATION-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Verify exact CI and full B21 duration capture on immutable candidate; preserve external acceptance gates, F02 locked.",
+  "next_action": "Verify official CI. Recover original B21 full-duration capture without repeating it; assess resource overlap and candidate scope. Complete discounted mixed cart focal acceptance, credit terms amendments, remaining independent functional contracts and external gates. F02 locked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -155,6 +155,10 @@
     {
       "checkpoint": "F01-COMMERCIAL-CONTRACTS-001",
       "purpose": "Commercial residual implementation and real performance diagnosis/optimization"
+    },
+    {
+      "checkpoint": "F01-COMMERCIAL-RECONCILIATION-001",
+      "purpose": "Suspended discounts, reconstructed historical receipts, immutable expense reversal and bounded supplier credit offset"
     }
   ],
   "delegated_slices": {

@@ -25,7 +25,7 @@ const labels:Record<string,string>={
  knownCostMinor:"Costo conocido",unknownCostLines:"Líneas sin costo conocido",refundMinor:"Devoluciones",
  cashRefundMinor:"Reintegros en efectivo",returnedCostMinor:"Costo recuperado",netSalesMinor:"Ventas netas",
  grossMarginMinor:"Margen bruto",wasteCostMinor:"Costo de mermas",inventoryAdjustmentMinor:"Ajuste de inventario",supplierCreditMinor:"Créditos de proveedores",supplierReturnCostMinor:"Costo de mercancía devuelta",supplierReturnVarianceMinor:"Diferencia crédito y costo",
- cashExpenseMinor:"Gastos de caja",outsideCashExpenseMinor:"Gastos externos a caja",supplierRecoveryMinor:"Créditos de proveedor recuperados",receiptsMinor:"Compras recibidas",recordedSupplierPaymentsMinor:"Pagos a proveedores",
+ cashExpenseMinor:"Gastos de caja",outsideCashExpenseMinor:"Gastos externos a caja",supplierRecoveryMinor:"Créditos de proveedor recuperados",supplierOffsetMinor:"Créditos compensados con cuentas por pagar",receiptsMinor:"Compras recibidas",recordedSupplierPaymentsMinor:"Pagos a proveedores",
  confirmedCardMinor:"Tarjeta confirmada",confirmedTransferMinor:"Transferencia confirmada",appliedConfirmedMinor:"Confirmaciones aplicadas",
  unappliedConfirmedMinor:"Confirmaciones pendientes",reversedConfirmedMinor:"Confirmaciones revertidas",unappliedCount:"Confirmaciones sin aplicar",
  completedRefundMinor:"Reintegros electrónicos completos",pendingCompletedRefundMinor:"Reintegros completos pendientes",
@@ -129,8 +129,9 @@ export async function renderSaleReceipt(raw:unknown):Promise<Uint8Array>{
   for(const ch of safe(face,value)){if(face.widthOfTextAtSize(chunk+ch,size)>510&&chunk){emit(chunk);chunk="";}chunk+=ch;}if(chunk)emit(chunk);
   function emit(text:string){if(y<55)newPage();page.drawText(text,{x:42,y,size,font:face,color:rgb(.11,.16,.22)});y-=strong?20:15;}
  }
- newPage();line("Comprobante comercial no fiscal",true);line("Venta: "+r.saleId);line("Fecha: "+r.createdAt);line("Establecimiento: "+r.store);line("Caja: "+r.register);
- for(const item of r.lines){line(item.sku+" | "+item.name,true);line(item.quantity+" "+item.unit+" | Bruto: "+money(item.grossMinor)+" | Descuento: "+money(item.discountMinor));line("Neto: "+money(item.totalMinor));}
+ newPage();line("Comprobante comercial no fiscal",true);line("Venta: "+r.saleId);line("Fecha: "+r.createdAt);line("Establecimiento: "+(r.store??"No consta en el original"));line("Caja: "+(r.register??"No consta en el original"));
+ if(r.provenance==="RECONSTRUCTED_IMMUTABLE_LEDGER")line("Reconstrucción de registros históricos; identificación descriptiva no conservada.");
+ for(const item of r.lines){line(item.sku===null||item.name===null?"Producto ID: "+item.productId:item.sku+" | "+item.name,true);line(item.quantity+" "+item.unit+" | Bruto: "+money(item.grossMinor)+" | Descuento: "+money(item.discountMinor));line("Neto: "+money(item.totalMinor));}
  line("TOTAL: "+money(r.totalMinor),true);line("Efectivo: "+money(r.cashMinor));line("Electrónico: "+money(r.noncashMinor));line("Recibido en efectivo: "+money(r.receivedMinor));line("Cambio: "+money(r.changeMinor));line("No sustituye factura electrónica ni documento fiscal.");
  const pages=doc.getPages();pages.forEach((p,i)=>p.drawText("DevOps Solutions IA | "+(i+1)+" / "+pages.length,{x:42,y:28,size:9,font,color:rgb(.35,.40,.45)}));
  return doc.save({useObjectStreams:false,addDefaultPage:false,updateFieldAppearances:false});
