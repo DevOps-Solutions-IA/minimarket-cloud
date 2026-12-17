@@ -7,13 +7,13 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DIRECT-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-MULTIAGENT-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes."
   ],
-  "next_action": "Recover F01-DIRECT-001 and reuse tested kernel. Complete B01 architecture/API boundary, then B02 identity and Prisma adoption; continue remaining B01-B23 obligations. Do not repeat unchanged tests except required regression. Codex quota hold remains until provider confirms restored access.",
+  "next_action": "Run allocated Antigravity analytics-core and hardware-core slices via existing orchestrator; collect tested partial results; then continue residual B01–B23. Codex remains held until its entitlement is restored.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -46,6 +46,10 @@
       "checkpoint": "F01-DIRECT-001",
       "previous": "BOOTSTRAP-006",
       "purpose": "Direct ChatGPT implementation: exact domain, PostgreSQL stock and cash checkout kernel"
+    },
+    {
+      "checkpoint": "F01-MULTIAGENT-001",
+      "purpose": "Add audited Antigravity adapter and scoped worktree delegation without releasing Codex hold"
     }
   ]
 }

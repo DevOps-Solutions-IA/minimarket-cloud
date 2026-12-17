@@ -9,7 +9,7 @@ except ModuleNotFoundError:
 ROOT=Path(__file__).resolve().parents[1]
 BRANCH="phase/f01-backend-infra"
 ORIGIN="https://github.com/DevOps-Solutions-IA/minimarket-cloud.git"
-POLICY=("scripts/orchestrator.py","scripts/route.py","governance/execution-plan.json","governance/agent-result.schema.json","governance/AI-EXECUTION.md","governance/ORCHESTRATOR.md","governance/phase-contracts.json","AGENTS.md","governance/MASTER-PROMPT.md","prompts/F01.md")
+POLICY=("scripts/orchestrator.py","scripts/route.py","governance/execution-plan.json","governance/agent-result.schema.json","governance/AI-EXECUTION.md","governance/ORCHESTRATOR.md","governance/phase-contracts.json","AGENTS.md","governance/MASTER-PROMPT.md","prompts/F01.md","scripts/delegation.py","governance/delegation-plan.json","prompts/AGY-B10.md","prompts/AGY-B13.md","governance/MULTIAGENT.md")
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def read(p): return json.loads(p.read_text(encoding="utf-8"))
 def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -151,6 +151,8 @@ def execute(root,groups,folder,limit,budget,timeout,runner=run_agent,check_catal
         try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError: raise RuntimeError("orchestrator already running")
         s=read(statefile) if statefile.exists() else default_state(root)
+        require(not any(v["status"]!="INTEGRATED" for v in s.get("delegations",{}).values()),"delegated worktrees outstanding: collect or reconcile before root writer")
+        require(not s.get("provider_holds",{}).get("codex"),"delegated Codex provider hold; no retry")
         require(not s.get("quota_hold"),"provider usage limit: wait for restored entitlement and explicitly reconcile; no model fallback")
         require(not s["in_flight"],"interrupted run: inspect private logs and reconcile manually before any retry")
         require(s["policy"]==fingerprint(root),"policy changed: manual reconciliation required")
@@ -231,6 +233,15 @@ def main():
     mode.add_argument("--run",action="store_true",help="explicitly authorize Codex inference")
     mode.add_argument("--reconcile",metavar="REASON",help="owner-reviewed recovery, no model call")
     mode.add_argument("--status",action="store_true",help="private journal summary, no inference")
+    mode.add_argument("--pool-prepare",metavar="TASK")
+    mode.add_argument("--pool-run",metavar="TASK")
+    mode.add_argument("--pool-collect",metavar="TASK")
+    mode.add_argument("--pool-reassign",metavar="TASK")
+    mode.add_argument("--pool-recover",metavar="TASK")
+    mode.add_argument("--pool-release-provider",choices=["antigravity"])
+    mode.add_argument("--pool-status",action="store_true")
+    p.add_argument("--provider",choices=["antigravity","codex"],default="antigravity")
+    p.add_argument("--reason",default="")
     p.add_argument("--quota-restored",action="store_true",help="confirm restored provider entitlement for reconciliation only")
     p.add_argument("--max-calls",type=int,default=3); p.add_argument("--token-budget",type=int,default=60000)
     p.add_argument("--timeout",type=int,default=2700)
@@ -238,6 +249,11 @@ def main():
     try:
         require(not a.quota_restored or a.reconcile,"--quota-restored is only valid with --reconcile")
         require(1<=a.max_calls<=20 and a.token_budget>0 and 60<=a.timeout<=7200,"invalid limits")
+        if any((a.pool_prepare,a.pool_run,a.pool_collect,a.pool_reassign,a.pool_recover,a.pool_release_provider,a.pool_status)):
+            os.umask(0o077)
+            try: from scripts import delegation
+            except ModuleNotFoundError: import delegation
+            delegation.dispatch(a,ROOT); return
         groups=plan(ROOT)
         folder=Path.home()/".local/state/minimarket-cloud/orchestrator"
         if a.status:

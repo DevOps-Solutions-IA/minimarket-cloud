@@ -4,3 +4,5 @@ This repository is the shared instruction source for all CLI agents. Read in ord
 Read governance/AI-EXECUTION.md at entry. Use scripts/route.py for the least sufficient model and effort before each new execution; deterministic tasks run without an LLM. Preserve risk floors and do not change models mid-session unless the CLI explicitly supports it. Keep concise context and record actual usage where available.
 
 Read governance/ORCHESTRATOR.md for bounded Codex F01 execution. If launched by the orchestrator, honor its individual work package; do not start another CLI or commit/push yourself. The controller handles local checkpoints; independent acceptance and protected main remain mandatory.
+
+Read governance/MULTIAGENT.md for scoped delegation. Delegated agents must obey the task prompt and exact worktree, verify base SHA and run scripts/verify_governance.py; the root-only preflight is performed by the controller, not by a worker. Do not edit central memory, governance, other worktrees, or commit/push. Worktrees are explicitly authorized temporary task branches, never additional phases. The integration controller alone updates central checkpoint state.

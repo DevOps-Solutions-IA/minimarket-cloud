@@ -86,3 +86,7 @@ python3 -m unittest discover -s tests -v
 **BACKEND FIRST · FORWARD ONLY · NADA SE PIERDE · EVIDENCE FIRST**
 
 © DevOps Solutions IA. Visibilidad pública temporal; no implica una licencia de uso o redistribución. No publicar secretos ni datos comerciales.
+
+## Multi-provider execution
+
+[Governed delegation](governance/MULTIAGENT.md) extends the existing Python orchestrator with scoped worktrees and independent provider holds. Antigravity CLI has a verified headless read-only smoke; code-writing acceptance remains task-specific. No automatic phase certification.

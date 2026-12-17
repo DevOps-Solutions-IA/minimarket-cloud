@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "phase": "F01",
+  "max_parallel": 2,
+  "max_per_provider": 1,
+  "minimum_free_gib": 20,
+  "providers": {
+    "antigravity": {
+      "models": {
+        "routine": "gemini-4-hydrogen-low",
+        "feature": "gemini-4-hydrogen-medium",
+        "critical": "gemini-4-hydrogen-high",
+        "escalation": "gemini-4-hydrogen-xhigh"
+      },
+      "quota_reserve_fraction": 0.1
+    },
+    "codex": {
+      "models": {
+        "routine": "gpt-6-luna",
+        "feature": "gpt-6.2-sol",
+        "critical": "gpt-6.2-astra",
+        "escalation": "gpt-6.3-astra"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "id": "analytics-core",
+      "contract": "B10",
+      "tier": "feature",
+      "paths": [
+        "packages/domain/src/analytics.ts",
+        "packages/domain/tests/analytics.test.mjs"
+      ],
+      "checks": "analytics",
+      "acceptance": "Implement deterministic inventory and sales analytics as pure TypeScript: exact bigint arithmetic; explicit EACH/GRAM dimension; ranking separately by quantity and revenue; low/out/excess alerts and transitions, stock days and replenishment recommendation with explicit lead time, history window and integer rounding. Do not invent margin if cost absent. Validate invalid inputs, boundary cases, duplicate IDs, sorting ties and overflow; include meaningful node:test tests. No API or database changes; B10 remains partial until integration and acceptance.",
+      "prompt": "prompts/AGY-B10.md"
+    },
+    {
+      "id": "hardware-core",
+      "contract": "B13",
+      "tier": "feature",
+      "paths": [
+        "services/hardware-bridge/"
+      ],
+      "checks": "hardware",
+      "acceptance": "Implement a dependency-free Rust library kernel for the hardware bridge: bounded scanner frame decoder with fragmentation and invalid input, stable/tare weight normalization and explicit resolution, adapter interfaces for scale and printer, explicit transport errors/disconnect, bounded print job identity and retry state. No guessed vendor wire protocol or physical device access; use synthetic fixtures and cargo tests. No network listener, system installation, external dependencies or physical acceptance claims. B13 remains partial.",
+      "prompt": "prompts/AGY-B13.md"
+    }
+  ]
+}
