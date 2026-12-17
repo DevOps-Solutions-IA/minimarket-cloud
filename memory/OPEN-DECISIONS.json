@@ -2,8 +2,8 @@
   "items": [
     {
       "id": "D01",
-      "status": "OPEN",
-      "decision": "Ruta local y repositorio privado exactos; permisos y plan GitHub."
+      "status": "RESOLVED",
+      "decision": "Official root and organization repository verified; owner authorized temporary public visibility; main protected; official CI PASS on bootstrap baseline."
     },
     {
       "id": "D02",

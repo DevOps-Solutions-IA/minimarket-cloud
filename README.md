@@ -1,2 +1,71 @@
-# Minimarket Cloud — paquete inicial de gobernanza v1
-No es el POS implementado ni un repositorio publicado. Descomprime en una carpeta nueva y vacía o revisa antes de integrar. Configura PROJECT.json con ruta y remoto reales tras autorización; resuelve OPEN-DECISIONS. Ejecuta `python3 scripts/verify_governance.py` y `python3 -m unittest discover -s tests -v`. Después inicializa Git y protege main conforme a WORKFLOW.md; crea los workflows reales al implementar F01. No hay CI productivo configurado ni credenciales. El validador verifica consistencia estructural y hashes, no autenticidad de ejecución o GitHub. No convierte la evidencia declarada por un agente en certificación oficial. Los resultados de las pruebas del paquete son solo de gobernanza.
+<div align="center">
+
+# MINIMARKET CLOUD
+### Enterprise Retail & Fresh Produce Management
+
+**DevOps Solutions IA**
+
+[![Governance](https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/workflows/governance.yml/badge.svg?branch=main)](https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/workflows/governance.yml)
+![Architecture](https://img.shields.io/badge/architecture-modular%20monolith-0f766e)
+![Delivery](https://img.shields.io/badge/delivery-backend%20first-2563eb)
+![Status](https://img.shields.io/badge/product-in%20development-amber)
+
+**Una sola plataforma para vender, controlar inventario y dirigir el negocio desde cualquier lugar.**
+
+[Arquitectura](governance/PRODUCT.md) · [Ingeniería](governance/ENGINEERING.md) · [Gobernanza](governance/WORKFLOW.md) · [Continuidad](memory/ACTUAL.json)
+
+</div>
+
+---
+
+## Visión
+
+Plataforma cloud especializada en minimarkets y fruver: POS por unidad y peso, inventario transaccional, compras, caja, rentabilidad y cierre diario PDF por WhatsApp. Dos roles humanos: administrador y cajero. Diseño responsive, operación offline controlada y hardware comercial.
+
+| Operación | Administración | Integraciones |
+| --- | --- | --- |
+| POS y pagos mixtos | Kardex, lotes, mermas | Lector de códigos |
+| Caja y arqueo ciego | Compras y proveedores | Báscula y tara |
+| Ventas por peso | Finanzas y reposición | Impresión térmica |
+| Contingencia offline | Alertas y auditoría | WhatsApp y PDF |
+
+## Arquitectura objetivo
+
+```mermaid
+flowchart TB
+    A[Administrador / Cajero] --> W[Web responsive y terminal POS]
+    W --> API[API modular NestJS]
+    W <--> H[Hardware Bridge Rust / SQLite]
+    H --> D[Escáner / Báscula / Impresora]
+    API --> DB[(PostgreSQL)]
+    API --> O[Outbox transaccional]
+    O --> Q[Redis / Workers]
+    Q --> P[PDF / WhatsApp / Fiscal]
+    API --> M[Observabilidad / AWS]
+```
+
+## Delivery roadmap
+
+| Fase | Alcance | Puerta de salida |
+| --- | --- | --- |
+| F01 | Backend & Infrastructure — 23 contratos | API, datos, hardware, integraciones y staging certificados |
+| F02 | Frontend & Premium UI/UX — 20 contratos | Experiencia real y regresión integral; entrega autorizada |
+
+El producto está en desarrollo. El badge de gobernanza acredita únicamente el control inicial, no la disponibilidad comercial.
+
+## Engineering cockpit
+
+- [Master Prompt](governance/MASTER-PROMPT.md) · [Especificación comercial](governance/PRODUCT.md) · [Perfil de aceptación](governance/ACCEPTANCE.md)
+- [Contratos JSON](governance/phase-contracts.json) · [Estado](memory/ACTUAL.json) · [Decisiones](memory/OPEN-DECISIONS.json)
+- [Codex](AGENTS.md) · [Claude Code](CLAUDE.md) · [Gemini CLI](GEMINI.md)
+- [Inicio F01](prompts/F01.md) · [Inicio F02](prompts/F02.md) · [Recuperación](prompts/RESUME-CHAT.md)
+
+```bash
+python3 scripts/preflight.py
+python3 scripts/verify_governance.py
+python3 -m unittest discover -s tests -v
+```
+
+**BACKEND FIRST · FORWARD ONLY · NADA SE PIERDE · EVIDENCE FIRST**
+
+© DevOps Solutions IA. Visibilidad pública temporal; no implica una licencia de uso o redistribución. No publicar secretos ni datos comerciales.
