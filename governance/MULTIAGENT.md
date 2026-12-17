@@ -22,3 +22,6 @@ Controller validates exact base, path allowlist, no baseline deletion, staged ch
 
 ## Controlled parallel direct development
 Owner authorized simultaneous ChatGPT and Antigravity development. Direct controller work may proceed on the integration root during a delegated run only on explicitly disjoint paths, with no policy edits during the run. Before collection, finish or preserve the direct delta, commit it only after selected tests, and migrate the journal under its lock with the previous state preserved. Verify the delegated scope has not changed from its base. No simultaneous root agent or uncoordinated writers. Offline-queue uses Node 22 built-in SQLite with synthetic data and selected tests; no external acceptance.
+
+### Antigravity 1.6.0 compatibility
+2026-12-17: preflight refused the unexpected CLI version before inference. Verified installed 1.6.0 help retains sandbox, print timeout, JSON output, model selector and disable-slash-commands; model listing and quota parser passed. Admit this exact version for one bounded task under existing sandbox and handoff gates. Runtime result still requires independent collection. Preserve the original preflight refusal and all historic policy hashes.

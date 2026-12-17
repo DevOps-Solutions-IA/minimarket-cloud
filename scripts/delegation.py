@@ -73,7 +73,7 @@ def quota_from_json(x):
     return {"remaining_fraction":f,"reset_time":b.get("reset_time")}
 def agy_preflight(root,sel):
     version=subprocess.check_output(["agy","--version"],text=True,timeout=15).strip()
-    require(version=="1.5.32","Antigravity version changed; re-audit adapter")
+    require(version in ("1.5.32","1.6.0"),"Antigravity version changed; re-audit adapter")
     models=subprocess.run(["agy","models"],capture_output=True,text=True,timeout=30,check=True)
     require(sel["model"] in {x.split("\t")[0].strip() for x in models.stdout.splitlines()},"model unavailable")
     quota=subprocess.run(["agy","usage","--json"],capture_output=True,text=True,timeout=30,check=True)
