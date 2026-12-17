@@ -39,7 +39,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,36);
+ assert.equal(Object.keys(doc.paths).length,37);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -887,6 +887,16 @@ test("durable document queue claims once, retries definite non-send, quarantines
  const states=await owner.$queryRaw(Prisma.sql`SELECT state FROM retail.document_delivery_event WHERE job_id=${job.id}::uuid ORDER BY id`);
  assert.deepEqual(states.map(x=>x.state),["PENDING","CLAIMED","RETRY","CLAIMED","UNCERTAIN","DELIVERED"]);
  assert.equal(await claim(randomUUID()),null);
+});
+test("readiness reaches PostgreSQL and request correlation is server-generated",async()=>{
+ const a=await http("/v1/ready"),b=await http("/v1/ready");
+ assert.deepEqual(ok(a),{status:"ready"});assert.deepEqual(ok(b),{status:"ready"});
+ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+ assert.match(a.headers.get("x-request-id"),uuid);assert.match(b.headers.get("x-request-id"),uuid);
+ assert.notEqual(a.headers.get("x-request-id"),b.headers.get("x-request-id"));
+ const raw=await fetch(url+"/v1/ready",{headers:{"x-request-id":"untrusted-client-marker"}});
+ assert.match(raw.headers.get("x-request-id"),uuid);
+ assert.equal(raw.headers.get("cache-control"),"no-store");
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});

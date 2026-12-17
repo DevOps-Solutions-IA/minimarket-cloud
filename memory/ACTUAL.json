@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DELEGATED-offline-queue.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-RUNTIME-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Complete B12 real provisioner adapter and durable worker, B14 authoritative server allocation and reconciliation, and B13 local service. Continue independent infrastructure and acceptance contracts. Preserve F02 lock and external gates.",
+  "next_action": "Collect independently checked hardware service handoff, then continue B12/B14 and B17-B23 residual contracts. Preserve F02 lock and external gates.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -111,6 +111,10 @@
     {
       "checkpoint": "F01-DELEGATED-offline-queue",
       "purpose": "Scoped delegated implementation offline-queue"
+    },
+    {
+      "checkpoint": "F01-DIRECT-RUNTIME-001",
+      "purpose": "Actual restricted API image and bounded DB readiness with disconnect/recovery evidence"
     }
   ],
   "delegated_slices": {

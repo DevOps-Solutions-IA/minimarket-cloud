@@ -5,12 +5,13 @@ No production database or services are used. No secrets printed or committed.
 import argparse, json, os, secrets, subprocess, sys, time, uuid
 from pathlib import Path
 from recovery_lab import verify_recovery
+from container_lab import verify_container
 ROOT=Path(__file__).resolve().parents[3]
 IMAGE="postgres@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777"
 def uid(): return str(uuid.uuid4())
 def run(args,**kw): return subprocess.run(args,cwd=ROOT,check=True,text=True,timeout=kw.pop("timeout",180),**kw)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--introspect",action="store_true");p.add_argument("--recovery",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--introspect",action="store_true");p.add_argument("--recovery",action="store_true");p.add_argument("--container-image");a=p.parse_args()
     container="minimarket-api-"+uuid.uuid4().hex[:12]
     password=secrets.token_hex(24); runtime_password=secrets.token_hex(24); verifier_password=secrets.token_hex(24); delivery_password=secrets.token_hex(24)
     env=dict(os.environ);env["MFA_ENCRYPTION_KEY"]=secrets.token_hex(32)
@@ -101,6 +102,7 @@ console.log(JSON.stringify({password,cipher}));
         assert "'" not in ph and "'" not in ci
         sql(f"INSERT INTO retail.credential(tenant_id,staff_id,username,password_hash,mfa_ciphertext) VALUES ('{t}','{ca}','fixture-cashier','{ph}',NULL),('{t}','{ad}','fixture-admin','{ph}','{ci}'),('{ot}','{oa}','fixture-other','{ph}',NULL);")
         run(["node","--test","apps/api/tests/http.test.mjs"],env=env,timeout=180)
+        if a.container_image:verify_container(container,a.container_image,env)
         if a.recovery:verify_recovery(container,IMAGE)
     finally:
         subprocess.run(["docker","rm","-f",container],capture_output=True,timeout=30)

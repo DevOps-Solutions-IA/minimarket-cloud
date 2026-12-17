@@ -43,6 +43,27 @@ export class Database implements OnModuleInit,OnModuleDestroy {
     await this.expiryRun;await this.alertRun;
     await this.client.$disconnect();
   }
+  private readinessProbe:Promise<boolean>|undefined;
+  async ready():Promise<boolean>{
+    if(!this.readinessProbe){
+      this.readinessProbe=this.probeDatabase().finally(()=>{this.readinessProbe=undefined;});
+    }
+    // Driver I/O may outlive a transaction deadline during network loss.
+    // Limit HTTP response time and share any in-flight probe, rather than accumulating probes.
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    try{
+      return await Promise.race([this.readinessProbe,new Promise<boolean>(resolve=>{timer=setTimeout(()=>resolve(false),2500);})]);
+    }finally{if(timer)clearTimeout(timer);}
+  }
+  private async probeDatabase():Promise<boolean>{
+    try{
+      const [row]=await this.client.$transaction(async tx=>{
+        await tx.$executeRaw`SET LOCAL statement_timeout = '1500ms'`;
+        return tx.$queryRaw<{ok:number}[]>`SELECT 1::int AS ok`;
+      },{timeout:2000,maxWait:1000});
+      return row?.ok===1;
+    }catch{return false;}
+  }
   serializable<T>(sql:Prisma.Sql):Promise<T[]> {return this.client.$transaction(tx=>tx.$queryRaw<T[]>(sql),{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:10000});}
   query<T>(sql:Prisma.Sql):Promise<T[]> {return this.client.$queryRaw<T[]>(sql);}
 }

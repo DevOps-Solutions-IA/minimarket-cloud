@@ -163,6 +163,7 @@ export function openApi(){
   add("/v1/analytics/replenishment/policy","post","replenishmentPolicy",true,replenishmentPolicySchema,replenishmentPolicyResultSchema);
   add("/v1/reports/closure","get","closureReport",true);
   add("/v1/reports/delivery-target","post","deliveryTarget",true,deliveryTargetSchema,deliveryTargetResultSchema);
+  add("/v1/ready","get","ready",false,undefined,z.object({status:z.literal("ready")}));
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
   return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
 }

@@ -1,5 +1,7 @@
 import "reflect-metadata";
-import {type ArgumentsHost,Body,Catch,Controller,type ExceptionFilter,Get,Headers,HttpCode,HttpException,Ip,Module,Post,Query,Res,StreamableFile} from "@nestjs/common";
+import {randomUUID} from "node:crypto";
+import type {IncomingMessage,ServerResponse} from "node:http";
+import {type ArgumentsHost,Body,Catch,Controller,type ExceptionFilter,Get,Headers,HttpCode,HttpException,Ip,Module,Post,Query,Res,StreamableFile,ServiceUnavailableException} from "@nestjs/common";
 import {NestFactory} from "@nestjs/core";
 import type {NestExpressApplication} from "@nestjs/platform-express";
 import {Database,Prisma} from "./db.js";
@@ -38,13 +40,14 @@ class ApiErrorFilter implements ExceptionFilter {
 }
 @Controller("v1")
 class ApiController {
-  constructor(private readonly auth:AuthService,private readonly retail:RetailService,private readonly reports:ReportService){}
+  constructor(private readonly auth:AuthService,private readonly retail:RetailService,private readonly reports:ReportService,private readonly db:Database){}
   @Post("reports/delivery-target") @HttpCode(200) deliveryTarget(@Headers("authorization") value:unknown,@Body() q:unknown){return this.reports.deliveryTarget(bearer(value),q);}
   @Get("reports/closure") async closureReport(@Headers("authorization") value:unknown,@Query() q:unknown,@Res({passthrough:true}) response:{setHeader(k:string,v:string):void}){
     const r=await this.reports.closure(bearer(value),q);
     response.setHeader("X-Report-SHA256",r.sha256);
     return new StreamableFile(r.bytes,{type:"application/pdf",disposition:'attachment; filename="'+r.filename+'"',length:r.bytes.length});
   }
+  @Get("ready") async ready(){if(!await this.db.ready())throw new ServiceUnavailableException({code:"DATABASE_UNAVAILABLE"});return {status:"ready"};}
   @Get("health") health(){return {status:"ok"};}
   @Get("openapi.json") contract(){return openApi();}
   @Post("auth/recovery/issue") @HttpCode(200) issueRecovery(@Headers("authorization") value:unknown){return this.auth.issueRecovery(bearer(value));}
@@ -86,6 +89,15 @@ class ApiModule {}
 export async function createApi(){
   const app=await NestFactory.create<NestExpressApplication>(ApiModule,{logger:false,bodyParser:false,abortOnError:false});
   app.getHttpAdapter().getInstance().disable("x-powered-by");
+  app.use((req:IncomingMessage,res:ServerResponse,next:()=>void)=>{
+    const id=randomUUID(),start=process.hrtime.bigint();
+    res.setHeader("X-Request-ID",id);
+    if(process.env.API_ACCESS_LOG==="1")res.once("finish",()=>{
+      const method=["GET","POST","HEAD","OPTIONS","PUT","DELETE","PATCH"].includes(req.method??"")?req.method:"OTHER";
+      console.log(JSON.stringify({event:"http_request",requestId:id,method,status:res.statusCode,durationMs:Number(process.hrtime.bigint()-start)/1e6}));
+    });
+    next();
+  });
   app.useBodyParser("json",{limit:"32kb"});
   app.use((_req:unknown,res:{setHeader(k:string,v:string):void},next:()=>void)=>{
     res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");next();

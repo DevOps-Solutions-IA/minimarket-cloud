@@ -1,7 +1,7 @@
 {
   "phase": "F01",
-  "baseline_sha": "c55ba6d378b6e49ae7a01722f5518cfbfd23da35",
-  "baseline_ci": 50064070446,
+  "baseline_sha": "8fb7b53d64c049ce43a1ad387bcb79da2e08f1f2",
+  "baseline_ci": 50071502850,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
     {
@@ -118,17 +118,17 @@
     },
     {
       "id": "B17",
-      "status": "NOT_STARTED",
-      "implemented": "Disposable DB labs only",
-      "remaining": "Container runtime, AWS IaC, scoped IAM, budget and staging",
-      "reference": "D04"
+      "status": "PARTIAL",
+      "implemented": "Pinned-base Docker image, locked dependency build, isolated actual non-root read-only runtime, database connectivity recovery and healthcheck",
+      "remaining": "AWS IaC, budget, IAM, ingress/TLS, secret custody, production-sized staging and image signing",
+      "reference": "F01-DIRECT-RUNTIME-001"
     },
     {
       "id": "B18",
       "status": "PARTIAL",
-      "implemented": "API health and bounded workers",
-      "remaining": "Structured logs, metrics/traces, durable job failures and runbooks",
-      "reference": "F01-DIRECT-CONTINUITY-001"
+      "implemented": "Liveness/readiness, bounded shared DB probe, safe request correlation and structured logs, existing bounded workers",
+      "remaining": "Metrics/traces, operational alerts, durable job failures and runbooks",
+      "reference": "F01-DIRECT-RUNTIME-001"
     },
     {
       "id": "B19",
@@ -211,13 +211,12 @@
   "progress": {
     "basis": "Equal-weight contract status index, not effort/time estimate or certification. CLOSED_PASS=1, PARTIAL=0.5, BLOCKED/NOT_STARTED=0. F02 all 20 not started.",
     "f01_counts": {
-      "PARTIAL": 20,
-      "BLOCKED": 2,
-      "NOT_STARTED": 1
+      "PARTIAL": 21,
+      "BLOCKED": 2
     },
-    "f01_addressed_percent": 87.0,
-    "f01_development_index_percent": 43.5,
-    "project_development_index_percent": 23.3,
+    "f01_addressed_percent": 91.3,
+    "f01_development_index_percent": 45.7,
+    "project_development_index_percent": 24.4,
     "f01_formal_closure_percent": 0,
     "project_formal_closure_percent": 0
   }

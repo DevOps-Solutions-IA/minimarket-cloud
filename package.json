@@ -18,7 +18,8 @@
     "generate:contract": "node scripts/api-contract.mjs --write && openapi-typescript docs/api/openapi.v1.json -o packages/api-client/src/schema.ts",
     "check:contract": "node scripts/api-contract.mjs && openapi-typescript docs/api/openapi.v1.json -o packages/api-client/src/schema.ts --check",
     "check:sdk": "tsc -p tsconfig.sdk.json",
-    "test:api:recovery": "python3 apps/api/tests/lab.py --recovery"
+    "test:api:recovery": "python3 apps/api/tests/lab.py --recovery",
+    "test:api:container": "python3 apps/api/tests/lab.py --recovery --container-image minimarket-cloud:lab-runtime-001"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
