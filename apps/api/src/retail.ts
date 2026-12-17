@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -65,6 +65,16 @@ export class RetailService {
   async cashDaily(token:string,raw:unknown){
     const q=parse(cashDailySchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_cash_daily(${tokenHash(token)},${q.day}::date) AS result`);
+    return row.result;
+  }
+  async mixedCheckout(token:string,raw:unknown){
+    const q=parse(mixedCheckoutSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_checkout_mixed(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${JSON.stringify(q.lines)}::jsonb,${BigInt(q.receivedMinor)}::bigint,${JSON.stringify([...q.paymentIds].sort())}::jsonb) AS result`);
+    return row.result;
+  }
+  async paymentDaily(token:string,raw:unknown){
+    const q=parse(cashDailySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_payment_daily(${tokenHash(token)},${q.day}::date) AS result`);
     return row.result;
   }
   movement(token:string,raw:unknown){

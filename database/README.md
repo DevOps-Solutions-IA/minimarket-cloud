@@ -17,3 +17,6 @@ Adds immutable sale refunds, inventory counts and supplier payments, and extends
 
 ## Sixth migration
 Adds five suspended-cart and reservation journal tables, lot reserved quantities, a bounded expiry primitive and daily cash aggregation. Prisma maps 36 tables. See [ADR-0005](../docs/architecture/ADR-0005-suspended-cart.md).
+
+## Seventh migration
+Adds payment confirmations, unapplied reversals and sale-payment links; generalizes cash arithmetic while preserving historical sales. The separate verifier grant script is not part of POS runtime grants. Prisma maps 39 tables. See [ADR-0006](../docs/architecture/ADR-0006-mixed-tenders.md).

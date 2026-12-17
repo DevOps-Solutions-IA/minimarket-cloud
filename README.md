@@ -83,6 +83,12 @@ Tracked lots can be reserved by the authenticated shift owner. Suspended carts s
 
 [Reservations and daily cash ADR](docs/architecture/ADR-0005-suspended-cart.md)
 
+## Mixed tenders and payment reconciliation
+
+The seventh canonical migration supports cash plus independently attested card and transfer tenders, single-use confirmations and exact cash change. Unapplied funds are retained and require resolution before closing an open shift. The laboratory uses a separate synthetic issuer; actual provider verification and completed-sale electronic refunds are still external and functional gates.
+
+[Payment architecture ADR](docs/architecture/ADR-0006-mixed-tenders.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

@@ -11,7 +11,7 @@ def run(args,**kw): return subprocess.run(args,cwd=ROOT,check=True,text=True,tim
 def main():
     p=argparse.ArgumentParser();p.add_argument("--introspect",action="store_true");a=p.parse_args()
     container="minimarket-api-"+uuid.uuid4().hex[:12]
-    password=secrets.token_hex(24); runtime_password=secrets.token_hex(24)
+    password=secrets.token_hex(24); runtime_password=secrets.token_hex(24); verifier_password=secrets.token_hex(24)
     env=dict(os.environ);env["MFA_ENCRYPTION_KEY"]=secrets.token_hex(32)
     ids={k:uid() for k in ("tenant","store","admin","cashier","register","product","other_tenant","other_store","other_product","other_admin")}
     env["FIXTURE_IDS"]=json.dumps(ids);env["FIXTURE_PASSWORD"]=secrets.token_urlsafe(24);env["FIXTURE_MFA_SECRET"]=secrets.token_hex(20)
@@ -36,8 +36,10 @@ def main():
         port=run(["docker","port",container,"5432/tcp"],capture_output=True).stdout.strip().rsplit(":",1)[1]
         env["FIXTURE_OWNER_URL"]=f"postgresql://postgres:{password}@127.0.0.1:{port}/minimarket_api?schema=retail"
         env["DATABASE_URL"]=f"postgresql://retail_api_login:{runtime_password}@127.0.0.1:{port}/minimarket_api?schema=retail&connection_limit=5"
+        env["FIXTURE_VERIFIER_URL"]=f"postgresql://retail_verifier_login:{verifier_password}@127.0.0.1:{port}/minimarket_api?schema=retail"
         print("PostgreSQL",sql("SHOW server_version;"),flush=True)
         sql("CREATE ROLE retail_schema_owner NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; ALTER DATABASE minimarket_api OWNER TO retail_schema_owner; CREATE ROLE retail_api_runtime NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; CREATE ROLE retail_api_login LOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS PASSWORD '"+runtime_password+"'; GRANT retail_api_runtime TO retail_api_login;")
+        sql("CREATE ROLE retail_payment_verifier NOLOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS; CREATE ROLE retail_verifier_login LOGIN NOSUPERUSER NOCREATEROLE NOBYPASSRLS PASSWORD '"+verifier_password+"'; GRANT retail_payment_verifier TO retail_verifier_login;")
         migrate("0002_cash_checkout.sql")
         sql(f"""
 INSERT INTO retail.tenant VALUES ('{t}','Synthetic tenant'),('{ot}','Other tenant');
@@ -57,7 +59,7 @@ SELECT retail.apply_stock_movement('{t}','{s}','{pr}','{uid()}','{ad}','RECEIVE'
         old=sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")
         assert old==sale+"|3333|9000|0",old
         migrate();migrate()
-        assert sql("SELECT count(*) FROM retail_migration.applied;")=="6"
+        assert sql("SELECT count(*) FROM retail_migration.applied;")=="7"
         assert sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")==old
         # Reject checksum drift without modifying the actual migration history.
         original=sql("SELECT sha256 FROM retail_migration.applied WHERE name='0001_stock_core.sql';")
@@ -73,6 +75,7 @@ SELECT retail.apply_stock_movement('{t}','{s}','{pr}','{uid()}','{ad}','RECEIVE'
         migrate()
         print("PASS migration drift and unknown history rejected",flush=True)
         sql("SET ROLE retail_schema_owner;\n"+(ROOT/"database/api_grants.sql").read_text())
+        sql("SET ROLE retail_schema_owner;\n"+(ROOT/"database/payment_verifier_grants.sql").read_text())
         assert sql("SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_roles r ON r.oid=p.proowner WHERE n.nspname='retail' AND p.prosecdef AND (r.rolsuper OR r.rolcanlogin);")=="0"
         print("PASS additive upgrade preserves historical sale, stock, close; migration replay; non-login function owner",flush=True)
         if a.introspect:

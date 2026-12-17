@@ -26,3 +26,6 @@ Three administrator endpoints support identified-lot cash refunds, version-check
 
 ## Suspended carts and daily cash
 The cart command and held-cart endpoints support terminal-owned reservations and cash recovery. A bounded API worker releases due carts; the daily cash endpoint aggregates closed shifts. See [ADR-0005](../../docs/architecture/ADR-0005-suspended-cart.md) for limits and operational requirements.
+
+## Mixed tenders
+POST /v1/cash/checkout-mixed uses independent confirmation IDs; GET /v1/payments/daily separates confirmation disposition and sale-date amounts. See [ADR-0006](../../docs/architecture/ADR-0006-mixed-tenders.md). Synthetic issuer only; no real provider integration or external payment execution.

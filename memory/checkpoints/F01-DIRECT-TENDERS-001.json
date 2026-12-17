@@ -1,0 +1,55 @@
+{
+  "id": "F01-DIRECT-TENDERS-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-CART-001.json",
+  "parent_sha": "47098655447943f54c2d885ed1f944e06edddef9",
+  "evidence": "evidence/f01-direct-tenders/TESTS.json",
+  "evidence_sha256": "a63280a6c24d6808ca3047db45d78e36b69f03f9d9984279e71842d67c1206d0",
+  "local_results": {
+    "api": {
+      "passed": 46,
+      "new": 5
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 39,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-CART-001",
+      "reason": "Unchanged implementation; official CI independently repeats them"
+    }
+  },
+  "contracts": {
+    "B07": {
+      "status": "PARTIAL",
+      "implemented": "Shared atomic checkout kernel, cash plus independently attested card and transfer tenders, exact change, replay, single-use scoped confirmations",
+      "remaining": "Actual provider adapter and external confirmation, mixed suspended cart recovery, full cancellation and completed-sale tender-aware refunds, fiscal acceptance"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "implemented": "Cash-only movements for mixed sales, unresolved confirmation close guard, separately attested full reversal of unapplied funds",
+      "remaining": "Real provider verification, completed-sale electronic refunds, late confirmation operational resolution, final daily closure and offline gates"
+    },
+    "B09": {
+      "status": "PARTIAL",
+      "implemented": "Daily cash/noncash sales plus card/transfer confirmations and applied/reversed/unapplied current disposition by confirmation date",
+      "remaining": "Bank settlement reconciliation, immutable daily report and complete operating profit"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Seventh additive canonical migration, 39 introspected models, preserved historical cash sales and database regression",
+      "remaining": "Operational TLS, backup/restore and staging"
+    }
+  },
+  "contracts_closed": [],
+  "next_action": "Implement atomic cash sale cancellation and tender-aware completed-sale refund contracts with independent external reversal evidence; complete mixed suspended carts, final daily close, identity provisioning and persisted analytics. Actual payment provider selection and integration remain external gates. Preserve all evidence and F02 lock."
+}

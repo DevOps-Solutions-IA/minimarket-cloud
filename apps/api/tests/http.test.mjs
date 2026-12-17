@@ -11,6 +11,7 @@ const password=process.env.FIXTURE_PASSWORD;
 const secret=Buffer.from(process.env.FIXTURE_MFA_SECRET,"hex");
 const owner=new PrismaClient({datasources:{db:{url:process.env.FIXTURE_OWNER_URL}}});
 const runtime=new PrismaClient();
+const verifier=new PrismaClient({datasources:{db:{url:process.env.FIXTURE_VERIFIER_URL}}});
 let app,url,cashier,admin,shift,checkout,close;
 const base={tenantId:ids.tenant,storeId:ids.store,username:"fixture-cashier",password};
 async function http(path,{method="GET",token,body}={}){
@@ -23,7 +24,7 @@ const post=(path,body,token)=>http(path,{method:"POST",body,token});
 const ok=(r)=>{assert.equal(r.status,200,JSON.stringify(r.body));return r.body;};
 const error=(r,status,code)=>{assert.equal(r.status,status,JSON.stringify(r.body));assert.equal(r.body.code,code);};
 before(async()=>{app=await createApi();await app.listen(0,"127.0.0.1");url=await app.getUrl();});
-after(async()=>{await app?.close();await runtime.$disconnect();await owner.$disconnect();});
+after(async()=>{await app?.close();await runtime.$disconnect();await verifier.$disconnect();await owner.$disconnect();});
 test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
  const key=readMfaKey(process.env.MFA_ENCRYPTION_KEY);
  assert.equal(totp(Buffer.from("12345678901234567890"),1n),"287082");
@@ -36,7 +37,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,18);
+ assert.equal(Object.keys(doc.paths).length,20);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -444,6 +445,80 @@ test("daily cash consolidation reconciles closed shifts without double counting"
  assert.equal(BigInt(r.expectedMinor),BigInt(r.openingMinor)+BigInt(r.salesMinor)-BigInt(r.refundMinor)+BigInt(r.entriesMinor)-BigInt(r.withdrawalsMinor)-BigInt(r.expensesMinor));
  assert.equal(BigInt(r.countedMinor)-BigInt(r.expectedMinor),BigInt(r.differenceMinor));
  const none=ok(await http("/v1/cash/daily?day=2000-01-01",{token:admin}));assert.equal(none.closedShifts,"0");assert.equal(none.expectedMinor,"0");
+});
+let mixedShift,mixedRequest,cardProof,transferProof,mixedSale,secondRequest,secondProof;
+const mixed=(b,token=cashier)=>post("/v1/cash/checkout-mixed",b,token);
+const mixedBody=(requestId,paymentIds,quantity="100",receivedMinor="400")=>({shiftId:mixedShift,requestId,receivedMinor,paymentIds,lines:[{product_id:supplyProduct,quantity,price_version:"3"}]});
+const proof=(requestId,method,amount,shiftId=mixedShift)=>({id:randomUUID(),requestId,method,amount,shiftId,ref:randomUUID(),at:new Date(),digest:randomBytes(32).toString("hex")});
+const record=(p,db=verifier)=>db.$queryRaw(Prisma.sql`SELECT retail.record_payment_confirmation(${ids.tenant}::uuid,${ids.store}::uuid,${p.id}::uuid,${p.shiftId}::uuid,${p.requestId}::uuid,'fixture-provider',${p.ref},${p.method},${BigInt(p.amount)}::bigint,'COP',${p.digest},${p.at}::timestamptz) AS id`);
+const reverse=(p,ref,at,digest,db=verifier)=>db.$queryRaw(Prisma.sql`SELECT retail.record_unapplied_reversal(${ids.tenant}::uuid,${ids.store}::uuid,${p.id}::uuid,${ref},${digest},${at}::timestamptz) AS id`);
+test("POS cannot manufacture external confirmations; independent role and scope",async()=>{
+ mixedShift=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ mixedRequest=randomUUID();cardProof=proof(mixedRequest,"CARD","200");transferProof=proof(mixedRequest,"TRANSFER","100");
+ const b=mixedBody(mixedRequest,[cardProof.id,transferProof.id]);
+ error(await mixed(b),409,"PAYMENT_NOT_CONFIRMED");
+ await assert.rejects(record(cardProof,runtime),/permission denied/);
+ await assert.rejects(verifier.$queryRaw(Prisma.sql`SELECT retail.auth_identity('fake')`),/permission denied/);
+ await assert.rejects(verifier.$queryRaw(Prisma.sql`SELECT * FROM retail.payment_confirmation`),/permission denied/);
+ assert.equal((await record(cardProof))[0].id,cardProof.id);
+ assert.equal((await record(cardProof))[0].id,cardProof.id);
+ await assert.rejects(record({...cardProof,amount:"201"}),/IDEMPOTENCY_CONFLICT/);
+ await assert.rejects(record({...cardProof,id:randomUUID()}),e=>e.code==="P2010"&&e.meta?.code==="23505");
+ error(await mixed(b),409,"PAYMENT_NOT_CONFIRMED");
+ error(await mixed({...b,paymentIds:[cardProof.id],receivedMinor:"399"}),400,"INSUFFICIENT_CASH");
+ assert.equal((await record(transferProof))[0].id,transferProof.id);
+ error(await mixed({...b,paymentIds:[cardProof.id]}),409,"PAYMENT_SELECTION_INCOMPLETE");
+ error(await mixed({...b,paymentIds:[cardProof.id,cardProof.id]}),400,"INVALID_PAYMENT_SELECTION");
+ error(await mixed({...b,requestId:randomUUID()}),409,"PAYMENT_NOT_CONFIRMED");
+ assert.equal((await report()).quantity,"200");
+});
+test("mixed sale atomic with exact cash change and no duplicated confirmation",async()=>{
+ const b=mixedBody(mixedRequest,[cardProof.id,transferProof.id]);
+ error(await mixed({...b,receivedMinor:"299"}),400,"INSUFFICIENT_CASH");
+ const rs=await Promise.all(Array.from({length:5},()=>mixed(b)));rs.forEach(ok);
+ mixedSale=rs[0].body;assert.ok(rs.every(r=>r.body.id===mixedSale.id));
+ assert.deepEqual(mixedSale,{id:mixedSale.id,totalMinor:"600",cashMinor:"300",noncashMinor:"300",changeMinor:"100",currency:"COP"});
+ assert.deepEqual(ok(await mixed({...b,paymentIds:[transferProof.id,cardProof.id]})),mixedSale);
+ error(await mixed({...b,receivedMinor:"401"}),409,"IDEMPOTENCY_CONFLICT");
+ error(await mixed({...b,requestId:randomUUID()}),409,"PAYMENT_NOT_CONFIRMED");
+ const [ledger]=await owner.$queryRaw(Prisma.sql`SELECT amount_minor::text AS cash FROM retail.cash_movement WHERE sale_id=${mixedSale.id}::uuid`);assert.equal(ledger.cash,"300");
+ const [n]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale_payment WHERE sale_id=${mixedSale.id}::uuid`);assert.equal(n.n,2n);
+ assert.equal((await report()).quantity,"100");
+ error(await reconcile(cmd("refund",{saleId:mixedSale.id,productId:supplyProduct,lotId:returnLot,shiftId:mixedShift,quantity:"1",resellable:true,reason:"Fixture unsafe cash refund"})),409,"MIXED_REFUND_UNSUPPORTED");
+ await assert.rejects(reverse(cardProof,randomUUID(),new Date(),randomBytes(32).toString("hex")),/UNAPPLIED_REVERSAL_REQUIRED/);
+});
+test("fully electronic sale contributes zero cash and cannot be replayed as cash",async()=>{
+ secondRequest=randomUUID();secondProof=proof(secondRequest,"TRANSFER","300");await record(secondProof);
+ const b=mixedBody(secondRequest,[secondProof.id],"50","0");
+ const s=ok(await mixed(b));assert.equal(s.cashMinor,"0");assert.equal(s.noncashMinor,"300");assert.equal(s.changeMinor,"0");
+ const [r]=await owner.$queryRaw(Prisma.sql`SELECT amount_minor::text AS cash FROM retail.cash_movement WHERE sale_id=${s.id}::uuid`);assert.equal(r.cash,"0");
+ const {paymentIds,...cashBody}=b;assert.equal(paymentIds.length,1);
+ error(await post("/v1/cash/checkout",cashBody,cashier),409,"IDEMPOTENCY_CONFLICT");
+});
+test("unapplied overpayment blocks close until independently reversed",async()=>{
+ const req=randomUUID(),p=proof(req,"CARD","301");await record(p);
+ const b=mixedBody(req,[p.id],"50","0");
+ error(await mixed(b),409,"NONCASH_EXCEEDS_TOTAL");
+ error(await post("/v1/cash/close",{shiftId:mixedShift,requestId:randomUUID(),countedMinor:"10300"},cashier),409,"SHIFT_HAS_UNAPPLIED_PAYMENTS");
+ const ref=randomUUID(),at=new Date(),digest=randomBytes(32).toString("hex");
+ await assert.rejects(reverse(p,ref,at,digest,runtime),/permission denied/);
+ assert.equal((await reverse(p,ref,at,digest))[0].id,p.id);
+ assert.equal((await reverse(p,ref,at,digest))[0].id,p.id);
+ error(await mixed(b),409,"PAYMENT_NOT_CONFIRMED");
+ const c=ok(await post("/v1/cash/close",{shiftId:mixedShift,requestId:randomUUID(),countedMinor:"10300"},cashier));assert.equal(c.expected_minor,"10300");assert.equal(c.difference_minor,"0");
+ assert.equal((await report()).quantity,"50");
+});
+test("late confirmation remains visible and electronic totals reconcile independently of cash",async()=>{
+ const late=proof(randomUUID(),"CARD","17");await record(late);
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const path="/v1/payments/daily?day="+day;
+ error(await http(path,{token:cashier}),403,"FORBIDDEN");
+ const r=ok(await http(path,{token:admin}));
+ assert.equal(r.confirmedCardMinor,"518");assert.equal(r.confirmedTransferMinor,"400");
+ assert.equal(r.appliedConfirmedMinor,"600");assert.equal(r.unappliedConfirmedMinor,"17");assert.equal(r.reversedConfirmedMinor,"301");assert.equal(r.unappliedCount,"1");
+ assert.equal(r.noncashSalesMinor,"600");assert.equal(r.cashSalesMinor,"23299");assert.equal(r.grossSalesMinor,"23899");
+ const daily=ok(await http("/v1/cash/daily?day="+day,{token:admin}));assert.equal(daily.salesMinor,"23299");assert.equal(daily.ledgerDifferenceMinor,"0");
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.payment_confirmation`),/permission denied/);
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});

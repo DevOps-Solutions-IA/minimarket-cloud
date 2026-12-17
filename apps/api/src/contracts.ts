@@ -48,6 +48,9 @@ export const cartResultSchema=z.object({id,status:z.enum(["HELD","RELEASED","EXP
 export const cartSnapshotSchema=z.array(z.object({id,status:z.literal("HELD"),expiresAt:z.string(),lines:checkoutSchema.shape.lines}));
 export const cashDailySchema=z.strictObject({day:z.iso.date()});
 export const cashDailySnapshotSchema=z.object({day:z.string(),basis:z.literal("SHIFT_CLOSE_DATE"),closedShifts:integer,openingMinor:z.string(),salesMinor:z.string(),refundMinor:z.string(),entriesMinor:z.string(),withdrawalsMinor:z.string(),expensesMinor:z.string(),expectedMinor:z.string(),countedMinor:z.string(),differenceMinor:z.string(),ledgerDifferenceMinor:z.string()});
+export const mixedCheckoutSchema=z.strictObject({...checkoutSchema.shape,paymentIds:z.array(id).min(1).max(10)});
+export const mixedCheckoutResultSchema=z.object({id,totalMinor:integer,cashMinor:integer,noncashMinor:integer,changeMinor:integer,currency:z.literal("COP")});
+export const paymentDailySchema=z.object({day:z.string(),confirmationBasis:z.literal("PROVIDER_CONFIRMATION_DATE"),saleBasis:z.literal("SALE_DATE"),confirmedCardMinor:z.string(),confirmedTransferMinor:z.string(),appliedConfirmedMinor:z.string(),unappliedConfirmedMinor:z.string(),reversedConfirmedMinor:z.string(),unappliedCount:integer,grossSalesMinor:z.string(),cashSalesMinor:z.string(),noncashSalesMinor:z.string()});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -79,7 +82,7 @@ export function openApi(){
     if(operationId==="purchaseReport"||operationId==="liability")operation.parameters=[{name:"orderId",in:"query",required:true,schema:jsonSchema(id)}];
     if(operationId==="financePeriod")operation.parameters=["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())}));
     if(operationId==="cartList")operation.parameters=[{name:"shiftId",in:"query",required:true,schema:jsonSchema(id)}];
-    if(operationId==="cashDaily")operation.parameters=[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}];
+    if(operationId==="cashDaily"||operationId==="paymentDaily")operation.parameters=[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}];
     paths[path]={[method]:operation};
   };
   add("/v1/auth/login","post","login",false,loginSchema,responseSchemas.login);
@@ -99,6 +102,8 @@ export function openApi(){
   add("/v1/cart/commands","post","cartCommand",true,cartSchema,cartResultSchema);
   add("/v1/cart/held","get","cartList",true,undefined,cartSnapshotSchema);
   add("/v1/cash/daily","get","cashDaily",true,undefined,cashDailySnapshotSchema);
+  add("/v1/cash/checkout-mixed","post","mixedCheckout",true,mixedCheckoutSchema,mixedCheckoutResultSchema);
+  add("/v1/payments/daily","get","paymentDaily",true,undefined,paymentDailySchema);
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
   return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
 }

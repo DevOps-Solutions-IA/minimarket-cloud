@@ -20,3 +20,5 @@ GRANT EXECUTE ON FUNCTION retail.api_reconcile_command(text,uuid,text,jsonb),ret
 GRANT EXECUTE ON FUNCTION retail.api_cart_command(text,uuid,text,jsonb),retail.api_cart_list(text,uuid),retail.expire_one_cart() TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.api_cash_daily(text,date) TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.api_checkout_mixed(text,uuid,uuid,jsonb,bigint,jsonb),retail.api_payment_daily(text,date) TO retail_api_runtime;
