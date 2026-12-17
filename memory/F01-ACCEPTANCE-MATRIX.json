@@ -1,6 +1,6 @@
 {
   "phase": "F01",
-  "baseline_sha": "7a9979b79019cdc8a8cd056827af22957f234fc2",
+  "baseline_sha": "685c0df4f7eaf3f155f3a1cb85df7d2f12f9d7d2",
   "baseline_ci": 50078584038,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
@@ -98,9 +98,9 @@
     {
       "id": "B14",
       "status": "PARTIAL",
-      "implemented": "Durable terminal-local SQLite cash-only queue, exact price/version and stock budgets, idempotent replay, restart, concurrency, unresolved-intent close guard and quarantine",
-      "remaining": "Authoritative signed server allocation/revocation, HTTP synchronization, authenticated reconciliation, real terminal and power-loss acceptance",
-      "reference": "F01-DELEGATED-offline-queue"
+      "implemented": "SQLite cash-only queue and receipt-validating coordinator; durable uncertainty before replay, exact receipt scope/hash and totals, conflict quarantine and restart",
+      "remaining": "Authoritative PostgreSQL stock allocation and revocation, real HTTP reconciliation and terminal acceptance",
+      "reference": "F01-DELEGATED-offline-sync-boundary"
     },
     {
       "id": "B15",
