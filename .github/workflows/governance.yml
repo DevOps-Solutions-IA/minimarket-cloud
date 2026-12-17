@@ -51,3 +51,19 @@ jobs:
           persist-credentials: false
       - name: Real PostgreSQL transactions and concurrency
         run: python3 database/tests/test_stock.py
+  hardware-core:
+    name: hardware-core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.92.0 --profile minimal --component rustfmt --component clippy
+      - name: Rust format
+        run: cargo +1.92.0 fmt --manifest-path services/hardware-bridge/Cargo.toml --check
+      - name: Rust static checks
+        run: cargo +1.92.0 clippy --locked --offline --manifest-path services/hardware-bridge/Cargo.toml --all-targets -- -D warnings
+      - name: Hardware protocol kernel tests
+        run: cargo +1.92.0 test --locked --offline --manifest-path services/hardware-bridge/Cargo.toml

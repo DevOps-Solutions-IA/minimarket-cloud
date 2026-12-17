@@ -90,3 +90,7 @@ python3 -m unittest discover -s tests -v
 ## Multi-provider execution
 
 [Governed delegation](governance/MULTIAGENT.md) extends the existing Python orchestrator with scoped worktrees and independent provider holds. Antigravity CLI has a verified headless read-only smoke; code-writing acceptance remains task-specific. No automatic phase certification.
+
+### Delegated backend slices
+
+Antigravity delivered the pure TypeScript analytics kernel (B10 partial) and the dependency-free Rust hardware protocol kernel (B13 partial). Both were collected through the existing controller. API integration, persisted alerts, authenticated hardware service, durable queue and physical device acceptance remain pending. Rust formatting, Clippy and tests are included in CI.
