@@ -37,7 +37,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,32);
+ assert.equal(Object.keys(doc.paths).length,34);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -771,6 +771,47 @@ test("automatic alert worker persists transitions without a refresh request",asy
   await new Promise(resolve=>setTimeout(resolve,250));
  }
  assert.ok(event,"automatic alert scan did not persist transition");
+});
+test("replenishment policies are scoped versioned and idempotent",async()=>{
+ const policy=(b,token=admin)=>post("/v1/analytics/replenishment/policy",b,token);
+ const q={requestId:randomUUID(),productId:supplyProduct,expectedVersion:"0",leadDays:2,safetyDays:1,shelfDays:null};
+ error(await policy(q,cashier),403,"FORBIDDEN");
+ error(await policy({...q,productId:ids.other_product}),400,"SUPPLY_PRODUCT_UNAVAILABLE");
+ error(await policy({...q,leadDays:366}),400,"INVALID_INPUT");
+ const first=ok(await policy(q));assert.equal(first.version,"1");assert.deepEqual(ok(await policy(q)),first);
+ error(await policy({...q,leadDays:3}),409,"IDEMPOTENCY_CONFLICT");
+ const a={...q,requestId:randomUUID(),expectedVersion:"1",leadDays:3},b={...a,requestId:randomUUID(),leadDays:4};
+ const results=await Promise.all([policy(a),policy(b)]);
+ assert.equal(results.filter(r=>r.status===200).length,1);
+ error(results.find(r=>r.status!==200),409,"STALE_REPLENISHMENT_POLICY");
+ const second=results.find(r=>r.status===200).body;assert.equal(second.version,"2");
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.replenishment_policy`),/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`UPDATE retail.replenishment_policy SET lead_days=0 WHERE product_id=${supplyProduct}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+});
+test("persistent replenishment accounts for net demand, pending orders, units and shelf limits",async()=>{
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const path="/v1/analytics/replenishment?from="+day+"&to="+day;
+ error(await http(path,{token:cashier}),403,"FORBIDDEN");
+ const snapshot=async()=>ok(await http(path,{token:admin}));
+ const prior=await snapshot();assert.equal(prior.windowDays,"1");assert.equal(prior.includesPartialDay,true);
+ const fruit=prior.items.find(x=>x.id===supplyProduct),each=prior.items.find(x=>x.unit==="EACH");
+ assert.equal(fruit.unit,"GRAM");assert.equal(each.policyVersion,null);assert.equal(each.suggestedOrderQuantity,null);assert.equal(each.status,"POLICY_REQUIRED");
+ assert.ok(!prior.items.some(x=>x.id===ids.other_product||x.id===ids.product));
+ assert.equal(BigInt(fruit.netDemand),BigInt(fruit.soldQuantity)-BigInt(fruit.returnedQuantity));
+ const stats=await report();assert.equal(fruit.availableQuantity,stats.sellable);
+ const calc=x=>{const demand=BigInt(x.netDemand),stock=BigInt(x.availableQuantity),incoming=BigInt(x.incomingQuantity),min=BigInt(x.minimum),max=BigInt(x.maximum);
+ const raw=demand*BigInt(x.leadDays+x.safetyDays)>min?demand*BigInt(x.leadDays+x.safetyDays):min;
+ const target=raw<max?raw:max;const cap=x.shelfDays===null?target:(demand*BigInt(x.shelfDays)<target?demand*BigInt(x.shelfDays):target);
+ return {target:target.toString(),suggestion:(cap>stock+incoming?cap-stock-incoming:0n).toString()};};
+ let expected=calc(fruit);assert.equal(fruit.targetQuantity,expected.target);assert.equal(fruit.suggestedOrderQuantity,expected.suggestion);
+ ok(await post("/v1/analytics/replenishment/policy",{requestId:randomUUID(),productId:supplyProduct,expectedVersion:"2",leadDays:30,safetyDays:10,shelfDays:1},admin));
+ const bounded=(await snapshot()).items.find(x=>x.id===supplyProduct);expected=calc(bounded);assert.equal(bounded.suggestedOrderQuantity,expected.suggestion);assert.equal(bounded.cappedByMaxStock,true);assert.equal(bounded.cappedByShelfLife,BigInt(bounded.netDemand)<BigInt(bounded.targetQuantity));
+ ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"10000",unitCostMinor:"1001"}]})));
+ const final=(await snapshot()).items.find(x=>x.id===supplyProduct);assert.equal(BigInt(final.incomingQuantity),BigInt(bounded.incomingQuantity)+10000n);assert.equal(final.suggestedOrderQuantity,"0");
+ assert.equal((await report()).quantity,stats.quantity);
+ const first=ok(await http(path+"&limit=1",{token:admin})).items;assert.equal(first.length,1);
+ const rest=ok(await http(path+"&after="+first[0].id,{token:admin})).items;assert.deepEqual([...first,...rest].map(x=>x.id),prior.items.map(x=>x.id));
+ const empty=ok(await http("/v1/analytics/replenishment?from=2000-01-01&to=2000-01-01",{token:admin})).items.find(x=>x.id===supplyProduct);assert.equal(empty.status,"NO_NET_DEMAND");assert.equal(empty.daysOfStock,null);
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});

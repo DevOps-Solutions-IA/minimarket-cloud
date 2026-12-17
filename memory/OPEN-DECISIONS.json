@@ -23,7 +23,10 @@
     {
       "id": "D05",
       "status": "OPEN",
-      "decision": "WhatsApp Business cuenta de prueba, remitente, destinatarios y plantillas autorizadas."
+      "decision": "Transporte decidido por propietario: aprovisionador basado en Baileys. Pendiente identificar contrato/versión exacta, cuenta de prueba, sesión aislada, destinatarios autorizados, recuperación y entrega PDF real. No se presupone compatibilidad con Meta Cloud API.",
+      "previous_decision": "WhatsApp Business cuenta de prueba, remitente, destinatarios y plantillas autorizadas.",
+      "transport": "BAILEYS_PROVISIONER",
+      "transport_status": "OWNER_DECIDED"
     },
     {
       "id": "D06",

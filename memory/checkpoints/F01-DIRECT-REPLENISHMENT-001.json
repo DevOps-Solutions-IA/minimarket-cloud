@@ -1,0 +1,56 @@
+{
+  "id": "F01-DIRECT-REPLENISHMENT-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-CONTINUITY-001.json",
+  "parent_sha": "60cd9839d55beab81a2db16bd107f7a8b94b7a7e",
+  "evidence": "evidence/f01-direct-replenishment/TESTS.json",
+  "evidence_sha256": "4dbd9c1b9e362d3efd568db61d4afb7c8186f22952bfd1b124b3bcec564af64f",
+  "local_results": {
+    "api": {
+      "passed": 61,
+      "new": 2
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "governance": {
+      "passed": 48
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "prisma_models": 49,
+    "openapi_operations": 34,
+    "reused": {
+      "domain": 33,
+      "hardware": 13,
+      "source": "official CI 50060255540; no source changes"
+    }
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 50,
+    "elapsed_seconds": 10.53,
+    "backup_sha256": "1343a20f23894e07e2e445e99b6d7ef4af43b283c9cf62fc559f3ea6d44a6f83",
+    "restore_manifest_sha256": "9165f5750694305e862be0f6fcd0f62f9838135f4f96a36a243db924b46447f0",
+    "tls": "TLS 1.3 verify-full with SCRAM channel binding",
+    "negative_controls": 6
+  },
+  "contracts": {
+    "B10": {
+      "status": "PARTIAL",
+      "implemented": "Versioned replenishment policy, current inventory position, net demand, outstanding receipts, shelf-life caps, unit-aware paginated suggestions",
+      "remaining": "Operational load and notifications; no automatic purchasing"
+    },
+    "B12": {
+      "status": "BLOCKED",
+      "decision": "Owner-selected Baileys provisioner supersedes official adapter; previous criterion preserved in ADR-0009",
+      "remaining": "Actual provisioner interface and version, isolated session and authorized delivery"
+    }
+  },
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "d92cfb1c2813ed184327780156d7656b8652ff74462d5edb864ef1dc73d87d56",
+  "next_action": "B11 deterministic shift/day PDF with immutable inventory and financial snapshots; then B12 durable document delivery boundary for Baileys provisioner. Continue independent F01 contracts; preserve external gates and F02 lock."
+}

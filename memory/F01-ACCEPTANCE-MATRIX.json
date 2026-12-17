@@ -1,0 +1,207 @@
+{
+  "phase": "F01",
+  "baseline_sha": "60cd9839d55beab81a2db16bd107f7a8b94b7a7e",
+  "baseline_ci": 50060255540,
+  "assessment": "NO_GO; partial or blocked is not contract acceptance",
+  "contracts": [
+    {
+      "id": "B01",
+      "status": "PARTIAL",
+      "implemented": "HTTP, OpenAPI SDK, ADR and transaction model",
+      "remaining": "Complete requirement-test/event coverage and compatibility review",
+      "reference": "F01-DIRECT-API-001"
+    },
+    {
+      "id": "B02",
+      "status": "PARTIAL",
+      "implemented": "Scoped roles, MFA, recovery and revocation",
+      "remaining": "Distributed limits, operational key custody and full lifecycle acceptance",
+      "reference": "F01-DIRECT-OPERATIONAL-002"
+    },
+    {
+      "id": "B03",
+      "status": "PARTIAL",
+      "implemented": "Catalog, category, codes, price versions",
+      "remaining": "Validated bulk import, tax and promotions policy",
+      "reference": "F01-DIRECT-SUPPLY-001"
+    },
+    {
+      "id": "B04",
+      "status": "PARTIAL",
+      "implemented": "Exact weight arithmetic, tracked lots and FEFO",
+      "remaining": "Purchase-unit factors, variable-weight labels, physical scale",
+      "reference": "F01-DIRECT-SUPPLY-001"
+    },
+    {
+      "id": "B05",
+      "status": "PARTIAL",
+      "implemented": "Immutable movements, valuation, counts and reservations",
+      "remaining": "Legacy reconciliation, transfers and complete operational acceptance",
+      "reference": "F01-DIRECT-CART-001"
+    },
+    {
+      "id": "B06",
+      "status": "PARTIAL",
+      "implemented": "Suppliers, receipts, liabilities and recorded payments",
+      "remaining": "Supplier returns, invoice/due dates/credit and cancellation",
+      "reference": "F01-DIRECT-RECONCILIATION-001"
+    },
+    {
+      "id": "B07",
+      "status": "PARTIAL",
+      "implemented": "Atomic cash/mixed sales, cancellation and partial returns",
+      "remaining": "Discounts, receipt/reprint, remaining commercial return cases and real provider",
+      "reference": "F01-DIRECT-CONTINUITY-001"
+    },
+    {
+      "id": "B08",
+      "status": "PARTIAL",
+      "implemented": "Shift and daily close, cash ledger and payment separation",
+      "remaining": "External payment confirmation and offline close acceptance",
+      "reference": "F01-DIRECT-TENDERS-001"
+    },
+    {
+      "id": "B09",
+      "status": "PARTIAL",
+      "implemented": "Historical cost, period reports and daily revisions",
+      "remaining": "Complete operating profit, accounting and real settlement",
+      "reference": "F01-DIRECT-CONTINUITY-001"
+    },
+    {
+      "id": "B10",
+      "status": "PARTIAL",
+      "implemented": "Net demand, margin, stock days, alert transitions and versioned replenishment",
+      "remaining": "Load acceptance, delivery notifications, purchase residuals",
+      "reference": "F01-DIRECT-REPLENISHMENT-001"
+    },
+    {
+      "id": "B11",
+      "status": "NOT_STARTED",
+      "implemented": "Immutable close snapshot available as input",
+      "remaining": "Generate private deterministic shift/day PDFs, inventory snapshots and content verification",
+      "reference": "F01-DIRECT-OPERATIONAL-002"
+    },
+    {
+      "id": "B12",
+      "status": "BLOCKED",
+      "implemented": "Owner-selected Baileys transport, close outbox event",
+      "remaining": "Adapter, durable dispatcher, session and authorized actual PDF delivery",
+      "reference": "ADR-0009-whatsapp-transport"
+    },
+    {
+      "id": "B13",
+      "status": "PARTIAL",
+      "implemented": "Rust scanner/scale/printer protocol core",
+      "remaining": "Authenticated local service, real hardware and disconnect acceptance",
+      "reference": "F01-DELEGATED-REVIEW-001"
+    },
+    {
+      "id": "B14",
+      "status": "PARTIAL",
+      "implemented": "Online terminal holds and idempotent sale commands",
+      "remaining": "Durable SQLite offline queue, offline leases/reconciliation and restart tests",
+      "reference": "F01-DIRECT-CART-001"
+    },
+    {
+      "id": "B15",
+      "status": "BLOCKED",
+      "implemented": "Tax-neutral lab only",
+      "remaining": "D03 fiscal scope and applicable provider acceptance",
+      "reference": "D03"
+    },
+    {
+      "id": "B16",
+      "status": "PARTIAL",
+      "implemented": "Real PG migrations/constraints and restoration",
+      "remaining": "Operational database acceptance and measured index/load review",
+      "reference": "F01-DIRECT-REPLENISHMENT-001"
+    },
+    {
+      "id": "B17",
+      "status": "NOT_STARTED",
+      "implemented": "Disposable DB labs only",
+      "remaining": "Container runtime, AWS IaC, scoped IAM, budget and staging",
+      "reference": "D04"
+    },
+    {
+      "id": "B18",
+      "status": "PARTIAL",
+      "implemented": "API health and bounded workers",
+      "remaining": "Structured logs, metrics/traces, durable job failures and runbooks",
+      "reference": "F01-DIRECT-CONTINUITY-001"
+    },
+    {
+      "id": "B19",
+      "status": "PARTIAL",
+      "implemented": "Independent measured logical restore",
+      "remaining": "Encrypted scheduled backups, retention and agreed RPO/RTO",
+      "reference": "F01-DIRECT-REPLENISHMENT-001"
+    },
+    {
+      "id": "B20",
+      "status": "PARTIAL",
+      "implemented": "Scoped DB roles, TLS/SCRAM and negatives",
+      "remaining": "Threat model, ASVS, scans, independent operational security review",
+      "reference": "F01-DIRECT-CONTINUITY-001"
+    },
+    {
+      "id": "B21",
+      "status": "PARTIAL",
+      "implemented": "Concurrent sale/reservation/replay tests",
+      "remaining": "Agreed dataset and full load/soak/p95/p99 profile",
+      "reference": "F01-DIRECT-CART-001"
+    },
+    {
+      "id": "B22",
+      "status": "PARTIAL",
+      "implemented": "CI, locked dependencies, API/domain/Rust/DB checks",
+      "remaining": "SBOM, artifacts, signatures and reproducible builds",
+      "reference": "F01-DIRECT-API-001"
+    },
+    {
+      "id": "B23",
+      "status": "BLOCKED",
+      "implemented": "API/SDK and official CI available",
+      "remaining": "Authorized AWS staging, external smoke and independent acceptance",
+      "reference": "D04/D06"
+    }
+  ],
+  "verified_historical_evidence": {
+    "F01-DIRECT-001.json": {
+      "evidence": "evidence/f01-direct/TESTS.json",
+      "sha256": "5e3e45fb616f053750bb3dfb9876e0d41398d589597e1434070f9130d204ce8a"
+    },
+    "F01-DIRECT-API-001.json": {
+      "evidence": "evidence/f01-direct-api/TESTS.json",
+      "sha256": "5f37783c8c3362fee71895914775b3c3cf682a4b63bb2c4199a1e0a0a3b00b0e"
+    },
+    "F01-DIRECT-CART-001.json": {
+      "evidence": "evidence/f01-direct-cart/TESTS.json",
+      "sha256": "479498b34b74fd39b8b8f2373c60648860fa87a2c8f9806ecce3590c6e8c747a"
+    },
+    "F01-DIRECT-CONTINUITY-001.json": {
+      "evidence": "evidence/f01-direct-continuity/TESTS.json",
+      "sha256": "6f7b1669027aa9aed38978c5687a0c46f8d25503f8375c835b8ebcfa7c706db7"
+    },
+    "F01-DIRECT-OPERATIONAL-001-LOCAL.json": {
+      "evidence": "evidence/f01-direct-operational/TESTS.json",
+      "sha256": "37fb863713bc814d53f9c09d4b20ee2338117b4f5ae03933b97ae6797a81c7ab"
+    },
+    "F01-DIRECT-OPERATIONAL-002.json": {
+      "evidence": "evidence/f01-direct-operational/RECOVERY-TESTS.json",
+      "sha256": "6bf0845b4624b3cd21a3c99496f2a14d6958dcdada6996e4a38447ea42acfe8b"
+    },
+    "F01-DIRECT-RECONCILIATION-001.json": {
+      "evidence": "evidence/f01-direct-reconciliation/TESTS.json",
+      "sha256": "b19d3d50137278db785d79f5bbb29d7dc87c0292a0da3696a773ff65a0f93521"
+    },
+    "F01-DIRECT-SUPPLY-001.json": {
+      "evidence": "evidence/f01-direct-supply/TESTS.json",
+      "sha256": "24115c5bded767e79eb4328d400b7b7bdb234ed32194d9939c1aca846c66571e"
+    },
+    "F01-DIRECT-TENDERS-001.json": {
+      "evidence": "evidence/f01-direct-tenders/TESTS.json",
+      "sha256": "a63280a6c24d6808ca3047db45d78e36b69f03f9d9984279e71842d67c1206d0"
+    }
+  }
+}

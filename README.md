@@ -101,6 +101,12 @@ Partial mixed refunds use independent attestation and original tender caps. Late
 
 [Financial continuity ADR](docs/architecture/ADR-0008-financial-continuity.md)
 
+## Replenishment and WhatsApp transport
+
+Versioned per-product replenishment policies use net sales, free unexpired stock, outstanding receipts and shelf-life limits. Suggestions do not automatically create orders. The owner selected the Baileys-based WhatsApp provisioner; its actual adapter and authorized delivery acceptance remain pending.
+
+[Replenishment ADR](docs/architecture/ADR-0010-replenishment.md) · [WhatsApp transport decision](docs/architecture/ADR-0009-whatsapp-transport.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

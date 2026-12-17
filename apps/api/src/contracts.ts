@@ -80,6 +80,10 @@ const revisionFacts=z.object({cash:cashDailySnapshotSchema,payments:paymentDaily
 export const dayRevisionSchema=z.object({id,day:z.string(),version:positive,reason:z.string(),recordedAt:z.string(),previous:revisionFacts,current:revisionFacts,status:z.enum(["UNRESOLVED","RECONCILED"])});
 export const alertHistorySchema=z.array(z.object({id:positive,productId:id,type:z.enum(["OUT","LOW","EXCESS","EXPIRING","EXPIRED"]),transition:z.enum(["OPENED","RESOLVED"]),observed:z.string(),threshold:z.string(),createdAt:z.string()}));
 export const alertRefreshSchema=z.object({transitions:integer});
+export const replenishmentPolicySchema=z.strictObject({requestId:id,productId:id,expectedVersion:integer,leadDays:z.number().int().min(0).max(365),safetyDays:z.number().int().min(0).max(365),shelfDays:z.number().int().min(1).max(3650).nullable()});
+export const replenishmentPolicyResultSchema=replenishmentPolicySchema.omit({requestId:true,expectedVersion:true}).extend({version:positive});
+export const replenishmentSchema=z.strictObject({...financePeriodSchema.shape,...catalogSchema.shape});
+export const replenishmentSnapshotSchema=z.object({from:z.string(),to:z.string(),asOfDay:z.string(),includesPartialDay:z.boolean(),windowDays:z.string(),basis:z.literal("NET_EVENT_DATE"),items:z.array(z.object({id,sku:z.string(),name:z.string(),unit:z.enum(["EACH","GRAM"]),policyVersion:positive.nullable(),leadDays:z.number().nullable(),safetyDays:z.number().nullable(),shelfDays:z.number().nullable(),soldQuantity:z.string(),returnedQuantity:z.string(),netDemand:z.string(),availableQuantity:z.string(),expiredQuantity:z.string(),incomingQuantity:z.string(),minimum:integer,maximum:integer,daysOfStock:z.string().nullable(),targetQuantity:z.string().nullable(),suggestedOrderQuantity:z.string().nullable(),status:z.enum(["POLICY_REQUIRED","NO_NET_DEMAND","OBSERVED"]),cappedByMaxStock:z.boolean(),cappedByShelfLife:z.boolean()}))});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -114,6 +118,7 @@ export function openApi(){
     if(operationId==="cashDaily"||operationId==="paymentDaily"||operationId==="getFinalDay")operation.parameters=[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}];
     if(operationId==="analytics")operation.parameters=[...["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())})),{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     if(operationId==="dayRevisions"||operationId==="alertHistory")operation.parameters=[...(operationId==="dayRevisions"?[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}]:[]),{name:"after",in:"query",schema:jsonSchema(integer)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
+    if(operationId==="replenishment")operation.parameters=[...["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())})),{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     paths[path]={[method]:operation};
   };
   add("/v1/auth/recovery/issue","post","issueRecovery",true,undefined,z.object({recoveryCode:recoveryCodeSchema}));
@@ -147,6 +152,8 @@ export function openApi(){
   add("/v1/cash/day-revisions","get","dayRevisions",true,undefined,z.array(dayRevisionSchema));
   add("/v1/analytics/alerts/refresh","post","alertRefresh",true,undefined,alertRefreshSchema);
   add("/v1/analytics/alerts/history","get","alertHistory",true,undefined,alertHistorySchema);
+  add("/v1/analytics/replenishment","get","replenishment",true,undefined,replenishmentSnapshotSchema);
+  add("/v1/analytics/replenishment/policy","post","replenishmentPolicy",true,replenishmentPolicySchema,replenishmentPolicyResultSchema);
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
   return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
 }

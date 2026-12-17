@@ -508,6 +508,25 @@ model register {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model replenishment_policy {
+  tenant_id   String      @db.Uuid
+  store_id    String      @db.Uuid
+  product_id  String      @db.Uuid
+  version     BigInt
+  request_id  String      @db.Uuid
+  actor_id    String      @db.Uuid
+  lead_days   Int
+  safety_days Int
+  shelf_days  Int?
+  created_at  DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value stock_value @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, product_id, version])
+  @@unique([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model sale {
   tenant_id           String             @db.Uuid
   store_id            String             @db.Uuid
@@ -656,6 +675,7 @@ model staff_store {
   inventory_count                                                      inventory_count[]
   purchase_order                                                       purchase_order[]
   purchase_receipt                                                     purchase_receipt[]
+  replenishment_policy                                                 replenishment_policy[]
   sale                                                                 sale[]
   sale_refund                                                          sale_refund[]
   staff                                                                staff                  @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
@@ -751,18 +771,19 @@ model stock_valuation {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model stock_value {
-  tenant_id       String            @db.Uuid
-  store_id        String            @db.Uuid
-  product_id      String            @db.Uuid
-  quantity        BigInt            @default(0)
-  value_minor     BigInt            @default(0)
-  minimum         BigInt
-  maximum         BigInt
-  inventory_count inventory_count[]
-  purchase_line   purchase_line[]
-  stock_lot       stock_lot[]
-  stock_valuation stock_valuation[]
-  stock_balance   stock_balance     @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  tenant_id            String                 @db.Uuid
+  store_id             String                 @db.Uuid
+  product_id           String                 @db.Uuid
+  quantity             BigInt                 @default(0)
+  value_minor          BigInt                 @default(0)
+  minimum              BigInt
+  maximum              BigInt
+  inventory_count      inventory_count[]
+  purchase_line        purchase_line[]
+  replenishment_policy replenishment_policy[]
+  stock_lot            stock_lot[]
+  stock_valuation      stock_valuation[]
+  stock_balance        stock_balance          @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([tenant_id, store_id, product_id])
 }

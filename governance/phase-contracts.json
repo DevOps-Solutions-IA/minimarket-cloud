@@ -60,7 +60,7 @@
       {
         "id": "B12",
         "name": "WhatsApp",
-        "acceptance": "Adaptador oficial, destinatarios autorizados, outbox durable, estados, reintentos, idempotencia y entrega real de PDF en cuenta de prueba autorizada."
+        "acceptance": "Aprovisionador basado en Baileys (no oficial de Meta), sesión persistente y reconexión, destinatarios autorizados, outbox durable, estados, reintentos, idempotencia y entrega real de PDF en cuenta de prueba autorizada."
       },
       {
         "id": "B13",

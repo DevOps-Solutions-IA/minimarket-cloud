@@ -1,0 +1,9 @@
+# ADR-0010 — Persistent replenishment suggestions
+
+Status: scoped F01 implementation. No automatic purchase or full B10 certification.
+
+Migration 0010 adds an immutable versioned policy per tracked product/store. ADMIN configures lead, safety and optional shelf-life days; no implicit policy or guessed lead time. A command is idempotent and optimistic-versioned in the existing administrative command journal. Other tenants and untracked products cannot be configured. Suggestions use canonical sales minus returns by event date, floored at zero; available unexpired lots minus reservations, and undelivered purchase-line quantities. Dates are inclusive America/Bogota, up to 366 days; a current-day window is explicitly marked partial. No net demand is not proof of zero lost demand. Existing purchase lines have no cancellation state, so all outstanding receipts are treated as incoming and may suppress suggestions until reconciled.
+
+Exact numeric arithmetic rounds day-based forecasts as in the original domain kernel. The live inventory-position calculation additionally subtracts incoming purchases from target requirements and caps suggested purchases using shelf-life demand. No policy yields a null suggestion. Base quantities remain EACH or GRAM, never summed across units. Days of stock are rounded integer days and null for no net demand. Results include demand, stock, order facts, policy version and caps, with stable UUID pagination. The query is a current read-side suggestion, not an immutable historical snapshot, automatic purchase, supplier lead-time prediction or guaranteed service level.
+
+The two existing API layers and generated SDK are extended without modifying past migrations. B10 still requires operational load/acceptance and notification integration. Remaining commercial decisions and gates are unchanged.

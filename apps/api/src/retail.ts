@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -115,6 +115,16 @@ export class RetailService {
   async alertHistory(token:string,raw:unknown){
     const q=parse(cursorSchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_alert_history(${tokenHash(token)},${BigInt(q.after??"0")}::bigint,${Number(q.limit??"50")}::integer) AS result`);
+    return row.result;
+  }
+  async replenishment(token:string,raw:unknown){
+    const q=parse(replenishmentSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_replenishment(${tokenHash(token)},${q.from}::date,${q.to}::date,${q.after??null}::uuid,${Number(q.limit??"50")}::integer) AS result`);
+    return row.result;
+  }
+  async replenishmentPolicy(token:string,raw:unknown){
+    const q=parse(replenishmentPolicySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_replenishment_policy(${tokenHash(token)},${q.requestId}::uuid,${q.productId}::uuid,${BigInt(q.expectedVersion)}::bigint,${q.leadDays}::integer,${q.safetyDays}::integer,${q.shelfDays}::integer) AS result`);
     return row.result;
   }
   movement(token:string,raw:unknown){

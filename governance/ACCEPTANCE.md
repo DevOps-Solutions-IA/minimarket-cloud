@@ -5,7 +5,7 @@ Estos mínimos de laboratorio son decisiones de diseño provisionales; no sustit
 | B01-B03 | OpenAPI sin drift, ER/ADR, matriz permisos y prueba cross-tenant, revocación y MFA admin; importación atómica o errores por fila, códigos duplicados rechazados |
 | B04-B06 | Conversión exacta y redondeo determinista; FEFO, merma y devolución; Kardex conciliado, dos compradores concurrentes y recepciones parciales idempotentes |
 | B07-B09 | Checkout repetido 100 veces con la misma clave produce una venta; competencia por última unidad sin sobreventa; rollback ante error parcial, devoluciones acotadas; arqueo y rentabilidad reconciliados contra dataset conocido |
-| B10-B12 | Fixtures con cantidades y pesos distintos, deduplicación de alertas; PDF parseado y conciliado; webhook auténtico y recepción de PDF en cuenta autorizada |
+| B10-B12 | Fixtures con cantidades y pesos distintos, deduplicación de alertas; PDF parseado y conciliado; evento auténtico de conexión/entrega del aprovisionador Baileys y recepción de PDF en cuenta autorizada |
 | B13-B15 | Lectura física estable, tara, impresión y desconexión; caída de red/reinicio/reintentos con cola durable y stock reservado; validación fiscal real cuando aplique |
 | B16-B19 | PostgreSQL real, migraciones, datos persistentes, IaC reproducible, staging autorizado; restauración aislada y medición RPO/RTO; alertas por fallos inyectados controladamente |
 | B20-B23 | Threat model y ASVS aplicable, análisis dependencias/secretos, cero hallazgos críticos/altos explotables pendientes; SBOM y artefactos por digest; staging smoke y contrato SDK |
