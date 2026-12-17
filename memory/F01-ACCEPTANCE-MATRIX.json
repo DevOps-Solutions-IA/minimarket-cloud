@@ -1,7 +1,7 @@
 {
   "phase": "F01",
-  "baseline_sha": "28c9af1fb03c3d999ce7ea3ee6640bf9a9664423",
-  "baseline_ci": 50103166054,
+  "baseline_sha": "74f11124b93b74ff9332c09ffd8c10c0a0871e8c",
+  "baseline_ci": 50106607901,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
     {
@@ -21,9 +21,9 @@
     {
       "id": "B03",
       "status": "PARTIAL",
-      "implemented": "Catalog, category, codes, price versions",
-      "remaining": "Validated bulk import, tax and promotions policy",
-      "reference": "F01-DIRECT-SUPPLY-001"
+      "implemented": "SKU/category/codes/price versions and atomic create-only import with price and tracked zero stock, scoped authorization, duplicate rollback and replay",
+      "remaining": "Applicable tax classification (D03) and final contract acceptance",
+      "reference": "F01-COMMERCIAL-COMPLETION-001"
     },
     {
       "id": "B04",
@@ -42,9 +42,9 @@
     {
       "id": "B06",
       "status": "PARTIAL",
-      "implemented": "Suppliers, receipts, liabilities and recorded payments",
-      "remaining": "Supplier returns, invoice/due dates/credit and cancellation",
-      "reference": "F01-DIRECT-RECONCILIATION-001"
+      "implemented": "Orders, partial receipts, exact cost, supplier payments/liabilities, immutable pending-quantity cancellation and concurrent receipt guard",
+      "remaining": "Supplier returns, credit/invoice terms and complete contract acceptance",
+      "reference": "F01-COMMERCIAL-COMPLETION-001"
     },
     {
       "id": "B07",
@@ -70,9 +70,9 @@
     {
       "id": "B10",
       "status": "PARTIAL",
-      "implemented": "Net demand, margin, stock days, alert transitions and versioned replenishment",
-      "remaining": "Load acceptance, delivery notifications, purchase residuals",
-      "reference": "F01-DIRECT-REPLENISHMENT-001"
+      "implemented": "Analytics, stock alerts, replenishment with outstanding receipts net of cancelled purchases",
+      "remaining": "Operational load and delivery notifications",
+      "reference": "F01-COMMERCIAL-COMPLETION-001"
     },
     {
       "id": "B11",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "14 canonical migrations, 56 introspected models, 57-table isolated restore and TLS",
+      "implemented": "15 additive migrations, 57 introspected models and 58-table isolated restore/TLS",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-DIRECT-INTEGRATION-001"
+      "reference": "F01-COMMERCIAL-COMPLETION-001"
     },
     {
       "id": "B17",
@@ -133,9 +133,9 @@
     {
       "id": "B19",
       "status": "PARTIAL",
-      "implemented": "57-table isolated measured restore, RDS encrypted backup/retention blueprint",
+      "implemented": "58-table isolated measured restore with ACL/sequence/DDL checks and TLS; RDS blueprint",
       "remaining": "Approved encrypted backup storage, schedule/retention, actual restore and accepted RPO/RTO",
-      "reference": "F01-DIRECT-INTEGRATION-001"
+      "reference": "F01-COMMERCIAL-COMPLETION-001"
     },
     {
       "id": "B20",
@@ -219,5 +219,31 @@
     "project_development_index_percent": 24.4,
     "f01_formal_closure_percent": 0,
     "project_formal_closure_percent": 0
+  },
+  "requirements_delta": {
+    "basis": "Local verification of previously outstanding requirements, not full-contract closure",
+    "completed": [
+      {
+        "id": "B03-IMPORT",
+        "criterion": "Validated atomic new-product import, exact initial prices and zero stock, rollback/replay and authorization",
+        "status": "LOCAL_PASS",
+        "test": "catalog import is atomic, scoped, priced, tracked and idempotent"
+      },
+      {
+        "id": "B06-CANCEL",
+        "criterion": "Cancel outstanding quantities without erasing received stock or liabilities; deny subsequent receipts; concurrent cancellation and receipt",
+        "status": "LOCAL_PASS",
+        "tests": [
+          "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",
+          "concurrent purchase receipt and cancellation serialize without losing received stock"
+        ]
+      },
+      {
+        "id": "B10-CANCELLED-INCOMING",
+        "criterion": "Exclude cancelled orders from incoming stock forecasts",
+        "status": "LOCAL_PASS",
+        "test": "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast"
+      }
+    ]
   }
 }

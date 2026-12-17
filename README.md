@@ -133,6 +133,12 @@ One preplanned offline cash intent can be reserved by PostgreSQL, queued in SQLi
 
 [Offline authority](docs/architecture/ADR-0014-offline-authority.md) · [Baileys adapter](docs/architecture/ADR-0015-baileys-transport.md) · [AWS blueprint](infra/aws/README.md)
 
+## Commercial completion
+
+Catalog import creates a bounded atomic batch with explicit prices, code uniqueness and zero tracked starting stock. Pending purchase quantities can be cancelled immutably without erasing receipts or supplier liabilities; replenishment excludes them.
+
+[Commercial ADR](docs/architecture/ADR-0016-commercial-completion.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

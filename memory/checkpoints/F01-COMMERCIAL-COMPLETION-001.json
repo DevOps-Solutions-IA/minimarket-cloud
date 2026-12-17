@@ -1,0 +1,38 @@
+{
+  "id": "F01-COMMERCIAL-COMPLETION-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-INTEGRATION-001.json",
+  "parent_sha": "74f11124b93b74ff9332c09ffd8c10c0a0871e8c",
+  "evidence": "evidence/f01-commercial-completion/TESTS.json",
+  "evidence_sha256": "f44bec9ee1fc5f3c3c5490f52c66a326924630af1e242dbf7aae6267cd67689e",
+  "local_results": {
+    "api": 72,
+    "postgres": 42,
+    "governance": 48,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Official CI 50106607901; unchanged sources"
+    },
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 57,
+    "openapi_operations": 40
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 58,
+    "elapsed_seconds": 11.92,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "a3756fa330e5b77f3af778d41efc383c3669d9616f905d538a25ebeadfbd9bfb",
+    "manifest_sha256": "1ea4ae44356d81e161cfab0b582b14f607f156843e3e15081804c82ab009bdbc"
+  },
+  "contracts_closed": [],
+  "next_action": "Collect B21 performance evaluator; preserve and harden its evidence boundaries. Continue supplier returns and fiscal residuals without opening F02."
+}

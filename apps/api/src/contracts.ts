@@ -12,6 +12,8 @@ export const movementSchema=z.strictObject({shiftId:id,requestId:id,kind:z.enum(
 const label=(max:number)=>z.string().trim().min(1).max(max);
 const commandBase={requestId:id};
 export const supplySchema=z.discriminatedUnion("action",[
+ z.strictObject({...commandBase,action:z.literal("catalog-import"),rows:z.array(z.strictObject({productId:id,categoryId:id,sku:label(100),name:label(200),unit:z.enum(["EACH","GRAM"]),priceMinor:integer,minimum:integer,maximum:integer,codes:z.array(z.strictObject({code:label(100),kind:z.enum(["EAN","PLU","ALTERNATE"])})).max(5)})).min(1).max(50)}),
+ z.strictObject({...commandBase,action:z.literal("cancel-pending-purchase"),orderId:id,reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("category"),name:label(100)}),
  z.strictObject({...commandBase,action:z.literal("supplier"),name:label(200)}),
  z.strictObject({...commandBase,action:z.literal("product"),sku:label(100),name:label(200),unit:z.enum(["EACH","GRAM"]),categoryId:id}),
@@ -24,9 +26,9 @@ export const supplySchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("waste"),productId:id,quantity:positive,reason:label(500)})
 ]);
 export const purchaseReportSchema=z.strictObject({orderId:id});
-export const purchaseSnapshotSchema=z.object({id,supplierId:id,status:z.enum(["OPEN","PARTIAL","RECEIVED"]),receivedCostMinor:z.string(),lines:z.array(z.object({productId:id,ordered:positive,received:integer,remaining:integer,unitCostMinor:integer,receivedCostMinor:integer}))});
+export const purchaseSnapshotSchema=z.object({id,supplierId:id,status:z.enum(["OPEN","PARTIAL","RECEIVED","CANCELLED_PENDING"]),receivedCostMinor:z.string(),lines:z.array(z.object({productId:id,ordered:positive,received:integer,remaining:integer,cancelled:integer,unitCostMinor:integer,receivedCostMinor:integer}))});
 export const supplyReportSchema=z.strictObject({productId:id});
-export const supplyResultSchema=z.object({id,version:positive.optional(),priceMinor:integer.optional(),quantity:positive.optional(),costMinor:integer.optional(),remaining:integer.optional()});
+export const supplyResultSchema=z.object({id,importedIds:z.array(id).optional(),status:z.literal("CANCELLED_PENDING").optional(),version:positive.optional(),priceMinor:integer.optional(),quantity:positive.optional(),costMinor:integer.optional(),remaining:integer.optional()});
 export const supplySnapshotSchema=z.object({id,sku:z.string(),quantity:integer,valuationKnown:z.boolean(),stockVersion:integer,valueMinor:integer.nullable(),minimum:integer.nullable(),maximum:integer.nullable(),sellable:integer.nullable(),alert:z.enum(["UNKNOWN","OUT","LOW","NORMAL","EXCESS"]),lotCount:integer,lots:z.array(z.object({id,batch:z.string(),expiresOn:z.string().nullable(),remaining:positive,reserved:integer})),sales:z.object({revenueMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable()}),refundMinor:z.string(),returnedCostMinor:z.string(),wasteCostMinor:z.string()});
 export const reconcileSchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("refund"),saleId:id,productId:id,lotId:id,shiftId:id,quantity:positive,resellable:z.literal(true),reason:label(500)}),

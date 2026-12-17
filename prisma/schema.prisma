@@ -559,6 +559,22 @@ model product_price {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchase_cancellation {
+  tenant_id      String         @db.Uuid
+  store_id       String         @db.Uuid
+  order_id       String         @db.Uuid
+  request_id     String         @db.Uuid
+  actor_id       String         @db.Uuid
+  reason         String
+  created_at     DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store    staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_order purchase_order @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, order_id])
+  @@unique([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model purchase_line {
   tenant_id           String             @db.Uuid
   store_id            String             @db.Uuid
@@ -576,16 +592,17 @@ model purchase_line {
 }
 
 model purchase_order {
-  tenant_id        String             @db.Uuid
-  store_id         String             @db.Uuid
-  id               String             @db.Uuid
-  supplier_id      String             @db.Uuid
-  actor_id         String             @db.Uuid
-  created_at       DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  purchase_line    purchase_line[]
-  staff_store      staff_store        @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  supplier         supplier           @relation(fields: [tenant_id, supplier_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
-  supplier_payment supplier_payment[]
+  tenant_id             String                 @db.Uuid
+  store_id              String                 @db.Uuid
+  id                    String                 @db.Uuid
+  supplier_id           String                 @db.Uuid
+  actor_id              String                 @db.Uuid
+  created_at            DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  purchase_cancellation purchase_cancellation?
+  purchase_line         purchase_line[]
+  staff_store           staff_store            @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  supplier              supplier               @relation(fields: [tenant_id, supplier_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  supplier_payment      supplier_payment[]
 
   @@id([tenant_id, store_id, id])
 }
@@ -795,6 +812,7 @@ model staff_store {
   inventory_count                                                      inventory_count[]
   offline_sale_lease                                                   offline_sale_lease[]
   offline_sale_resolution                                              offline_sale_resolution[]
+  purchase_cancellation                                                purchase_cancellation[]
   purchase_order                                                       purchase_order[]
   purchase_receipt                                                     purchase_receipt[]
   replenishment_policy                                                 replenishment_policy[]

@@ -1003,6 +1003,53 @@ test("expired offline lease retains stock until explicit verified administrator 
  await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.offline_sale_lease`),/permission denied/);
  await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.offline_sale_resolution WHERE request_id=${req}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
 });
+test("catalog import is atomic, scoped, priced, tracked and idempotent",async()=>{
+ const row=(sku)=>({productId:randomUUID(),categoryId:category,sku,name:"Import "+sku,unit:"EACH",priceMinor:"999",minimum:"2",maximum:"10",codes:[{code:"IMP-"+sku,kind:"ALTERNATE"}]});
+ const a=row("IMPORT-A"),b=row("IMPORT-B"),payload=cmd("catalog-import",{rows:[b,a]});
+ error(await supply(payload,cashier),403,"FORBIDDEN");
+ const bad={...payload,rows:[a,{...b,codes:a.codes}]};
+ error(await supply(bad),409,"RESOURCE_CONFLICT");
+ const [none]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.product WHERE id IN (${a.productId}::uuid,${b.productId}::uuid)`);
+ assert.equal(none.n,0n);
+ const imported=ok(await supply(payload));assert.deepEqual(imported.importedIds,[a.productId,b.productId]);
+ assert.deepEqual(ok(await supply(payload)),imported);
+ error(await supply({...payload,rows:[a]}),409,"IDEMPOTENCY_CONFLICT");
+ const facts=await report(a.productId);assert.equal(facts.quantity,"0");assert.equal(facts.valueMinor,"0");assert.equal(facts.valuationKnown,true);
+ const [price]=await owner.$queryRaw(Prisma.sql`SELECT price_minor,version FROM retail.product_price WHERE product_id=${a.productId}::uuid`);
+ assert.equal(price.price_minor,999n);assert.equal(price.version,1n);
+});
+test("purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",async()=>{
+ const oid=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"1000",unitCostMinor:"1001"}]}))).id;
+ ok(await supply(cmd("receive",{orderId:oid,productId:supplyProduct,quantity:"100",batch:"cancel-fixture",expiresOn:null})));
+ const before=await report(),original=await purchase(oid),debt=await liability(oid);
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const forecast=async()=>ok(await http("/v1/analytics/replenishment?from="+today+"&to="+today,{token:admin})).items.find(x=>x.id===supplyProduct);
+ const incoming=await forecast();
+ const command=cmd("cancel-pending-purchase",{orderId:oid,reason:"Fixture supplier cancellation"});
+ error(await supply(command,cashier),403,"FORBIDDEN");
+ assert.equal(ok(await supply(command)).status,"CANCELLED_PENDING");assert.deepEqual(ok(await supply(command)),{id:oid,status:"CANCELLED_PENDING"});
+ error(await supply({...command,requestId:randomUUID()}),409,"PURCHASE_NOT_CANCELLABLE");
+ error(await supply(cmd("receive",{orderId:oid,productId:supplyProduct,quantity:"1",batch:"late",expiresOn:null})),409,"PURCHASE_NOT_CANCELLABLE");
+ const final=await purchase(oid);assert.equal(final.receivedCostMinor,original.receivedCostMinor);assert.equal(final.lines[0].remaining,"0");assert.equal(final.lines[0].cancelled,"900");assert.deepEqual(await liability(oid),debt);
+ assert.equal((await report()).quantity,before.quantity);assert.equal((await report()).valueMinor,before.valueMinor);
+ assert.equal(BigInt((await forecast()).incomingQuantity),BigInt(incoming.incomingQuantity)-900n);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.purchase_cancellation WHERE order_id=${oid}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+});
+test("concurrent purchase receipt and cancellation serialize without losing received stock",async()=>{
+ const oid=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"1000",unitCostMinor:"1001"}]}))).id;
+ const before=await report();
+ const receipt=cmd("receive",{orderId:oid,productId:supplyProduct,quantity:"100",batch:"race-fixture",expiresOn:null});
+ const cancel=cmd("cancel-pending-purchase",{orderId:oid,reason:"Fixture concurrent cancellation"});
+ const [r,c]=await Promise.all([supply(receipt),supply(cancel)]);
+ assert.equal(ok(c).status,"CANCELLED_PENDING");
+ const received=r.status===200?100n:0n;
+ if(received===0n)error(r,409,"PURCHASE_NOT_CANCELLABLE");
+ const final=await purchase(oid);
+ assert.equal(final.lines[0].received,received.toString());assert.equal(final.lines[0].cancelled,(1000n-received).toString());
+ assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)+received);
+ assert.equal((await liability(oid)).outstandingMinor,received===0n?"0":"100");
+ error(await supply(cmd("cancel-pending-purchase",{orderId:order1,reason:"Already received"})),409,"PURCHASE_NOT_CANCELLABLE");
+});
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});
  error(await http("/v1/auth/me",{token:cashier}),401,"SESSION_INVALID");

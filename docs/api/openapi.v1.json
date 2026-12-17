@@ -2343,6 +2343,17 @@
                       "type": "string",
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
                     },
+                    "importedIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      }
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "CANCELLED_PENDING"
+                    },
                     "version": {
                       "type": "string",
                       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
@@ -2540,6 +2551,140 @@
               "schema": {
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "action": {
+                        "type": "string",
+                        "const": "catalog-import"
+                      },
+                      "rows": {
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "productId": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                            },
+                            "categoryId": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                            },
+                            "sku": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "unit": {
+                              "type": "string",
+                              "enum": [
+                                "EACH",
+                                "GRAM"
+                              ]
+                            },
+                            "priceMinor": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "minimum": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "maximum": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "codes": {
+                              "maxItems": 5,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "EAN",
+                                      "PLU",
+                                      "ALTERNATE"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "kind"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "productId",
+                            "categoryId",
+                            "sku",
+                            "name",
+                            "unit",
+                            "priceMinor",
+                            "minimum",
+                            "maximum",
+                            "codes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "action",
+                      "rows"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "action": {
+                        "type": "string",
+                        "const": "cancel-pending-purchase"
+                      },
+                      "orderId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "action",
+                      "orderId",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
                   {
                     "type": "object",
                     "properties": {
@@ -3314,7 +3459,8 @@
                       "enum": [
                         "OPEN",
                         "PARTIAL",
-                        "RECEIVED"
+                        "RECEIVED",
+                        "CANCELLED_PENDING"
                       ]
                     },
                     "receivedCostMinor": {
@@ -3341,6 +3487,10 @@
                             "type": "string",
                             "pattern": "^(?:0|[1-9][0-9]{0,18})$"
                           },
+                          "cancelled": {
+                            "type": "string",
+                            "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                          },
                           "unitCostMinor": {
                             "type": "string",
                             "pattern": "^(?:0|[1-9][0-9]{0,18})$"
@@ -3355,6 +3505,7 @@
                           "ordered",
                           "received",
                           "remaining",
+                          "cancelled",
                           "unitCostMinor",
                           "receivedCostMinor"
                         ],

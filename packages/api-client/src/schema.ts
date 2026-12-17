@@ -1861,6 +1861,32 @@ export interface operations {
                 "application/json": {
                     requestId: string;
                     /** @constant */
+                    action: "catalog-import";
+                    rows: {
+                        productId: string;
+                        categoryId: string;
+                        sku: string;
+                        name: string;
+                        /** @enum {string} */
+                        unit: "EACH" | "GRAM";
+                        priceMinor: string;
+                        minimum: string;
+                        maximum: string;
+                        codes: {
+                            code: string;
+                            /** @enum {string} */
+                            kind: "EAN" | "PLU" | "ALTERNATE";
+                        }[];
+                    }[];
+                } | {
+                    requestId: string;
+                    /** @constant */
+                    action: "cancel-pending-purchase";
+                    orderId: string;
+                    reason: string;
+                } | {
+                    requestId: string;
+                    /** @constant */
                     action: "category";
                     name: string;
                 } | {
@@ -1945,6 +1971,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         id: string;
+                        importedIds?: string[];
+                        /** @constant */
+                        status?: "CANCELLED_PENDING";
                         version?: string;
                         priceMinor?: string;
                         quantity?: string;
@@ -2203,13 +2232,14 @@ export interface operations {
                         id: string;
                         supplierId: string;
                         /** @enum {string} */
-                        status: "OPEN" | "PARTIAL" | "RECEIVED";
+                        status: "OPEN" | "PARTIAL" | "RECEIVED" | "CANCELLED_PENDING";
                         receivedCostMinor: string;
                         lines: {
                             productId: string;
                             ordered: string;
                             received: string;
                             remaining: string;
+                            cancelled: string;
                             unitCostMinor: string;
                             receivedCostMinor: string;
                         }[];
