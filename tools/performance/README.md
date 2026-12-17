@@ -25,3 +25,18 @@ python3 -m tools.performance.profile path/to/evidence.json
 ## Evidence admission boundary
 
 Every sample must contain operation, finite nonnegative latency_ms and a boolean unexpected_error. Metadata request/error counters must reconcile with the complete sample set. Maximum one million samples; minimum 100 per operation cannot be reduced. A synthetic run that meets the bounds yields FIXTURE_ONLY (CLI exit 2); a declared real run with matching numerical bounds yields BOUNDS_MET, never a certification. Every result has certification NOT_ESTABLISHED. The run_kind flag is caller-declared, not authenticated provenance. Real capture, exact candidate/environment, source manifests, phase-specific load, CPU/memory/disk/queue saturation and independent acceptance are still required. No B21 closure.
+
+## Real isolated HTTP capture
+
+The laboratory runner creates an ephemeral loopback PostgreSQL instance and restricted API login, seeds 10,000 synthetic legacy catalog items and 100,000 consistent historical movements, then provisions ten tracked products and ten registers plus twenty independent readers. The capture uses real authenticated HTTP calls, canonical checkout, actual retry requests and PostgreSQL reconciliation. Initial history is generated as fixture SQL; it is not a timed ingestion benchmark. Do not use against a real database.
+
+Short diagnostic (output must be a new private file):
+```
+python3 apps/api/tests/lab.py --benchmark-output /absolute/private/new-smoke.json --benchmark-stable 15 --benchmark-burst 5
+python3 -m tools.performance.profile /absolute/private/new-smoke.json
+```
+Full baseline duration:
+```
+python3 apps/api/tests/lab.py --benchmark-output /absolute/private/new-full.json --benchmark-stable 1800 --benchmark-burst 60
+```
+The runner caps sample count, tracks actual durations, errors, request/sale IDs, stock/lot reconciliation and Node resource snapshots. A short run never establishes the duration gate. Database/host saturation and queue/recovery evidence, exact environment provenance, comparable rerun and independent acceptance are still required for B21. No claim about production throughput.

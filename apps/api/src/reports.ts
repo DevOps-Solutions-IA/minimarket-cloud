@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {z} from "zod";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,reportQuerySchema,deliveryTargetSchema} from "./contracts.js";
+import {parse,reportQuerySchema,deliveryTargetSchema,saleReceiptSchema,receiptQuery} from "./contracts.js";
 
 const scalar=z.union([z.string(),z.number(),z.boolean(),z.null()]);
 const facts=z.record(z.string(),scalar);
@@ -25,7 +25,7 @@ const labels:Record<string,string>={
  knownCostMinor:"Costo conocido",unknownCostLines:"Líneas sin costo conocido",refundMinor:"Devoluciones",
  cashRefundMinor:"Reintegros en efectivo",returnedCostMinor:"Costo recuperado",netSalesMinor:"Ventas netas",
  grossMarginMinor:"Margen bruto",wasteCostMinor:"Costo de mermas",inventoryAdjustmentMinor:"Ajuste de inventario",supplierCreditMinor:"Créditos de proveedores",supplierReturnCostMinor:"Costo de mercancía devuelta",supplierReturnVarianceMinor:"Diferencia crédito y costo",
- cashExpenseMinor:"Gastos de caja",receiptsMinor:"Compras recibidas",recordedSupplierPaymentsMinor:"Pagos a proveedores",
+ cashExpenseMinor:"Gastos de caja",outsideCashExpenseMinor:"Gastos externos a caja",supplierRecoveryMinor:"Créditos de proveedor recuperados",receiptsMinor:"Compras recibidas",recordedSupplierPaymentsMinor:"Pagos a proveedores",
  confirmedCardMinor:"Tarjeta confirmada",confirmedTransferMinor:"Transferencia confirmada",appliedConfirmedMinor:"Confirmaciones aplicadas",
  unappliedConfirmedMinor:"Confirmaciones pendientes",reversedConfirmedMinor:"Confirmaciones revertidas",unappliedCount:"Confirmaciones sin aplicar",
  completedRefundMinor:"Reintegros electrónicos completos",pendingCompletedRefundMinor:"Reintegros completos pendientes",
@@ -114,6 +114,27 @@ export async function renderClosureReport(raw:unknown):Promise<Uint8Array>{
  pages.forEach((p,i)=>p.drawText("Privado - DevOps Solutions IA | "+(i+1)+" / "+pages.length,{x:42,y:28,size:9,font:regular,color:muted}));
  return doc.save({useObjectStreams:false,addDefaultPage:false,updateFieldAppearances:false});
 }
+export async function renderSaleReceipt(raw:unknown):Promise<Uint8Array>{
+ const parsed=saleReceiptSchema.safeParse(raw);
+ if(!parsed.success||parsed.data.lines.length<1||parsed.data.lines.length>100)throw new InternalServerErrorException({code:"REPORT_SNAPSHOT_INVALID"});
+ const r=parsed.data,doc=await PDFDocument.create({updateMetadata:false});
+ doc.setTitle("Minimarket Cloud - Comprobante "+r.saleId);
+ doc.setAuthor("DevOps Solutions IA");doc.setCreator("Minimarket Cloud receipt v1");doc.setProducer("Minimarket Cloud receipt v1");
+ doc.setCreationDate(new Date(r.createdAt));doc.setModificationDate(new Date(r.createdAt));
+ const font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
+ let page:PDFPage,y=0;
+ function newPage(){page=doc.addPage([595.28,841.89]);page.drawRectangle({x:0,y:790,width:595.28,height:52,color:rgb(.06,.34,.42)});page.drawText("MINIMARKET CLOUD",{x:42,y:810,size:18,font:bold,color:rgb(1,1,1)});y=765;}
+ function line(value:string,strong=false){
+  const face=strong?bold:font,size=strong?12:10;let chunk="";
+  for(const ch of safe(face,value)){if(face.widthOfTextAtSize(chunk+ch,size)>510&&chunk){emit(chunk);chunk="";}chunk+=ch;}if(chunk)emit(chunk);
+  function emit(text:string){if(y<55)newPage();page.drawText(text,{x:42,y,size,font:face,color:rgb(.11,.16,.22)});y-=strong?20:15;}
+ }
+ newPage();line("Comprobante comercial no fiscal",true);line("Venta: "+r.saleId);line("Fecha: "+r.createdAt);line("Establecimiento: "+r.store);line("Caja: "+r.register);
+ for(const item of r.lines){line(item.sku+" | "+item.name,true);line(item.quantity+" "+item.unit+" | Bruto: "+money(item.grossMinor)+" | Descuento: "+money(item.discountMinor));line("Neto: "+money(item.totalMinor));}
+ line("TOTAL: "+money(r.totalMinor),true);line("Efectivo: "+money(r.cashMinor));line("Electrónico: "+money(r.noncashMinor));line("Recibido en efectivo: "+money(r.receivedMinor));line("Cambio: "+money(r.changeMinor));line("No sustituye factura electrónica ni documento fiscal.");
+ const pages=doc.getPages();pages.forEach((p,i)=>p.drawText("DevOps Solutions IA | "+(i+1)+" / "+pages.length,{x:42,y:28,size:9,font,color:rgb(.35,.40,.45)}));
+ return doc.save({useObjectStreams:false,addDefaultPage:false,updateFieldAppearances:false});
+}
 @Injectable()
 export class ReportService {
  constructor(private readonly db:Database){}
@@ -122,6 +143,13 @@ export class ReportService {
   const [row]=await this.db.query<{result:unknown}>(Prisma.sql`SELECT retail.api_delivery_target(${tokenHash(token)},${q.requestId}::uuid,${BigInt(q.expectedVersion)}::bigint,${q.target},${q.enabled}) AS result`);
   if(!row)throw new InternalServerErrorException({code:"UNEXPECTED_RESULT"});
   return row.result;
+ }
+ async saleReceipt(token:string,raw:unknown){
+  const q=parse(receiptQuery,raw);
+  const [row]=await this.db.query<{snapshot:unknown}>(Prisma.sql`SELECT retail.api_sale_receipt(${tokenHash(token)},${q.saleId}::uuid) AS snapshot`);
+  if(!row)throw new InternalServerErrorException({code:"REPORT_SNAPSHOT_INVALID"});
+  const bytes=Buffer.from(await renderSaleReceipt(row.snapshot));
+  return {bytes,sha256:createHash("sha256").update(bytes).digest("hex"),filename:"venta-"+q.saleId+".pdf"};
  }
  async closure(token:string,raw:unknown){
   const q=parse(reportQuerySchema,raw);

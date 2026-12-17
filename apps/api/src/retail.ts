@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineReconcileSchema,offlineAbandonSchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineReconcileSchema,offlineAbandonSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -46,6 +46,22 @@ export class RetailService {
     const q=parse(purchaseReportSchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_liability(${tokenHash(token)},${q.orderId}::uuid) AS result`);
     return row.result;
+  }
+  async discountAuthorize(token:string,raw:unknown){
+    const q=parse(discountAuthorizationSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_discount_authorize(${tokenHash(token)},${q.requestId}::uuid,${q.shiftId}::uuid,${JSON.stringify(q.lines)}::jsonb,${q.reason}) AS result`)).result;
+  }
+  async saleReceipt(token:string,raw:unknown){
+    const q=parse(receiptQuery,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_sale_receipt(${tokenHash(token)},${q.saleId}::uuid) AS result`)).result;
+  }
+  async weightLabel(token:string,raw:unknown){
+    const q=parse(weightLabelQuery,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_weight_label(${tokenHash(token)},${q.code}) AS result`)).result;
+  }
+  async operatingResult(token:string,raw:unknown){
+    const q=parse(financePeriodSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_operating_result(${tokenHash(token)},${q.from}::date,${q.to}::date) AS result`)).result;
   }
   async financePeriod(token:string,raw:unknown){
     const q=parse(financePeriodSchema,raw);

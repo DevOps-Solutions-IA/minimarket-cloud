@@ -628,6 +628,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sales/discount-authorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["discountAuthorize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sales/receipt-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["saleReceiptPDF"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sales/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["saleReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/weight-label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["weightLabel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/finance/operating-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["operatingResult"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -1493,6 +1573,7 @@ export interface operations {
                         product_id: string;
                         quantity: string;
                         price_version: string;
+                        discount_minor?: string;
                     }[];
                 };
             };
@@ -1859,6 +1940,40 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    requestId: string;
+                    /** @constant */
+                    action: "weight-label-profile";
+                    prefix: string;
+                } | {
+                    requestId: string;
+                    /** @constant */
+                    action: "conversion-version";
+                    supplierId: string;
+                    productId: string;
+                    sourceUnit: string;
+                    expectedVersion: string;
+                    numerator: string;
+                    denominator: string;
+                } | {
+                    requestId: string;
+                    /** @constant */
+                    action: "receive-versioned";
+                    orderId: string;
+                    productId: string;
+                    quantity: string;
+                    sourceUnit: string;
+                    conversionVersion: string;
+                    batch: string;
+                    expiresOn: string | null;
+                } | {
+                    requestId: string;
+                    /** @constant */
+                    action: "credit-terms";
+                    orderId: string;
+                    /** Format: date */
+                    dueDate: string;
+                    reference: string;
+                } | {
                     requestId: string;
                     /** @constant */
                     action: "catalog-import";
@@ -2400,6 +2515,28 @@ export interface operations {
                     quantity: string;
                     creditReference: string;
                     reason: string;
+                    /** @constant */
+                    recognizeRecoverable?: true;
+                } | {
+                    requestId: string;
+                    /** @constant */
+                    action: "operating-expense";
+                    /** Format: date */
+                    incurredOn: string;
+                    amountMinor: string;
+                    /** @enum {string} */
+                    category: "RENT" | "UTILITIES" | "PAYROLL" | "SERVICES" | "OTHER";
+                    reference: string;
+                    reason: string;
+                    /** @constant */
+                    outsideCashLedger: true;
+                } | {
+                    requestId: string;
+                    /** @constant */
+                    action: "supplier-credit-recovery";
+                    returnId: string;
+                    amountMinor: string;
+                    reference: string;
                 } | {
                     requestId: string;
                     /** @constant */
@@ -2420,6 +2557,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         creditMinor?: string;
+                        recoverableMinor?: string;
                         quantity?: string;
                         refundMinor?: string;
                         costMinor?: string;
@@ -2543,6 +2681,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         orderId: string;
+                        recoverableMinor?: string;
+                        recoveredMinor?: string;
+                        /** Format: date */
+                        dueDate?: string;
+                        creditReference?: string;
                         supplierCreditMinor?: string;
                         receivedMinor: string;
                         paidMinor: string;
@@ -2675,6 +2818,8 @@ export interface operations {
                         supplierCreditMinor?: string;
                         supplierReturnCostMinor?: string;
                         supplierReturnVarianceMinor?: string;
+                        outsideCashExpenseMinor?: string;
+                        supplierRecoveryMinor?: string;
                     };
                 };
             };
@@ -2948,6 +3093,7 @@ export interface operations {
                             product_id: string;
                             quantity: string;
                             price_version: string;
+                            discount_minor?: string;
                         }[];
                     }[];
                 };
@@ -3184,6 +3330,7 @@ export interface operations {
                         product_id: string;
                         quantity: string;
                         price_version: string;
+                        discount_minor?: string;
                     }[];
                     paymentIds: string[];
                 };
@@ -3631,6 +3778,8 @@ export interface operations {
                             supplierCreditMinor?: string;
                             supplierReturnCostMinor?: string;
                             supplierReturnVarianceMinor?: string;
+                            outsideCashExpenseMinor?: string;
+                            supplierRecoveryMinor?: string;
                         };
                     };
                 };
@@ -3799,6 +3948,8 @@ export interface operations {
                             supplierCreditMinor?: string;
                             supplierReturnCostMinor?: string;
                             supplierReturnVarianceMinor?: string;
+                            outsideCashExpenseMinor?: string;
+                            supplierRecoveryMinor?: string;
                         };
                     };
                 };
@@ -4391,6 +4542,8 @@ export interface operations {
                                 supplierCreditMinor?: string;
                                 supplierReturnCostMinor?: string;
                                 supplierReturnVarianceMinor?: string;
+                                outsideCashExpenseMinor?: string;
+                                supplierRecoveryMinor?: string;
                             };
                         };
                         current: {
@@ -4447,6 +4600,8 @@ export interface operations {
                                 supplierCreditMinor?: string;
                                 supplierReturnCostMinor?: string;
                                 supplierReturnVarianceMinor?: string;
+                                outsideCashExpenseMinor?: string;
+                                supplierRecoveryMinor?: string;
                             };
                         };
                         /** @enum {string} */
@@ -4623,6 +4778,8 @@ export interface operations {
                                 supplierCreditMinor?: string;
                                 supplierReturnCostMinor?: string;
                                 supplierReturnVarianceMinor?: string;
+                                outsideCashExpenseMinor?: string;
+                                supplierRecoveryMinor?: string;
                             };
                         };
                         current: {
@@ -4679,6 +4836,8 @@ export interface operations {
                                 supplierCreditMinor?: string;
                                 supplierReturnCostMinor?: string;
                                 supplierReturnVarianceMinor?: string;
+                                outsideCashExpenseMinor?: string;
+                                supplierRecoveryMinor?: string;
                             };
                         };
                         /** @enum {string} */
@@ -5922,6 +6081,631 @@ export interface operations {
                         requestId: string;
                         /** @constant */
                         status: "ABANDONED";
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    discountAuthorize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    requestId: string;
+                    shiftId: string;
+                    lines: {
+                        product_id: string;
+                        quantity: string;
+                        price_version: string;
+                        discount_minor?: string;
+                    }[];
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requestId: string;
+                        expiresAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    saleReceiptPDF: {
+        parameters: {
+            query: {
+                saleId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private commercial non-fiscal receipt PDF */
+            200: {
+                headers: {
+                    "X-Report-SHA256"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    saleReceipt: {
+        parameters: {
+            query: {
+                saleId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        saleId: string;
+                        createdAt: string;
+                        /** @constant */
+                        currency: "COP";
+                        store: string;
+                        register: string;
+                        cashierId: string;
+                        totalMinor: string;
+                        cashMinor: string;
+                        noncashMinor: string;
+                        receivedMinor: string;
+                        changeMinor: string;
+                        /** @constant */
+                        kind: "COMMERCIAL_NON_FISCAL";
+                        lines: {
+                            productId: string;
+                            sku: string;
+                            name: string;
+                            /** @enum {string} */
+                            unit: "EACH" | "GRAM";
+                            quantity: string;
+                            priceVersion: string;
+                            priceMinor: string;
+                            grossMinor: string;
+                            discountMinor: string;
+                            totalMinor: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    weightLabel: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        productId: string;
+                        quantity: string;
+                        priceVersion: string;
+                        priceMinor: string;
+                        totalMinor: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    operatingResult: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        from: string;
+                        to: string;
+                        grossSalesMinor: string;
+                        refundMinor: string;
+                        netSalesMinor: string;
+                        knownCostMinor: string;
+                        unknownCostLines: string;
+                        grossMarginMinor: string | null;
+                        wasteCostMinor: string;
+                        inventoryAdjustmentMinor: string;
+                        cashExpenseMinor: string;
+                        receiptsMinor: string;
+                        recordedSupplierPaymentsMinor: string;
+                        supplierCreditMinor?: string;
+                        supplierReturnCostMinor?: string;
+                        supplierReturnVarianceMinor?: string;
+                        outsideCashExpenseMinor?: string;
+                        supplierRecoveryMinor?: string;
+                        operatingResultMinor: string | null;
+                        /** @constant */
+                        basis: "RECORDED_OPERATIONS_ONLY";
+                        /** @constant */
+                        isCompleteAccounting: false;
                     };
                 };
             };

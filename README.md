@@ -145,6 +145,12 @@ Original-lot returns against outstanding supplier debt are immutable and bounded
 
 [Supplier return ADR](docs/architecture/ADR-0017-supplier-return-conversion.md)
 
+## Commercial contracts and measured performance
+
+Online discounts require an exact, expiring administrator approval. New sales retain immutable commercial non-fiscal receipt snapshots and deterministic PDFs. Supplier packaging conversions are versioned; an explicitly configured weighted-label format resolves PLU and grams. Supplier credits against paid orders are recoverable balances, not fictional cash. Recorded operating result separates external expenses and supplier recoveries. An isolated real HTTP benchmark measures latency and reconciliation without changing production thresholds.
+
+[Commercial contracts ADR](docs/architecture/ADR-0018-commercial-contracts.md) · [Performance capture](tools/performance/README.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

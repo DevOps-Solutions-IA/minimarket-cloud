@@ -11,7 +11,8 @@ IMAGE="postgres@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30f
 def uid(): return str(uuid.uuid4())
 def run(args,**kw): return subprocess.run(args,cwd=ROOT,check=True,text=True,timeout=kw.pop("timeout",180),**kw)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--introspect",action="store_true");p.add_argument("--recovery",action="store_true");p.add_argument("--container-image");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--introspect",action="store_true");p.add_argument("--recovery",action="store_true");p.add_argument("--container-image");p.add_argument("--benchmark-output");p.add_argument("--benchmark-stable",type=int,default=15);p.add_argument("--benchmark-burst",type=int,default=5);a=p.parse_args()
+    if a.benchmark_output and (not 1<=a.benchmark_stable<=1800 or not 1<=a.benchmark_burst<=60 or a.recovery or a.introspect or a.container_image):p.error("benchmark requires isolated bounded profile and no other mode")
     container="minimarket-api-"+uuid.uuid4().hex[:12]
     password=secrets.token_hex(24); runtime_password=secrets.token_hex(24); verifier_password=secrets.token_hex(24); delivery_password=secrets.token_hex(24)
     env=dict(os.environ);env["MFA_ENCRYPTION_KEY"]=secrets.token_hex(32)
@@ -63,7 +64,7 @@ SELECT retail.apply_stock_movement('{t}','{s}','{pr}','{uid()}','{ad}','RECEIVE'
         old=sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")
         assert old==sale+"|3333|9000|0",old
         migrate();migrate()
-        assert sql("SELECT count(*) FROM retail_migration.applied;")=="16"
+        assert sql("SELECT count(*) FROM retail_migration.applied;")=="17"
         assert sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")==old
         # Reject checksum drift without modifying the actual migration history.
         original=sql("SELECT sha256 FROM retail_migration.applied WHERE name='0001_stock_core.sql';")
@@ -101,6 +102,12 @@ console.log(JSON.stringify({password,cipher}));
         ph=cred["password"];ci=cred["cipher"]
         assert "'" not in ph and "'" not in ci
         sql(f"INSERT INTO retail.credential(tenant_id,staff_id,username,password_hash,mfa_ciphertext) VALUES ('{t}','{ca}','fixture-cashier','{ph}',NULL),('{t}','{ad}','fixture-admin','{ph}','{ci}'),('{ot}','{oa}','fixture-other','{ph}',NULL);")
+        if a.benchmark_output:
+            output=Path(a.benchmark_output).expanduser().resolve()
+            if output.exists():raise RuntimeError("benchmark output already exists")
+            env.update(BENCHMARK_OUTPUT=str(output),BENCHMARK_STABLE=str(a.benchmark_stable),BENCHMARK_BURST=str(a.benchmark_burst))
+            run(["node","tools/performance/run-benchmark.mjs"],env=env,timeout=a.benchmark_stable+a.benchmark_burst+240)
+            return
         run(["node","--test","apps/api/tests/http.test.mjs"],env=env,timeout=180)
         if a.container_image:verify_container(container,a.container_image,env)
         if a.recovery:verify_recovery(container,IMAGE)

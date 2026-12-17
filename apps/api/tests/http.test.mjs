@@ -44,7 +44,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,40);
+ assert.equal(Object.keys(doc.paths).length,45);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -1117,6 +1117,73 @@ test("supplier return respects reserved lot and races safely with payment",async
  assert.equal((await liability(oid)).outstandingMinor,r.status===200?"600":"0");
  ok(await cart(cmd("release",{shiftId:sh,cartId:held})));
  assert.equal(ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10000"},cashier)).difference_minor,"0");
+});
+test("administrator-authorized exact discount is bound to checkout and immutable receipt",async()=>{
+ const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const q={shiftId:sh,requestId:randomUUID(),receivedMinor:"1000",lines:[{product_id:supplyProduct,quantity:"100",price_version:"3",discount_minor:"100"}]};
+ const auth={shiftId:sh,requestId:q.requestId,lines:q.lines,reason:"Fixture approved discount"};
+ error(await post("/v1/cash/checkout",q,cashier),409,"DISCOUNT_AUTHORIZATION_REQUIRED");
+ error(await post("/v1/sales/discount-authorize",auth,cashier),403,"FORBIDDEN");
+ const approved=ok(await post("/v1/sales/discount-authorize",auth,admin));assert.equal(approved.requestId,q.requestId);
+ assert.deepEqual(ok(await post("/v1/sales/discount-authorize",auth,admin)),approved);
+ error(await post("/v1/cash/checkout",{...q,lines:[{...q.lines[0],discount_minor:"101"}]},cashier),409,"DISCOUNT_AUTHORIZATION_REQUIRED");
+ const before=await report(),r=ok(await post("/v1/cash/checkout",q,cashier));assert.equal(r.total_minor,"500");assert.equal(r.change_minor,"500");
+ const path="/v1/sales/receipt?saleId="+r.id;
+ const receipt=ok(await http(path,{token:cashier}));assert.equal(receipt.kind,"COMMERCIAL_NON_FISCAL");assert.equal(receipt.lines[0].grossMinor,"600");assert.equal(receipt.lines[0].discountMinor,"100");assert.equal(receipt.totalMinor,"500");
+ assert.deepEqual(ok(await post("/v1/cash/checkout",q,cashier)),r);assert.deepEqual(ok(await http(path,{token:admin})),receipt);
+ const pdfPath=url+"/v1/sales/receipt-pdf?saleId="+r.id;
+ const pdf=await pdfFacts(await fetch(pdfPath,{headers:{authorization:"Bearer "+cashier}}));
+ assert.deepEqual((await pdfFacts(await fetch(pdfPath,{headers:{authorization:"Bearer "+admin}}))).bytes,pdf.bytes);
+ assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)-100n);
+ const lot=(await owner.$queryRaw(Prisma.sql`SELECT la.lot_id FROM retail.lot_allocation la JOIN retail.sale_line sl ON sl.tenant_id=la.tenant_id AND sl.store_id=la.store_id AND sl.stock_request_id=la.request_id WHERE sl.sale_id=${r.id}::uuid LIMIT 1`))[0].lot_id;
+ const refund=ok(await reconcile(cmd("refund",{saleId:r.id,productId:supplyProduct,lotId:lot,shiftId:sh,quantity:"1",reason:"Fixture discounted refund",resellable:true})));assert.equal(refund.refundMinor,"5");
+ assert.deepEqual(ok(await http(path,{token:cashier})),receipt);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`UPDATE retail.sale_receipt SET snapshot='{}'::jsonb WHERE sale_id=${r.id}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ assert.equal(ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10495"},cashier)).difference_minor,"0");
+});
+test("versioned supplier factors reject stale version and weight label resolves exact grams",async()=>{
+ const f=cmd("conversion-version",{supplierId:supplier,productId:supplyProduct,sourceUnit:"fixture-box",expectedVersion:"0",numerator:"500",denominator:"1"});
+ error(await supply(f,cashier),403,"FORBIDDEN");assert.equal(ok(await supply(f)).version,"1");
+ assert.equal(ok(await supply({...f,requestId:randomUUID(),expectedVersion:"1",numerator:"250"})).version,"2");
+ const oid=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"500",unitCostMinor:"1000"}]}))).id;
+ const r=cmd("receive-versioned",{orderId:oid,productId:supplyProduct,quantity:"2",sourceUnit:"fixture-box",conversionVersion:"1",batch:"versioned",expiresOn:null});
+ error(await supply(r),409,"STALE_CONVERSION");assert.equal(ok(await supply({...r,conversionVersion:"2"})).quantity,"500");
+ ok(await supply(cmd("code",{productId:supplyProduct,code:"98765",kind:"PLU"})));
+ const code12="229876500250";const digit=(10-[...code12].reduce((n,v,i)=>n+Number(v)*(i%2?3:1),0)%10)%10;const code=code12+digit;
+ const route="/v1/catalog/weight-label?code=";
+ error(await http(route+code,{token:cashier}),400,"INVALID_WEIGHT_LABEL");
+ ok(await supply(cmd("weight-label-profile",{prefix:"22"})));
+ const label=ok(await http(route+code,{token:cashier}));assert.equal(label.productId,supplyProduct);assert.equal(label.quantity,"250");assert.equal(label.totalMinor,"1500");
+ error(await http(route+code12+((digit+1)%10),{token:cashier}),400,"INVALID_WEIGHT_LABEL");
+});
+test("paid supplier return creates recoverable, never cash; credit terms and recorded recovery reconcile",async()=>{
+ const oid=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"1000",unitCostMinor:"1000"}]}))).id;
+ const terms=cmd("credit-terms",{orderId:oid,dueDate:"2099-12-31",reference:"fixture-credit-terms"});
+ ok(await supply(terms));assert.deepEqual(ok(await supply(terms)),{id:oid});
+ const receipt=ok(await supply(cmd("receive",{orderId:oid,productId:supplyProduct,quantity:"1000",batch:"paid-return",expiresOn:null}))).id;
+ ok(await reconcile(cmd("supplier-payment",{orderId:oid,amountMinor:"1000",reference:"paid-"+randomUUID()})));
+ const q=cmd("supplier-return",{receiptId:receipt,quantity:"500",creditReference:"credit-"+randomUUID(),reason:"Fixture supplier credit",recognizeRecoverable:true});
+ const ret=ok(await reconcile(q));assert.equal(ret.recoverableMinor,"500");assert.equal(ret.outstandingMinor,"0");
+ const prior=await liability(oid);assert.equal(prior.recoverableMinor,"500");assert.equal(prior.recoveredMinor,"0");assert.equal(prior.dueDate,"2099-12-31");
+ const recovery=cmd("supplier-credit-recovery",{returnId:ret.id,amountMinor:"200",reference:"recovery-"+randomUUID()});
+ error(await reconcile(recovery,cashier),403,"FORBIDDEN");assert.equal(ok(await reconcile(recovery)).recoverableMinor,"300");assert.deepEqual(ok(await reconcile(recovery)),{id:recovery.requestId,amountMinor:"200",recoverableMinor:"300"});
+ error(await reconcile({...recovery,requestId:randomUUID(),reference:"over-"+randomUUID(),amountMinor:"301"}),409,"RECOVERY_EXCEEDS_CREDIT");
+ assert.equal((await liability(oid)).recoveredMinor,"200");assert.equal((await liability(oid)).outstandingMinor,"0");
+});
+test("operating result reconciles recorded operations and does not claim complete accounting",async()=>{
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const path="/v1/finance/operating-result?from="+day+"&to="+day;
+ error(await http(path,{token:cashier}),403,"FORBIDDEN");
+ const prior=ok(await http(path,{token:admin}));
+ const expense=cmd("operating-expense",{incurredOn:day,amountMinor:"123",category:"UTILITIES",reference:"expense-"+randomUUID(),reason:"Fixture external utility cost",outsideCashLedger:true});
+ error(await reconcile(expense,cashier),403,"FORBIDDEN");assert.deepEqual(ok(await reconcile(expense)),{id:expense.requestId,amountMinor:"123"});
+ assert.deepEqual(ok(await reconcile(expense)),{id:expense.requestId,amountMinor:"123"});
+ error(await reconcile({...expense,requestId:randomUUID()}),409,"RESOURCE_CONFLICT");
+ const x=ok(await http(path,{token:admin}));assert.equal(x.isCompleteAccounting,false);
+ assert.equal(BigInt(x.outsideCashExpenseMinor)-BigInt(prior.outsideCashExpenseMinor??"0"),123n);assert.equal(x.cashExpenseMinor,prior.cashExpenseMinor);
+ if(prior.operatingResultMinor!==null)assert.equal(BigInt(x.operatingResultMinor),BigInt(prior.operatingResultMinor)-123n);assert.equal(x.basis,"RECORDED_OPERATIONS_ONLY");
+ assert.equal(x.operatingResultMinor,x.grossMarginMinor===null?null:(BigInt(x.grossMarginMinor)-BigInt(x.wasteCostMinor)+BigInt(x.inventoryAdjustmentMinor)-BigInt(x.cashExpenseMinor)-BigInt(x.outsideCashExpenseMinor??"0")+BigInt(x.supplierReturnVarianceMinor??"0")).toString());
+ const empty=ok(await http("/v1/finance/operating-result?from=2000-01-01&to=2000-01-01",{token:admin}));assert.equal(empty.operatingResultMinor,"0");
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});
