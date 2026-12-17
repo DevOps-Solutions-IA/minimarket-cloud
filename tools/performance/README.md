@@ -40,3 +40,6 @@ Full baseline duration:
 python3 apps/api/tests/lab.py --benchmark-output /absolute/private/new-full.json --benchmark-stable 1800 --benchmark-burst 60
 ```
 The runner caps sample count, tracks actual durations, errors, request/sale IDs, stock/lot reconciliation and Node resource snapshots. A short run never establishes the duration gate. Database/host saturation and queue/recovery evidence, exact environment provenance, comparable rerun and independent acceptance are still required for B21. No claim about production throughput.
+
+## Successor instrumentation (0023)
+The real run now records PostgreSQL counters/lock waiters, database bytes, business queue counts, host load/memory/workspace capacity and process worker metrics every ten seconds, plus the existing Node samples. It also reports telemetryErrors, workerSnapshot, incidentBuffer and grouped durableIncidents. A zero HTTP-error rate does not establish worker health. Check all of these fields and retain the raw capture before reporting operational acceptance. Short diagnostics remain below the duration gate. Run the sustained measurement on an immutable candidate without concurrent local builds/regressions; record exact source and environment. CPU quota, physical disk I/O, recovery timing and independent acceptance are separate controls.

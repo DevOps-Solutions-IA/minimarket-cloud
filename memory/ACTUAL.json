@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-IMAGE-MANIFEST-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-WORKER-INCIDENTS-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Verify exact official CI and uploaded SBOM. Complete B14 flexible trusted-device budget and exception workflow, B18 durable operational incident telemetry, B21 measured comparable successor profile, B22 OS/native SBOM/reproducibility and authorized signing. External hardware/fiscal/AWS/provider and independent gates remain. F02 locked.",
+  "next_action": "Verify exact official CI; full successor benchmark without concurrent local builds or regression; reconcile worker incidents and telemetry, preserve external gates; B14 and B22 remaining independent contracts. F02 locked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -175,6 +175,10 @@
     {
       "checkpoint": "F01-IMAGE-MANIFEST-001",
       "purpose": "Complete published image evidence manifest from existing original capture"
+    },
+    {
+      "checkpoint": "F01-WORKER-INCIDENTS-001",
+      "purpose": "Durable classified worker incidents, real fault injection and expanded benchmark telemetry"
     }
   ],
   "delegated_slices": {

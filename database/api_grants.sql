@@ -41,3 +41,5 @@ GRANT EXECUTE ON FUNCTION retail.api_discount_authorize(text,uuid,uuid,jsonb,tex
 GRANT EXECUTE ON FUNCTION retail.api_operational_status(text) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.api_offline_reserve_batch(text,uuid,uuid,uuid,jsonb,integer) TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.record_worker_incident(uuid,uuid,text,text,text,integer) TO retail_api_runtime;

@@ -1374,6 +1374,34 @@ test("atomic multi-sale offline batch reserves independently reconciled quotes a
  error(await reserve(b),409,"OFFLINE_LEASE_UNAVAILABLE");
  assert.equal(ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10180"},cashier)).difference_minor,"0");
 });
+test("worker incident journal records exact replay and recovery; raw runtime access denied",async()=>{
+ const id=randomUUID(),instance=randomUUID();
+ const record=(state,category,req=id)=>runtime.$queryRaw(Prisma.sql`SELECT retail.record_worker_incident(${req}::uuid,${instance}::uuid,'cart_expiry',${state},${category},12) AS ok`);
+ const a=await Promise.all([record("FAILED","LOCK_TIMEOUT"),record("FAILED","LOCK_TIMEOUT")]);assert.ok(a.every(x=>x[0].ok));
+ await assert.rejects(record("FAILED","OTHER"),/IDEMPOTENCY_CONFLICT/);
+ await assert.rejects(record("FAILED","raw-private-message",randomUUID()));
+ await record("RECOVERED","RECOVERED",randomUUID());
+ const rows=await owner.$queryRaw(Prisma.sql`SELECT state,category FROM retail.worker_incident WHERE instance_id=${instance}::uuid ORDER BY recorded_at`);
+ assert.deepEqual(rows,[{state:"FAILED",category:"LOCK_TIMEOUT"},{state:"RECOVERED",category:"RECOVERED"}]);
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.worker_incident`),/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.worker_incident WHERE id=${id}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+});
+test("real worker lock timeout is classified and persisted after lock release",async()=>{
+ const [before]=await owner.$queryRaw(Prisma.sql`SELECT clock_timestamp() AS at`);
+ await owner.$transaction(async tx=>{
+  await tx.$executeRaw`LOCK TABLE retail.suspended_cart IN ACCESS EXCLUSIVE MODE`;
+  await new Promise(r=>setTimeout(r,4500));
+ },{timeout:8000});
+ let failed=0n,recovered=0n;
+ for(let i=0;i<20;i++){
+  const [row]=await owner.$queryRaw(Prisma.sql`SELECT count(*) FILTER(WHERE state='FAILED' AND category='LOCK_TIMEOUT') AS failed,count(*) FILTER(WHERE state='RECOVERED') AS recovered FROM retail.worker_incident WHERE worker='cart_expiry' AND recorded_at>=${before.at}`);
+  failed=row.failed;recovered=row.recovered;
+  if(failed>0n&&recovered>0n)break;
+  await new Promise(r=>setTimeout(r,500));
+ }
+ assert.ok(failed>0n,"worker must record real lock timeout");
+ assert.ok(recovered>0n,"worker must record recovery");
+});
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});
  error(await http("/v1/auth/me",{token:cashier}),401,"SESSION_INVALID");

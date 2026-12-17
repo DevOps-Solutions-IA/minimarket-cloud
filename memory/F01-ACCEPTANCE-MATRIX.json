@@ -1,7 +1,7 @@
 {
   "phase": "F01",
-  "baseline_sha": "5e80e6dda431f583304306d488d1f741e7eece87",
-  "baseline_ci": 50129276837,
+  "baseline_sha": "dec8f94f126ae3bbd72a45a7bf03cb54cda09ba3",
+  "baseline_ci": 50133318836,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
     {
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "22 canonical migrations, 72 introspected models, 73-table isolated restore/TLS",
+      "implemented": "23 canonical migrations, 73 introspected models, 74-table isolated restore/TLS",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-INVENTORY-OPERATIONS-001"
+      "reference": "F01-WORKER-INCIDENTS-001"
     },
     {
       "id": "B17",
@@ -126,16 +126,16 @@
     {
       "id": "B18",
       "status": "PARTIAL",
-      "implemented": "Readiness/liveness, correlation, bounded process histograms and worker alerts, scoped durable queue counts and operational alert codes, triage runbook",
-      "remaining": "External collector and alert routing, full traces, durable worker incident history, fault injection acceptance, production retention",
-      "reference": "F01-INVENTORY-OPERATIONS-001"
+      "implemented": "Readiness/liveness, correlation, bounded process histograms and worker alerts, scoped durable queue counts and operational alert codes, triage runbook; append-only classified worker incident journal, bounded retry buffer, actual PostgreSQL lock timeout and recovery fault-injection PASS",
+      "remaining": "External durable collector during process loss, complete distributed traces and alert delivery, approved retention/archival and independent operational acceptance",
+      "reference": "F01-WORKER-INCIDENTS-001"
     },
     {
       "id": "B19",
       "status": "PARTIAL",
-      "implemented": "73-table isolated restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint",
+      "implemented": "74-table isolated restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint",
       "remaining": "Approved encrypted backup storage, schedule/retention, actual restore and accepted RPO/RTO",
-      "reference": "F01-INVENTORY-OPERATIONS-001"
+      "reference": "F01-WORKER-INCIDENTS-001"
     },
     {
       "id": "B20",
@@ -147,9 +147,9 @@
     {
       "id": "B21",
       "status": "PARTIAL",
-      "implemented": "Full-duration actual HTTP capture on aaa0ca6: 551754 requests, 176743 sales, zero HTTP errors or stock/reconciliation violations; p95 catalog 32.78ms/checkout 31.76ms; numerical bounds met",
-      "remaining": "Three cart-expiry and one alert-scan worker failure during shared-host original run; full DB/host/disk/queue/recovery telemetry, comparable successor rerun and independent acceptance",
-      "reference": "evidence/f01-b21-full/AAA0CA6.json"
+      "implemented": "Full-duration actual HTTP capture on aaa0ca6: 551754 requests, 176743 sales, zero HTTP errors or stock/reconciliation violations; p95 catalog 32.78ms/checkout 31.76ms; numerical bounds met; successor diagnostic with database counters, lock waiters, queue counts, host load/memory/disk capacity and worker incident telemetry; no worker failures in short capture",
+      "remaining": "Historical generic worker failures not attributable to a precise cause; comparable full successor capture, container saturation/physical disk I/O and recovery telemetry, independent acceptance",
+      "reference": "F01-WORKER-INCIDENTS-001"
     },
     {
       "id": "B22",
@@ -366,38 +366,44 @@
       {
         "id": "B05-LEGACY-OPENING",
         "criterion": "Adopt exact reconciled homogeneous legacy balance with explicit cost/lot evidence; preserve history and unknown historic cost",
-        "status": "LOCAL_PASS",
-        "test": "legacy opening preserves ledger and historical unknown cost without fabricating purchases"
+        "status": "CI_PASS",
+        "test": "legacy opening preserves ledger and historical unknown cost without fabricating purchases",
+        "ci_run": 50133318836
       },
       {
         "id": "B05-LOT-TRANSFER",
         "criterion": "Confirmed dual-scope same-tenant lot transfer with exact quantity/cost and no profit, reservation/permission/replay guards",
-        "status": "LOCAL_PASS",
-        "test": "same-tenant lot transfer conserves exact quantity cost and provenance under concurrent replay"
+        "status": "CI_PASS",
+        "test": "same-tenant lot transfer conserves exact quantity cost and provenance under concurrent replay",
+        "ci_run": 50133318836
       },
       {
         "id": "B18-OPERATIONS-STATUS",
         "criterion": "Scoped operational aggregate and durable delivery failure alerts without recipient disclosure",
-        "status": "LOCAL_PASS",
-        "test": "operational status is scoped and reports durable delivery failures without recipient data"
+        "status": "CI_PASS",
+        "test": "operational status is scoped and reports durable delivery failures without recipient data",
+        "ci_run": 50133318836
       },
       {
         "id": "B18-BOUNDED-METRICS",
         "criterion": "Bounded histogram labels and deduplicated process-local worker failure alert",
-        "status": "LOCAL_PASS",
-        "test": "apps/api/tests/observability.test.mjs"
+        "status": "CI_PASS",
+        "test": "apps/api/tests/observability.test.mjs",
+        "ci_run": 50133318836
       },
       {
         "id": "B14-OFFLINE-BATCH",
         "criterion": "Atomic known multi-sale offline quote batch and real SQLite reconciliation; rollback and replay",
-        "status": "LOCAL_PASS",
-        "test": "atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale"
+        "status": "CI_PASS",
+        "test": "atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale",
+        "ci_run": 50133318836
       },
       {
         "id": "B22-APP-SBOM-GRAPH",
         "criterion": "Deterministic actual installed dependency graph, missing required and external paths fail closed",
-        "status": "LOCAL_PASS",
-        "test": "tools/supply-chain/sbom.test.mjs"
+        "status": "CI_PASS",
+        "test": "tools/supply-chain/sbom.test.mjs",
+        "ci_run": 50133318836
       },
       {
         "id": "B21-FULL-NUMERICAL-BOUNDS",
@@ -409,9 +415,28 @@
       {
         "id": "B22-ACTUAL-APP-SBOM",
         "criterion": "Actual built-image installed app graph, deterministic repeat, verified hash and local runtime isolation/recovery",
-        "status": "LOCAL_PASS",
+        "status": "CI_PASS",
         "candidate": "3eef351d8f3db5e017b675e4d46c80b02289a241",
-        "test": "evidence/f01-image-admission/provenance.json"
+        "test": "evidence/f01-image-admission/provenance.json",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B18-WORKER-INCIDENTS",
+        "criterion": "Append-only exact replay classified incident journal and bounded retry/overflow reporting",
+        "status": "LOCAL_PASS",
+        "test": "worker incident journal records exact replay and recovery; raw runtime access denied; observability.test.mjs"
+      },
+      {
+        "id": "B18-REAL-LOCK-FAULT",
+        "criterion": "Actual PostgreSQL lock timeout and recovery persisted by running worker",
+        "status": "LOCAL_PASS",
+        "test": "real worker lock timeout is classified and persisted after lock release"
+      },
+      {
+        "id": "B21-SUCCESSOR-TELEMETRY",
+        "criterion": "Actual short diagnostic with DB/host/queue/worker telemetry in stable and burst phases, zero telemetry errors; not full-duration acceptance",
+        "status": "LOCAL_PASS",
+        "test": "benchmark-corrected.json (private hash)"
       }
     ]
   }

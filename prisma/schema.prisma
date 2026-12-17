@@ -1326,6 +1326,19 @@ model weight_label_profile {
   @@id([tenant_id, store_id, prefix])
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model worker_incident {
+  id          String   @id @db.Uuid
+  instance_id String   @db.Uuid
+  worker      String
+  state       String
+  category    String
+  duration_ms Int
+  recorded_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([worker, recorded_at(sort: Desc)], map: "worker_incident_recent")
+}
+
 enum base_unit {
   EACH
   GRAM

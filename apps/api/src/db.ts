@@ -1,5 +1,6 @@
 import {Injectable,type OnModuleDestroy,type OnModuleInit} from "@nestjs/common";
 import {PrismaClient,Prisma} from "@prisma/client";
+import {WorkerIncidents} from "./worker-incidents.js";
 import {OperationalMetrics} from "./observability.js";
 import {openApi} from "./contracts.js";
 @Injectable()
@@ -7,6 +8,12 @@ export class Database implements OnModuleInit,OnModuleDestroy {
   readonly metrics=new OperationalMetrics(Object.keys(openApi().paths),event=>console.log(JSON.stringify(event)));
   private metricsTimer:ReturnType<typeof setInterval>|undefined;
   private readonly client=new PrismaClient({log:[]});
+  readonly incidents=new WorkerIncidents(async e=>{
+    await this.client.$transaction(async tx=>{
+      await tx.$executeRaw`SET LOCAL statement_timeout = '1500ms'`;
+      await tx.$queryRaw(Prisma.sql`SELECT retail.record_worker_incident(${e.id}::uuid,${e.instanceId}::uuid,${e.worker},${e.state},${e.category},${e.durationMs}::integer)`);
+    },{timeout:2000,maxWait:1000});
+  },event=>console.error(JSON.stringify(event)));
   private timer:ReturnType<typeof setInterval>|undefined;
   private expiryRun:Promise<void>|undefined;
   private alertTimer:ReturnType<typeof setInterval>|undefined;
@@ -16,14 +23,15 @@ export class Database implements OnModuleInit,OnModuleDestroy {
     if(process.env.API_METRICS_LOG==="1"){this.metricsTimer=setInterval(()=>this.metrics.flush(),60000);this.metricsTimer.unref();}
     this.timer=setInterval(()=>{
       if(this.expiryRun)return;
+      void this.incidents.flush();
       const start=performance.now();
-      this.expiryRun=this.expireBatch().then(()=>this.metrics.observeWorker("cart_expiry",true,performance.now()-start),()=>{this.metrics.observeWorker("cart_expiry",false,performance.now()-start);console.error(JSON.stringify({event:"worker_failed",worker:"cart_expiry",code:"CART_EXPIRY_WORKER_FAILED"}));}).finally(()=>{this.expiryRun=undefined;});
+      this.expiryRun=this.expireBatch().then(()=>{const ms=performance.now()-start;this.metrics.observeWorker("cart_expiry",true,ms);this.incidents.observe("cart_expiry",true,ms);},error=>{const ms=performance.now()-start;this.metrics.observeWorker("cart_expiry",false,ms);this.incidents.observe("cart_expiry",false,ms,error);}).finally(()=>{this.expiryRun=undefined;});
     },2000);
     this.timer.unref();
     this.alertTimer=setInterval(()=>{
       if(this.alertRun)return;
       const start=performance.now();
-      this.alertRun=this.scanAlerts().then(()=>this.metrics.observeWorker("inventory_alerts",true,performance.now()-start),()=>{this.metrics.observeWorker("inventory_alerts",false,performance.now()-start);console.error(JSON.stringify({event:"worker_failed",worker:"inventory_alerts",code:"ALERT_SCAN_FAILED"}));}).finally(()=>{this.alertRun=undefined;});
+      this.alertRun=this.scanAlerts().then(()=>{const ms=performance.now()-start;this.metrics.observeWorker("inventory_alerts",true,ms);this.incidents.observe("inventory_alerts",true,ms);},error=>{const ms=performance.now()-start;this.metrics.observeWorker("inventory_alerts",false,ms);this.incidents.observe("inventory_alerts",false,ms,error);}).finally(()=>{this.alertRun=undefined;});
     },10000);
     this.alertTimer.unref();
   }
@@ -49,6 +57,8 @@ export class Database implements OnModuleInit,OnModuleDestroy {
     if(this.timer)clearInterval(this.timer);
     if(this.alertTimer)clearInterval(this.alertTimer);
     await this.expiryRun;await this.alertRun;
+    await this.incidents.flush();
+    console.log(JSON.stringify({event:"worker_incident_shutdown",...this.incidents.snapshot()}));
     await this.client.$disconnect();
   }
   private readinessProbe:Promise<boolean>|undefined;
