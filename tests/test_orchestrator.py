@@ -38,7 +38,7 @@ class OrchestratorTests(unittest.TestCase):
         self.go(self.runner(["implementation_ready"]),limit=1); self.assertEqual(len(self.calls),1)
     def test_escalate(self):
         self.go(self.runner(["retryable","implementation_ready","implementation_ready"]))
-        self.assertEqual([x["effort"] for x in self.calls],["high","xhigh","xhigh"])
+        self.assertEqual([x["effort"] for x in self.calls],["medium","high","high"])
     def test_no_infinite_retry(self):
         self.go(self.runner(["retryable","retryable"]))
         self.assertEqual(len(self.calls),2); self.go(self.runner([])); self.assertEqual(len(self.calls),2)
@@ -89,6 +89,21 @@ class OrchestratorTests(unittest.TestCase):
         def bad(*a):
             code,u,out=run(*a); p=self.root/"memory/ACTUAL.json"; data=json.loads(p.read_text()); data["decision"]="GO"; p.write_text(json.dumps(data)); return code,u,out
         with self.assertRaisesRegex(RuntimeError,"phase gate"): self.go(bad)
+    def test_provider_limit_no_fallback(self):
+        run=self.runner(["retryable"],code=1,commit=False)
+        def quota(*a):
+            code,u,out=run(*a)
+            (out.parent/"events.jsonl").write_text(json.dumps({"type":"error","message":"You've hit your usage limit"})+"\n")
+            return code,{},out
+        with self.assertRaisesRegex(RuntimeError,"provider usage limit"): self.go(quota)
+        self.assertEqual(self.state()["quota_hold"]["reason"],"PROVIDER_LIMIT")
+        with self.assertRaisesRegex(RuntimeError,"provider usage limit"): self.go(self.runner([]))
+        with self.assertRaisesRegex(RuntimeError,"confirm restored entitlement"): o.reconcile(self.root,self.folder,"not restored")
+        self.assertEqual(len(self.calls),1)
+    def test_older_model_first(self):
+        self.assertEqual(o.choice(self.groups[0],0)["model"],"gpt-6.2-astra")
+        self.assertEqual(o.choice(self.groups[0],1)["model"],"gpt-6.2-astra")
+        self.assertEqual(o.choice(self.groups[1],1)["model"],"gpt-6.3-astra")
     def test_private_state(self):
         self.folder.mkdir(mode=0o755)
         with self.assertRaisesRegex(RuntimeError,"private"): self.go(self.runner([]))

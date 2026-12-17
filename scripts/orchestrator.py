@@ -50,9 +50,17 @@ def preflight(root):
     require(subprocess.run([sys.executable,str(root/"scripts/preflight.py")],cwd=root).returncode==0,"local preflight failed")
     require(subprocess.run([sys.executable,str(root/"scripts/verify_governance.py")],cwd=root).returncode==0,"governance invalid")
 def choice(g,attempt):
-    # Maintain high capability for substantive work; escalate only on an explicit retry.
-    kind="critical" if attempt>0 and g["kind"]!="routine" else g["kind"]
-    return route(kind,g["risks"],failures=attempt,agent="codex")
+    selection=route(g["kind"],g["risks"],agent="codex")
+    if attempt>0:
+        # Only a diagnosed implementation failure may escalate; quota errors never enter this path.
+        selection=dict(selection)
+        if selection["tier"] in ("economy","standard"):
+            selection.update(model="gpt-6.2-astra",effort="high")
+        elif selection["tier"]=="complex":
+            selection.update(model="gpt-6.2-astra",effort="high")
+        else:
+            selection.update(model="gpt-6.3-astra",effort="high")
+    return selection
 def catalog_check(selection):
     p=Path.home()/".codex/models_cache.json"
     require(p.is_file(),"model catalog missing; open Codex model selector first")
@@ -72,6 +80,17 @@ def usage(p):
                     v=u.get(k)
                     if type(v) is int and v>=0: total[k]+=v; seen[k]=True
     return {k:total[k] if seen[k] else None for k in keys}
+def provider_failure(log):
+    if not log.exists(): return None
+    with log.open(encoding="utf-8",errors="replace") as f:
+        for line in f:
+            try: e=json.loads(line)
+            except ValueError: continue
+            if not isinstance(e,dict) or e.get("type") not in ("error","turn.failed"): continue
+            msg=e.get("message") or (e.get("error") or {}).get("message","")
+            if isinstance(msg,str) and any(x in msg.lower() for x in ("usage limit","rate limit","quota exceeded","insufficient_quota","too many requests")):
+                return "PROVIDER_LIMIT"
+    return None
 def counted(u):
     a,b,c=(u.get(k) for k in ("input_tokens","cached_input_tokens","output_tokens"))
     if a is None or c is None: return None
@@ -132,6 +151,7 @@ def execute(root,groups,folder,limit,budget,timeout,runner=run_agent,check_catal
         try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError: raise RuntimeError("orchestrator already running")
         s=read(statefile) if statefile.exists() else default_state(root)
+        require(not s.get("quota_hold"),"provider usage limit: wait for restored entitlement and explicitly reconcile; no model fallback")
         require(not s["in_flight"],"interrupted run: inspect private logs and reconcile manually before any retry")
         require(s["policy"]==fingerprint(root),"policy changed: manual reconciliation required")
         require(s["head"]==git(root,"rev-parse","HEAD") and clean(root),"HEAD or working tree changed: manual reconciliation required")
@@ -156,6 +176,11 @@ def execute(root,groups,folder,limit,budget,timeout,runner=run_agent,check_catal
                 code,u,out=runner(root,sel,prompt(root,g,rec.get("handoff"),attempts),run,timeout)
                 calls+=1; attempts+=1; cost=counted(u)
                 s["runs"].append({"group":gid,"attempt":attempts,"model":sel["model"],"effort":sel["effort"],"exit":code,"usage":u,"observed_uncached_plus_output":cost,"elapsed_seconds":round(time.monotonic()-start,2),"folder":run.name,"event_sha256":digest(run/"events.jsonl") if (run/"events.jsonl").exists() else None})
+                if code!=0 and provider_failure(run/"events.jsonl")=="PROVIDER_LIMIT":
+                    s["quota_hold"]={"at":now(),"group":gid,"folder":run.name,"reason":"PROVIDER_LIMIT"}
+                    s["runs"][-1]["failure_class"]="PROVIDER_LIMIT"
+                    atomic(statefile,s)
+                    raise RuntimeError("provider usage limit: no retry or alternate model; restore entitlement before reconciliation")
                 atomic(statefile,s)
                 require(code==0,"CLI failed or timed out; inspect logs, no automatic retry")
                 require(git(root,"branch","--show-current")==BRANCH and s["policy"]==fingerprint(root),"agent changed branch or protected policy")
@@ -179,7 +204,7 @@ def execute(root,groups,folder,limit,budget,timeout,runner=run_agent,check_catal
                 if attempts>=2: print("STOP_RETRY_LIMIT: diagnose before continuing",flush=True); return
             if rec.get("status")=="retryable": print("STOP_RETRY_LIMIT: manual reconciliation required",flush=True); return
         print("IMPLEMENTATION_HANDOFF_ONLY: inspect all groups and external blockers; certification remains NO_GO",flush=True)
-def reconcile(root,folder,reason):
+def reconcile(root,folder,reason,quota_restored=False):
     require(bool(reason.strip()) and len(reason)<=500,"reconciliation reason required")
     require(folder.is_dir() and folder.stat().st_uid==os.getuid() and folder.stat().st_mode & 0o077==0,"private state required")
     statefile=folder/"state.json"
@@ -189,13 +214,16 @@ def reconcile(root,folder,reason):
         s=read(statefile); head=git(root,"rev-parse","HEAD")
         require(clean(root) and s["policy"]==fingerprint(root),"clean tree and unchanged policy required")
         require(subprocess.run(["git","-C",str(root),"merge-base","--is-ancestor",s["head"],head]).returncode==0,"non-forward history")
+        require(not s.get("quota_hold") or quota_restored,"provider limit hold: confirm restored entitlement with --quota-restored only after provider allows access")
         interrupted=s.get("in_flight")
         gid=interrupted["group"] if interrupted else next((g["id"] for g in plan(root) if s["groups"].get(g["id"],{}).get("status") in ("blocked","retryable")),None)
         require(gid is not None,"no blocked/interrupted group to reconcile")
         previous=s["groups"].get(gid,{})
         s.setdefault("reconciliations",[]).append({"at":now(),"reason":reason,"group":gid,"previous":previous,"interrupted":interrupted,"head":head})
         s["groups"][gid]={"status":"retryable","attempts":0,"handoff":{"summary":"Owner reconciled: "+reason,"previous":previous.get("handoff")}}
-        s["head"]=head; s["in_flight"]=None; atomic(statefile,s)
+        s["head"]=head; s["in_flight"]=None
+        if s.get("quota_hold"): s["reconciliations"][-1]["quota_hold"]=s.pop("quota_hold")
+        atomic(statefile,s)
         print("RECONCILED: no certification granted; resume explicitly")
 def main():
     p=argparse.ArgumentParser()
@@ -203,10 +231,12 @@ def main():
     mode.add_argument("--run",action="store_true",help="explicitly authorize Codex inference")
     mode.add_argument("--reconcile",metavar="REASON",help="owner-reviewed recovery, no model call")
     mode.add_argument("--status",action="store_true",help="private journal summary, no inference")
-    p.add_argument("--max-calls",type=int,default=10); p.add_argument("--token-budget",type=int,default=180000)
+    p.add_argument("--quota-restored",action="store_true",help="confirm restored provider entitlement for reconciliation only")
+    p.add_argument("--max-calls",type=int,default=3); p.add_argument("--token-budget",type=int,default=60000)
     p.add_argument("--timeout",type=int,default=2700)
     a=p.parse_args()
     try:
+        require(not a.quota_restored or a.reconcile,"--quota-restored is only valid with --reconcile")
         require(1<=a.max_calls<=20 and a.token_budget>0 and 60<=a.timeout<=7200,"invalid limits")
         groups=plan(ROOT)
         folder=Path.home()/".local/state/minimarket-cloud/orchestrator"
@@ -215,9 +245,9 @@ def main():
             require(folder.stat().st_uid==os.getuid() and folder.stat().st_mode & 0o077==0,"private state required")
             s=read(folder/"state.json")
             counts=[x.get("observed_uncached_plus_output") for x in s["runs"]]
-            print(json.dumps({"head":s["head"],"groups":{k:v["status"] for k,v in s["groups"].items()},"in_flight":bool(s["in_flight"]),"calls":len(counts),"observed_uncached_plus_output":sum(x for x in counts if x is not None),"unknown_usage_runs":sum(x is None for x in counts)},indent=2)); return
+            print(json.dumps({"head":s["head"],"groups":{k:v["status"] for k,v in s["groups"].items()},"in_flight":bool(s["in_flight"]),"quota_hold":s.get("quota_hold"),"calls":len(counts),"observed_uncached_plus_output":sum(x for x in counts if x is not None) if any(x is not None for x in counts) else None,"unknown_usage_runs":sum(x is None for x in counts)},indent=2)); return
         if a.reconcile:
-            os.umask(0o077); preflight(ROOT); reconcile(ROOT,Path.home()/".local/state/minimarket-cloud/orchestrator",a.reconcile); return
+            os.umask(0o077); preflight(ROOT); reconcile(ROOT,Path.home()/".local/state/minimarket-cloud/orchestrator",a.reconcile,a.quota_restored); return
         if not a.run:
             for g in groups:
                 print(g["id"],",".join(g["contracts"]),choice(g,0)["model"],choice(g,0)["effort"])

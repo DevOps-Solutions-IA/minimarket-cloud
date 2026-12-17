@@ -7,12 +7,13 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/BOOTSTRAP-005.json",
+  "last_checkpoint": "memory/checkpoints/BOOTSTRAP-006.json",
   "candidate_sha": null,
   "blockers": [
-    "Product acceptance criteria and external integration decisions pending"
+    "Product acceptance criteria and external integration decisions pending",
+    "Codex provider usage limit; entitlement restoration required before inference resumes."
   ],
-  "next_action": "F01 not started. Use scripts/orchestrator.py dry plan, then owner-authorized --run after official governance check.",
+  "next_action": "No product changes from first attempt. Wait for actual provider access restoration; reconcile quota hold explicitly, then start bounded F01 run.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -35,6 +36,11 @@
       "checkpoint": "BOOTSTRAP-005",
       "previous": "BOOTSTRAP-004",
       "purpose": "Bounded adaptive orchestration with private usage journal and deterministic local checkpoints"
+    },
+    {
+      "checkpoint": "BOOTSTRAP-006",
+      "previous": "BOOTSTRAP-005",
+      "purpose": "Provider usage-limit diagnosis; previous-generation-first routing; persistent quota hold"
     }
   ]
 }
