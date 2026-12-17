@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -35,6 +35,21 @@ export class RetailService {
   async supplyReport(token:string,raw:unknown){
     const q=parse(supplyReportSchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_supply_report(${tokenHash(token)},${q.productId}::uuid) AS result`);
+    return row.result;
+  }
+  async reconcileCommand(token:string,raw:unknown){
+    const {requestId,action,...input}=parse(reconcileSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_reconcile_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
+    return row.result;
+  }
+  async liability(token:string,raw:unknown){
+    const q=parse(purchaseReportSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_liability(${tokenHash(token)},${q.orderId}::uuid) AS result`);
+    return row.result;
+  }
+  async financePeriod(token:string,raw:unknown){
+    const q=parse(financePeriodSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_finance_period(${tokenHash(token)},${q.from}::date,${q.to}::date) AS result`);
     return row.result;
   }
   movement(token:string,raw:unknown){

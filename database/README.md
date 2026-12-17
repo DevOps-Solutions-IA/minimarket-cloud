@@ -11,3 +11,6 @@ The third SQL migration creates the authenticated API boundary without changing 
 
 ## Fourth migration
 Adds purchase orders/receipts, stock lots, immutable allocations and valuation. Existing SQL history remains unchanged; Prisma maps 28 tables. See [ADR-0003](../docs/architecture/ADR-0003-supply-valuation.md). The same stock and sale transaction remains authoritative.
+
+## Fifth migration
+Adds immutable sale refunds, inventory counts and supplier payments, and extends the existing valuation and closing functions additively. Prisma maps 31 tables. See [ADR-0004](../docs/architecture/ADR-0004-reconciliation.md).

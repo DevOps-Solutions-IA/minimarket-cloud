@@ -20,3 +20,6 @@ The canonical migration runner is `python3 database/migrate.py` using an explici
 
 ## Supply and valuation slice
 Three authenticated administrator endpoints now support supply commands, product valuation/lot snapshots and purchase status. See [ADR-0003](../../docs/architecture/ADR-0003-supply-valuation.md). The laboratory upgrades through migration 0004 and validates the complete purchase-to-sale cost cycle. Historical unknown cost stays NULL. Tracked reservations, returns and adjustments remain blocked until cost-aware contracts are implemented.
+
+## Reconciliation slice
+Three administrator endpoints support identified-lot cash refunds, version-checked physical counts, recorded external supplier payments, order liability and period finance. See [ADR-0004](../../docs/architecture/ADR-0004-reconciliation.md). Mixed payments, terminal reservations, complete returns and identity recovery remain pending.

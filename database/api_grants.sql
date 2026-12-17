@@ -14,3 +14,5 @@ GRANT USAGE ON SCHEMA retail TO retail_api_runtime;
 GRANT EXECUTE ON FUNCTION retail.auth_lookup(uuid,uuid,text),retail.auth_issue(uuid,uuid,uuid,bigint,retail.staff_role,text,bigint),retail.auth_identity(text),retail.auth_revoke(text),retail.api_catalog(text,uuid,integer),retail.api_open(text,uuid,uuid,bigint),retail.api_checkout(text,uuid,uuid,jsonb,bigint),retail.api_close(text,uuid,uuid,bigint),retail.api_cash_movement(text,uuid,uuid,retail.cash_kind,bigint,text) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.api_supply_command(text,uuid,text,jsonb),retail.api_supply_report(text,uuid),retail.api_purchase_report(text,uuid) TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.api_reconcile_command(text,uuid,text,jsonb),retail.api_liability(text,uuid),retail.api_finance_period(text,date,date) TO retail_api_runtime;

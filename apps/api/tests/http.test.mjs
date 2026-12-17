@@ -36,7 +36,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,12);
+ assert.equal(Object.keys(doc.paths).length,15);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -250,6 +250,114 @@ test("multi-line purchase, foreign supplier/product and overflow rollback",async
  ok(await supply(cmd("receive",{orderId:order,productId:other,quantity:"4",batch:"excess",expiresOn:null})));
  assert.equal((await report(other)).alert,"EXCESS");
  assert.equal((await purchase(order)).status,"PARTIAL");
+});
+let returnSale,returnShift,returnLot,refundFirst,refundSecond,refundCashClose;
+const reconcile=(b,token=admin)=>post("/v1/reconciliation/commands",b,token);
+const liability=async(orderId=order1)=>ok(await http("/v1/reconciliation/liability?orderId="+orderId,{token:admin}));
+test("historical cash refund requires admin, known cost and original lot",async()=>{
+ const snapshot=await report();returnLot=snapshot.lots[0].id;
+ returnShift=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const sale=ok(await post("/v1/cash/checkout",{shiftId:returnShift,requestId:randomUUID(),receivedMinor:"5000",lines:[{product_id:supplyProduct,quantity:"1000",price_version:"2"}]},cashier));
+ returnSale=sale.id;
+ const b=cmd("refund",{saleId:returnSale,productId:supplyProduct,lotId:returnLot,shiftId:returnShift,quantity:"333",resellable:true,reason:"Fixture verified resale"});
+ refundFirst=b;
+ error(await reconcile(b,cashier),403,"FORBIDDEN");
+ error(await reconcile({...b,resellable:false}),400,"INVALID_INPUT");
+ error(await reconcile({...b,lotId:randomUUID()}),409,"REFUND_EXCEEDS_LOT");
+ error(await reconcile({...b,quantity:"1001"}),409,"REFUND_EXCEEDS_SALE");
+ error(await reconcile({...b,saleId:randomUUID()}),400,"REFUND_SALE_UNAVAILABLE");
+ const result=ok(await reconcile(b));assert.equal(result.refundMinor,"1665");assert.equal(result.costMinor,"333");assert.equal(result.remaining,"667");
+ assert.deepEqual(ok(await reconcile(b)),result);
+ error(await reconcile({...b,quantity:"334"}),409,"IDEMPOTENCY_CONFLICT");
+ const v=await report();assert.equal(v.quantity,"333");assert.equal(v.valueMinor,"333");assert.equal(v.refundMinor,"1665");assert.equal(v.returnedCostMinor,"333");
+});
+test("concurrent refund completes original amount and cost without duplication",async()=>{
+ const base={saleId:returnSale,productId:supplyProduct,lotId:returnLot,shiftId:returnShift,quantity:"667",resellable:true,reason:"Fixture final partial refund"};
+ const attempts=[cmd("refund",base),cmd("refund",base)];
+ const results=await Promise.all(attempts.map(b=>reconcile(b)));
+ assert.equal(results.filter(r=>r.status===200).length,1);
+ error(results.find(r=>r.status!==200),409,"REFUND_EXCEEDS_SALE");
+ const winner=results.findIndex(r=>r.status===200);refundSecond=attempts[winner];
+ assert.equal(results[winner].body.refundMinor,"3335");assert.equal(results[winner].body.costMinor,"668");
+ const v=await report();assert.equal(v.quantity,"1000");assert.equal(v.valueMinor,"1001");assert.equal(v.refundMinor,"5000");assert.equal(v.returnedCostMinor,"1001");
+ assert.equal(v.lots[0].id,returnLot);
+ const [r]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n,sum(refund_minor)::text AS total,sum(cost_minor)::text AS cost FROM retail.sale_refund WHERE sale_id=${returnSale}::uuid`);
+ assert.deepEqual(r,{n:2n,total:"5000",cost:"1001"});
+ const close=ok(await post("/v1/cash/close",{shiftId:returnShift,requestId:randomUUID(),countedMinor:"10000"},cashier));
+ refundCashClose=close;assert.equal(close.expected_minor,"10000");assert.equal(close.difference_minor,"0");
+ assert.equal(ok(await reconcile(refundSecond)).refundMinor,"3335");
+ error(await reconcile({...refundSecond,requestId:randomUUID()}),409,"SHIFT_CLOSED");
+});
+test("lot count applies exact signed adjustment with optimistic stock version",async()=>{
+ const v=await report();
+ const b=cmd("count",{productId:supplyProduct,lotId:returnLot,expectedVersion:v.stockVersion,countedQuantity:"800",addedCostMinor:null,reason:"Fixture physical shortage"});
+ error(await reconcile(b,cashier),403,"FORBIDDEN");
+ error(await reconcile({...b,addedCostMinor:"0"}),400,"INVALID_STOCK_COUNT");
+ const result=ok(await reconcile(b));assert.equal(result.quantityDelta,"-200");assert.equal(result.costDeltaMinor,"-200");
+ assert.deepEqual(ok(await reconcile(b)),result);
+ error(await reconcile({...b,requestId:randomUUID()}),409,"STALE_STOCK_COUNT");
+ const after=await report();assert.equal(after.quantity,"800");assert.equal(after.valueMinor,"801");
+ const plus=cmd("count",{productId:supplyProduct,lotId:returnLot,expectedVersion:after.stockVersion,countedQuantity:"900",addedCostMinor:"150",reason:"Fixture verified surplus cost"});
+ error(await reconcile({...plus,addedCostMinor:null}),400,"INVALID_STOCK_COUNT");
+ const r=ok(await reconcile(plus));assert.equal(r.quantityDelta,"100");assert.equal(r.costDeltaMinor,"150");
+ const final=await report();assert.equal(final.valueMinor,"951");assert.equal(final.quantity,"900");
+ const noop=ok(await reconcile(cmd("count",{productId:supplyProduct,lotId:returnLot,expectedVersion:final.stockVersion,countedQuantity:"900",addedCostMinor:null,reason:"Fixture confirmed count"})));
+ assert.equal(noop.version,final.stockVersion);assert.equal(noop.quantityDelta,"0");assert.equal(noop.costDeltaMinor,"0");
+});
+test("supplier accrued liability and external payment recording with overpayment protection",async()=>{
+ assert.deepEqual(await liability(),{orderId:order1,receivedMinor:"3003",paidMinor:"0",outstandingMinor:"3003"});
+ error(await http("/v1/reconciliation/liability?orderId="+order1,{token:cashier}),403,"FORBIDDEN");
+ const b=cmd("supplier-payment",{orderId:order1,amountMinor:"1000",reference:"fixture-bank-1"});
+ const r=ok(await reconcile(b));assert.equal(r.outstandingMinor,"2003");
+ assert.deepEqual(ok(await reconcile(b)),r);
+ error(await reconcile({...b,amountMinor:"1001"}),409,"IDEMPOTENCY_CONFLICT");
+ error(await reconcile(cmd("supplier-payment",{orderId:order1,amountMinor:"2004",reference:"fixture-over"})),409,"PAYMENT_EXCEEDS_LIABILITY");
+ const contenders=[cmd("supplier-payment",{orderId:order1,amountMinor:"2003",reference:"fixture-bank-2"}),cmd("supplier-payment",{orderId:order1,amountMinor:"2003",reference:"fixture-bank-3"})];
+ const results=await Promise.all(contenders.map(b=>reconcile(b)));
+ assert.equal(results.filter(x=>x.status===200).length,1);error(results.find(x=>x.status!==200),409,"PAYMENT_EXCEEDS_LIABILITY");
+ assert.deepEqual(await liability(),{orderId:order1,receivedMinor:"3003",paidMinor:"3003",outstandingMinor:"0"});
+ assert.equal((await liability(order2)).outstandingMinor,"3001");
+});
+test("period finance distinguishes net sales, unknown costs, waste and recorded payments",async()=>{
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const path="/v1/finance/period?from="+day+"&to="+day;
+ error(await http(path,{token:cashier}),403,"FORBIDDEN");
+ error(await http("/v1/finance/period?from=2026-12-31&to=2026-01-01",{token:admin}),400,"INVALID_FINANCE_PERIOD");
+ const r=ok(await http(path,{token:admin}));
+ assert.equal(r.grossSalesMinor,"19999");assert.equal(r.refundMinor,"5000");assert.equal(r.netSalesMinor,"14999");assert.equal(r.knownCostMinor,"2252");assert.equal(r.unknownCostLines,"2");assert.equal(r.grossMarginMinor,null);
+ assert.equal(r.wasteCostMinor,"3752");assert.equal(r.inventoryAdjustmentMinor,"-50");assert.equal(r.receiptsMinor,"7105");assert.equal(r.recordedSupplierPaymentsMinor,"3003");assert.equal(r.cashExpenseMinor,"0");
+ const none=ok(await http("/v1/finance/period?from=2000-01-01&to=2000-01-01",{token:admin}));assert.equal(none.netSalesMinor,"0");assert.equal(none.grossMarginMinor,"0");
+});
+test("reconciliation ledgers immutable and runtime cannot bypass APIs",async()=>{
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.sale_refund`),/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`UPDATE retail.sale_refund SET refund_minor=0 WHERE sale_id=${returnSale}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.inventory_count WHERE product_id=${supplyProduct}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.supplier_payment WHERE order_id=${order1}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ const [r]=await owner.$queryRaw(Prisma.sql`SELECT v.quantity::text AS quantity,v.value_minor::text AS value,(SELECT sum(cost_delta)::text FROM retail.stock_valuation WHERE product_id=v.product_id AND tenant_id=v.tenant_id AND store_id=v.store_id) AS ledger,(SELECT sum(remaining)::text FROM retail.stock_lot WHERE product_id=v.product_id AND tenant_id=v.tenant_id AND store_id=v.store_id) AS lots FROM retail.stock_value v WHERE product_id=${supplyProduct}::uuid`);
+ assert.deepEqual(r,{quantity:"900",value:"951",ledger:"951",lots:"900"});
+ assert.equal(refundCashClose.expected_minor,"10000");assert.ok(refundFirst.requestId);
+});
+test("refund denies unknown historical cost, expired lot and insufficient cash",async()=>{
+ const shiftA=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"0"},cashier)).id;
+ const sale=ok(await post("/v1/cash/checkout",{shiftId:shiftA,requestId:randomUUID(),receivedMinor:"500",lines:[{product_id:supplyProduct,quantity:"100",price_version:"2"}]},cashier));
+ ok(await post("/v1/cash/close",{shiftId:shiftA,requestId:randomUUID(),countedMinor:"500"},cashier));
+ const shiftB=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"0"},cashier)).id;
+ const b=cmd("refund",{saleId:sale.id,productId:supplyProduct,lotId:returnLot,shiftId:shiftB,quantity:"100",resellable:true,reason:"Fixture cash unavailable"});
+ error(await reconcile(b),409,"REFUND_CASH_INSUFFICIENT");
+ const [legacy]=await owner.$queryRaw(Prisma.sql`SELECT sale_id FROM retail.sale_line WHERE product_id=${ids.product}::uuid LIMIT 1`);
+ error(await reconcile({...b,saleId:legacy.sale_id,productId:ids.product}),409,"REFUND_UNKNOWN_COST");
+ // Synthetic date passage only; runtime cannot edit lot metadata.
+ await owner.$executeRaw(Prisma.sql`UPDATE retail.stock_lot SET expires_on=DATE '2000-01-01' WHERE id=${returnLot}::uuid`);
+ error(await reconcile(b),409,"REFUND_LOT_EXPIRED");
+ await owner.$executeRaw(Prisma.sql`UPDATE retail.stock_lot SET expires_on=DATE '2099-01-01' WHERE id=${returnLot}::uuid`);
+ const c=ok(await post("/v1/cash/close",{shiftId:shiftB,requestId:randomUUID(),countedMinor:"0"},cashier));assert.equal(c.expected_minor,"0");
+ const [none]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale_refund WHERE sale_id=${sale.id}::uuid`);assert.equal(none.n,0n);
+});
+test("concurrent counts on same observed version accept at most one mutation",async()=>{
+ const v=await report();const b={productId:supplyProduct,lotId:returnLot,expectedVersion:v.stockVersion,countedQuantity:"700",addedCostMinor:null,reason:"Fixture concurrent count"};
+ const results=await Promise.all([reconcile(cmd("count",b)),reconcile(cmd("count",b))]);
+ assert.equal(results.filter(x=>x.status===200).length,1);error(results.find(x=>x.status!==200),409,"STALE_STOCK_COUNT");
+ const after=await report();assert.equal(after.quantity,"700");assert.equal(BigInt(after.stockVersion),BigInt(v.stockVersion)+1n);
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});

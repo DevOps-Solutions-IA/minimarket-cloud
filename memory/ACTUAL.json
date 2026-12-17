@@ -7,13 +7,13 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DIRECT-SUPPLY-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-RECONCILIATION-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes."
   ],
-  "next_action": "Complete cost-aware returns, inventory counts and reservations, purchase liabilities/payments and reconciled period finance. Continue authenticated API; preserve unknown legacy cost and original migrations. Complete identity provisioning/recovery and residual catalog before full F01 certification.",
+  "next_action": "Implement per-terminal lot-aware reservation ownership and expiry/release/consume, then confirmed mixed tenders and reconciliation. Complete identity enrollment/recovery, remaining inventory and supplier residuals, without reopening completed slices.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -70,6 +70,10 @@
     {
       "checkpoint": "F01-DIRECT-SUPPLY-001",
       "purpose": "Direct authenticated supply, lot FEFO and exact moving weighted cost implementation"
+    },
+    {
+      "checkpoint": "F01-DIRECT-RECONCILIATION-001",
+      "purpose": "Direct cash refunds, stock count adjustments, supplier payment records and period finance"
     }
   ],
   "delegated_slices": {

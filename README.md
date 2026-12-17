@@ -71,6 +71,12 @@ The fourth canonical migration adds supplier orders, partial receipts, tracked l
 
 [Supply and valuation ADR](docs/architecture/ADR-0003-supply-valuation.md) · [OpenAPI v1](docs/api/openapi.v1.json)
 
+## Commercial reconciliation
+
+The fifth canonical migration adds cash refunds linked to the original sale and lot, physical count adjustments with stock-version checks, supplier liabilities and recorded payments, and date-filtered financial aggregates. Refunds preserve historical cost and reduce current cash-shift expected totals. Unknown legacy margin stays unknown.
+
+[Reconciliation ADR](docs/architecture/ADR-0004-reconciliation.md) · [OpenAPI v1](docs/api/openapi.v1.json)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |
