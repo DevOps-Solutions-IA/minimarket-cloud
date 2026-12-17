@@ -223,16 +223,62 @@ model current_price {
 }
 
 model daily_closure {
-  tenant_id  String   @db.Uuid
-  store_id   String   @db.Uuid
-  day        DateTime @db.Date
-  id         String   @db.Uuid
-  actor_id   String   @db.Uuid
-  snapshot   Json
-  created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  tenant_id            String                 @db.Uuid
+  store_id             String                 @db.Uuid
+  day                  DateTime               @db.Date
+  id                   String                 @db.Uuid
+  actor_id             String                 @db.Uuid
+  snapshot             Json
+  created_at           DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  daily_reconciliation daily_reconciliation[]
 
   @@id([tenant_id, store_id, day])
   @@unique([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model daily_reconciliation {
+  tenant_id     String        @db.Uuid
+  store_id      String        @db.Uuid
+  day           DateTime      @db.Date
+  id            String        @db.Uuid
+  version       BigInt
+  actor_id      String        @db.Uuid
+  reason        String
+  snapshot      Json
+  created_at    DateTime      @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store   staff_store   @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  daily_closure daily_closure @relation(fields: [tenant_id, store_id, day], references: [tenant_id, store_id, day], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, day, version])
+  @@unique([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model inventory_alert_event {
+  tenant_id  String   @db.Uuid
+  store_id   String   @db.Uuid
+  id         BigInt   @default(autoincrement())
+  product_id String   @db.Uuid
+  alert_type String
+  transition String
+  observed   Decimal  @db.Decimal
+  threshold  Decimal  @db.Decimal
+  created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  product    product  @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  store      store    @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@index([tenant_id, store_id, product_id, alert_type, id(sort: Desc)], map: "inventory_alert_latest")
+}
+
+model inventory_alert_scan {
+  tenant_id  String   @db.Uuid
+  store_id   String   @db.Uuid
+  scanned_at DateTime @db.Timestamptz(6)
+  store      store    @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -286,6 +332,27 @@ model outbox {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model partial_payment_refund {
+  tenant_id         String       @db.Uuid
+  store_id          String       @db.Uuid
+  id                String       @db.Uuid
+  confirmation_id   String       @db.Uuid
+  refund_request_id String       @db.Uuid
+  provider          String
+  reference         String
+  amount_minor      BigInt
+  evidence_sha256   String
+  refunded_at       DateTime     @db.Timestamptz(6)
+  recorded_at       DateTime     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  sale_payment      sale_payment @relation(fields: [tenant_id, store_id, confirmation_id], references: [tenant_id, store_id, confirmation_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([provider, reference])
+  @@index([tenant_id, store_id, confirmation_id], map: "partial_refund_confirmation")
+  @@index([tenant_id, store_id, refund_request_id], map: "partial_refund_request")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model payment_confirmation {
   tenant_id           String            @db.Uuid
   store_id            String            @db.Uuid
@@ -327,18 +394,19 @@ model payment_reversal {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model product {
-  tenant_id     String          @db.Uuid
-  id            String          @db.Uuid
-  sku           String
-  name          String
-  base_unit     base_unit
-  active        Boolean         @default(true)
-  category_id   String?         @db.Uuid
-  category      category?       @relation(fields: [tenant_id, category_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
-  tenant        tenant          @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  product_code  product_code[]
-  product_price product_price[]
-  stock_balance stock_balance[]
+  tenant_id             String                  @db.Uuid
+  id                    String                  @db.Uuid
+  sku                   String
+  name                  String
+  base_unit             base_unit
+  active                Boolean                 @default(true)
+  category_id           String?                 @db.Uuid
+  inventory_alert_event inventory_alert_event[]
+  category              category?               @relation(fields: [tenant_id, category_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenant                tenant                  @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product_code          product_code[]
+  product_price         product_price[]
+  stock_balance         stock_balance[]
 
   @@id([tenant_id, id])
   @@unique([tenant_id, sku])
@@ -511,6 +579,7 @@ model sale_payment {
   sale_id                  String                    @db.Uuid
   confirmation_id          String                    @db.Uuid
   completed_payment_refund completed_payment_refund?
+  partial_payment_refund   partial_payment_refund[]
   payment_confirmation     payment_confirmation      @relation(fields: [tenant_id, store_id, confirmation_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
   sale                     sale                      @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -572,24 +641,25 @@ model staff_admin_event {
 }
 
 model staff_store {
-  tenant_id                                                            String             @db.Uuid
-  store_id                                                             String             @db.Uuid
-  staff_id                                                             String             @db.Uuid
-  active                                                               Boolean            @default(true)
+  tenant_id                                                            String                 @db.Uuid
+  store_id                                                             String                 @db.Uuid
+  staff_id                                                             String                 @db.Uuid
+  active                                                               Boolean                @default(true)
   admin_command                                                        admin_command[]
   auth_session                                                         auth_session[]
   cart_command                                                         cart_command[]
   cart_stock_event                                                     cart_stock_event[]
   cash_movement                                                        cash_movement[]
-  cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store       cash_shift[]       @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
-  cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store cash_shift[]       @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
+  cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store       cash_shift[]           @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
+  cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store cash_shift[]           @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
+  daily_reconciliation                                                 daily_reconciliation[]
   inventory_count                                                      inventory_count[]
   purchase_order                                                       purchase_order[]
   purchase_receipt                                                     purchase_receipt[]
   sale                                                                 sale[]
   sale_refund                                                          sale_refund[]
-  staff                                                                staff              @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
-  store                                                                store              @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff                                                                staff                  @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  store                                                                store                  @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
   stock_movement                                                       stock_movement[]
   supplier_payment                                                     supplier_payment[]
   suspended_cart                                                       suspended_cart[]
@@ -699,15 +769,17 @@ model stock_value {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model store {
-  tenant_id     String          @db.Uuid
-  id            String          @db.Uuid
-  name          String
-  outbox        outbox[]
-  product_price product_price[]
-  register      register[]
-  staff_store   staff_store[]
-  stock_balance stock_balance[]
-  tenant        tenant          @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tenant_id             String                  @db.Uuid
+  id                    String                  @db.Uuid
+  name                  String
+  inventory_alert_event inventory_alert_event[]
+  inventory_alert_scan  inventory_alert_scan?
+  outbox                outbox[]
+  product_price         product_price[]
+  register              register[]
+  staff_store           staff_store[]
+  stock_balance         stock_balance[]
+  tenant                tenant                  @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([tenant_id, id])
 }

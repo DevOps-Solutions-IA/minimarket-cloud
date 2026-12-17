@@ -3602,6 +3602,14 @@
                     },
                     "outstandingMinor": {
                       "type": "string"
+                    },
+                    "cashRefundMinor": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                    },
+                    "electronicRefundMinor": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
                     }
                   },
                   "required": [
@@ -3831,6 +3839,65 @@
                       "quantity",
                       "resellable",
                       "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "action": {
+                        "type": "string",
+                        "const": "refund-mixed"
+                      },
+                      "saleId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "productId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "lotId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "shiftId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "quantity": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "resellable": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "cashRefundMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "action",
+                      "saleId",
+                      "productId",
+                      "lotId",
+                      "shiftId",
+                      "quantity",
+                      "resellable",
+                      "reason",
+                      "cashRefundMinor"
                     ],
                     "additionalProperties": false
                   },
@@ -5666,6 +5733,12 @@
                     },
                     "pendingCompletedRefundMinor": {
                       "type": "string"
+                    },
+                    "partialRefundMinor": {
+                      "type": "string"
+                    },
+                    "pendingPartialRefundMinor": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -6256,6 +6329,12 @@
                         },
                         "pendingCompletedRefundMinor": {
                           "type": "string"
+                        },
+                        "partialRefundMinor": {
+                          "type": "string"
+                        },
+                        "pendingPartialRefundMinor": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -6679,6 +6758,12 @@
                           "type": "string"
                         },
                         "pendingCompletedRefundMinor": {
+                          "type": "string"
+                        },
+                        "partialRefundMinor": {
+                          "type": "string"
+                        },
+                        "pendingPartialRefundMinor": {
                           "type": "string"
                         }
                       },
@@ -7640,6 +7725,12 @@
                           },
                           "quantityRank": {
                             "type": "string"
+                          },
+                          "marginRank": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -7652,7 +7743,8 @@
                           "knownCostMinor",
                           "grossMarginMinor",
                           "revenueRank",
-                          "quantityRank"
+                          "quantityRank",
+                          "marginRank"
                         ],
                         "additionalProperties": false
                       }
@@ -7925,6 +8017,1796 @@
               "type": "string",
               "format": "date",
               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/cash/reconcile-day": {
+      "post": {
+        "operationId": "reconcileDay",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "recordedAt": {
+                      "type": "string"
+                    },
+                    "previous": {
+                      "type": "object",
+                      "properties": {
+                        "cash": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "string"
+                            },
+                            "basis": {
+                              "type": "string",
+                              "const": "SHIFT_CLOSE_DATE"
+                            },
+                            "closedShifts": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "openingMinor": {
+                              "type": "string"
+                            },
+                            "salesMinor": {
+                              "type": "string"
+                            },
+                            "refundMinor": {
+                              "type": "string"
+                            },
+                            "entriesMinor": {
+                              "type": "string"
+                            },
+                            "withdrawalsMinor": {
+                              "type": "string"
+                            },
+                            "expensesMinor": {
+                              "type": "string"
+                            },
+                            "expectedMinor": {
+                              "type": "string"
+                            },
+                            "countedMinor": {
+                              "type": "string"
+                            },
+                            "differenceMinor": {
+                              "type": "string"
+                            },
+                            "ledgerDifferenceMinor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "day",
+                            "basis",
+                            "closedShifts",
+                            "openingMinor",
+                            "salesMinor",
+                            "refundMinor",
+                            "entriesMinor",
+                            "withdrawalsMinor",
+                            "expensesMinor",
+                            "expectedMinor",
+                            "countedMinor",
+                            "differenceMinor",
+                            "ledgerDifferenceMinor"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "payments": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "string"
+                            },
+                            "confirmationBasis": {
+                              "type": "string",
+                              "const": "PROVIDER_CONFIRMATION_DATE"
+                            },
+                            "saleBasis": {
+                              "type": "string",
+                              "const": "SALE_DATE"
+                            },
+                            "confirmedCardMinor": {
+                              "type": "string"
+                            },
+                            "confirmedTransferMinor": {
+                              "type": "string"
+                            },
+                            "appliedConfirmedMinor": {
+                              "type": "string"
+                            },
+                            "unappliedConfirmedMinor": {
+                              "type": "string"
+                            },
+                            "reversedConfirmedMinor": {
+                              "type": "string"
+                            },
+                            "unappliedCount": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "grossSalesMinor": {
+                              "type": "string"
+                            },
+                            "cashSalesMinor": {
+                              "type": "string"
+                            },
+                            "noncashSalesMinor": {
+                              "type": "string"
+                            },
+                            "completedRefundMinor": {
+                              "type": "string"
+                            },
+                            "pendingCompletedRefundMinor": {
+                              "type": "string"
+                            },
+                            "partialRefundMinor": {
+                              "type": "string"
+                            },
+                            "pendingPartialRefundMinor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "day",
+                            "confirmationBasis",
+                            "saleBasis",
+                            "confirmedCardMinor",
+                            "confirmedTransferMinor",
+                            "appliedConfirmedMinor",
+                            "unappliedConfirmedMinor",
+                            "reversedConfirmedMinor",
+                            "unappliedCount",
+                            "grossSalesMinor",
+                            "cashSalesMinor",
+                            "noncashSalesMinor",
+                            "completedRefundMinor",
+                            "pendingCompletedRefundMinor"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "finance": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "grossSalesMinor": {
+                              "type": "string"
+                            },
+                            "refundMinor": {
+                              "type": "string"
+                            },
+                            "netSalesMinor": {
+                              "type": "string"
+                            },
+                            "knownCostMinor": {
+                              "type": "string"
+                            },
+                            "unknownCostLines": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "grossMarginMinor": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "wasteCostMinor": {
+                              "type": "string"
+                            },
+                            "inventoryAdjustmentMinor": {
+                              "type": "string"
+                            },
+                            "cashExpenseMinor": {
+                              "type": "string"
+                            },
+                            "receiptsMinor": {
+                              "type": "string"
+                            },
+                            "recordedSupplierPaymentsMinor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to",
+                            "grossSalesMinor",
+                            "refundMinor",
+                            "netSalesMinor",
+                            "knownCostMinor",
+                            "unknownCostLines",
+                            "grossMarginMinor",
+                            "wasteCostMinor",
+                            "inventoryAdjustmentMinor",
+                            "cashExpenseMinor",
+                            "receiptsMinor",
+                            "recordedSupplierPaymentsMinor"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "cash",
+                        "payments",
+                        "finance"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "current": {
+                      "type": "object",
+                      "properties": {
+                        "cash": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "string"
+                            },
+                            "basis": {
+                              "type": "string",
+                              "const": "SHIFT_CLOSE_DATE"
+                            },
+                            "closedShifts": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "openingMinor": {
+                              "type": "string"
+                            },
+                            "salesMinor": {
+                              "type": "string"
+                            },
+                            "refundMinor": {
+                              "type": "string"
+                            },
+                            "entriesMinor": {
+                              "type": "string"
+                            },
+                            "withdrawalsMinor": {
+                              "type": "string"
+                            },
+                            "expensesMinor": {
+                              "type": "string"
+                            },
+                            "expectedMinor": {
+                              "type": "string"
+                            },
+                            "countedMinor": {
+                              "type": "string"
+                            },
+                            "differenceMinor": {
+                              "type": "string"
+                            },
+                            "ledgerDifferenceMinor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "day",
+                            "basis",
+                            "closedShifts",
+                            "openingMinor",
+                            "salesMinor",
+                            "refundMinor",
+                            "entriesMinor",
+                            "withdrawalsMinor",
+                            "expensesMinor",
+                            "expectedMinor",
+                            "countedMinor",
+                            "differenceMinor",
+                            "ledgerDifferenceMinor"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "payments": {
+                          "type": "object",
+                          "properties": {
+                            "day": {
+                              "type": "string"
+                            },
+                            "confirmationBasis": {
+                              "type": "string",
+                              "const": "PROVIDER_CONFIRMATION_DATE"
+                            },
+                            "saleBasis": {
+                              "type": "string",
+                              "const": "SALE_DATE"
+                            },
+                            "confirmedCardMinor": {
+                              "type": "string"
+                            },
+                            "confirmedTransferMinor": {
+                              "type": "string"
+                            },
+                            "appliedConfirmedMinor": {
+                              "type": "string"
+                            },
+                            "unappliedConfirmedMinor": {
+                              "type": "string"
+                            },
+                            "reversedConfirmedMinor": {
+                              "type": "string"
+                            },
+                            "unappliedCount": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "grossSalesMinor": {
+                              "type": "string"
+                            },
+                            "cashSalesMinor": {
+                              "type": "string"
+                            },
+                            "noncashSalesMinor": {
+                              "type": "string"
+                            },
+                            "completedRefundMinor": {
+                              "type": "string"
+                            },
+                            "pendingCompletedRefundMinor": {
+                              "type": "string"
+                            },
+                            "partialRefundMinor": {
+                              "type": "string"
+                            },
+                            "pendingPartialRefundMinor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "day",
+                            "confirmationBasis",
+                            "saleBasis",
+                            "confirmedCardMinor",
+                            "confirmedTransferMinor",
+                            "appliedConfirmedMinor",
+                            "unappliedConfirmedMinor",
+                            "reversedConfirmedMinor",
+                            "unappliedCount",
+                            "grossSalesMinor",
+                            "cashSalesMinor",
+                            "noncashSalesMinor",
+                            "completedRefundMinor",
+                            "pendingCompletedRefundMinor"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "finance": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "grossSalesMinor": {
+                              "type": "string"
+                            },
+                            "refundMinor": {
+                              "type": "string"
+                            },
+                            "netSalesMinor": {
+                              "type": "string"
+                            },
+                            "knownCostMinor": {
+                              "type": "string"
+                            },
+                            "unknownCostLines": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "grossMarginMinor": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "wasteCostMinor": {
+                              "type": "string"
+                            },
+                            "inventoryAdjustmentMinor": {
+                              "type": "string"
+                            },
+                            "cashExpenseMinor": {
+                              "type": "string"
+                            },
+                            "receiptsMinor": {
+                              "type": "string"
+                            },
+                            "recordedSupplierPaymentsMinor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to",
+                            "grossSalesMinor",
+                            "refundMinor",
+                            "netSalesMinor",
+                            "knownCostMinor",
+                            "unknownCostLines",
+                            "grossMarginMinor",
+                            "wasteCostMinor",
+                            "inventoryAdjustmentMinor",
+                            "cashExpenseMinor",
+                            "receiptsMinor",
+                            "recordedSupplierPaymentsMinor"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "cash",
+                        "payments",
+                        "finance"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "UNRESOLVED",
+                        "RECONCILED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "day",
+                    "version",
+                    "reason",
+                    "recordedAt",
+                    "previous",
+                    "current",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Commercial conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                  },
+                  "day": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "day",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cash/day-revisions": {
+      "get": {
+        "operationId": "dayRevisions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "day": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "recordedAt": {
+                        "type": "string"
+                      },
+                      "previous": {
+                        "type": "object",
+                        "properties": {
+                          "cash": {
+                            "type": "object",
+                            "properties": {
+                              "day": {
+                                "type": "string"
+                              },
+                              "basis": {
+                                "type": "string",
+                                "const": "SHIFT_CLOSE_DATE"
+                              },
+                              "closedShifts": {
+                                "type": "string",
+                                "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                              },
+                              "openingMinor": {
+                                "type": "string"
+                              },
+                              "salesMinor": {
+                                "type": "string"
+                              },
+                              "refundMinor": {
+                                "type": "string"
+                              },
+                              "entriesMinor": {
+                                "type": "string"
+                              },
+                              "withdrawalsMinor": {
+                                "type": "string"
+                              },
+                              "expensesMinor": {
+                                "type": "string"
+                              },
+                              "expectedMinor": {
+                                "type": "string"
+                              },
+                              "countedMinor": {
+                                "type": "string"
+                              },
+                              "differenceMinor": {
+                                "type": "string"
+                              },
+                              "ledgerDifferenceMinor": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "day",
+                              "basis",
+                              "closedShifts",
+                              "openingMinor",
+                              "salesMinor",
+                              "refundMinor",
+                              "entriesMinor",
+                              "withdrawalsMinor",
+                              "expensesMinor",
+                              "expectedMinor",
+                              "countedMinor",
+                              "differenceMinor",
+                              "ledgerDifferenceMinor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "payments": {
+                            "type": "object",
+                            "properties": {
+                              "day": {
+                                "type": "string"
+                              },
+                              "confirmationBasis": {
+                                "type": "string",
+                                "const": "PROVIDER_CONFIRMATION_DATE"
+                              },
+                              "saleBasis": {
+                                "type": "string",
+                                "const": "SALE_DATE"
+                              },
+                              "confirmedCardMinor": {
+                                "type": "string"
+                              },
+                              "confirmedTransferMinor": {
+                                "type": "string"
+                              },
+                              "appliedConfirmedMinor": {
+                                "type": "string"
+                              },
+                              "unappliedConfirmedMinor": {
+                                "type": "string"
+                              },
+                              "reversedConfirmedMinor": {
+                                "type": "string"
+                              },
+                              "unappliedCount": {
+                                "type": "string",
+                                "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                              },
+                              "grossSalesMinor": {
+                                "type": "string"
+                              },
+                              "cashSalesMinor": {
+                                "type": "string"
+                              },
+                              "noncashSalesMinor": {
+                                "type": "string"
+                              },
+                              "completedRefundMinor": {
+                                "type": "string"
+                              },
+                              "pendingCompletedRefundMinor": {
+                                "type": "string"
+                              },
+                              "partialRefundMinor": {
+                                "type": "string"
+                              },
+                              "pendingPartialRefundMinor": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "day",
+                              "confirmationBasis",
+                              "saleBasis",
+                              "confirmedCardMinor",
+                              "confirmedTransferMinor",
+                              "appliedConfirmedMinor",
+                              "unappliedConfirmedMinor",
+                              "reversedConfirmedMinor",
+                              "unappliedCount",
+                              "grossSalesMinor",
+                              "cashSalesMinor",
+                              "noncashSalesMinor",
+                              "completedRefundMinor",
+                              "pendingCompletedRefundMinor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "finance": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": "string"
+                              },
+                              "to": {
+                                "type": "string"
+                              },
+                              "grossSalesMinor": {
+                                "type": "string"
+                              },
+                              "refundMinor": {
+                                "type": "string"
+                              },
+                              "netSalesMinor": {
+                                "type": "string"
+                              },
+                              "knownCostMinor": {
+                                "type": "string"
+                              },
+                              "unknownCostLines": {
+                                "type": "string",
+                                "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                              },
+                              "grossMarginMinor": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "wasteCostMinor": {
+                                "type": "string"
+                              },
+                              "inventoryAdjustmentMinor": {
+                                "type": "string"
+                              },
+                              "cashExpenseMinor": {
+                                "type": "string"
+                              },
+                              "receiptsMinor": {
+                                "type": "string"
+                              },
+                              "recordedSupplierPaymentsMinor": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "from",
+                              "to",
+                              "grossSalesMinor",
+                              "refundMinor",
+                              "netSalesMinor",
+                              "knownCostMinor",
+                              "unknownCostLines",
+                              "grossMarginMinor",
+                              "wasteCostMinor",
+                              "inventoryAdjustmentMinor",
+                              "cashExpenseMinor",
+                              "receiptsMinor",
+                              "recordedSupplierPaymentsMinor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "cash",
+                          "payments",
+                          "finance"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "current": {
+                        "type": "object",
+                        "properties": {
+                          "cash": {
+                            "type": "object",
+                            "properties": {
+                              "day": {
+                                "type": "string"
+                              },
+                              "basis": {
+                                "type": "string",
+                                "const": "SHIFT_CLOSE_DATE"
+                              },
+                              "closedShifts": {
+                                "type": "string",
+                                "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                              },
+                              "openingMinor": {
+                                "type": "string"
+                              },
+                              "salesMinor": {
+                                "type": "string"
+                              },
+                              "refundMinor": {
+                                "type": "string"
+                              },
+                              "entriesMinor": {
+                                "type": "string"
+                              },
+                              "withdrawalsMinor": {
+                                "type": "string"
+                              },
+                              "expensesMinor": {
+                                "type": "string"
+                              },
+                              "expectedMinor": {
+                                "type": "string"
+                              },
+                              "countedMinor": {
+                                "type": "string"
+                              },
+                              "differenceMinor": {
+                                "type": "string"
+                              },
+                              "ledgerDifferenceMinor": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "day",
+                              "basis",
+                              "closedShifts",
+                              "openingMinor",
+                              "salesMinor",
+                              "refundMinor",
+                              "entriesMinor",
+                              "withdrawalsMinor",
+                              "expensesMinor",
+                              "expectedMinor",
+                              "countedMinor",
+                              "differenceMinor",
+                              "ledgerDifferenceMinor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "payments": {
+                            "type": "object",
+                            "properties": {
+                              "day": {
+                                "type": "string"
+                              },
+                              "confirmationBasis": {
+                                "type": "string",
+                                "const": "PROVIDER_CONFIRMATION_DATE"
+                              },
+                              "saleBasis": {
+                                "type": "string",
+                                "const": "SALE_DATE"
+                              },
+                              "confirmedCardMinor": {
+                                "type": "string"
+                              },
+                              "confirmedTransferMinor": {
+                                "type": "string"
+                              },
+                              "appliedConfirmedMinor": {
+                                "type": "string"
+                              },
+                              "unappliedConfirmedMinor": {
+                                "type": "string"
+                              },
+                              "reversedConfirmedMinor": {
+                                "type": "string"
+                              },
+                              "unappliedCount": {
+                                "type": "string",
+                                "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                              },
+                              "grossSalesMinor": {
+                                "type": "string"
+                              },
+                              "cashSalesMinor": {
+                                "type": "string"
+                              },
+                              "noncashSalesMinor": {
+                                "type": "string"
+                              },
+                              "completedRefundMinor": {
+                                "type": "string"
+                              },
+                              "pendingCompletedRefundMinor": {
+                                "type": "string"
+                              },
+                              "partialRefundMinor": {
+                                "type": "string"
+                              },
+                              "pendingPartialRefundMinor": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "day",
+                              "confirmationBasis",
+                              "saleBasis",
+                              "confirmedCardMinor",
+                              "confirmedTransferMinor",
+                              "appliedConfirmedMinor",
+                              "unappliedConfirmedMinor",
+                              "reversedConfirmedMinor",
+                              "unappliedCount",
+                              "grossSalesMinor",
+                              "cashSalesMinor",
+                              "noncashSalesMinor",
+                              "completedRefundMinor",
+                              "pendingCompletedRefundMinor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "finance": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": "string"
+                              },
+                              "to": {
+                                "type": "string"
+                              },
+                              "grossSalesMinor": {
+                                "type": "string"
+                              },
+                              "refundMinor": {
+                                "type": "string"
+                              },
+                              "netSalesMinor": {
+                                "type": "string"
+                              },
+                              "knownCostMinor": {
+                                "type": "string"
+                              },
+                              "unknownCostLines": {
+                                "type": "string",
+                                "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                              },
+                              "grossMarginMinor": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "wasteCostMinor": {
+                                "type": "string"
+                              },
+                              "inventoryAdjustmentMinor": {
+                                "type": "string"
+                              },
+                              "cashExpenseMinor": {
+                                "type": "string"
+                              },
+                              "receiptsMinor": {
+                                "type": "string"
+                              },
+                              "recordedSupplierPaymentsMinor": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "from",
+                              "to",
+                              "grossSalesMinor",
+                              "refundMinor",
+                              "netSalesMinor",
+                              "knownCostMinor",
+                              "unknownCostLines",
+                              "grossMarginMinor",
+                              "wasteCostMinor",
+                              "inventoryAdjustmentMinor",
+                              "cashExpenseMinor",
+                              "receiptsMinor",
+                              "recordedSupplierPaymentsMinor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "cash",
+                          "payments",
+                          "finance"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "UNRESOLVED",
+                          "RECONCILED"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "day",
+                      "version",
+                      "reason",
+                      "recordedAt",
+                      "previous",
+                      "current",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Commercial conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "day",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/analytics/alerts/refresh": {
+      "post": {
+        "operationId": "alertRefresh",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "transitions": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                    }
+                  },
+                  "required": [
+                    "transitions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Commercial conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/analytics/alerts/history": {
+      "get": {
+        "operationId": "alertHistory",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "productId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "OUT",
+                          "LOW",
+                          "EXCESS",
+                          "EXPIRING",
+                          "EXPIRED"
+                        ]
+                      },
+                      "transition": {
+                        "type": "string",
+                        "enum": [
+                          "OPENED",
+                          "RESOLVED"
+                        ]
+                      },
+                      "observed": {
+                        "type": "string"
+                      },
+                      "threshold": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "productId",
+                      "type",
+                      "transition",
+                      "observed",
+                      "threshold",
+                      "createdAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Commercial conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
             }
           },
           {

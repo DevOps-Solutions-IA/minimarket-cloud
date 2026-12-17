@@ -4,12 +4,13 @@ No production database or services are used. No secrets printed or committed.
 """
 import argparse, json, os, secrets, subprocess, sys, time, uuid
 from pathlib import Path
+from recovery_lab import verify_recovery
 ROOT=Path(__file__).resolve().parents[3]
 IMAGE="postgres@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777"
 def uid(): return str(uuid.uuid4())
 def run(args,**kw): return subprocess.run(args,cwd=ROOT,check=True,text=True,timeout=kw.pop("timeout",180),**kw)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--introspect",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--introspect",action="store_true");p.add_argument("--recovery",action="store_true");a=p.parse_args()
     container="minimarket-api-"+uuid.uuid4().hex[:12]
     password=secrets.token_hex(24); runtime_password=secrets.token_hex(24); verifier_password=secrets.token_hex(24)
     env=dict(os.environ);env["MFA_ENCRYPTION_KEY"]=secrets.token_hex(32)
@@ -59,7 +60,7 @@ SELECT retail.apply_stock_movement('{t}','{s}','{pr}','{uid()}','{ad}','RECEIVE'
         old=sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")
         assert old==sale+"|3333|9000|0",old
         migrate();migrate()
-        assert sql("SELECT count(*) FROM retail_migration.applied;")=="8"
+        assert sql("SELECT count(*) FROM retail_migration.applied;")=="9"
         assert sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")==old
         # Reject checksum drift without modifying the actual migration history.
         original=sql("SELECT sha256 FROM retail_migration.applied WHERE name='0001_stock_core.sql';")
@@ -96,6 +97,7 @@ console.log(JSON.stringify({password,cipher}));
         assert "'" not in ph and "'" not in ci
         sql(f"INSERT INTO retail.credential(tenant_id,staff_id,username,password_hash,mfa_ciphertext) VALUES ('{t}','{ca}','fixture-cashier','{ph}',NULL),('{t}','{ad}','fixture-admin','{ph}','{ci}'),('{ot}','{oa}','fixture-other','{ph}',NULL);")
         run(["node","--test","apps/api/tests/http.test.mjs"],env=env,timeout=180)
+        if a.recovery:verify_recovery(container,IMAGE)
     finally:
         subprocess.run(["docker","rm","-f",container],capture_output=True,timeout=30)
 if __name__=="__main__": main()

@@ -30,10 +30,11 @@ export const supplyResultSchema=z.object({id,version:positive.optional(),priceMi
 export const supplySnapshotSchema=z.object({id,sku:z.string(),quantity:integer,valuationKnown:z.boolean(),stockVersion:integer,valueMinor:integer.nullable(),minimum:integer.nullable(),maximum:integer.nullable(),sellable:integer.nullable(),alert:z.enum(["UNKNOWN","OUT","LOW","NORMAL","EXCESS"]),lotCount:integer,lots:z.array(z.object({id,batch:z.string(),expiresOn:z.string().nullable(),remaining:positive,reserved:integer})),sales:z.object({revenueMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable()}),refundMinor:z.string(),returnedCostMinor:z.string(),wasteCostMinor:z.string()});
 export const reconcileSchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("refund"),saleId:id,productId:id,lotId:id,shiftId:id,quantity:positive,resellable:z.literal(true),reason:label(500)}),
+ z.strictObject({...commandBase,action:z.literal("refund-mixed"),saleId:id,productId:id,lotId:id,shiftId:id,quantity:positive,resellable:z.literal(true),reason:label(500),cashRefundMinor:integer}),
  z.strictObject({...commandBase,action:z.literal("count"),productId:id,lotId:id,expectedVersion:integer,countedQuantity:integer,addedCostMinor:integer.nullable(),reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("supplier-payment"),orderId:id,amountMinor:positive,reference:label(100)})
 ]);
-export const reconcileResultSchema=z.object({id,quantity:positive.optional(),refundMinor:integer.optional(),costMinor:integer.optional(),remaining:integer.optional(),quantityDelta:z.string().optional(),costDeltaMinor:z.string().optional(),version:integer.optional(),amountMinor:positive.optional(),outstandingMinor:z.string().optional()});
+export const reconcileResultSchema=z.object({id,quantity:positive.optional(),refundMinor:integer.optional(),costMinor:integer.optional(),remaining:integer.optional(),quantityDelta:z.string().optional(),costDeltaMinor:z.string().optional(),version:integer.optional(),amountMinor:positive.optional(),outstandingMinor:z.string().optional(),cashRefundMinor:integer.optional(),electronicRefundMinor:integer.optional()});
 export const financePeriodSchema=z.strictObject({from:z.iso.date(),to:z.iso.date()});
 export const financeSnapshotSchema=z.object({from:z.string(),to:z.string(),grossSalesMinor:z.string(),refundMinor:z.string(),netSalesMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable(),wasteCostMinor:z.string(),inventoryAdjustmentMinor:z.string(),cashExpenseMinor:z.string(),receiptsMinor:z.string(),recordedSupplierPaymentsMinor:z.string()});
 export const liabilitySchema=z.object({orderId:id,receivedMinor:z.string(),paidMinor:z.string(),outstandingMinor:z.string()});
@@ -51,7 +52,7 @@ export const cashDailySchema=z.strictObject({day:z.iso.date()});
 export const cashDailySnapshotSchema=z.object({day:z.string(),basis:z.literal("SHIFT_CLOSE_DATE"),closedShifts:integer,openingMinor:z.string(),salesMinor:z.string(),refundMinor:z.string(),entriesMinor:z.string(),withdrawalsMinor:z.string(),expensesMinor:z.string(),expectedMinor:z.string(),countedMinor:z.string(),differenceMinor:z.string(),ledgerDifferenceMinor:z.string()});
 export const mixedCheckoutSchema=z.strictObject({...checkoutSchema.shape,paymentIds:z.array(id).min(1).max(10)});
 export const mixedCheckoutResultSchema=z.object({id,totalMinor:integer,cashMinor:integer,noncashMinor:integer,changeMinor:integer,currency:z.literal("COP")});
-export const paymentDailySchema=z.object({day:z.string(),confirmationBasis:z.literal("PROVIDER_CONFIRMATION_DATE"),saleBasis:z.literal("SALE_DATE"),confirmedCardMinor:z.string(),confirmedTransferMinor:z.string(),appliedConfirmedMinor:z.string(),unappliedConfirmedMinor:z.string(),reversedConfirmedMinor:z.string(),unappliedCount:integer,grossSalesMinor:z.string(),cashSalesMinor:z.string(),noncashSalesMinor:z.string(),completedRefundMinor:z.string(),pendingCompletedRefundMinor:z.string()});
+export const paymentDailySchema=z.object({day:z.string(),confirmationBasis:z.literal("PROVIDER_CONFIRMATION_DATE"),saleBasis:z.literal("SALE_DATE"),confirmedCardMinor:z.string(),confirmedTransferMinor:z.string(),appliedConfirmedMinor:z.string(),unappliedConfirmedMinor:z.string(),reversedConfirmedMinor:z.string(),unappliedCount:integer,grossSalesMinor:z.string(),cashSalesMinor:z.string(),noncashSalesMinor:z.string(),completedRefundMinor:z.string(),pendingCompletedRefundMinor:z.string(),partialRefundMinor:z.string().optional(),pendingPartialRefundMinor:z.string().optional()});
 export const cancelSaleSchema=z.strictObject({requestId:id,saleId:id,shiftId:id,resellable:z.literal(true),reason:label(500)});
 export const cancellationResultSchema=z.object({id,saleId:id,refundMinor:integer,cashRefundMinor:integer,electronicRefundMinor:integer});
 export const finalizeDaySchema=z.strictObject({requestId:id,day:z.iso.date()});
@@ -69,9 +70,16 @@ export const staffManageSchema=z.discriminatedUnion("action",[
 export const staffResultSchema=z.object({id,version:positive});
 export const staffListSnapshotSchema=z.array(z.object({id,username:z.string(),role:z.enum(["ADMIN","CASHIER"]),active:z.boolean(),version:positive}));
 export const analyticsSchema=z.strictObject({...financePeriodSchema.shape,limit:catalogSchema.shape.limit});
-export const analyticsSnapshotSchema=z.object({from:z.string(),to:z.string(),basis:z.literal("NET_EVENT_DATE"),products:z.array(z.object({id,sku:z.string(),name:z.string(),unit:z.enum(["EACH","GRAM"]),netQuantity:z.string(),netRevenueMinor:z.string(),knownCostMinor:z.string().nullable(),grossMarginMinor:z.string().nullable(),revenueRank:z.string(),quantityRank:z.string()})),alerts:z.array(z.object({id,sku:z.string(),name:z.string(),unit:z.enum(["EACH","GRAM"]),available:z.string(),minimum:integer,maximum:integer,state:z.enum(["OUT","LOW","NORMAL","EXCESS"]),nearestExpiry:z.string().nullable()})),productCount:integer,alertCount:integer});
+export const analyticsSnapshotSchema=z.object({from:z.string(),to:z.string(),basis:z.literal("NET_EVENT_DATE"),products:z.array(z.object({id,sku:z.string(),name:z.string(),unit:z.enum(["EACH","GRAM"]),netQuantity:z.string(),netRevenueMinor:z.string(),knownCostMinor:z.string().nullable(),grossMarginMinor:z.string().nullable(),revenueRank:z.string(),quantityRank:z.string(),marginRank:z.string().nullable()})),alerts:z.array(z.object({id,sku:z.string(),name:z.string(),unit:z.enum(["EACH","GRAM"]),available:z.string(),minimum:integer,maximum:integer,state:z.enum(["OUT","LOW","NORMAL","EXCESS"]),nearestExpiry:z.string().nullable()})),productCount:integer,alertCount:integer});
 export const recoveryCodeSchema=z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const recoveryCompleteSchema=z.strictObject({tenantId:id,storeId:id,username,recoveryCode:recoveryCodeSchema,password:newPassword,mfaSecretHex:z.string().regex(/^[0-9a-f]{40,128}$/).refine(v=>v.length%2===0),mfaCode:z.string().regex(/^[0-9]{6}$/)});
+export const dayReconcileSchema=z.strictObject({requestId:id,day:z.iso.date(),reason:label(500)});
+export const cursorSchema=z.strictObject({after:integer.optional(),limit:catalogSchema.shape.limit});
+export const dayRevisionsSchema=z.strictObject({...cursorSchema.shape,day:z.iso.date()});
+const revisionFacts=z.object({cash:cashDailySnapshotSchema,payments:paymentDailySchema,finance:financeSnapshotSchema});
+export const dayRevisionSchema=z.object({id,day:z.string(),version:positive,reason:z.string(),recordedAt:z.string(),previous:revisionFacts,current:revisionFacts,status:z.enum(["UNRESOLVED","RECONCILED"])});
+export const alertHistorySchema=z.array(z.object({id:positive,productId:id,type:z.enum(["OUT","LOW","EXCESS","EXPIRING","EXPIRED"]),transition:z.enum(["OPENED","RESOLVED"]),observed:z.string(),threshold:z.string(),createdAt:z.string()}));
+export const alertRefreshSchema=z.object({transitions:integer});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -105,6 +113,7 @@ export function openApi(){
     if(operationId==="cartList")operation.parameters=[{name:"shiftId",in:"query",required:true,schema:jsonSchema(id)}];
     if(operationId==="cashDaily"||operationId==="paymentDaily"||operationId==="getFinalDay")operation.parameters=[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}];
     if(operationId==="analytics")operation.parameters=[...["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())})),{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
+    if(operationId==="dayRevisions"||operationId==="alertHistory")operation.parameters=[...(operationId==="dayRevisions"?[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}]:[]),{name:"after",in:"query",schema:jsonSchema(integer)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     paths[path]={[method]:operation};
   };
   add("/v1/auth/recovery/issue","post","issueRecovery",true,undefined,z.object({recoveryCode:recoveryCodeSchema}));
@@ -134,6 +143,10 @@ export function openApi(){
   add("/v1/staff/commands","post","staffManage",true,staffManageSchema,staffResultSchema);
   add("/v1/staff","get","staffList",true,undefined,staffListSnapshotSchema);
   add("/v1/analytics","get","analytics",true,undefined,analyticsSnapshotSchema);
+  add("/v1/cash/reconcile-day","post","reconcileDay",true,dayReconcileSchema,dayRevisionSchema);
+  add("/v1/cash/day-revisions","get","dayRevisions",true,undefined,z.array(dayRevisionSchema));
+  add("/v1/analytics/alerts/refresh","post","alertRefresh",true,undefined,alertRefreshSchema);
+  add("/v1/analytics/alerts/history","get","alertHistory",true,undefined,alertHistorySchema);
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
   return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
 }

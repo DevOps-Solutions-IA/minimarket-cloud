@@ -81,7 +81,7 @@ jobs:
       - name: Reproducible install
         run: npx --yes pnpm@10.16.0 install --frozen-lockfile --ignore-scripts
       - name: Authenticated HTTP and PostgreSQL migration integration
-        run: npx --yes pnpm@10.16.0 test:api
+        run: npx --yes pnpm@10.16.0 test:api:recovery
       - name: OpenAPI and SDK drift check
         run: npx --yes pnpm@10.16.0 check:contract
       - name: SDK strict types

@@ -29,6 +29,11 @@
       "id": "D06",
       "status": "OPEN",
       "decision": "Dispositivos objetivo, responsables de aceptación y revisión, permisos de despliegue."
+    },
+    {
+      "id": "D07",
+      "status": "OPEN",
+      "decision": "Proveedor financiero, cuenta y destinos autorizados, credenciales de prueba, confirmaciones/reintegros auténticos, conciliación de liquidación y aceptación operativa. Laboratorio sintético no acredita proveedor real."
     }
   ]
 }

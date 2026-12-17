@@ -436,6 +436,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cash/reconcile-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reconcileDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cash/day-revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dayRevisions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/analytics/alerts/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["alertRefresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/analytics/alerts/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["alertHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -2138,6 +2202,19 @@ export interface operations {
                 } | {
                     requestId: string;
                     /** @constant */
+                    action: "refund-mixed";
+                    saleId: string;
+                    productId: string;
+                    lotId: string;
+                    shiftId: string;
+                    quantity: string;
+                    /** @constant */
+                    resellable: true;
+                    reason: string;
+                    cashRefundMinor: string;
+                } | {
+                    requestId: string;
+                    /** @constant */
                     action: "count";
                     productId: string;
                     lotId: string;
@@ -2173,6 +2250,8 @@ export interface operations {
                         version?: string;
                         amountMinor?: string;
                         outstandingMinor?: string;
+                        cashRefundMinor?: string;
+                        electronicRefundMinor?: string;
                     };
                 };
             };
@@ -3069,6 +3148,8 @@ export interface operations {
                         noncashSalesMinor: string;
                         completedRefundMinor: string;
                         pendingCompletedRefundMinor: string;
+                        partialRefundMinor?: string;
+                        pendingPartialRefundMinor?: string;
                     };
                 };
             };
@@ -3347,6 +3428,8 @@ export interface operations {
                             noncashSalesMinor: string;
                             completedRefundMinor: string;
                             pendingCompletedRefundMinor: string;
+                            partialRefundMinor?: string;
+                            pendingPartialRefundMinor?: string;
                         };
                         finance: {
                             from: string;
@@ -3510,6 +3593,8 @@ export interface operations {
                             noncashSalesMinor: string;
                             completedRefundMinor: string;
                             pendingCompletedRefundMinor: string;
+                            partialRefundMinor?: string;
+                            pendingPartialRefundMinor?: string;
                         };
                         finance: {
                             from: string;
@@ -3923,6 +4008,7 @@ export interface operations {
                             grossMarginMinor: string | null;
                             revenueRank: string;
                             quantityRank: string;
+                            marginRank: string | null;
                         }[];
                         alerts: {
                             id: string;
@@ -3940,6 +4026,694 @@ export interface operations {
                         productCount: string;
                         alertCount: string;
                     };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    reconcileDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    requestId: string;
+                    /** Format: date */
+                    day: string;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        day: string;
+                        version: string;
+                        reason: string;
+                        recordedAt: string;
+                        previous: {
+                            cash: {
+                                day: string;
+                                /** @constant */
+                                basis: "SHIFT_CLOSE_DATE";
+                                closedShifts: string;
+                                openingMinor: string;
+                                salesMinor: string;
+                                refundMinor: string;
+                                entriesMinor: string;
+                                withdrawalsMinor: string;
+                                expensesMinor: string;
+                                expectedMinor: string;
+                                countedMinor: string;
+                                differenceMinor: string;
+                                ledgerDifferenceMinor: string;
+                            };
+                            payments: {
+                                day: string;
+                                /** @constant */
+                                confirmationBasis: "PROVIDER_CONFIRMATION_DATE";
+                                /** @constant */
+                                saleBasis: "SALE_DATE";
+                                confirmedCardMinor: string;
+                                confirmedTransferMinor: string;
+                                appliedConfirmedMinor: string;
+                                unappliedConfirmedMinor: string;
+                                reversedConfirmedMinor: string;
+                                unappliedCount: string;
+                                grossSalesMinor: string;
+                                cashSalesMinor: string;
+                                noncashSalesMinor: string;
+                                completedRefundMinor: string;
+                                pendingCompletedRefundMinor: string;
+                                partialRefundMinor?: string;
+                                pendingPartialRefundMinor?: string;
+                            };
+                            finance: {
+                                from: string;
+                                to: string;
+                                grossSalesMinor: string;
+                                refundMinor: string;
+                                netSalesMinor: string;
+                                knownCostMinor: string;
+                                unknownCostLines: string;
+                                grossMarginMinor: string | null;
+                                wasteCostMinor: string;
+                                inventoryAdjustmentMinor: string;
+                                cashExpenseMinor: string;
+                                receiptsMinor: string;
+                                recordedSupplierPaymentsMinor: string;
+                            };
+                        };
+                        current: {
+                            cash: {
+                                day: string;
+                                /** @constant */
+                                basis: "SHIFT_CLOSE_DATE";
+                                closedShifts: string;
+                                openingMinor: string;
+                                salesMinor: string;
+                                refundMinor: string;
+                                entriesMinor: string;
+                                withdrawalsMinor: string;
+                                expensesMinor: string;
+                                expectedMinor: string;
+                                countedMinor: string;
+                                differenceMinor: string;
+                                ledgerDifferenceMinor: string;
+                            };
+                            payments: {
+                                day: string;
+                                /** @constant */
+                                confirmationBasis: "PROVIDER_CONFIRMATION_DATE";
+                                /** @constant */
+                                saleBasis: "SALE_DATE";
+                                confirmedCardMinor: string;
+                                confirmedTransferMinor: string;
+                                appliedConfirmedMinor: string;
+                                unappliedConfirmedMinor: string;
+                                reversedConfirmedMinor: string;
+                                unappliedCount: string;
+                                grossSalesMinor: string;
+                                cashSalesMinor: string;
+                                noncashSalesMinor: string;
+                                completedRefundMinor: string;
+                                pendingCompletedRefundMinor: string;
+                                partialRefundMinor?: string;
+                                pendingPartialRefundMinor?: string;
+                            };
+                            finance: {
+                                from: string;
+                                to: string;
+                                grossSalesMinor: string;
+                                refundMinor: string;
+                                netSalesMinor: string;
+                                knownCostMinor: string;
+                                unknownCostLines: string;
+                                grossMarginMinor: string | null;
+                                wasteCostMinor: string;
+                                inventoryAdjustmentMinor: string;
+                                cashExpenseMinor: string;
+                                receiptsMinor: string;
+                                recordedSupplierPaymentsMinor: string;
+                            };
+                        };
+                        /** @enum {string} */
+                        status: "UNRESOLVED" | "RECONCILED";
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    dayRevisions: {
+        parameters: {
+            query: {
+                day: string;
+                after?: string;
+                limit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        day: string;
+                        version: string;
+                        reason: string;
+                        recordedAt: string;
+                        previous: {
+                            cash: {
+                                day: string;
+                                /** @constant */
+                                basis: "SHIFT_CLOSE_DATE";
+                                closedShifts: string;
+                                openingMinor: string;
+                                salesMinor: string;
+                                refundMinor: string;
+                                entriesMinor: string;
+                                withdrawalsMinor: string;
+                                expensesMinor: string;
+                                expectedMinor: string;
+                                countedMinor: string;
+                                differenceMinor: string;
+                                ledgerDifferenceMinor: string;
+                            };
+                            payments: {
+                                day: string;
+                                /** @constant */
+                                confirmationBasis: "PROVIDER_CONFIRMATION_DATE";
+                                /** @constant */
+                                saleBasis: "SALE_DATE";
+                                confirmedCardMinor: string;
+                                confirmedTransferMinor: string;
+                                appliedConfirmedMinor: string;
+                                unappliedConfirmedMinor: string;
+                                reversedConfirmedMinor: string;
+                                unappliedCount: string;
+                                grossSalesMinor: string;
+                                cashSalesMinor: string;
+                                noncashSalesMinor: string;
+                                completedRefundMinor: string;
+                                pendingCompletedRefundMinor: string;
+                                partialRefundMinor?: string;
+                                pendingPartialRefundMinor?: string;
+                            };
+                            finance: {
+                                from: string;
+                                to: string;
+                                grossSalesMinor: string;
+                                refundMinor: string;
+                                netSalesMinor: string;
+                                knownCostMinor: string;
+                                unknownCostLines: string;
+                                grossMarginMinor: string | null;
+                                wasteCostMinor: string;
+                                inventoryAdjustmentMinor: string;
+                                cashExpenseMinor: string;
+                                receiptsMinor: string;
+                                recordedSupplierPaymentsMinor: string;
+                            };
+                        };
+                        current: {
+                            cash: {
+                                day: string;
+                                /** @constant */
+                                basis: "SHIFT_CLOSE_DATE";
+                                closedShifts: string;
+                                openingMinor: string;
+                                salesMinor: string;
+                                refundMinor: string;
+                                entriesMinor: string;
+                                withdrawalsMinor: string;
+                                expensesMinor: string;
+                                expectedMinor: string;
+                                countedMinor: string;
+                                differenceMinor: string;
+                                ledgerDifferenceMinor: string;
+                            };
+                            payments: {
+                                day: string;
+                                /** @constant */
+                                confirmationBasis: "PROVIDER_CONFIRMATION_DATE";
+                                /** @constant */
+                                saleBasis: "SALE_DATE";
+                                confirmedCardMinor: string;
+                                confirmedTransferMinor: string;
+                                appliedConfirmedMinor: string;
+                                unappliedConfirmedMinor: string;
+                                reversedConfirmedMinor: string;
+                                unappliedCount: string;
+                                grossSalesMinor: string;
+                                cashSalesMinor: string;
+                                noncashSalesMinor: string;
+                                completedRefundMinor: string;
+                                pendingCompletedRefundMinor: string;
+                                partialRefundMinor?: string;
+                                pendingPartialRefundMinor?: string;
+                            };
+                            finance: {
+                                from: string;
+                                to: string;
+                                grossSalesMinor: string;
+                                refundMinor: string;
+                                netSalesMinor: string;
+                                knownCostMinor: string;
+                                unknownCostLines: string;
+                                grossMarginMinor: string | null;
+                                wasteCostMinor: string;
+                                inventoryAdjustmentMinor: string;
+                                cashExpenseMinor: string;
+                                receiptsMinor: string;
+                                recordedSupplierPaymentsMinor: string;
+                            };
+                        };
+                        /** @enum {string} */
+                        status: "UNRESOLVED" | "RECONCILED";
+                    }[];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    alertRefresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        transitions: string;
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    alertHistory: {
+        parameters: {
+            query?: {
+                after?: string;
+                limit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        productId: string;
+                        /** @enum {string} */
+                        type: "OUT" | "LOW" | "EXCESS" | "EXPIRING" | "EXPIRED";
+                        /** @enum {string} */
+                        transition: "OPENED" | "RESOLVED";
+                        observed: string;
+                        threshold: string;
+                        createdAt: string;
+                    }[];
                 };
             };
             /** @description Invalid request */

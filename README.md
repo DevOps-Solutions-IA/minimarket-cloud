@@ -95,6 +95,12 @@ Migration 0008 adds full-sale cancellation with tender-aware refunds, mixed susp
 
 [Operational architecture ADR](docs/architecture/ADR-0007-operational-closure.md)
 
+## Financial continuity, alerts and recovery
+
+Partial mixed refunds use independent attestation and original tender caps. Late financial facts are versioned without overwriting immutable daily closures. Gross margin ranking and persistent stock/expiry alert transitions are available. The isolated recovery laboratory verifies PostgreSQL backup and restore, ownership/permissions, TLS 1.3 and negative authentication controls.
+
+[Financial continuity ADR](docs/architecture/ADR-0008-financial-continuity.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

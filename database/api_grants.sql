@@ -25,3 +25,5 @@ GRANT EXECUTE ON FUNCTION retail.api_checkout_mixed(text,uuid,uuid,jsonb,bigint,
 
 GRANT EXECUTE ON FUNCTION retail.api_cancel_sale(text,uuid,uuid,uuid,text),retail.api_finalize_day(text,uuid,date),retail.api_get_final_day(text,date),retail.api_staff_manage(text,uuid,text,uuid,text,text,bigint,text),retail.api_staff_list(text,uuid,integer),retail.api_analytics(text,date,date,integer) TO retail_api_runtime;
 GRANT EXECUTE ON FUNCTION retail.api_recovery_issue(text,text),retail.api_recovery_target(uuid,uuid,text,text),retail.api_recovery_complete(uuid,uuid,text,text,text,text,bigint) TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.api_refund_mixed(text,uuid,text,jsonb),retail.api_reconcile_day(text,uuid,date,text),retail.api_day_revisions(text,date,bigint,integer),retail.scan_one_alert_store(),retail.api_refresh_alerts(text),retail.api_alert_history(text,bigint,integer) TO retail_api_runtime;

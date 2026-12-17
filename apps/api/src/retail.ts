@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -39,7 +39,7 @@ export class RetailService {
   }
   async reconcileCommand(token:string,raw:unknown){
     const {requestId,action,...input}=parse(reconcileSchema,raw);
-    const row=await this.one(Prisma.sql`SELECT retail.api_reconcile_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
+    const row=await this.one(action==="refund-mixed"?Prisma.sql`SELECT retail.api_refund_mixed(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`:Prisma.sql`SELECT retail.api_reconcile_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
     return row.result;
   }
   async liability(token:string,raw:unknown){
@@ -96,6 +96,25 @@ export class RetailService {
   async analytics(token:string,raw:unknown){
     const q=parse(analyticsSchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_analytics(${tokenHash(token)},${q.from}::date,${q.to}::date,${Number(q.limit??"50")}::integer) AS result`);
+    return row.result;
+  }
+  async reconcileDay(token:string,raw:unknown){
+    const q=parse(dayReconcileSchema,raw);
+    const [row]=await this.db.serializable<{result:unknown}>(Prisma.sql`SELECT retail.api_reconcile_day(${tokenHash(token)},${q.requestId}::uuid,${q.day}::date,${q.reason}) AS result`);
+    if(!row)throw new InternalServerErrorException({code:"UNEXPECTED_RESULT"});return row.result;
+  }
+  async dayRevisions(token:string,raw:unknown){
+    const q=parse(dayRevisionsSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_day_revisions(${tokenHash(token)},${q.day}::date,${BigInt(q.after??"0")}::bigint,${Number(q.limit??"50")}::integer) AS result`);
+    return row.result;
+  }
+  async refreshAlerts(token:string){
+    const row=await this.one(Prisma.sql`SELECT retail.api_refresh_alerts(${tokenHash(token)}) AS result`);
+    return row.result;
+  }
+  async alertHistory(token:string,raw:unknown){
+    const q=parse(cursorSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_alert_history(${tokenHash(token)},${BigInt(q.after??"0")}::bigint,${Number(q.limit??"50")}::integer) AS result`);
     return row.result;
   }
   movement(token:string,raw:unknown){

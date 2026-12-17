@@ -12,3 +12,4 @@ GRANT USAGE ON SCHEMA retail TO retail_payment_verifier;
 GRANT EXECUTE ON FUNCTION retail.record_payment_confirmation(uuid,uuid,uuid,uuid,uuid,text,text,text,bigint,text,text,timestamptz) TO retail_payment_verifier;
 GRANT EXECUTE ON FUNCTION retail.record_unapplied_reversal(uuid,uuid,uuid,text,text,timestamptz) TO retail_payment_verifier;
 GRANT EXECUTE ON FUNCTION retail.record_completed_refund(uuid,uuid,uuid,uuid,bigint,text,text,timestamptz) TO retail_payment_verifier;
+GRANT EXECUTE ON FUNCTION retail.record_partial_refund(uuid,uuid,uuid,uuid,uuid,bigint,text,text,timestamptz) TO retail_payment_verifier;

@@ -37,7 +37,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,28);
+ assert.equal(Object.keys(doc.paths).length,32);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -670,6 +670,107 @@ test("database-backed net analytics preserves unknown margin and stock threshold
  assert.ok(r.products.every(x=>BigInt(x.quantityRank)>=1n));
  assert.equal(ok(await http(path+"&limit=1",{token:admin})).products.length,1);
  assert.ok(finalizedDay.id&&operatingCart&&operatingSale);
+});
+const refreshAlerts=(token=admin)=>post("/v1/analytics/alerts/refresh",undefined,token);
+const alertHistory=async()=>ok(await http("/v1/analytics/alerts/history",{token:admin}));
+test("persistent alerts deduplicate transitions and preserve resolved history",async()=>{
+ error(await refreshAlerts(cashier),403,"FORBIDDEN");
+ const [each]=await owner.$queryRaw(Prisma.sql`SELECT id FROM retail.product WHERE tenant_id=${ids.tenant}::uuid AND sku='FIXTURE-EACH'`);
+ ok(await refreshAlerts());const before=await alertHistory();
+ assert.ok(before.some(x=>x.productId===supplyProduct&&x.type==="LOW"&&x.transition==="OPENED"));
+ const excess=before.find(x=>x.productId===each.id&&x.type==="EXCESS"&&x.transition==="OPENED");assert.ok(excess);
+ assert.equal(ok(await refreshAlerts()).transitions,"0");
+ await Promise.all([refreshAlerts(),refreshAlerts()]).then(rs=>rs.forEach(ok));
+ assert.deepEqual(await alertHistory(),before);
+ ok(await supply(cmd("waste",{productId:each.id,quantity:"1",reason:"Fixture alert resolution"})));
+ ok(await refreshAlerts());
+ const after=await alertHistory();
+ const resolved=after.find(x=>x.productId===each.id&&x.type==="EXCESS"&&x.transition==="RESOLVED");
+ assert.ok(resolved&&BigInt(resolved.id)>BigInt(excess.id));
+ assert.ok(after.some(x=>x.id===excess.id));
+ assert.equal(ok(await refreshAlerts()).transitions,"0");
+ assert.deepEqual(ok(await http("/v1/analytics/alerts/history?after="+resolved.id,{token:admin})),[]);
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.inventory_alert_event`),/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`UPDATE retail.inventory_alert_event SET observed=0 WHERE id=${BigInt(excess.id)}`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+});
+test("late provider facts produce append-only daily reconciliation revisions",async()=>{
+ const day=finalizedDay.day,b={requestId:randomUUID(),day,reason:"Fixture late confirmation"};
+ error(await post("/v1/cash/reconcile-day",b,cashier),403,"FORBIDDEN");
+ const first=ok(await post("/v1/cash/reconcile-day",b,admin));assert.equal(first.version,"1");assert.equal(first.status,"UNRESOLVED");
+ assert.equal(first.previous.payments.unappliedConfirmedMinor,"0");assert.equal(first.current.payments.unappliedConfirmedMinor,"11");
+ assert.deepEqual(ok(await post("/v1/cash/reconcile-day",b,admin)),first);
+ error(await post("/v1/cash/reconcile-day",{...b,requestId:randomUUID()},admin),409,"NO_RECONCILIATION_CHANGE");
+ const [late]=await owner.$queryRaw(Prisma.sql`SELECT id FROM retail.payment_confirmation WHERE tenant_id=${ids.tenant}::uuid AND store_id=${ids.store}::uuid AND amount_minor=11 AND (confirmed_at AT TIME ZONE 'America/Bogota')::date=${day}::date`);
+ assert.ok(late?.id);
+ await reverse(late,randomUUID(),new Date(),randomBytes(32).toString("hex"));
+ const next=ok(await post("/v1/cash/reconcile-day",{...b,requestId:randomUUID(),reason:"Fixture confirmed external reversal"},admin));
+ assert.equal(next.version,"2");assert.equal(next.status,"RECONCILED");assert.equal(next.current.payments.unappliedConfirmedMinor,"0");assert.equal(next.current.payments.reversedConfirmedMinor,"11");
+ assert.deepEqual(ok(await http("/v1/cash/finalized-day?day="+day,{token:admin})),finalizedDay);
+ assert.deepEqual(ok(await http("/v1/cash/day-revisions?day="+day,{token:admin})),[first,next]);
+ assert.deepEqual(ok(await http("/v1/cash/day-revisions?day="+day+"&after=1",{token:admin})),[next]);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`UPDATE retail.daily_reconciliation SET snapshot='{}' WHERE id=${b.requestId}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+});
+test("partial mixed refunds preserve original tender caps, exact inventory cost and cash",async()=>{
+ const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const [original]=await owner.$queryRaw(Prisma.sql`SELECT confirmation_id AS id FROM retail.sale_payment WHERE tenant_id=${ids.tenant}::uuid AND store_id=${ids.store}::uuid AND sale_id=${operatingSale}::uuid`);
+ const [lot]=await owner.$queryRaw(Prisma.sql`SELECT a.lot_id FROM retail.sale_line l JOIN retail.lot_allocation a ON a.tenant_id=l.tenant_id AND a.store_id=l.store_id AND a.request_id=l.stock_request_id WHERE l.sale_id=${operatingSale}::uuid`);
+ const body=cmd("refund-mixed",{saleId:operatingSale,productId:supplyProduct,lotId:lot.lot_id,shiftId:sh,quantity:"25",cashRefundMinor:"50",resellable:true,reason:"Fixture partial tender refund"});
+ const makeProof=(requestId,amount)=>({id:randomUUID(),requestId,amount,ref:randomUUID(),digest:randomBytes(32).toString("hex"),at:new Date()});
+ const attest=(p,db=verifier)=>db.$queryRaw(Prisma.sql`SELECT retail.record_partial_refund(${ids.tenant}::uuid,${ids.store}::uuid,${p.id}::uuid,${original.id}::uuid,${p.requestId}::uuid,${BigInt(p.amount)}::bigint,${p.ref},${p.digest},${p.at}::timestamptz) AS id`);
+ error(await reconcile(body,cashier),403,"FORBIDDEN");
+ error(await reconcile(body),409,"ELECTRONIC_REFUND_REQUIRED");
+ const first=makeProof(body.requestId,"100");
+ await assert.rejects(attest(first,runtime),/permission denied/);
+ const [usedRef]=await owner.$queryRaw(Prisma.sql`SELECT provider_reference AS ref FROM retail.payment_reversal WHERE tenant_id=${ids.tenant}::uuid AND store_id=${ids.store}::uuid LIMIT 1`);
+ await assert.rejects(attest({...first,ref:usedRef.ref}),e=>e.code==="P2010"&&e.meta?.code==="23505");
+ await attest(first);await attest(first);
+ await assert.rejects(attest({...first,amount:"101"}),/IDEMPOTENCY_CONFLICT/);
+ await assert.rejects(attest(makeProof(randomUUID(),"301")),/REFUND_EXCEEDS_TENDER/);
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const payments=async()=>ok(await http("/v1/payments/daily?day="+day,{token:admin}));
+ assert.equal((await payments()).pendingPartialRefundMinor,"100");
+ error(await reconcile({...body,cashRefundMinor:"49"}),409,"ELECTRONIC_REFUND_REQUIRED");
+ const before=await report();const outcomes=await Promise.all(Array.from({length:4},()=>reconcile(body)));
+ outcomes.forEach(ok);const r=outcomes[0].body;
+ assert.ok(outcomes.every(x=>JSON.stringify(x.body)===JSON.stringify(r)));
+ assert.equal(r.refundMinor,"150");assert.equal(r.cashRefundMinor,"50");assert.equal(r.electronicRefundMinor,"100");
+ assert.equal((await payments()).pendingPartialRefundMinor,"0");
+ assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)+25n);
+ error(await reconcile({...body,requestId:randomUUID(),quantity:"76"}),409,"REFUND_EXCEEDS_SALE");
+ const b2={...body,requestId:randomUUID(),quantity:"75",cashRefundMinor:"150"};
+ const p2=makeProof(b2.requestId,"300");await attest(p2);const r2=ok(await reconcile(b2));
+ assert.equal(r2.refundMinor,"450");assert.equal(r2.electronicRefundMinor,"300");assert.equal(r2.remaining,"0");
+ const [history]=await owner.$queryRaw(Prisma.sql`SELECT sum(r.cost_minor)::text AS cost,(SELECT (-v.cost_delta)::text FROM retail.sale_line l JOIN retail.stock_valuation v ON v.tenant_id=l.tenant_id AND v.store_id=l.store_id AND v.request_id=l.stock_request_id WHERE l.sale_id=${operatingSale}::uuid) AS original FROM retail.sale_refund r WHERE r.sale_id=${operatingSale}::uuid`);
+ assert.equal(history.cost,history.original);
+ assert.equal((await payments()).partialRefundMinor,"400");
+ error(await cancel(cancelBody(operatingSale,sh)),409,"SALE_ALREADY_PARTIALLY_REFUNDED");
+ const closed=ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"9800"},cashier));
+ assert.equal(closed.expected_minor,"9800");assert.equal(closed.difference_minor,"0");
+});
+test("margin ranking is numeric and excludes unknown cost",async()=>{
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const r=ok(await http("/v1/analytics?from="+day+"&to="+day,{token:admin}));
+ assert.equal(r.products.find(x=>x.id===ids.product).marginRank,null);
+ const known=r.products.filter(x=>x.grossMarginMinor!==null);
+ assert.ok(known.length>=2);
+ for(const p of known)assert.equal(BigInt(p.marginRank),1n+BigInt(known.filter(x=>BigInt(x.grossMarginMinor)>BigInt(p.grossMarginMinor)).length));
+});
+test("automatic alert worker persists transitions without a refresh request",async()=>{
+ const [each]=await owner.$queryRaw(Prisma.sql`SELECT id FROM retail.product WHERE tenant_id=${ids.tenant}::uuid AND sku='FIXTURE-EACH'`);
+ const before=await alertHistory();
+ const lot=(await report(each.id)).lots[0];
+ const current=await report(each.id);
+ ok(await reconcile(cmd("count",{productId:each.id,lotId:lot.id,expectedVersion:current.stockVersion,countedQuantity:(BigInt(lot.remaining)+1n).toString(),addedCostMinor:"1",reason:"Fixture automatic alert"})));
+ await owner.$executeRaw(Prisma.sql`UPDATE retail.inventory_alert_scan SET scanned_at=clock_timestamp()-interval '2 minutes' WHERE tenant_id=${ids.tenant}::uuid AND store_id=${ids.store}::uuid`);
+ const deadline=Date.now()+26000;
+ let event;
+ while(Date.now()<deadline){
+  const rows=await alertHistory();
+  event=rows.find(x=>x.productId===each.id&&x.type==="EXCESS"&&x.transition==="OPENED"&&!before.some(old=>old.id===x.id));
+  if(event)break;
+  await new Promise(resolve=>setTimeout(resolve,250));
+ }
+ assert.ok(event,"automatic alert scan did not persist transition");
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});
