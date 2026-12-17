@@ -1,0 +1,105 @@
+{
+  "candidate": "aaa0ca64af5be9fda401838ff8953a65004c7e51",
+  "metadata": {
+    "run_kind": "real_benchmark",
+    "skus": 10000,
+    "movements": 100000,
+    "concurrent_registers": 10,
+    "concurrent_readers": 20,
+    "stable_duration_seconds": 1800.1036682330002,
+    "burst_duration_seconds": 60.03016130799986,
+    "total_requests": 551754,
+    "unexpected_errors": 0,
+    "lost_operations": 0,
+    "duplicate_operations": 0,
+    "negative_stock_events": 0
+  },
+  "evaluation": {
+    "certification": "NOT_ESTABLISHED",
+    "evidence_kind": "real_benchmark",
+    "failures": [],
+    "is_real_benchmark": true,
+    "metrics": {
+      "catalog": {
+        "count": 357345,
+        "p50_ms": 5.114537000015844,
+        "p95_ms": 32.778737999964505,
+        "p99_ms": 71.1365259999875
+      },
+      "checkout": {
+        "count": 194409,
+        "p50_ms": 4.865925999823958,
+        "p95_ms": 31.76115099992603,
+        "p99_ms": 67.89360099984333
+      },
+      "unexpected_error_fraction": 0.0
+    },
+    "status": "BOUNDS_MET"
+  },
+  "per_phase_metrics": {
+    "stable": {
+      "catalog": {
+        "count": 334222,
+        "p50_ms": 4.948264999955427,
+        "p95_ms": 12.598233999917284,
+        "p99_ms": 28.338808000087738,
+        "unexpected_errors": 0
+      },
+      "checkout": {
+        "count": 182842,
+        "p50_ms": 4.747308000223711,
+        "p95_ms": 13.190519999945536,
+        "p99_ms": 28.983337000012398,
+        "unexpected_errors": 0
+      }
+    },
+    "burst": {
+      "catalog": {
+        "count": 23123,
+        "p50_ms": 37.34657699987292,
+        "p95_ms": 115.75604500016198,
+        "p99_ms": 207.17313200002536,
+        "unexpected_errors": 0
+      },
+      "checkout": {
+        "count": 11567,
+        "p50_ms": 37.38650799985044,
+        "p95_ms": 114.12850199989043,
+        "p99_ms": 205.64140400011092,
+        "unexpected_errors": 0
+      }
+    }
+  },
+  "reconciliation": {
+    "fixture": "10000 legacy catalog items and 100000 synthetic ledger movements; 10 tracked checkout products with canonical receipts",
+    "requested": 176743,
+    "acknowledged": 176743,
+    "committed": 176743,
+    "identity_mismatch": 0,
+    "unreconciled_balances": 0,
+    "lot_mismatch": 0,
+    "error_codes": {},
+    "scope": "isolated laboratory; not production certification"
+  },
+  "node_resource_samples": {
+    "count": 1859,
+    "peak_rss_bytes": 663736320
+  },
+  "worker_failure_counts": {
+    "cart_expiry": 3,
+    "alert_scan": 1
+  },
+  "private_sha256": {
+    "full.json": "de873061721a28a23d90ec008b923343c17d2b3cac022a31a9c63f5ef8dc038d",
+    "environment.txt": "d3350d3d17abe60d5f799ad3fdbbadf6f53bf0eaa36731f16a1b8e552035e37b",
+    "run.log": "8f9e5ab43aeff80ffe92b73816c0b8b8abffc3a2bcafb07439d4035765c13bd7",
+    "evaluation.json": "dd365210e632108a0d44fd55c59ffeef8b668f3798d1271aa2773c37bae81e09"
+  },
+  "decision": "BOUNDS_MET_NOT_CONTRACT_CLOSED",
+  "limitations": [
+    "Original candidate only; subsequent local regressions shared host resources.",
+    "Worker failures observed; exact cause not captured by previous instrumentation.",
+    "Node RSS/CPU samples, incomplete DB/host/disk/queue and recovery telemetry; repeat comparable successor capture required.",
+    "No production or independent certification."
+  ]
+}

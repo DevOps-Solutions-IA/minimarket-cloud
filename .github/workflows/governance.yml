@@ -107,8 +107,20 @@ jobs:
         run: npx --yes pnpm@10.16.0 install --frozen-lockfile --ignore-scripts
       - name: Build pinned API image
         run: docker build --pull=false -t minimarket-cloud:lab-runtime-001 -f infra/api/Dockerfile .
+      - name: Application SBOM from built image and graph regression
+        run: |
+          node --test tools/supply-chain/sbom.test.mjs
+          bash tools/supply-chain/capture-image.sh minimarket-cloud:lab-runtime-001 "$RUNNER_TEMP/minimarket-sbom"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: application-sbom
+          path: ${{ runner.temp }}/minimarket-sbom/
+          if-no-files-found: error
+          retention-days: 30
       - name: Authenticated HTTP, isolated runtime and PostgreSQL recovery
         run: npx --yes pnpm@10.16.0 test:api:container
+      - name: Bounded observability regression
+        run: node --test apps/api/tests/observability.test.mjs
       - name: Baileys document transport regression (no network)
         run: node --test apps/api/tests/baileys-transport.test.mjs
       - name: OpenAPI and SDK drift check

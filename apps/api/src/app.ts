@@ -10,8 +10,8 @@ import {ReportService} from "./reports.js";
 import {RetailService} from "./retail.js";
 import {bearer,openApi} from "./contracts.js";
 
-const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE","LEGACY_STOCK_RECONCILIATION_REQUIRED","INSUFFICIENT_UNEXPIRED_STOCK","RECEIPT_EXCEEDS_ORDER","TRACKED_MOVEMENT_UNSUPPORTED","REFUND_EXCEEDS_SALE","REFUND_EXCEEDS_LOT","REFUND_LOT_EXPIRED","REFUND_UNKNOWN_COST","REFUND_CASH_INSUFFICIENT","STALE_STOCK_COUNT","PAYMENT_EXCEEDS_LIABILITY","LOT_RESERVED","SHIFT_HAS_HELD_CARTS","CART_LIMIT","CART_TRACKED_STOCK_REQUIRED","CART_NOT_HELD","CART_EXPIRED","PAYMENT_NOT_CONFIRMED","PAYMENT_SELECTION_INCOMPLETE","NONCASH_EXCEEDS_TOTAL","MIXED_REFUND_UNSUPPORTED","SHIFT_HAS_UNAPPLIED_PAYMENTS","SALE_ALREADY_PARTIALLY_REFUNDED","ELECTRONIC_REFUND_REQUIRED","DAY_ALREADY_FINALIZED","DAY_HAS_OPEN_SHIFTS","DAY_HAS_UNAPPLIED_PAYMENTS","DAY_HAS_PENDING_REFUNDS","CASH_LEDGER_DIVERGED","STALE_CREDENTIAL_VERSION","STAFF_HAS_OPEN_SHIFT","REFUND_CORRELATION_CONFLICT","REFUND_EXCEEDS_TENDER","NO_RECONCILIATION_CHANGE","STALE_REPLENISHMENT_POLICY","STALE_DELIVERY_TARGET","OFFLINE_LEASE_REQUIRED","OFFLINE_LEASE_UNAVAILABLE","PURCHASE_NOT_CANCELLABLE","SUPPLIER_RETURN_EXCEEDS_AVAILABLE","SUPPLIER_RETURN_EXCEEDS_LIABILITY","STALE_CONVERSION","DISCOUNT_AUTHORIZATION_REQUIRED","RECOVERY_EXCEEDS_CREDIT","EXPENSE_ALREADY_REVERSED","CREDIT_TERMS_REQUIRED","STALE_CREDIT_TERMS"];
-const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT","INVALID_SUPPLY_COMMAND","INVALID_RECEIPT","SUPPLIER_UNAVAILABLE","SUPPLY_PRODUCT_UNAVAILABLE","PURCHASE_UNAVAILABLE","INVALID_RECONCILE_COMMAND","INVALID_REFUND","REFUND_SALE_UNAVAILABLE","INVALID_STOCK_COUNT","INVALID_SUPPLIER_PAYMENT","INVALID_FINANCE_PERIOD","INVALID_CART","INVALID_PAYMENT_SELECTION","INVALID_CANCELLATION","INVALID_CLOSURE_DAY","CLOSURE_UNAVAILABLE","INVALID_STAFF_COMMAND","INVALID_PARTIAL_REFUND","INVALID_DAY_RECONCILIATION","INVALID_REPLENISHMENT_POLICY","REPORT_UNAVAILABLE","INVALID_DELIVERY_TARGET","INVALID_OFFLINE_INTENT","INVALID_SUPPLIER_RETURN","INEXACT_CONVERSION","INVALID_WEIGHT_LABEL","DISCOUNT_EXCEEDS_GROSS","INVALID_OPERATING_EXPENSE","INVALID_CART_DISCOUNTS","INVALID_SUPPLIER_OFFSET"];
+const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE","LEGACY_STOCK_RECONCILIATION_REQUIRED","INSUFFICIENT_UNEXPIRED_STOCK","RECEIPT_EXCEEDS_ORDER","TRACKED_MOVEMENT_UNSUPPORTED","REFUND_EXCEEDS_SALE","REFUND_EXCEEDS_LOT","REFUND_LOT_EXPIRED","REFUND_UNKNOWN_COST","REFUND_CASH_INSUFFICIENT","STALE_STOCK_COUNT","PAYMENT_EXCEEDS_LIABILITY","LOT_RESERVED","SHIFT_HAS_HELD_CARTS","CART_LIMIT","CART_TRACKED_STOCK_REQUIRED","CART_NOT_HELD","CART_EXPIRED","PAYMENT_NOT_CONFIRMED","PAYMENT_SELECTION_INCOMPLETE","NONCASH_EXCEEDS_TOTAL","MIXED_REFUND_UNSUPPORTED","SHIFT_HAS_UNAPPLIED_PAYMENTS","SALE_ALREADY_PARTIALLY_REFUNDED","ELECTRONIC_REFUND_REQUIRED","DAY_ALREADY_FINALIZED","DAY_HAS_OPEN_SHIFTS","DAY_HAS_UNAPPLIED_PAYMENTS","DAY_HAS_PENDING_REFUNDS","CASH_LEDGER_DIVERGED","STALE_CREDENTIAL_VERSION","STAFF_HAS_OPEN_SHIFT","REFUND_CORRELATION_CONFLICT","REFUND_EXCEEDS_TENDER","NO_RECONCILIATION_CHANGE","STALE_REPLENISHMENT_POLICY","STALE_DELIVERY_TARGET","OFFLINE_LEASE_REQUIRED","OFFLINE_LEASE_UNAVAILABLE","PURCHASE_NOT_CANCELLABLE","SUPPLIER_RETURN_EXCEEDS_AVAILABLE","SUPPLIER_RETURN_EXCEEDS_LIABILITY","STALE_CONVERSION","DISCOUNT_AUTHORIZATION_REQUIRED","RECOVERY_EXCEEDS_CREDIT","EXPENSE_ALREADY_REVERSED","CREDIT_TERMS_REQUIRED","STALE_CREDIT_TERMS","LEGACY_OPENING_CONFLICT","TRANSFER_TARGET_NOT_TRACKED","TRANSFER_EXCEEDS_AVAILABLE"];
+const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT","INVALID_SUPPLY_COMMAND","INVALID_RECEIPT","SUPPLIER_UNAVAILABLE","SUPPLY_PRODUCT_UNAVAILABLE","PURCHASE_UNAVAILABLE","INVALID_RECONCILE_COMMAND","INVALID_REFUND","REFUND_SALE_UNAVAILABLE","INVALID_STOCK_COUNT","INVALID_SUPPLIER_PAYMENT","INVALID_FINANCE_PERIOD","INVALID_CART","INVALID_PAYMENT_SELECTION","INVALID_CANCELLATION","INVALID_CLOSURE_DAY","CLOSURE_UNAVAILABLE","INVALID_STAFF_COMMAND","INVALID_PARTIAL_REFUND","INVALID_DAY_RECONCILIATION","INVALID_REPLENISHMENT_POLICY","REPORT_UNAVAILABLE","INVALID_DELIVERY_TARGET","INVALID_OFFLINE_INTENT","INVALID_SUPPLIER_RETURN","INEXACT_CONVERSION","INVALID_WEIGHT_LABEL","DISCOUNT_EXCEEDS_GROSS","INVALID_OPERATING_EXPENSE","INVALID_CART_DISCOUNTS","INVALID_SUPPLIER_OFFSET","INVALID_STOCK_TRANSFER"];
 @Catch()
 class ApiErrorFilter implements ExceptionFilter {
   catch(e:unknown,host:ArgumentsHost){
@@ -47,6 +47,7 @@ class ApiController {
     response.setHeader("X-Report-SHA256",r.sha256);
     return new StreamableFile(r.bytes,{type:"application/pdf",disposition:'attachment; filename="'+r.filename+'"',length:r.bytes.length});
   }
+  @Get("operations/status") operationalStatus(@Headers("authorization") value:unknown){return this.retail.operationalStatus(bearer(value));}
   @Get("ready") async ready(){if(!await this.db.ready())throw new ServiceUnavailableException({code:"DATABASE_UNAVAILABLE"});return {status:"ready"};}
   @Get("health") health(){return {status:"ok"};}
   @Get("openapi.json") contract(){return openApi();}
@@ -91,6 +92,7 @@ class ApiController {
   @Get("analytics/alerts/history") alertHistory(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.alertHistory(bearer(value),q);}
   @Get("analytics/replenishment") replenishment(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.replenishment(bearer(value),q);}
   @Post("analytics/replenishment/policy") @HttpCode(200) replenishmentPolicy(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.replenishmentPolicy(bearer(value),q);}
+  @Post("offline/reserve-batch") @HttpCode(200) offlineReserveBatch(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineReserveBatch(bearer(value),q);}
   @Post("offline/reserve") @HttpCode(200) offlineReserve(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineReserve(bearer(value),q);}
   @Post("offline/reconcile") @HttpCode(200) offlineReconcile(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineReconcile(bearer(value),q);}
   @Post("offline/abandon") @HttpCode(200) offlineAbandon(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineAbandon(bearer(value),q);}
@@ -101,13 +103,20 @@ class ApiModule {}
 export async function createApi(){
   const app=await NestFactory.create<NestExpressApplication>(ApiModule,{logger:false,bodyParser:false,abortOnError:false});
   app.getHttpAdapter().getInstance().disable("x-powered-by");
+  const metrics=app.get(Database).metrics;
   app.use((req:IncomingMessage,res:ServerResponse,next:()=>void)=>{
     const id=randomUUID(),start=process.hrtime.bigint();
     res.setHeader("X-Request-ID",id);
-    if(process.env.API_ACCESS_LOG==="1")res.once("finish",()=>{
-      const method=["GET","POST","HEAD","OPTIONS","PUT","DELETE","PATCH"].includes(req.method??"")?req.method:"OTHER";
-      console.log(JSON.stringify({event:"http_request",requestId:id,method,status:res.statusCode,durationMs:Number(process.hrtime.bigint()-start)/1e6}));
-    });
+    let observed=false;
+    const complete=(status:number)=>{
+      if(observed)return;observed=true;
+      const durationMs=Number(process.hrtime.bigint()-start)/1e6;
+      const method=["GET","POST","HEAD","OPTIONS","PUT","DELETE","PATCH"].includes(req.method??"")?req.method??"OTHER":"OTHER";
+      metrics.observeHttp((req.url??"").split("?")[0]??"",method,status,durationMs);
+      if(process.env.API_ACCESS_LOG==="1")console.log(JSON.stringify({event:"http_request",requestId:id,method,status,durationMs}));
+    };
+    res.once("finish",()=>complete(res.statusCode));
+    res.once("close",()=>complete(499));
     next();
   });
   app.useBodyParser("json",{limit:"32kb"});

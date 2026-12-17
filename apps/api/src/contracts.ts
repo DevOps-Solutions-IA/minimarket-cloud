@@ -26,6 +26,8 @@ export const supplySchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("product-update"),productId:id,name:label(200),categoryId:id,active:z.boolean()}),
  z.strictObject({...commandBase,action:z.literal("code"),productId:id,code:label(100),kind:z.enum(["EAN","PLU","ALTERNATE"])}),
  z.strictObject({...commandBase,action:z.literal("price"),productId:id,priceMinor:integer,expectedVersion:integer}),
+ z.strictObject({...commandBase,action:z.literal("legacy-opening"),productId:id,quantity:positive,costMinor:integer,expectedVersion:integer,minimum:integer,maximum:integer,batch:label(100),expiresOn:z.iso.date().nullable(),reference:label(100),reason:label(500)}),
+ z.strictObject({...commandBase,action:z.literal("stock-transfer"),targetStoreId:id,lotId:id,quantity:positive,reference:label(100),confirmedHandover:z.literal(true)}),
  z.strictObject({...commandBase,action:z.literal("track"),productId:id,minimum:integer,maximum:integer}),
  z.strictObject({...commandBase,action:z.literal("order"),supplierId:id,lines:z.array(z.strictObject({productId:id,quantity:positive,unitCostMinor:integer})).min(1).max(50)}),
  z.strictObject({...commandBase,action:z.literal("receive-converted"),orderId:id,productId:id,quantity:positive,numerator:positive,denominator:positive,sourceUnit:label(50),batch:label(100),expiresOn:z.iso.date().nullable()}),
@@ -35,6 +37,7 @@ export const supplySchema=z.discriminatedUnion("action",[
 export const purchaseReportSchema=z.strictObject({orderId:id});
 export const purchaseSnapshotSchema=z.object({id,supplierId:id,status:z.enum(["OPEN","PARTIAL","RECEIVED","CANCELLED_PENDING"]),receivedCostMinor:z.string(),lines:z.array(z.object({productId:id,ordered:positive,received:integer,remaining:integer,cancelled:integer,unitCostMinor:integer,receivedCostMinor:integer}))});
 export const supplyReportSchema=z.strictObject({productId:id});
+export const operationalStatusSchema=z.object({asOf:z.string(),delivery:z.object({pending:integer,retry:integer,failed:integer,uncertain:integer,staleClaimed:integer,overdue:integer}),cart:z.object({held:integer,staleHeld:integer}),expiredOffline:integer,alerts:z.array(z.enum(["DELIVERY_FAILED","DELIVERY_UNCERTAIN","DELIVERY_STALE_CLAIM","DELIVERY_OVERDUE","CART_EXPIRY_OVERDUE","OFFLINE_RESOLUTION_REQUIRED"]))});
 export const supplyResultSchema=z.object({id,importedIds:z.array(id).optional(),status:z.literal("CANCELLED_PENDING").optional(),version:positive.optional(),priceMinor:integer.optional(),quantity:positive.optional(),costMinor:integer.optional(),remaining:integer.optional()});
 export const supplySnapshotSchema=z.object({id,sku:z.string(),quantity:integer,valuationKnown:z.boolean(),stockVersion:integer,valueMinor:integer.nullable(),minimum:integer.nullable(),maximum:integer.nullable(),sellable:integer.nullable(),alert:z.enum(["UNKNOWN","OUT","LOW","NORMAL","EXCESS"]),lotCount:integer,lots:z.array(z.object({id,batch:z.string(),expiresOn:z.string().nullable(),remaining:positive,reserved:integer})),sales:z.object({revenueMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable()}),refundMinor:z.string(),returnedCostMinor:z.string(),wasteCostMinor:z.string()});
 export const reconcileSchema=z.discriminatedUnion("action",[
@@ -111,6 +114,8 @@ export const deliveryTargetSchema=z.strictObject({requestId:id,expectedVersion:i
 export const deliveryTargetResultSchema=z.object({version:positive,enabled:z.boolean()});
 export const offlineReserveSchema=z.strictObject({requestId:id,shiftId:id,terminalId:id,lines:z.array(baseCheckoutLine).min(1).max(50),ttlSeconds:z.number().int().min(30).max(1800)});
 export const offlineLeaseSchema=z.object({requestId:id,tenantId:id,storeId:id,terminalId:id,shiftId:id,cashierId:id,issuedAtMs:positive,expiresAtMs:positive,ttlSeconds:z.number(),totalMinor:integer,allocations:z.array(z.object({allocationId:id,productId:id,quantity:positive,priceVersion:positive,priceMinor:integer,baseUnit:z.enum(["EACH","GRAM"])}))});
+export const offlineBatchSchema=z.strictObject({batchId:id,shiftId:id,terminalId:id,ttlSeconds:z.number().int().min(30).max(1800),intents:z.array(z.strictObject({requestId:id,lines:z.array(baseCheckoutLine).min(1).max(50)})).min(2).max(10)});
+export const offlineBatchResult=z.object({batchId:id,quotes:z.array(offlineLeaseSchema).min(2).max(10)});
 export const offlineReconcileSchema=z.strictObject({canonicalPayload:z.string().min(1).max(24000),payloadHash:z.string().regex(/^[a-f0-9]{64}$/),totalMinor:integer,receivedMinor:integer,changeMinor:integer});
 export const offlineReceiptSchema=z.object({outcome:z.literal("ACKNOWLEDGED"),tenantId:id,storeId:id,terminalId:id,requestId:id,payloadHash:z.string(),saleId:id,totalMinor:integer,receivedMinor:integer,changeMinor:integer});
 export const offlineAbandonSchema=z.strictObject({requestId:id,reason:label(500),verifiedNoPhysicalSale:z.literal(true)});
@@ -196,7 +201,9 @@ export function openApi(){
   add("/v1/analytics/replenishment/policy","post","replenishmentPolicy",true,replenishmentPolicySchema,replenishmentPolicyResultSchema);
   add("/v1/reports/closure","get","closureReport",true);
   add("/v1/reports/delivery-target","post","deliveryTarget",true,deliveryTargetSchema,deliveryTargetResultSchema);
+  add("/v1/operations/status","get","operationalStatus",true,undefined,operationalStatusSchema);
   add("/v1/ready","get","ready",false,undefined,z.object({status:z.literal("ready")}));
+  add("/v1/offline/reserve-batch","post","offlineReserveBatch",true,offlineBatchSchema,offlineBatchResult);
   add("/v1/offline/reserve","post","offlineReserve",true,offlineReserveSchema,offlineLeaseSchema);
   add("/v1/offline/reconcile","post","offlineReconcile",true,offlineReconcileSchema,offlineReceiptSchema);
   add("/v1/offline/abandon","post","offlineAbandon",true,offlineAbandonSchema,offlineAbandonedSchema);

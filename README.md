@@ -157,6 +157,12 @@ Online suspended carts support exact approved discounts. Historical commercial r
 
 [Reconciliation ADR](docs/architecture/ADR-0019-commercial-reconciliation.md)
 
+## Inventory, operations and offline
+
+Historical stock may be adopted only from a reconciled, documented homogeneous lot. Confirmed same-tenant transfers carry exact source value and preserve lot provenance. Scoped operational status and bounded process telemetry expose durable queue failures without recipient data. Multiple exact offline cash quotes can be reserved atomically. Application SBOM tooling inventories installed production packages from the built image.
+
+[Architecture](docs/architecture/ADR-0021-inventory-operations-offline.md) · [Operations runbook](docs/operations/OPERATIONS-RUNBOOK.md) · [Supply chain](tools/supply-chain/README.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

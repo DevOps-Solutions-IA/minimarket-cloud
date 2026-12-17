@@ -1,7 +1,7 @@
 {
   "phase": "F01",
-  "baseline_sha": "b4c77d753417569df81ddf0ce01b948a0243d486",
-  "baseline_ci": 50127294685,
+  "baseline_sha": "5e80e6dda431f583304306d488d1f741e7eece87",
+  "baseline_ci": 50129276837,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
     {
@@ -35,9 +35,9 @@
     {
       "id": "B05",
       "status": "PARTIAL",
-      "implemented": "Immutable movements, valuation, counts and reservations",
-      "remaining": "Legacy reconciliation, transfers and complete operational acceptance",
-      "reference": "F01-DIRECT-CART-001"
+      "implemented": "Immutable movements, valuation, counts/reservations, explicit reconciled homogeneous legacy opening and exact same-tenant confirmed lot transfer with provenance and value conservation",
+      "remaining": "Mixed/unknown legacy lot reconciliation, in-transit workflow if required, physical handover and independent acceptance",
+      "reference": "F01-INVENTORY-OPERATIONS-001"
     },
     {
       "id": "B06",
@@ -98,9 +98,9 @@
     {
       "id": "B14",
       "status": "PARTIAL",
-      "implemented": "Real preallocated PostgreSQL lease -> SQLite cash intent -> authenticated HTTP reconciliation with exact receipt, restart/replay and lost-response protection, expiry retention and audited abandonment",
-      "remaining": "General multi-sale budget and trusted device provisioning, actual late/stale-sale exception workflow, real terminal/power-loss acceptance",
-      "reference": "F01-DIRECT-INTEGRATION-001"
+      "implemented": "Real preallocated PostgreSQL lease -> SQLite cash intent -> authenticated HTTP reconciliation with exact receipt, restart/replay and lost-response protection, expiry retention and audited abandonment; atomic 2–10 known cash quote batch with SQLite/HTTP reconciliation",
+      "remaining": "Flexible general offline stock budget, atomic terminal batch import and trusted device provisioning; late completed sale exception workflow; real terminal/power-loss acceptance",
+      "reference": "F01-INVENTORY-OPERATIONS-001"
     },
     {
       "id": "B15",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "19 additive migrations, 68 introspected models and 69-table isolated restore/TLS",
+      "implemented": "22 canonical migrations, 72 introspected models, 73-table isolated restore/TLS",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-CREDIT-TERMS-001"
+      "reference": "F01-INVENTORY-OPERATIONS-001"
     },
     {
       "id": "B17",
@@ -126,16 +126,16 @@
     {
       "id": "B18",
       "status": "PARTIAL",
-      "implemented": "Liveness/readiness, bounded shared DB probe, safe request correlation and structured logs, existing bounded workers",
-      "remaining": "Metrics/traces, operational alerts, durable job failures and runbooks",
-      "reference": "F01-DIRECT-RUNTIME-001"
+      "implemented": "Readiness/liveness, correlation, bounded process histograms and worker alerts, scoped durable queue counts and operational alert codes, triage runbook",
+      "remaining": "External collector and alert routing, full traces, durable worker incident history, fault injection acceptance, production retention",
+      "reference": "F01-INVENTORY-OPERATIONS-001"
     },
     {
       "id": "B19",
       "status": "PARTIAL",
-      "implemented": "69-table isolated restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint",
+      "implemented": "73-table isolated restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint",
       "remaining": "Approved encrypted backup storage, schedule/retention, actual restore and accepted RPO/RTO",
-      "reference": "F01-CREDIT-TERMS-001"
+      "reference": "F01-INVENTORY-OPERATIONS-001"
     },
     {
       "id": "B20",
@@ -147,16 +147,16 @@
     {
       "id": "B21",
       "status": "PARTIAL",
-      "implemented": "Actual bounded HTTP benchmark 10k SKU/100k movements, ten registers/twenty readers; optimized keyset catalog; short-run p95 58.78/59.69ms, zero errors/lost/duplicate/negative events",
-      "remaining": "Full 1800s stable/60s burst, complete DB/host/queue/recovery telemetry, comparable rerun and independent acceptance",
-      "reference": "F01-COMMERCIAL-CONTRACTS-001"
+      "implemented": "Full-duration actual HTTP capture on aaa0ca6: 551754 requests, 176743 sales, zero HTTP errors or stock/reconciliation violations; p95 catalog 32.78ms/checkout 31.76ms; numerical bounds met",
+      "remaining": "Three cart-expiry and one alert-scan worker failure during shared-host original run; full DB/host/disk/queue/recovery telemetry, comparable successor rerun and independent acceptance",
+      "reference": "evidence/f01-b21-full/AAA0CA6.json"
     },
     {
       "id": "B22",
       "status": "PARTIAL",
-      "implemented": "CI, locked dependencies, API/domain/Rust/DB checks",
-      "remaining": "SBOM, artifacts, signatures and reproducible builds",
-      "reference": "F01-DIRECT-API-001"
+      "implemented": "Locked CI/API/domain/Rust/DB, deterministic reachable Node package inventory with graph tests; CI image capture and artifact upload configured",
+      "remaining": "Actual candidate image SBOM capture, OS/native SBOM, signed registry digest, reproducible builds, external scanning/independent acceptance",
+      "reference": "F01-INVENTORY-OPERATIONS-001"
     },
     {
       "id": "B23",
@@ -352,14 +352,59 @@
       {
         "id": "B06-CREDIT-TERMS-AMEND",
         "criterion": "Versioned immutable credit term changes, expected version and concurrent replay protection",
-        "status": "LOCAL_PASS",
-        "test": "supplier credit terms amendment is versioned immutable and does not change balances"
+        "status": "CI_PASS",
+        "test": "supplier credit terms amendment is versioned immutable and does not change balances",
+        "ci_run": 50129276837
       },
       {
         "id": "B07-DISCOUNT-MIXED-CART",
         "criterion": "Approved mixed suspended checkout with reservation rollback, independent evidence, exact change and idempotence",
+        "status": "CI_PASS",
+        "test": "discounted mixed suspended checkout reconciles independent tender evidence and preserves reservation",
+        "ci_run": 50129276837
+      },
+      {
+        "id": "B05-LEGACY-OPENING",
+        "criterion": "Adopt exact reconciled homogeneous legacy balance with explicit cost/lot evidence; preserve history and unknown historic cost",
         "status": "LOCAL_PASS",
-        "test": "discounted mixed suspended checkout reconciles independent tender evidence and preserves reservation"
+        "test": "legacy opening preserves ledger and historical unknown cost without fabricating purchases"
+      },
+      {
+        "id": "B05-LOT-TRANSFER",
+        "criterion": "Confirmed dual-scope same-tenant lot transfer with exact quantity/cost and no profit, reservation/permission/replay guards",
+        "status": "LOCAL_PASS",
+        "test": "same-tenant lot transfer conserves exact quantity cost and provenance under concurrent replay"
+      },
+      {
+        "id": "B18-OPERATIONS-STATUS",
+        "criterion": "Scoped operational aggregate and durable delivery failure alerts without recipient disclosure",
+        "status": "LOCAL_PASS",
+        "test": "operational status is scoped and reports durable delivery failures without recipient data"
+      },
+      {
+        "id": "B18-BOUNDED-METRICS",
+        "criterion": "Bounded histogram labels and deduplicated process-local worker failure alert",
+        "status": "LOCAL_PASS",
+        "test": "apps/api/tests/observability.test.mjs"
+      },
+      {
+        "id": "B14-OFFLINE-BATCH",
+        "criterion": "Atomic known multi-sale offline quote batch and real SQLite reconciliation; rollback and replay",
+        "status": "LOCAL_PASS",
+        "test": "atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale"
+      },
+      {
+        "id": "B22-APP-SBOM-GRAPH",
+        "criterion": "Deterministic actual installed dependency graph, missing required and external paths fail closed",
+        "status": "LOCAL_PASS",
+        "test": "tools/supply-chain/sbom.test.mjs"
+      },
+      {
+        "id": "B21-FULL-NUMERICAL-BOUNDS",
+        "criterion": "Historical aaa0ca6 actual full duration numerical bounds only, not operational closure",
+        "status": "LOCAL_PASS",
+        "candidate": "aaa0ca64af5be9fda401838ff8953a65004c7e51",
+        "test": "evidence/f01-b21-full/AAA0CA6.json"
       }
     ]
   }

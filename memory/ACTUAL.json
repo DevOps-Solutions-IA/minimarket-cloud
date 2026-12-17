@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-CREDIT-TERMS-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-INVENTORY-OPERATIONS-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Verify official CI and original B21 capture. Advance B05 inventory and B18/B22 independent contracts. F02 locked.",
+  "next_action": "Build exact clean candidate locally; capture application SBOM from image, verify container recovery and official CI; preserve historical B21 numerical bounds and operational residuals. F02 locked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -163,6 +163,10 @@
     {
       "checkpoint": "F01-CREDIT-TERMS-001",
       "purpose": "Immutable credit terms amendments and discounted mixed suspended focal acceptance"
+    },
+    {
+      "checkpoint": "F01-INVENTORY-OPERATIONS-001",
+      "purpose": "Inventory provenance/transfer, operational status/metrics, offline multi-quote batch, historical benchmark and supply-chain tooling"
     }
   ],
   "delegated_slices": {

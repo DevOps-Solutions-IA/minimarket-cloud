@@ -564,6 +564,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/operations/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["operationalStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ready": {
         parameters: {
             query?: never;
@@ -574,6 +590,22 @@ export interface paths {
         get: operations["ready"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/offline/reserve-batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["offlineReserveBatch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2051,6 +2083,30 @@ export interface operations {
                     productId: string;
                     priceMinor: string;
                     expectedVersion: string;
+                } | {
+                    requestId: string;
+                    /** @constant */
+                    action: "legacy-opening";
+                    productId: string;
+                    quantity: string;
+                    costMinor: string;
+                    expectedVersion: string;
+                    minimum: string;
+                    maximum: string;
+                    batch: string;
+                    expiresOn: string | null;
+                    reference: string;
+                    reason: string;
+                } | {
+                    requestId: string;
+                    /** @constant */
+                    action: "stock-transfer";
+                    targetStoreId: string;
+                    lotId: string;
+                    quantity: string;
+                    reference: string;
+                    /** @constant */
+                    confirmedHandover: true;
                 } | {
                     requestId: string;
                     /** @constant */
@@ -5712,6 +5768,130 @@ export interface operations {
             };
         };
     };
+    operationalStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        asOf: string;
+                        delivery: {
+                            pending: string;
+                            retry: string;
+                            failed: string;
+                            uncertain: string;
+                            staleClaimed: string;
+                            overdue: string;
+                        };
+                        cart: {
+                            held: string;
+                            staleHeld: string;
+                        };
+                        expiredOffline: string;
+                        alerts: ("DELIVERY_FAILED" | "DELIVERY_UNCERTAIN" | "DELIVERY_STALE_CLAIM" | "DELIVERY_OVERDUE" | "CART_EXPIRY_OVERDUE" | "OFFLINE_RESOLUTION_REQUIRED")[];
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
     ready: {
         parameters: {
             query?: never;
@@ -5730,6 +5910,154 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         status: "ready";
+                    };
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Invalid credentials or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Commercial conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Rate limit */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    offlineReserveBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    batchId: string;
+                    shiftId: string;
+                    terminalId: string;
+                    ttlSeconds: number;
+                    intents: {
+                        requestId: string;
+                        lines: {
+                            product_id: string;
+                            quantity: string;
+                            price_version: string;
+                        }[];
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Successful operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        batchId: string;
+                        quotes: {
+                            requestId: string;
+                            tenantId: string;
+                            storeId: string;
+                            terminalId: string;
+                            shiftId: string;
+                            cashierId: string;
+                            issuedAtMs: string;
+                            expiresAtMs: string;
+                            ttlSeconds: number;
+                            totalMinor: string;
+                            allocations: {
+                                allocationId: string;
+                                productId: string;
+                                quantity: string;
+                                priceVersion: string;
+                                priceMinor: string;
+                                /** @enum {string} */
+                                baseUnit: "EACH" | "GRAM";
+                            }[];
+                        }[];
                     };
                 };
             };

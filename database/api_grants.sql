@@ -37,3 +37,7 @@ GRANT EXECUTE ON FUNCTION retail.api_delivery_target(text,uuid,bigint,text,boole
 GRANT EXECUTE ON FUNCTION retail.api_offline_reserve(text,uuid,uuid,uuid,jsonb,integer),retail.api_offline_reconcile(text,text,text,bigint,bigint,bigint),retail.api_offline_abandon(text,uuid,text,boolean) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.api_discount_authorize(text,uuid,uuid,jsonb,text),retail.api_sale_receipt(text,uuid),retail.api_weight_label(text,text),retail.api_operating_result(text,date,date) TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.api_operational_status(text) TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.api_offline_reserve_batch(text,uuid,uuid,uuid,jsonb,integer) TO retail_api_runtime;

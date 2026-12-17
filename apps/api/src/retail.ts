@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineReconcileSchema,offlineAbandonSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -21,6 +21,9 @@ export class RetailService {
   close(token:string,raw:unknown){
     const q=parse(closeSchema,raw);
     return this.one(Prisma.sql`SELECT * FROM retail.api_close(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${BigInt(q.countedMinor)}::bigint)`);
+  }
+  async operationalStatus(token:string){
+    return (await this.one(Prisma.sql`SELECT retail.api_operational_status(${tokenHash(token)}) AS result`)).result;
   }
   async supplyCommand(token:string,raw:unknown){
     const {requestId,action,...input}=parse(supplySchema,raw);
@@ -142,6 +145,10 @@ export class RetailService {
     const q=parse(replenishmentPolicySchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_replenishment_policy(${tokenHash(token)},${q.requestId}::uuid,${q.productId}::uuid,${BigInt(q.expectedVersion)}::bigint,${q.leadDays}::integer,${q.safetyDays}::integer,${q.shelfDays}::integer) AS result`);
     return row.result;
+  }
+  async offlineReserveBatch(token:string,raw:unknown){
+    const q=parse(offlineBatchSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_reserve_batch(${tokenHash(token)},${q.batchId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.intents)}::jsonb,${q.ttlSeconds}::integer) AS result`)).result;
   }
   async offlineReserve(token:string,raw:unknown){
     const q=parse(offlineReserveSchema,raw);

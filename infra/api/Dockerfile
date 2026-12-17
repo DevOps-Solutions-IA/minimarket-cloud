@@ -11,7 +11,7 @@ RUN DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/unused pnpm prisma:gener
  && CI=true pnpm prune --prod --ignore-scripts
 FROM node@sha256:363e1587494626837fa7f9a23bdb453d13b0ff3c67c705c2805cfc69c2d2fad7 AS runtime
 WORKDIR /app
-ENV NODE_ENV=production API_CONTAINER_MODE=1 API_BIND_HOST=0.0.0.0 API_PORT=3302 API_ACCESS_LOG=1
+ENV NODE_ENV=production API_CONTAINER_MODE=1 API_BIND_HOST=0.0.0.0 API_PORT=3302 API_ACCESS_LOG=1 API_METRICS_LOG=1
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist/api ./dist/api
