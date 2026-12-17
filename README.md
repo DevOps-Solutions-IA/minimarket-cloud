@@ -107,6 +107,12 @@ Versioned per-product replenishment policies use net sales, free unexpired stock
 
 [Replenishment ADR](docs/architecture/ADR-0010-replenishment.md) · [WhatsApp transport decision](docs/architecture/ADR-0009-whatsapp-transport.md)
 
+## Closure documents
+
+New closures capture immutable financial and inventory facts and support private, deterministic PDF downloads with a SHA-256 header. Daily capture emits a durable outbox event for future Baileys delivery. Actual transport and operational document storage remain pending.
+
+[Closure report ADR](docs/architecture/ADR-0011-closure-reports.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

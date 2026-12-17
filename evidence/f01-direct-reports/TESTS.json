@@ -1,0 +1,119 @@
+{
+  "id": "F01-DIRECT-REPORTS-001",
+  "phase": "F01",
+  "parent_sha": "a968f08f08e0d36b323c5e5ca43eb0b18db8ce05",
+  "recorded_at": "2026-12-17T13:45:16.672752+00:00",
+  "source_sha256": {
+    "README.md": "98ca8ab347d3628297e6b3a191790d9344b773058e3b2e56efb4cce01014a32d",
+    "apps/api/src/app.ts": "2602fc8946799ab472a24a7d5003b6ee29f8173a2e41a0f9efac69c639119c4d",
+    "apps/api/src/contracts.ts": "ac4df4cb9ce779f95d3e0c9753ad6f8297bbaee1311e54987dfb3b13dc36ef18",
+    "apps/api/src/reports.ts": "a06fa1614de44cf6ddb0703f589e1038fbd646856ba5bf470267b4f9f977fbeb",
+    "apps/api/tests/http.test.mjs": "a8e1b6675df5b4dc5a59aa99dd626aa5ea9334f336c75dceaa2b29f4d0a9a66e",
+    "apps/api/tests/lab.py": "4f216489c5f1afc22ba9224e75ea405540890c56ab86a03d5dd581b97f227a5c",
+    "database/api_grants.sql": "f92b514d2ced6554d37c15745a5946aa9e73c406dd078ecde50887c78ccba903",
+    "database/migrations/0011_closure_reports.sql": "aaca108e33bda497b32d515399ae9975350f8f328951b9a7b1877012fe84b134",
+    "docs/api/openapi.v1.json": "b0988976512c26fc9f9848fcc3e3dfb515e7588b0d7b9c94fdccaecd7d448741",
+    "docs/architecture/ADR-0011-closure-reports.md": "c3b33c8024390e9dfda9398a3c14ffc829d717387bf31d13fb1f420e8b815375",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "9b2a2bb7e70e79b2c64d632060de2b15c31e285fff0b40ba0c8213514de281ee",
+    "package.json": "f9ed8ea670c127f47f82d5837be60cadc010166dacdcfec526a7bf245b112422",
+    "packages/api-client/src/schema.ts": "bd9157b5769565035223a9817672db5944a731a6b41030dfd523bf372a38419e",
+    "pnpm-lock.yaml": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2",
+    "prisma/schema.prisma": "48c3924c3f7ccbeee95ff31f5595f03a80ac7f71795b66176bdd74e37cfb8a4d"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5"
+  },
+  "private_log_sha256": {
+    "recovery-first.log": "ef532fb559a381eb16a1449d28425eae8efc0734484605307d1bd28fd01d0d75",
+    "prisma.log": "78fd41ba672e3401e79b2a2102ef899e433c84dd31651fe43a1baaaeb27a118a",
+    "audit.log": "15950a68a7ed99c59779717acefdceb3f69cfd31bde67d2c954f2a3cea4d7955",
+    "postgres.log": "c0cf8c06da4d591298d3c7675083791b19c450352a8e1286c356f164a255e804",
+    "generate.log": "5f7d5a154e0248b59160d6b00b786c531734a09110ae7c9ca1e57b5877d6e964",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": {
+      "passed": 63,
+      "new": 2
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "dependency_audit": "No known vulnerabilities reported",
+    "prisma_models": 50,
+    "openapi_operations": 35,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 13,
+      "source": "official CI 50064070446; unchanged implementation"
+    }
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 51,
+    "elapsed_seconds": 17.72,
+    "backup_sha256": "c67aef705a88f9eb93a986a2480258b7cee5946717ce5229696a12704cb3d802",
+    "restore_manifest_sha256": "ddb61ed8441ffba2aada6aed11a3743f0a4a948a82fbf3fe9e515c811c10cc72",
+    "tls": "TLS 1.3 verify-full with SCRAM channel binding",
+    "negative_controls": 6
+  },
+  "contracts": {
+    "B11": {
+      "id": "B11",
+      "status": "PARTIAL",
+      "implemented": "Immutable shift/day facts, cash/tender/cost/inventory exceptions, private reproducible PDF with SHA-256 and content/auth tests",
+      "remaining": "Visual/print and load acceptance, private rendered artifact storage/retention, full shift waste attribution, legacy report policy",
+      "reference": "F01-DIRECT-REPORTS-001"
+    },
+    "B12": {
+      "id": "B12",
+      "status": "BLOCKED",
+      "implemented": "Owner-selected Baileys provisioner; immutable report and daily capture event in durable outbox",
+      "remaining": "Exact provisioner interface, version, session, delivery worker, authorized PDF delivery and reconnection evidence",
+      "reference": "ADR-0009-whatsapp-transport"
+    },
+    "B16": {
+      "id": "B16",
+      "status": "PARTIAL",
+      "implemented": "11 canonical migrations, real PostgreSQL constraints, isolated 51-table restore and TLS evidence",
+      "remaining": "Operational database acceptance and measured index/load review",
+      "reference": "F01-DIRECT-REPORTS-001"
+    },
+    "B19": {
+      "id": "B19",
+      "status": "PARTIAL",
+      "implemented": "Independent measured 51-table logical restore, TLS and permission negatives",
+      "remaining": "Encrypted scheduled backups, retention and agreed RPO/RTO",
+      "reference": "F01-DIRECT-REPORTS-001"
+    }
+  },
+  "contracts_closed": [],
+  "progress": {
+    "basis": "Equal-weight contract status index, not effort/time estimate or certification. CLOSED_PASS=1, PARTIAL=0.5, BLOCKED/NOT_STARTED=0. F02 all 20 not started.",
+    "f01_counts": {
+      "PARTIAL": 19,
+      "BLOCKED": 3,
+      "NOT_STARTED": 1
+    },
+    "f01_addressed_percent": 82.6,
+    "f01_development_index_percent": 41.3,
+    "project_development_index_percent": 22.1,
+    "f01_formal_closure_percent": 0,
+    "project_formal_closure_percent": 0
+  },
+  "limitations": "No real WhatsApp connection/send; no production, paid cloud resources or additional AI CLI calls. PDF content and reproducibility tested; visual/physical print, artifact retention/storage, full shift waste allocation, and historical closure policy pending. Inventory snapshot is observed at capture, not reconstructed at midnight. B11 partial."
+}

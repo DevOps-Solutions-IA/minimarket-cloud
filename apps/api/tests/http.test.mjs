@@ -2,7 +2,8 @@ import test,{before,after} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRetailClient} from "../../../packages/api-client/src/client.ts";
-import {randomUUID,randomBytes} from "node:crypto";
+import {randomUUID,randomBytes,createHash} from "node:crypto";
+import {PDFDocument,PDFArray,PDFRawStream,decodePDFRawStream} from "pdf-lib";
 import {PrismaClient,Prisma} from "@prisma/client";
 import {createApi} from "../../../dist/api/app.js";
 import {totp,matchTotp,encryptMfa,decryptMfa,readMfaKey,hashPassword,tokenHash} from "../../../dist/api/credentials.js";
@@ -37,7 +38,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,34);
+ assert.equal(Object.keys(doc.paths).length,35);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -812,6 +813,50 @@ test("persistent replenishment accounts for net demand, pending orders, units an
  const first=ok(await http(path+"&limit=1",{token:admin})).items;assert.equal(first.length,1);
  const rest=ok(await http(path+"&after="+first[0].id,{token:admin})).items;assert.deepEqual([...first,...rest].map(x=>x.id),prior.items.map(x=>x.id));
  const empty=ok(await http("/v1/analytics/replenishment?from=2000-01-01&to=2000-01-01",{token:admin})).items.find(x=>x.id===supplyProduct);assert.equal(empty.status,"NO_NET_DEMAND");assert.equal(empty.daysOfStock,null);
+});
+async function fetchPDF(kind,id,token=admin){
+ return fetch(url+"/v1/reports/closure?kind="+kind+"&id="+id,{headers:{authorization:"Bearer "+token}});
+}
+async function pdfFacts(response){
+ assert.equal(response.status,200);assert.equal(response.headers.get("content-type"),"application/pdf");
+ assert.equal(response.headers.get("cache-control"),"no-store");
+ const bytes=Buffer.from(await response.arrayBuffer());
+ assert.equal(response.headers.get("x-report-sha256"),createHash("sha256").update(bytes).digest("hex"));
+ assert.equal(bytes.subarray(0,5).toString(),"%PDF-");
+ const doc=await PDFDocument.load(bytes);let content="";
+ for(const page of doc.getPages()){
+  const arr=page.node.Contents();assert.ok(arr instanceof PDFArray);
+  for(let i=0;i<arr.size();i++){
+   const stream=arr.lookup(i);assert.ok(stream instanceof PDFRawStream);
+   const decoded=Buffer.from(decodePDFRawStream(stream).decode()).toString("latin1");
+   for(const match of decoded.matchAll(/<([0-9A-Fa-f]+)> Tj/g))content+=Buffer.from(match[1],"hex").toString("latin1")+"\n";
+  }
+ }
+ return {bytes,content,pages:doc.getPageCount()};
+}
+test("private shift PDF preserves original cash, cost gaps and closure identity",async()=>{
+ const r=await fetchPDF("SHIFT",shift,cashier);assert.equal(r.status,403);
+ const missing=await fetchPDF("SHIFT",randomUUID());assert.equal(missing.status,400);assert.equal((await missing.json()).code,"REPORT_UNAVAILABLE");
+ const pdf=await pdfFacts(await fetchPDF("SHIFT",shift));
+ assert.match(pdf.content,/fixture-cashier/);assert.ok(pdf.content.includes(shift));assert.ok(pdf.content.includes("Efectivo esperado: COP 161,66"));
+ assert.ok(pdf.content.includes("Diferencia: -COP 1,66"));
+ const [snap]=await owner.$queryRaw(Prisma.sql`SELECT snapshot FROM retail.closure_report WHERE closure_id=${shift}::uuid AND kind='SHIFT'`);
+ assert.equal(snap.snapshot.cash.expectedMinor,"16166");assert.equal(snap.snapshot.sales.unknownCostLines,"1");
+ assert.ok(pdf.content.includes("Productos sin valoración: 1"));
+ assert.deepEqual((await pdfFacts(await fetchPDF("SHIFT",shift))).bytes,pdf.bytes);
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.closure_report`),/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`UPDATE retail.closure_report SET snapshot='{}' WHERE closure_id=${shift}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+});
+test("daily PDF uses immutable original close and captured inventory, not later revisions",async()=>{
+ const [row]=await owner.$queryRaw(Prisma.sql`SELECT snapshot FROM retail.closure_report WHERE closure_id=${finalizedDay.id}::uuid AND kind='DAY'`);
+ assert.deepEqual(row.snapshot.daily,finalizedDay);
+ const first=await pdfFacts(await fetchPDF("DAY",finalizedDay.id));
+ assert.ok(first.pages>=2);assert.ok(first.content.includes("Informe consolidado diario"));assert.ok(first.content.includes("Efectivo esperado: COP 12,34"));assert.ok(first.content.includes("Confirmaciones pendientes: COP 0,00"));
+ assert.ok(first.content.includes("Valor conocido:"));assert.ok(first.content.includes("Stock bajo:"));
+ const current=await report();assert.notEqual(row.snapshot.inventory.knownValueMinor,current.valueMinor);
+ assert.deepEqual((await pdfFacts(await fetchPDF("DAY",finalizedDay.id))).bytes,first.bytes);
+ const [event]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.outbox WHERE aggregate_id=${finalizedDay.id}::uuid AND event_type='cash.day.report.captured.v1'`);
+ assert.equal(event.n,1n);
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});

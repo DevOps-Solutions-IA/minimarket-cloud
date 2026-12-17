@@ -1,14 +1,15 @@
 import "reflect-metadata";
-import {type ArgumentsHost,Body,Catch,Controller,type ExceptionFilter,Get,Headers,HttpCode,HttpException,Ip,Module,Post,Query} from "@nestjs/common";
+import {type ArgumentsHost,Body,Catch,Controller,type ExceptionFilter,Get,Headers,HttpCode,HttpException,Ip,Module,Post,Query,Res,StreamableFile} from "@nestjs/common";
 import {NestFactory} from "@nestjs/core";
 import type {NestExpressApplication} from "@nestjs/platform-express";
 import {Database,Prisma} from "./db.js";
 import {AuthService} from "./auth.js";
+import {ReportService} from "./reports.js";
 import {RetailService} from "./retail.js";
 import {bearer,openApi} from "./contracts.js";
 
 const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE","LEGACY_STOCK_RECONCILIATION_REQUIRED","INSUFFICIENT_UNEXPIRED_STOCK","RECEIPT_EXCEEDS_ORDER","TRACKED_MOVEMENT_UNSUPPORTED","REFUND_EXCEEDS_SALE","REFUND_EXCEEDS_LOT","REFUND_LOT_EXPIRED","REFUND_UNKNOWN_COST","REFUND_CASH_INSUFFICIENT","STALE_STOCK_COUNT","PAYMENT_EXCEEDS_LIABILITY","LOT_RESERVED","SHIFT_HAS_HELD_CARTS","CART_LIMIT","CART_TRACKED_STOCK_REQUIRED","CART_NOT_HELD","CART_EXPIRED","PAYMENT_NOT_CONFIRMED","PAYMENT_SELECTION_INCOMPLETE","NONCASH_EXCEEDS_TOTAL","MIXED_REFUND_UNSUPPORTED","SHIFT_HAS_UNAPPLIED_PAYMENTS","SALE_ALREADY_PARTIALLY_REFUNDED","ELECTRONIC_REFUND_REQUIRED","DAY_ALREADY_FINALIZED","DAY_HAS_OPEN_SHIFTS","DAY_HAS_UNAPPLIED_PAYMENTS","DAY_HAS_PENDING_REFUNDS","CASH_LEDGER_DIVERGED","STALE_CREDENTIAL_VERSION","STAFF_HAS_OPEN_SHIFT","REFUND_CORRELATION_CONFLICT","REFUND_EXCEEDS_TENDER","NO_RECONCILIATION_CHANGE","STALE_REPLENISHMENT_POLICY"];
-const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT","INVALID_SUPPLY_COMMAND","INVALID_RECEIPT","SUPPLIER_UNAVAILABLE","SUPPLY_PRODUCT_UNAVAILABLE","PURCHASE_UNAVAILABLE","INVALID_RECONCILE_COMMAND","INVALID_REFUND","REFUND_SALE_UNAVAILABLE","INVALID_STOCK_COUNT","INVALID_SUPPLIER_PAYMENT","INVALID_FINANCE_PERIOD","INVALID_CART","INVALID_PAYMENT_SELECTION","INVALID_CANCELLATION","INVALID_CLOSURE_DAY","CLOSURE_UNAVAILABLE","INVALID_STAFF_COMMAND","INVALID_PARTIAL_REFUND","INVALID_DAY_RECONCILIATION","INVALID_REPLENISHMENT_POLICY"];
+const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT","INVALID_SUPPLY_COMMAND","INVALID_RECEIPT","SUPPLIER_UNAVAILABLE","SUPPLY_PRODUCT_UNAVAILABLE","PURCHASE_UNAVAILABLE","INVALID_RECONCILE_COMMAND","INVALID_REFUND","REFUND_SALE_UNAVAILABLE","INVALID_STOCK_COUNT","INVALID_SUPPLIER_PAYMENT","INVALID_FINANCE_PERIOD","INVALID_CART","INVALID_PAYMENT_SELECTION","INVALID_CANCELLATION","INVALID_CLOSURE_DAY","CLOSURE_UNAVAILABLE","INVALID_STAFF_COMMAND","INVALID_PARTIAL_REFUND","INVALID_DAY_RECONCILIATION","INVALID_REPLENISHMENT_POLICY","REPORT_UNAVAILABLE"];
 @Catch()
 class ApiErrorFilter implements ExceptionFilter {
   catch(e:unknown,host:ArgumentsHost){
@@ -37,7 +38,12 @@ class ApiErrorFilter implements ExceptionFilter {
 }
 @Controller("v1")
 class ApiController {
-  constructor(private readonly auth:AuthService,private readonly retail:RetailService){}
+  constructor(private readonly auth:AuthService,private readonly retail:RetailService,private readonly reports:ReportService){}
+  @Get("reports/closure") async closureReport(@Headers("authorization") value:unknown,@Query() q:unknown,@Res({passthrough:true}) response:{setHeader(k:string,v:string):void}){
+    const r=await this.reports.closure(bearer(value),q);
+    response.setHeader("X-Report-SHA256",r.sha256);
+    return new StreamableFile(r.bytes,{type:"application/pdf",disposition:'attachment; filename="'+r.filename+'"',length:r.bytes.length});
+  }
   @Get("health") health(){return {status:"ok"};}
   @Get("openapi.json") contract(){return openApi();}
   @Post("auth/recovery/issue") @HttpCode(200) issueRecovery(@Headers("authorization") value:unknown){return this.auth.issueRecovery(bearer(value));}
@@ -74,7 +80,7 @@ class ApiController {
   @Post("analytics/replenishment/policy") @HttpCode(200) replenishmentPolicy(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.replenishmentPolicy(bearer(value),q);}
   @Post("cash/movements") @HttpCode(200) movement(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.movement(bearer(value),q);}
 }
-@Module({controllers:[ApiController],providers:[Database,AuthService,RetailService]})
+@Module({controllers:[ApiController],providers:[Database,AuthService,RetailService,ReportService]})
 class ApiModule {}
 export async function createApi(){
   const app=await NestFactory.create<NestExpressApplication>(ApiModule,{logger:false,bodyParser:false,abortOnError:false});

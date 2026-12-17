@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DIRECT-REPLENISHMENT-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-REPORTS-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "B11 deterministic shift/day PDF with immutable inventory and financial snapshots; then B12 durable document delivery boundary for Baileys provisioner. Continue independent F01 contracts; preserve external gates and F02 lock.",
+  "next_action": "B12 durable document delivery worker with explicit Baileys adapter boundary; validate exact provisioner interface/version and authorized real test account. Continue independent B13/B14 and infrastructure without external activation. Preserve F02 lock and certification gates.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -99,6 +99,10 @@
     {
       "checkpoint": "F01-DIRECT-REPLENISHMENT-001",
       "purpose": "Versioned replenishment, complete 23-contract gap assessment and owner Baileys transport decision"
+    },
+    {
+      "checkpoint": "F01-DIRECT-REPORTS-001",
+      "purpose": "Immutable closure PDF and daily report capture event; progress matrix and real restore evidence"
     }
   ],
   "delegated_slices": {

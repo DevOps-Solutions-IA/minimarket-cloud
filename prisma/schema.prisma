@@ -179,6 +179,19 @@ model category {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model closure_report {
+  tenant_id   String   @db.Uuid
+  store_id    String   @db.Uuid
+  kind        String
+  closure_id  String   @db.Uuid
+  captured_at DateTime @db.Timestamptz(6)
+  snapshot    Json
+  store       store    @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, kind, closure_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model completed_payment_refund {
   tenant_id       String       @db.Uuid
   store_id        String       @db.Uuid
@@ -793,6 +806,7 @@ model store {
   tenant_id             String                  @db.Uuid
   id                    String                  @db.Uuid
   name                  String
+  closure_report        closure_report[]
   inventory_alert_event inventory_alert_event[]
   inventory_alert_scan  inventory_alert_scan?
   outbox                outbox[]

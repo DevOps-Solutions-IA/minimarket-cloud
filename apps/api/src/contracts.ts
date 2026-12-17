@@ -84,6 +84,7 @@ export const replenishmentPolicySchema=z.strictObject({requestId:id,productId:id
 export const replenishmentPolicyResultSchema=replenishmentPolicySchema.omit({requestId:true,expectedVersion:true}).extend({version:positive});
 export const replenishmentSchema=z.strictObject({...financePeriodSchema.shape,...catalogSchema.shape});
 export const replenishmentSnapshotSchema=z.object({from:z.string(),to:z.string(),asOfDay:z.string(),includesPartialDay:z.boolean(),windowDays:z.string(),basis:z.literal("NET_EVENT_DATE"),items:z.array(z.object({id,sku:z.string(),name:z.string(),unit:z.enum(["EACH","GRAM"]),policyVersion:positive.nullable(),leadDays:z.number().nullable(),safetyDays:z.number().nullable(),shelfDays:z.number().nullable(),soldQuantity:z.string(),returnedQuantity:z.string(),netDemand:z.string(),availableQuantity:z.string(),expiredQuantity:z.string(),incomingQuantity:z.string(),minimum:integer,maximum:integer,daysOfStock:z.string().nullable(),targetQuantity:z.string().nullable(),suggestedOrderQuantity:z.string().nullable(),status:z.enum(["POLICY_REQUIRED","NO_NET_DEMAND","OBSERVED"]),cappedByMaxStock:z.boolean(),cappedByShelfLife:z.boolean()}))});
+export const reportQuerySchema=z.strictObject({kind:z.enum(["SHIFT","DAY"]),id});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -119,6 +120,10 @@ export function openApi(){
     if(operationId==="analytics")operation.parameters=[...["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())})),{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     if(operationId==="dayRevisions"||operationId==="alertHistory")operation.parameters=[...(operationId==="dayRevisions"?[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}]:[]),{name:"after",in:"query",schema:jsonSchema(integer)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     if(operationId==="replenishment")operation.parameters=[...["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())})),{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
+    if(operationId==="closureReport"){
+      operation.parameters=[{name:"kind",in:"query",required:true,schema:jsonSchema(z.enum(["SHIFT","DAY"]))},{name:"id",in:"query",required:true,schema:jsonSchema(id)}];
+      (operation.responses as Record<string,unknown>)["200"]={description:"Private deterministic closure PDF",headers:{"X-Report-SHA256":{schema:{type:"string",pattern:"^[a-f0-9]{64}$"}}},content:{"application/pdf":{schema:{type:"string",format:"binary"}}}};
+    }
     paths[path]={[method]:operation};
   };
   add("/v1/auth/recovery/issue","post","issueRecovery",true,undefined,z.object({recoveryCode:recoveryCodeSchema}));
@@ -154,6 +159,7 @@ export function openApi(){
   add("/v1/analytics/alerts/history","get","alertHistory",true,undefined,alertHistorySchema);
   add("/v1/analytics/replenishment","get","replenishment",true,undefined,replenishmentSnapshotSchema);
   add("/v1/analytics/replenishment/policy","post","replenishmentPolicy",true,replenishmentPolicySchema,replenishmentPolicyResultSchema);
+  add("/v1/reports/closure","get","closureReport",true);
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
   return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
 }

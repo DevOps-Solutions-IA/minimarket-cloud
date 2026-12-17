@@ -1,7 +1,7 @@
 {
   "phase": "F01",
-  "baseline_sha": "60cd9839d55beab81a2db16bd107f7a8b94b7a7e",
-  "baseline_ci": 50060255540,
+  "baseline_sha": "a968f08f08e0d36b323c5e5ca43eb0b18db8ce05",
+  "baseline_ci": 50064070446,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
     {
@@ -76,16 +76,16 @@
     },
     {
       "id": "B11",
-      "status": "NOT_STARTED",
-      "implemented": "Immutable close snapshot available as input",
-      "remaining": "Generate private deterministic shift/day PDFs, inventory snapshots and content verification",
-      "reference": "F01-DIRECT-OPERATIONAL-002"
+      "status": "PARTIAL",
+      "implemented": "Immutable shift/day facts, cash/tender/cost/inventory exceptions, private reproducible PDF with SHA-256 and content/auth tests",
+      "remaining": "Visual/print and load acceptance, private rendered artifact storage/retention, full shift waste attribution, legacy report policy",
+      "reference": "F01-DIRECT-REPORTS-001"
     },
     {
       "id": "B12",
       "status": "BLOCKED",
-      "implemented": "Owner-selected Baileys transport, close outbox event",
-      "remaining": "Adapter, durable dispatcher, session and authorized actual PDF delivery",
+      "implemented": "Owner-selected Baileys provisioner; immutable report and daily capture event in durable outbox",
+      "remaining": "Exact provisioner interface, version, session, delivery worker, authorized PDF delivery and reconnection evidence",
       "reference": "ADR-0009-whatsapp-transport"
     },
     {
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "Real PG migrations/constraints and restoration",
+      "implemented": "11 canonical migrations, real PostgreSQL constraints, isolated 51-table restore and TLS evidence",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-DIRECT-REPLENISHMENT-001"
+      "reference": "F01-DIRECT-REPORTS-001"
     },
     {
       "id": "B17",
@@ -133,9 +133,9 @@
     {
       "id": "B19",
       "status": "PARTIAL",
-      "implemented": "Independent measured logical restore",
+      "implemented": "Independent measured 51-table logical restore, TLS and permission negatives",
       "remaining": "Encrypted scheduled backups, retention and agreed RPO/RTO",
-      "reference": "F01-DIRECT-REPLENISHMENT-001"
+      "reference": "F01-DIRECT-REPORTS-001"
     },
     {
       "id": "B20",
@@ -202,6 +202,23 @@
     "F01-DIRECT-TENDERS-001.json": {
       "evidence": "evidence/f01-direct-tenders/TESTS.json",
       "sha256": "a63280a6c24d6808ca3047db45d78e36b69f03f9d9984279e71842d67c1206d0"
+    },
+    "F01-DIRECT-REPLENISHMENT-001.json": {
+      "evidence": "evidence/f01-direct-replenishment/TESTS.json",
+      "sha256": "4dbd9c1b9e362d3efd568db61d4afb7c8186f22952bfd1b124b3bcec564af64f"
     }
+  },
+  "progress": {
+    "basis": "Equal-weight contract status index, not effort/time estimate or certification. CLOSED_PASS=1, PARTIAL=0.5, BLOCKED/NOT_STARTED=0. F02 all 20 not started.",
+    "f01_counts": {
+      "PARTIAL": 19,
+      "BLOCKED": 3,
+      "NOT_STARTED": 1
+    },
+    "f01_addressed_percent": 82.6,
+    "f01_development_index_percent": 41.3,
+    "project_development_index_percent": 22.1,
+    "f01_formal_closure_percent": 0,
+    "project_formal_closure_percent": 0
   }
 }
