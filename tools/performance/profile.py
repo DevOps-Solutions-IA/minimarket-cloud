@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from itertools import islice
 import sys
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -30,6 +31,7 @@ MAX_CATALOG_P95_MS = 250.0
 MAX_CHECKOUT_P95_MS = 800.0
 MAX_UNEXPECTED_ERROR_FRACTION = 0.001  # < 0.1%
 DEFAULT_MIN_SAMPLES_PER_OPERATION = 100
+MAX_SAMPLES = 1_000_000
 
 VALID_RUN_KINDS = frozenset({"synthetic_unit_test", "real_benchmark"})
 
@@ -71,6 +73,9 @@ def evaluate_profile(
     Explicitly distinguishes a synthetic unit test from a real benchmark.
     """
     failures: list[str] = []
+    if not _is_non_negative_int(min_samples_per_operation) or min_samples_per_operation < DEFAULT_MIN_SAMPLES_PER_OPERATION:
+        failures.append("minimum_samples_cannot_be_reduced")
+        min_samples_per_operation = DEFAULT_MIN_SAMPLES_PER_OPERATION
 
     if not isinstance(metadata, Mapping):
         metadata = {}
@@ -80,7 +85,14 @@ def evaluate_profile(
         sample_list: list[Mapping[str, Any]] = []
         failures.append("samples_missing")
     else:
-        sample_list = list(samples)
+        try:
+            sample_list = list(islice(samples, MAX_SAMPLES + 1))
+        except TypeError:
+            sample_list = []
+            failures.append("samples_invalid")
+        if len(sample_list) > MAX_SAMPLES:
+            failures.append("sample_limit_exceeded")
+            sample_list = sample_list[:MAX_SAMPLES]
 
     # Distinguish synthetic unit test vs real benchmark
     run_kind = metadata.get("run_kind")
@@ -93,14 +105,17 @@ def evaluate_profile(
     # Extract and validate sample latencies per operation
     latencies: dict[str, list[float]] = {"catalog": [], "checkout": []}
     invalid_samples = 0
+    observed_errors = 0
     for rec in sample_list:
         if not isinstance(rec, Mapping):
             invalid_samples += 1
             continue
         op = rec.get("operation")
         lat = rec.get("latency_ms")
-        if op in latencies and _is_non_negative_number(lat):
+        unexpected = rec.get("unexpected_error")
+        if isinstance(op, str) and op in latencies and _is_non_negative_number(lat) and type(unexpected) is bool:
             latencies[op].append(float(lat))
+            observed_errors += int(unexpected)
         else:
             invalid_samples += 1
 
@@ -153,6 +168,10 @@ def evaluate_profile(
             failures.append(
                 f"unexpected_error_fraction_exceeded: {error_fraction:.6f} >= {MAX_UNEXPECTED_ERROR_FRACTION}"
             )
+    if total_requests != len(sample_list):
+        failures.append("request_count_does_not_match_samples")
+    if unexpected_errors != observed_errors:
+        failures.append("error_count_does_not_match_samples")
     metrics["unexpected_error_fraction"] = error_fraction
 
     # Dataset sizes, concurrency, and duration checks
@@ -188,11 +207,13 @@ def evaluate_profile(
         elif val != 0:
             failures.append(f"invariant_violation_{counter}: {val} != 0")
 
-    status = "PASS" if not failures else "FAIL"
+    # Metadata is caller supplied; even matching bounds do not authenticate a real run.
+    status = "FAIL" if failures else ("BOUNDS_MET" if is_real_benchmark else "FIXTURE_ONLY")
     return {
         "status": status,
         "evidence_kind": run_kind if run_kind in VALID_RUN_KINDS else "unknown",
         "is_real_benchmark": is_real_benchmark,
+        "certification": "NOT_ESTABLISHED",
         "metrics": metrics,
         "failures": failures,
     }
@@ -218,7 +239,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         min_samples_per_operation=args.min_samples,
     )
     print(json.dumps(result, indent=2, sort_keys=True))
-    return 0 if result["status"] == "PASS" else 1
+    return 0 if result["status"] == "BOUNDS_MET" else 2 if result["status"] == "FIXTURE_ONLY" else 1
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
   "phase": "F01",
-  "baseline_sha": "74f11124b93b74ff9332c09ffd8c10c0a0871e8c",
+  "baseline_sha": "177c95664fa4debf1cb655688f73caa7713f20f1",
   "baseline_ci": 50106607901,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
@@ -147,9 +147,9 @@
     {
       "id": "B21",
       "status": "PARTIAL",
-      "implemented": "Concurrent sale/reservation/replay tests",
-      "remaining": "Agreed dataset and full load/soak/p95/p99 profile",
-      "reference": "F01-DIRECT-CART-001"
+      "implemented": "Concurrent commercial invariants plus deterministic percentile and error-rate evaluator, complete sample count reconciliation, minimum evidence bounds and explicit non-certification status; 13 unit tests",
+      "remaining": "Actual 10k SKU/100k movement, 10 register/20 reader sustained load and burst; measured saturation/recovery, authenticated run provenance and independent acceptance",
+      "reference": "F01-PERFORMANCE-HARDENING-001"
     },
     {
       "id": "B22",
@@ -243,6 +243,12 @@
         "criterion": "Exclude cancelled orders from incoming stock forecasts",
         "status": "LOCAL_PASS",
         "test": "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast"
+      },
+      {
+        "id": "B21-EVALUATOR",
+        "criterion": "Reproducible percentile/error/invariant evaluator with evidence bounds; synthetic data cannot certify actual workload",
+        "status": "LOCAL_PASS",
+        "test": "tools/performance/test_profile.py (13 tests)"
       }
     ]
   }

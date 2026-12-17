@@ -21,3 +21,7 @@ against `governance/ACCEPTANCE.md`.
 python3 -m unittest discover -s tools/performance -v
 python3 -m tools.performance.profile path/to/evidence.json
 ```
+
+## Evidence admission boundary
+
+Every sample must contain operation, finite nonnegative latency_ms and a boolean unexpected_error. Metadata request/error counters must reconcile with the complete sample set. Maximum one million samples; minimum 100 per operation cannot be reduced. A synthetic run that meets the bounds yields FIXTURE_ONLY (CLI exit 2); a declared real run with matching numerical bounds yields BOUNDS_MET, never a certification. Every result has certification NOT_ESTABLISHED. The run_kind flag is caller-declared, not authenticated provenance. Real capture, exact candidate/environment, source manifests, phase-specific load, CPU/memory/disk/queue saturation and independent acceptance are still required. No B21 closure.

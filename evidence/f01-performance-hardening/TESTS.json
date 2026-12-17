@@ -1,0 +1,55 @@
+{
+  "id": "F01-PERFORMANCE-HARDENING-001",
+  "phase": "F01",
+  "parent_sha": "177c95664fa4debf1cb655688f73caa7713f20f1",
+  "recorded_at": "2026-12-17T17:28:13.865244+00:00",
+  "source_sha256": {
+    ".github/workflows/governance.yml": "67e05be102314ed6a0a82907e36e122f74da19d719936b264ec70e97c222ed52",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "bfe474583733c25b8c095911eb805007a6c7801a23e1bfb38f251ff2eb998c6a",
+    "tools/performance/README.md": "a11ad238c32a7145547e66212632a17542b99cb3ec6fb7003461ba9d3274d65d",
+    "tools/performance/profile.py": "8ed2924285498c3b48d65dd9b9e8b1f09f3b06a7ffec32dfd0377d468a36f2e2",
+    "tools/performance/test_profile.py": "a3f0a41ac163b67ba59d75caa1199f1487787700a3d0bfdbaee6ae004992dc44"
+  },
+  "private_log_sha256": {
+    "tests.log": "6da6a714bf52039198c69f140d9c29cb788f4afc3a4b689681580984c08b75eb"
+  },
+  "commercial_checkpoint": "memory/checkpoints/F01-COMMERCIAL-COMPLETION-001.json",
+  "delegated_checkpoint": "memory/checkpoints/F01-DELEGATED-performance-profile.json",
+  "results": {
+    "api": 72,
+    "postgres": 42,
+    "governance": 48,
+    "performance_evaluator": 13,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Official CI 50106607901; unchanged source"
+    },
+    "total": 254,
+    "executed": 175,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "models": 57,
+    "openapi_operations": 40
+  },
+  "performance": {
+    "agent_original_tests": 9,
+    "additional_tests": 4,
+    "final_tests": 13,
+    "actual_benchmark_executed": false,
+    "certification": "NOT_ESTABLISHED"
+  },
+  "agent": {
+    "version": "1.6.0",
+    "model": "gemini-4-hydrogen-low",
+    "reported_total_tokens": 34073,
+    "quota_before": 0.22335439920425415,
+    "quota_after": 0.1813880056142807,
+    "preflight_version_refusal_preserved": true
+  },
+  "contracts_closed": [],
+  "limitations": "Evaluator verifies submitted bounds, not authenticity or actual workload. F01 residual contracts and external gates remain. No real AWS/WhatsApp/provider/hardware activation. No production deployment or F02 work."
+}
