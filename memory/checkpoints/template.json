@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "phase": "F01",
+  "checkpoint_id": "REPLACE",
+  "base_sha": null,
+  "candidate_sha": null,
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "controls": [],
+  "blockers": [],
+  "next_action": "REPLACE"
+}

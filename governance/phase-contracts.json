@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "phases": {
+    "F01": [
+      {
+        "id": "B01",
+        "name": "Arquitectura y contratos",
+        "acceptance": "ADR, modelo ER, OpenAPI versionado, eventos y matriz requisito-prueba; contratos negativos y compatibilidad."
+      },
+      {
+        "id": "B02",
+        "name": "Identidad y permisos",
+        "acceptance": "Solo ADMIN y CASHIER; credenciales seguras, sesiones, MFA admin, revocación, denegación backend, aislamiento tenant/sucursal."
+      },
+      {
+        "id": "B03",
+        "name": "Catálogo comercial",
+        "acceptance": "SKU, EAN/PLU, códigos alternos, categorías, precios vigentes, impuestos, importación validada; precisión monetaria."
+      },
+      {
+        "id": "B04",
+        "name": "Fruver y unidades",
+        "acceptance": "Peso neto, tara, conversión exacta compra/venta, lotes, FEFO, mermas, inventario por masa; códigos peso variable."
+      },
+      {
+        "id": "B05",
+        "name": "Kardex e inventario",
+        "acceptance": "Movimientos inmutables, costo promedio, stock mínimo/máximo, conteos, conciliación, ajustes compensatorios y concurrencia."
+      },
+      {
+        "id": "B06",
+        "name": "Compras y proveedores",
+        "acceptance": "Órdenes, recepciones parciales, costos, pagos, saldos, devoluciones y trazabilidad."
+      },
+      {
+        "id": "B07",
+        "name": "Motor POS",
+        "acceptance": "Cotización, descuentos autorizados, venta atómica, idempotencia, anulaciones/devoluciones, ventas suspendidas y comprobantes."
+      },
+      {
+        "id": "B08",
+        "name": "Caja y pagos",
+        "acceptance": "Apertura, arqueo ciego, múltiples medios, entradas/retiros/gastos, cierre por turno y consolidado; conciliación exacta."
+      },
+      {
+        "id": "B09",
+        "name": "Finanzas",
+        "acceptance": "Costo histórico por venta, utilidad, gastos, mermas sin doble conteo, informes reconciliables y auditoría."
+      },
+      {
+        "id": "B10",
+        "name": "Analítica y reposición",
+        "acceptance": "Rotación por unidad y valor, margen, días de stock, alertas deduplicadas, historial y sugerencias reproducibles."
+      },
+      {
+        "id": "B11",
+        "name": "PDF",
+        "acceptance": "Reporte cierre consistente con snapshot, inventario y agotados, permisos, documento reproducible y pruebas de contenido."
+      },
+      {
+        "id": "B12",
+        "name": "WhatsApp",
+        "acceptance": "Adaptador oficial, destinatarios autorizados, outbox durable, estados, reintentos, idempotencia y entrega real de PDF en cuenta de prueba autorizada."
+      },
+      {
+        "id": "B13",
+        "name": "Hardware bridge",
+        "acceptance": "Servicio local autenticado y limitado, adaptadores de lector, báscula estable, tara e impresora; prueba real con modelos acordados y manejo de desconexión."
+      },
+      {
+        "id": "B14",
+        "name": "Offline y reconciliación",
+        "acceptance": "Persistencia local durable, reservas por caja, precios versionados, reenvío idempotente, reinicio, conflicto y límites de pagos offline."
+      },
+      {
+        "id": "B15",
+        "name": "Fiscalidad",
+        "acceptance": "Configuración fiscal y contrato de documento electrónico, proveedor/DIAN según obligaciones confirmadas; contingencia y validación real en habilitación si aplica. Alcance firmado antes del candidato."
+      },
+      {
+        "id": "B16",
+        "name": "Base de datos",
+        "acceptance": "PostgreSQL real, constraints, migraciones desde cero y versión previa aplicable, índices, transacciones y restauración."
+      },
+      {
+        "id": "B17",
+        "name": "Infraestructura",
+        "acceptance": "IaC, ambientes aislados, TLS, IAM mínimo, secretos, contenedores no privilegiados, presupuesto y staging reproducible."
+      },
+      {
+        "id": "B18",
+        "name": "Observabilidad y operación",
+        "acceptance": "Logs estructurados sin secretos, métricas, trazas, alertas, runbooks, salud y manejo de colas fallidas."
+      },
+      {
+        "id": "B19",
+        "name": "Recuperación",
+        "acceptance": "Backups cifrados, restauración aislada medida, RPO/RTO acordados, rollback compatible o roll-forward ensayado."
+      },
+      {
+        "id": "B20",
+        "name": "Seguridad",
+        "acceptance": "Threat model, matriz ASVS aplicable, SAST/SCA/secret scan, aislamiento y abuso, sin críticas/altas explotables abiertas."
+      },
+      {
+        "id": "B21",
+        "name": "Rendimiento",
+        "acceptance": "Carga realista acordada, latencias p95/p99, errores, saturación, concurrencia de stock y caja, soak y recuperación."
+      },
+      {
+        "id": "B22",
+        "name": "Calidad y cadena de suministro",
+        "acceptance": "Lint, tipos, unit/integration/E2E API, propiedades e invariantes, SBOM, imágenes por digest, procedencia y reproducibilidad."
+      },
+      {
+        "id": "B23",
+        "name": "Entrega backend",
+        "acceptance": "Staging AWS real, smoke externo, documentación operativa, SDK/contratos congelados y entrega sin UI comercial."
+      }
+    ],
+    "F02": [
+      {
+        "id": "U01",
+        "name": "Sistema de diseño premium",
+        "acceptance": "Tokens, tipografía, componentes y estados, identidad aprobada, sin degradar accesibilidad."
+      },
+      {
+        "id": "U02",
+        "name": "Identidad y navegación",
+        "acceptance": "Login, sesión, MFA si aplica, recuperación y navegación por rol; backend autoritativo."
+      },
+      {
+        "id": "U03",
+        "name": "Dashboard",
+        "acceptance": "Indicadores reales, periodos, filtros, estados vacíos/error/carga, conciliación con backend."
+      },
+      {
+        "id": "U04",
+        "name": "POS",
+        "acceptance": "Teclado y escaneo continuo, búsqueda, peso, tara, carrito, descuentos, cobro, cambios, pagos mixtos y ventas suspendidas."
+      },
+      {
+        "id": "U05",
+        "name": "Caja",
+        "acceptance": "Apertura, arqueo ciego, movimientos, devoluciones, cierre y reimpresión; errores recuperables."
+      },
+      {
+        "id": "U06",
+        "name": "Catálogo y fruver",
+        "acceptance": "CRUD permitido, importación, precios, unidades, lotes, mermas, fechas y validación de formularios."
+      },
+      {
+        "id": "U07",
+        "name": "Inventario",
+        "acceptance": "Kardex, conteos, ajustes, stock bajo, agotados, FEFO, historial, filtros y trazabilidad."
+      },
+      {
+        "id": "U08",
+        "name": "Compras y proveedores",
+        "acceptance": "Órdenes, recepción, devoluciones, saldos y costos con permisos reales."
+      },
+      {
+        "id": "U09",
+        "name": "Reportes y finanzas",
+        "acceptance": "Indicadores, costos, utilidades, exportación PDF, conciliación y datos reales."
+      },
+      {
+        "id": "U10",
+        "name": "Integraciones y administración",
+        "acceptance": "WhatsApp, usuarios, auditoría, configuración fiscal y hardware según contratos F01."
+      },
+      {
+        "id": "U11",
+        "name": "Hardware operativo",
+        "acceptance": "Escáner, báscula, impresión y estados de conexión verificados desde terminal física."
+      },
+      {
+        "id": "U12",
+        "name": "Offline UX",
+        "acceptance": "PWA/terminal, indicador de desconexión, colas, conflictos, reinicio, reconexión y ventas sin duplicar."
+      },
+      {
+        "id": "U13",
+        "name": "Responsive",
+        "acceptance": "Móvil iOS/Android, tablet, portátil, escritorio, orientación y resoluciones objetivo verificadas."
+      },
+      {
+        "id": "U14",
+        "name": "Accesibilidad",
+        "acceptance": "WCAG 2.2 AA aplicable, foco, teclado, lector de pantalla, contraste, zoom y auditoría manual."
+      },
+      {
+        "id": "U15",
+        "name": "Rendimiento frontend",
+        "acceptance": "Presupuestos acordados, perfiles reales, carga inicial, respuesta de caja y estabilidad visual."
+      },
+      {
+        "id": "U16",
+        "name": "Seguridad cliente",
+        "acceptance": "No secretos, sesión, CSP, XSS, CSRF según arquitectura, rutas protegidas sin sustituir backend."
+      },
+      {
+        "id": "U17",
+        "name": "E2E comercial",
+        "acceptance": "Compra→stock→venta por peso/unidad→pago→cierre→PDF→WhatsApp; casos negativos y concurrencia."
+      },
+      {
+        "id": "U18",
+        "name": "Regresión y contratos",
+        "acceptance": "F01 intacta o cambios compatibles autorizados; API/SDK, migraciones, pruebas acumuladas y regresiones."
+      },
+      {
+        "id": "U19",
+        "name": "Aceptación humana",
+        "acceptance": "Cajero y administrador ejecutan tareas reales en equipos objetivo; registro de observaciones y correcciones."
+      },
+      {
+        "id": "U20",
+        "name": "Producción",
+        "acceptance": "Artefacto firmado, staging, respaldo/restauración, despliegue autorizado, smoke y monitoreo real; GO comercial independiente del merge."
+      }
+    ]
+  }
+}

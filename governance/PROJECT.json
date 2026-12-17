@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "project": "minimarket-cloud",
+  "owner_org": "DevOps-Solutions-IA",
+  "repository": "DevOps-Solutions-IA/minimarket-cloud",
+  "local_root": "/home/wundah/minimarket-cloud",
+  "default_branch": "main",
+  "roles": [
+    "ADMIN",
+    "CASHIER"
+  ],
+  "phase_order": [
+    "F01",
+    "F02"
+  ],
+  "policy": [
+    "BACKEND FIRST",
+    "FORWARD ONLY",
+    "NADA SE PIERDE",
+    "EVIDENCE FIRST"
+  ],
+  "status": "BOOTSTRAP_PENDING_CI"
+}

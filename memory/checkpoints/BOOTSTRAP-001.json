@@ -1,0 +1,13 @@
+{
+  "id": "BOOTSTRAP-001",
+  "phase": "F01",
+  "state": "NOT_STARTED",
+  "decision": "NO_GO",
+  "local_tests": "8/8 PASS (governance only)",
+  "repository": "DevOps-Solutions-IA/minimarket-cloud",
+  "next_action": "Verify repository initialization, CI and branch protection; prepare F01 operative prompt.",
+  "blockers": [
+    "Official CI and main protection verification pending",
+    "Product acceptance criteria and external integration decisions pending"
+  ]
+}

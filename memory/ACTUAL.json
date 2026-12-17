@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "active_phase": "F01",
+  "phase_states": {
+    "F01": "NOT_STARTED",
+    "F02": "BLOCKED"
+  },
+  "decision": "NO_GO",
+  "certified_main_sha": null,
+  "last_checkpoint": "memory/checkpoints/BOOTSTRAP-001.json",
+  "candidate_sha": null,
+  "blockers": [
+    "Official CI and main protection verification pending",
+    "Product acceptance criteria and external integration decisions pending"
+  ],
+  "next_action": "Verify repository initialization, CI and branch protection; prepare F01 operative prompt.",
+  "history": []
+}

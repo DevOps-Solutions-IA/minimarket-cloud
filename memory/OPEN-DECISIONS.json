@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "id": "D01",
+      "status": "OPEN",
+      "decision": "Ruta local y repositorio privado exactos; permisos y plan GitHub."
+    },
+    {
+      "id": "D02",
+      "status": "OPEN",
+      "decision": "Modelos, interfaces, protocolos, disponibilidad física de escáner, báscula e impresora."
+    },
+    {
+      "id": "D03",
+      "status": "OPEN",
+      "decision": "Régimen fiscal y proveedor electrónico si aplica; asesoría y cuenta de habilitación."
+    },
+    {
+      "id": "D04",
+      "status": "OPEN",
+      "decision": "AWS cuenta/región, presupuesto, concurrencia objetivo, RPO/RTO y SLO."
+    },
+    {
+      "id": "D05",
+      "status": "OPEN",
+      "decision": "WhatsApp Business cuenta de prueba, remitente, destinatarios y plantillas autorizadas."
+    },
+    {
+      "id": "D06",
+      "status": "OPEN",
+      "decision": "Dispositivos objetivo, responsables de aceptación y revisión, permisos de despliegue."
+    }
+  ]
+}

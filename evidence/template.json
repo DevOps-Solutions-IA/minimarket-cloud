@@ -1,0 +1,6 @@
+{
+  "phase": "F01",
+  "candidate_sha": null,
+  "controls": [],
+  "note": "Cada control: id, result PASS/FAIL/BLOCKED, evidence [{path,sha256}], runner, executed_at, command, exit_code. No usar este template como evidencia."
+}
