@@ -69,6 +69,12 @@ jobs:
         run: cargo +1.92.0 clippy --locked --offline --manifest-path services/hardware-bridge/Cargo.toml --all-targets -- -D warnings
       - name: Hardware protocol kernel tests
         run: cargo +1.92.0 test --locked --offline --manifest-path services/hardware-bridge/Cargo.toml
+      - name: Hardware local service format
+        run: cargo +1.92.0 fmt --manifest-path services/hardware-service/Cargo.toml --check
+      - name: Hardware local service static checks
+        run: cargo +1.92.0 clippy --locked --offline --manifest-path services/hardware-service/Cargo.toml --all-targets -- -D warnings
+      - name: Hardware local service IPC and executable tests
+        run: cargo +1.92.0 test --locked --offline --manifest-path services/hardware-service/Cargo.toml
   api-integration:
     name: api-integration
     runs-on: ubuntu-24.04

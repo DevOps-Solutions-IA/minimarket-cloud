@@ -121,6 +121,12 @@ The terminal-local SQLite journal supports exact cash-only intents, stock budget
 
 [Delivery architecture](docs/architecture/ADR-0012-document-delivery.md) · [Offline terminal](services/offline-terminal/README.md)
 
+## Isolated API runtime and local hardware service
+
+The backend has a pinned-base non-root Docker runtime with isolated connectivity/recovery tests and bounded readiness. The Rust local hardware executable offers a private Unix-domain socket, version handshake and disconnected-device status; physical adapters and browser authentication are not yet accepted.
+
+[Runtime lab](infra/api/README.md) · [Hardware IPC](services/hardware-service/README.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

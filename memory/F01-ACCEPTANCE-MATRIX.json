@@ -1,6 +1,6 @@
 {
   "phase": "F01",
-  "baseline_sha": "8fb7b53d64c049ce43a1ad387bcb79da2e08f1f2",
+  "baseline_sha": "34eec8d03d46c1ee26429942764c619ec5f779b3",
   "baseline_ci": 50071502850,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
@@ -91,9 +91,9 @@
     {
       "id": "B13",
       "status": "PARTIAL",
-      "implemented": "Rust scanner/scale/printer protocol core",
-      "remaining": "Authenticated local service, real hardware and disconnect acceptance",
-      "reference": "F01-DELEGATED-REVIEW-001"
+      "implemented": "Rust protocol kernel and executable Linux same-user private Unix-domain socket, version handshake, disconnected-device reporting, bounded frames/deadline and seven integration tests",
+      "remaining": "Real scanner/scale/printer drivers, cross-user/browser authentication, Windows/platform packaging, supervision and physical acceptance",
+      "reference": "F01-DIRECT-HARDWARE-SERVICE-001"
     },
     {
       "id": "B14",

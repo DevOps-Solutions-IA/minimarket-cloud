@@ -179,3 +179,88 @@ fn refuses_insecure_parent_symlink_and_existing_socket() {
         Err(ServiceError::SocketAlreadyExists)
     ));
 }
+
+#[test]
+fn rejects_incomplete_eof_and_non_utf8() {
+    use std::net::Shutdown;
+    let dir = TempDir::new("incomplete", 0o700);
+    let sock = dir.path.join("hw.sock");
+    let listener = validate_and_bind(&sock).unwrap();
+    let config = ServiceConfig::new(sock.clone());
+    let handle = thread::spawn(move || {
+        for _ in 0..2 {
+            let (s, _) = listener.accept().unwrap();
+            handle_connection(s, &config, &DeviceStatus::default_configured()).unwrap();
+        }
+    });
+    let mut s = UnixStream::connect(&sock).unwrap();
+    s.write_all(b"HANDSHAKE 1").unwrap();
+    s.shutdown(Shutdown::Write).unwrap();
+    let mut response = String::new();
+    BufReader::new(s).read_line(&mut response).unwrap();
+    assert_eq!(response, "ERR INVALID_REQUEST\n");
+    assert_eq!(
+        send_request(&sock, b"HANDSHAKE \xff\n"),
+        "ERR INVALID_REQUEST\n"
+    );
+    handle.join().unwrap();
+}
+#[test]
+fn absolute_deadline_rejects_trickle_input() {
+    let dir = TempDir::new("trickle", 0o700);
+    let sock = dir.path.join("hw.sock");
+    let listener = validate_and_bind(&sock).unwrap();
+    let mut config = ServiceConfig::new(sock.clone());
+    config.io_timeout = Duration::from_millis(150);
+    let handle = thread::spawn(move || {
+        let (s, _) = listener.accept().unwrap();
+        handle_connection(s, &config, &DeviceStatus::default_configured())
+    });
+    let s = UnixStream::connect(&sock).unwrap();
+    let mut writer = s.try_clone().unwrap();
+    let trickle = thread::spawn(move || {
+        for _ in 0..12 {
+            if writer.write_all(b"H").is_err() {
+                break;
+            }
+            thread::sleep(Duration::from_millis(30));
+        }
+    });
+    s.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+    let mut response = String::new();
+    BufReader::new(s).read_line(&mut response).unwrap();
+    assert_eq!(response, "ERR TIMEOUT\n");
+    assert!(handle.join().unwrap().is_err());
+    trickle.join().unwrap();
+}
+#[test]
+fn actual_binary_serves_private_socket() {
+    use std::process::{Command, Stdio};
+    let dir = TempDir::new("binary", 0o700);
+    let sock = dir.path.join("hw.sock");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_hardware-service"))
+        .arg(&sock)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let result = std::panic::catch_unwind(|| {
+        for _ in 0..100 {
+            if sock.exists() {
+                break;
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(
+            send_request(&sock, format!("HANDSHAKE {PROTOCOL_VERSION}\n").as_bytes()),
+            format!("OK {PROTOCOL_VERSION} SERVICE=hardware-service\n")
+        );
+        assert!(
+            send_request(&sock, format!("READINESS {PROTOCOL_VERSION}\n").as_bytes())
+                .contains("STATE=Disconnected")
+        );
+    });
+    let _ = child.kill();
+    let _ = child.wait();
+    result.unwrap();
+}

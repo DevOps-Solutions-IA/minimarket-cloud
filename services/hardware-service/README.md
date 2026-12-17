@@ -21,3 +21,7 @@ cargo fmt --check
 cargo clippy --locked --offline --all-targets -- -D warnings
 cargo test --locked --offline
 ```
+
+## Executable and request deadline
+
+Run the binary with an absolute socket pathname in an existing owner-only directory under trusted ancestors. No automatic removal/overwrite of a stale socket; its lifecycle must be handled by the authorized local operator. The executable reports three logical disconnected devices and never opens device files. The request read deadline is total, not renewed per byte, and a complete newline-terminated ASCII frame is required. Local same-user IPC only; production daemon supervision, shutdown/restart policy, Windows support, browser authentication and physical adapters remain unaccepted.

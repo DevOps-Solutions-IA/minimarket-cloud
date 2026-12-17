@@ -6,11 +6,11 @@
 
 use std::fmt;
 use std::fs::{self, Permissions};
-use std::io::{self, BufRead, BufReader, Read, Write};
+use std::io::{self, Read, Write};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use hardware_bridge::{ConnectionState, DeviceKind, PROTOCOL_VERSION};
 
@@ -145,33 +145,74 @@ pub fn handle_connection(
     config: &ServiceConfig,
     devices: &[DeviceStatus],
 ) -> Result<(), ServiceError> {
-    stream.set_read_timeout(Some(config.io_timeout))?;
-    stream.set_write_timeout(Some(config.io_timeout))?;
-
-    let mut writer = stream.try_clone()?;
-    let limit = config.max_request_bytes.saturating_add(1);
-    let mut reader = BufReader::new(stream.take(limit as u64));
-    let mut line = String::new();
-
-    match reader.read_line(&mut line) {
-        Ok(0) => return Ok(()),
-        Ok(_) => {}
-        Err(err)
-            if err.kind() == io::ErrorKind::WouldBlock || err.kind() == io::ErrorKind::TimedOut =>
-        {
-            let _ = writer.write_all(b"ERR TIMEOUT\n");
-            return Err(ServiceError::Io(err));
-        }
-        Err(err) => return Err(ServiceError::Io(err)),
+    if config.max_request_bytes == 0
+        || config.max_request_bytes > 4096
+        || config.io_timeout.is_zero()
+        || config.io_timeout > Duration::from_secs(5)
+        || devices.len() > 3
+    {
+        return Err(ServiceError::Io(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "invalid service configuration",
+        )));
     }
-
-    if line.len() > config.max_request_bytes {
-        writer.write_all(b"ERR PAYLOAD_TOO_LARGE\n")?;
+    let mut stream = stream;
+    stream.set_write_timeout(Some(config.io_timeout))?;
+    let deadline = Instant::now() + config.io_timeout;
+    let mut bytes = Vec::with_capacity(config.max_request_bytes);
+    loop {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            let _ = stream.write_all(b"ERR TIMEOUT\n");
+            return Err(ServiceError::Io(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "request deadline",
+            )));
+        }
+        stream.set_read_timeout(Some(remaining))?;
+        let mut byte = [0u8; 1];
+        match stream.read(&mut byte) {
+            Ok(0) if bytes.is_empty() => return Ok(()),
+            Ok(0) => {
+                stream.write_all(b"ERR INVALID_REQUEST\n")?;
+                return Ok(());
+            }
+            Ok(_) => {
+                bytes.push(byte[0]);
+                if bytes.len() > config.max_request_bytes {
+                    stream.write_all(b"ERR PAYLOAD_TOO_LARGE\n")?;
+                    return Ok(());
+                }
+                if byte[0] == b'\n' {
+                    break;
+                }
+            }
+            Err(err)
+                if err.kind() == io::ErrorKind::WouldBlock
+                    || err.kind() == io::ErrorKind::TimedOut =>
+            {
+                let _ = stream.write_all(b"ERR TIMEOUT\n");
+                return Err(ServiceError::Io(err));
+            }
+            Err(err) if err.kind() == io::ErrorKind::Interrupted => continue,
+            Err(err) => return Err(ServiceError::Io(err)),
+        }
+    }
+    let Ok(line) = std::str::from_utf8(&bytes) else {
+        stream.write_all(b"ERR INVALID_REQUEST\n")?;
+        return Ok(());
+    };
+    if !line.is_ascii()
+        || line
+            .as_bytes()
+            .iter()
+            .any(|b| b.is_ascii_control() && !matches!(b, b'\r' | b'\n'))
+    {
+        stream.write_all(b"ERR INVALID_REQUEST\n")?;
         return Ok(());
     }
-
-    let response = process_request(&line, devices);
-    writer.write_all(response.as_bytes())?;
+    let response = process_request(line, devices);
+    stream.write_all(response.as_bytes())?;
     Ok(())
 }
 
