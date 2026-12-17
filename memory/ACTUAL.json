@@ -2,18 +2,18 @@
   "schema_version": 1,
   "active_phase": "F01",
   "phase_states": {
-    "F01": "NOT_STARTED",
+    "F01": "IN_PROGRESS",
     "F02": "BLOCKED"
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/BOOTSTRAP-006.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes."
   ],
-  "next_action": "No product changes from first attempt. Wait for actual provider access restoration; reconcile quota hold explicitly, then start bounded F01 run.",
+  "next_action": "Recover F01-DIRECT-001 and reuse tested kernel. Complete B01 architecture/API boundary, then B02 identity and Prisma adoption; continue remaining B01-B23 obligations. Do not repeat unchanged tests except required regression. Codex quota hold remains until provider confirms restored access.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -41,6 +41,11 @@
       "checkpoint": "BOOTSTRAP-006",
       "previous": "BOOTSTRAP-005",
       "purpose": "Provider usage-limit diagnosis; previous-generation-first routing; persistent quota hold"
+    },
+    {
+      "checkpoint": "F01-DIRECT-001",
+      "previous": "BOOTSTRAP-006",
+      "purpose": "Direct ChatGPT implementation: exact domain, PostgreSQL stock and cash checkout kernel"
     }
   ]
 }

@@ -106,5 +106,6 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(o.choice(self.groups[1],1)["model"],"gpt-6.3-astra")
     def test_private_state(self):
         self.folder.mkdir(mode=0o755)
+        self.folder.chmod(0o755)  # Exercise rejection independently of the parent umask.
         with self.assertRaisesRegex(RuntimeError,"private"): self.go(self.runner([]))
 if __name__=="__main__": unittest.main()

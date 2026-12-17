@@ -44,6 +44,19 @@ flowchart TB
     API --> M[Observabilidad / AWS]
 ```
 
+## Implemented transaction core
+
+The first F01 laboratory slice provides exact monetary and weight arithmetic, PostgreSQL stock ledger and reservations, atomic cash checkout, immutable sale snapshots, shift opening/closing and a durable close event. The API, authentication, fiscal rules, external payments, full inventory costing, and production deployment are not yet complete.
+
+[Transaction contracts and ER diagram](docs/architecture/TRANSACTION-CORE.md) · [Architecture decision](docs/architecture/ADR-0001-transaction-boundaries.md) · [PostgreSQL laboratory](database/README.md)
+
+```bash
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm typecheck
+pnpm test:domain
+pnpm test:database
+```
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

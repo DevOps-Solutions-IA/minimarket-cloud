@@ -1,0 +1,7 @@
+# PostgreSQL laboratory
+
+Two forward-only SQL migrations create the retail transaction kernel. They are canonical initial history, not an alternative to Prisma; the future Prisma adapter must adopt them. Do not apply them to any existing product database.
+
+Run `pnpm test:database` (or `python3 database/tests/test_stock.py`). The harness starts one disposable PostgreSQL container by immutable image digest, with no published ports and no network, applies migrations in lexical order, creates synthetic fixtures and exercises actual SQL including concurrent sessions. Trust authentication is permitted solely inside this isolated test container. Container cleanup targets its randomly generated name. No production credentials or data are used.
+
+Run `pnpm typecheck` and `pnpm test:domain` for exact TypeScript arithmetic. See [ADR-0001](../docs/architecture/ADR-0001-transaction-boundaries.md) and [transaction contracts](../docs/architecture/TRANSACTION-CORE.md). Production PostgreSQL roles, TLS, backups, migrations through Prisma, RLS/read isolation and staging remain required. Do not expose the database functions until the authentication/application boundary is implemented and verified.

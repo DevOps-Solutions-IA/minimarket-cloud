@@ -1,0 +1,18 @@
+{
+  "name": "minimarket-cloud",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.16.0",
+  "engines": {
+    "node": ">=22.18.0 <23"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test:domain": "node --test packages/domain/tests/*.test.mjs",
+    "test:database": "python3 database/tests/test_stock.py"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
