@@ -37,7 +37,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,20);
+ assert.equal(Object.keys(doc.paths).length,28);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -520,6 +520,157 @@ test("late confirmation remains visible and electronic totals reconcile independ
  const daily=ok(await http("/v1/cash/daily?day="+day,{token:admin}));assert.equal(daily.salesMinor,"23299");assert.equal(daily.ledgerDifferenceMinor,"0");
  await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.payment_confirmation`),/permission denied/);
 });
+let operatingShift,operatingCart,operatingSale,createdCashier,finalizedDay;
+const cancel=(b,token=admin)=>post("/v1/sales/cancel",b,token);
+const cancelBody=(saleId,shiftId)=>({requestId:randomUUID(),saleId,shiftId,resellable:true,reason:"Fixture physical verification"});
+const completedRefund=(p,cancelId,db=verifier)=>db.$queryRaw(Prisma.sql`SELECT retail.record_completed_refund(${ids.tenant}::uuid,${ids.store}::uuid,${p.id}::uuid,${cancelId}::uuid,${BigInt(p.amount)}::bigint,${randomUUID()},${randomBytes(32).toString("hex")},${new Date()}::timestamptz) AS id`);
+test("full mixed cancellation requires independent original tender refunds and restores history",async()=>{
+ operatingShift=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const b=cancelBody(mixedSale.id,operatingShift);
+ error(await cancel(b,cashier),403,"FORBIDDEN");
+ error(await cancel(b),409,"ELECTRONIC_REFUND_REQUIRED");
+ const prior=await report();
+ await assert.rejects(completedRefund(cardProof,b.requestId,runtime),/permission denied/);
+ await completedRefund(cardProof,b.requestId);
+ error(await cancel(b),409,"ELECTRONIC_REFUND_REQUIRED");
+ assert.equal((await report()).quantity,prior.quantity);
+ await completedRefund(transferProof,b.requestId);
+ const outcomes=await Promise.all(Array.from({length:4},()=>cancel(b)));
+ outcomes.forEach(ok);
+ assert.deepEqual(outcomes[0].body,{id:b.requestId,saleId:mixedSale.id,refundMinor:"600",cashRefundMinor:"300",electronicRefundMinor:"300"});
+ assert.ok(outcomes.every(x=>x.body.id===b.requestId));
+ error(await cancel({...b,requestId:randomUUID()}),409,"IDEMPOTENCY_CONFLICT");
+ const after=await report();assert.equal(BigInt(after.quantity),BigInt(prior.quantity)+100n);
+ const [r]=await owner.$queryRaw(Prisma.sql`SELECT sum(refund_minor)::text AS refund,sum(cash_refund_minor)::text AS cash,sum(cost_minor)::text AS cost FROM retail.sale_refund WHERE cancellation_id=${b.requestId}::uuid`);
+ const [v]=await owner.$queryRaw(Prisma.sql`SELECT (-v.cost_delta)::text AS cost FROM retail.sale_line l JOIN retail.stock_valuation v ON v.tenant_id=l.tenant_id AND v.store_id=l.store_id AND v.request_id=l.stock_request_id WHERE l.sale_id=${mixedSale.id}::uuid`);
+ assert.deepEqual(r,{refund:"600",cash:"300",cost:v.cost});
+ error(await cancel(cancelBody(returnSale,operatingShift)),409,"SALE_ALREADY_PARTIALLY_REFUNDED");
+});
+test("mixed suspended checkout consumes confirmations and rolls back failed recovery",async()=>{
+ const h=ok(await cart(cartHold(operatingShift,"100","3")));operatingCart=h.id;
+ const b=cmd("checkout-mixed",{shiftId:operatingShift,cartId:h.id,receivedMinor:"250",paymentIds:[randomUUID()]});
+ error(await cart(b),409,"PAYMENT_NOT_CONFIRMED");
+ assert.equal((await report()).lots[0].reserved,"100");
+ const p=proof(b.requestId,"TRANSFER","400",operatingShift);await record(p);
+ b.paymentIds=[p.id];
+ error(await cart({...b,receivedMinor:"199"}),400,"INSUFFICIENT_CASH");
+ assert.equal((await report()).lots[0].reserved,"100");
+ const r=ok(await cart(b));operatingSale=r.saleId;
+ assert.equal(r.status,"SOLD");assert.equal(r.cashMinor,"200");assert.equal(r.noncashMinor,"400");assert.equal(r.changeMinor,"50");
+ assert.deepEqual(ok(await cart(b)),r);
+ assert.equal((await report()).quantity,"50");assert.equal((await report()).lots[0].reserved,"0");
+});
+test("multiline cash sale cancellation is atomic, exact and cannot partially reverse unknown cost",async()=>{
+ const [each]=await owner.$queryRaw(Prisma.sql`SELECT id FROM retail.product WHERE tenant_id=${ids.tenant}::uuid AND sku='FIXTURE-EACH'`);
+ ok(await supply(cmd("price",{productId:each.id,priceMinor:"20",expectedVersion:"0"})));
+ const b={shiftId:operatingShift,requestId:randomUUID(),receivedMinor:"340",lines:[{product_id:supplyProduct,quantity:"50",price_version:"3"},{product_id:each.id,quantity:"2",price_version:"1"}]};
+ const sale=ok(await post("/v1/cash/checkout",b,cashier));
+ assert.equal(sale.total_minor,"340");
+ const r=ok(await cancel(cancelBody(sale.id,operatingShift)));assert.equal(r.cashRefundMinor,"340");assert.equal(r.electronicRefundMinor,"0");
+ assert.equal((await report()).quantity,"50");assert.equal((await report(each.id)).quantity,"5");
+ const legacy=ok(await post("/v1/cash/checkout",{...b,requestId:randomUUID(),receivedMinor:"63",lines:[{product_id:supplyProduct,quantity:"10",price_version:"3"},{product_id:ids.product,quantity:"1",price_version:"1"}]},cashier));
+ const pre=await report();const rejected=cancelBody(legacy.id,operatingShift);
+ error(await cancel(rejected),409,"REFUND_UNKNOWN_COST");
+ assert.deepEqual(await report(),pre);
+ const [n]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale_cancellation WHERE id=${rejected.requestId}::uuid`);assert.equal(n.n,0n);
+ const close=ok(await post("/v1/cash/close",{shiftId:operatingShift,requestId:randomUUID(),countedMinor:"9963"},cashier));
+ assert.equal(close.expected_minor,"9963");assert.equal(close.difference_minor,"0");
+});
+test("daily closure snapshots prior closed shifts once and cannot be rewritten",async()=>{
+ const [dt]=await owner.$queryRaw(Prisma.sql`SELECT ((clock_timestamp() AT TIME ZONE 'America/Bogota')::date-1)::text AS day`);
+ const day=dt.day;const register=randomUUID();const sh=randomUUID();const oldOpen=randomUUID();
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.register(tenant_id,store_id,id,name) VALUES(${ids.tenant}::uuid,${ids.store}::uuid,${register}::uuid,'Fixture prior day register')`);
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.cash_shift(tenant_id,store_id,id,register_id,actor_id,open_request_id,opening_minor,opened_at) VALUES(${ids.tenant}::uuid,${ids.store}::uuid,${oldOpen}::uuid,${register}::uuid,${ids.admin}::uuid,${randomUUID()}::uuid,0,(${day}::date+time '10:00') AT TIME ZONE 'America/Bogota')`);
+ const b={requestId:randomUUID(),day};
+ error(await post("/v1/cash/finalize-day",b,cashier),403,"FORBIDDEN");
+ error(await post("/v1/cash/finalize-day",b,admin),409,"DAY_HAS_OPEN_SHIFTS");
+ ok(await post("/v1/cash/close",{shiftId:oldOpen,requestId:randomUUID(),countedMinor:"0"},admin));
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.cash_shift(tenant_id,store_id,id,register_id,actor_id,open_request_id,opening_minor,opened_at,close_request_id,closed_at,close_actor_id,expected_minor,counted_minor,difference_minor) VALUES(${ids.tenant}::uuid,${ids.store}::uuid,${sh}::uuid,${register}::uuid,${ids.admin}::uuid,${randomUUID()}::uuid,1234,(${day}::date+time '11:00') AT TIME ZONE 'America/Bogota',${randomUUID()}::uuid,(${day}::date+time '12:00') AT TIME ZONE 'America/Bogota',${ids.admin}::uuid,1234,1234,0)`);
+ const result=ok(await post("/v1/cash/finalize-day",b,admin));finalizedDay=result;
+ assert.equal(result.cash.closedShifts,"1");assert.equal(result.cash.expectedMinor,"1234");assert.equal(result.cash.ledgerDifferenceMinor,"0");
+ assert.deepEqual(ok(await post("/v1/cash/finalize-day",b,admin)),result);
+ assert.deepEqual(ok(await http("/v1/cash/finalized-day?day="+day,{token:admin})),result);
+ error(await post("/v1/cash/finalize-day",{...b,requestId:randomUUID()},admin),409,"DAY_ALREADY_FINALIZED");
+ await assert.rejects(owner.$executeRaw(Prisma.sql`UPDATE retail.daily_closure SET snapshot='{}' WHERE id=${b.requestId}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ const late=proof(randomUUID(),"CARD","11",sh);late.at=new Date(day+"T15:00:00-05:00");await record(late);
+ assert.equal(ok(await http("/v1/payments/daily?day="+day,{token:admin})).unappliedConfirmedMinor,"11");
+ assert.deepEqual(ok(await http("/v1/cash/finalized-day?day="+day,{token:admin})),result);
+});
+test("administrator provisions cashier, resets credentials and manages activation without leaking secrets",async()=>{
+ const newPass=randomBytes(24).toString("hex"),replacement=randomBytes(24).toString("hex");
+ createdCashier=randomUUID();const b=cmd("create",{targetId:createdCashier,username:"fixture-managed",password:newPass});
+ const manage=(x,token=admin)=>post("/v1/staff/commands",x,token);
+ error(await manage(b,cashier),403,"FORBIDDEN");assert.deepEqual(ok(await manage(b)),{id:createdCashier,version:"1"});
+ error(await manage(b),409,"IDEMPOTENCY_CONFLICT");
+ const login={...base,username:"fixture-managed",password:newPass};
+ const token=ok(await post("/v1/auth/login",login)).accessToken;
+ const list=ok(await http("/v1/staff",{token:admin}));assert.deepEqual(list.find(x=>x.id===createdCashier),{id:createdCashier,username:"fixture-managed",role:"CASHIER",active:true,version:"1"});
+ error(await http("/v1/staff",{token}),403,"FORBIDDEN");
+ error(await manage(cmd("reset",{targetId:ids.admin,expectedVersion:"1",password:replacement})),403,"FORBIDDEN");
+ const reset=cmd("reset",{targetId:createdCashier,expectedVersion:"1",password:replacement});
+ assert.equal(ok(await manage(reset)).version,"2");
+ error(await http("/v1/auth/me",{token}),401,"SESSION_INVALID");
+ error(await post("/v1/auth/login",login),401,"AUTH_DENIED");
+ const next=ok(await post("/v1/auth/login",{...login,password:replacement})).accessToken;
+ error(await manage({...reset,requestId:randomUUID()}),409,"STALE_CREDENTIAL_VERSION");
+ ok(await manage(cmd("deactivate",{targetId:createdCashier,expectedVersion:"2"})));
+ error(await http("/v1/auth/me",{token:next}),401,"SESSION_INVALID");
+ ok(await manage(cmd("activate",{targetId:createdCashier,expectedVersion:"2"})));
+ assert.equal(ok(await http("/v1/staff",{token:admin})).find(x=>x.id===createdCashier).active,true);
+ const [audit]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.staff_admin_event WHERE target_id=${createdCashier}::uuid`);assert.equal(audit.n,4n);
+});
+test("administrator enrollment validates MFA and requires both factors",async()=>{
+ const target=randomUUID(),secret2=randomBytes(20),password2=randomBytes(24).toString("hex"),code=totp(secret2,BigInt(Math.floor(Date.now()/30000)));
+ const b=cmd("create-admin",{targetId:target,username:"fixture-new-admin",password:password2,mfaSecretHex:secret2.toString("hex"),mfaCode:code});
+ let bad=(Number(code)+1)%1000000;while(matchTotp(secret2,String(bad).padStart(6,"0"))!==null)bad=(bad+1)%1000000;
+ error(await post("/v1/staff/commands",{...b,mfaCode:String(bad).padStart(6,"0")},admin),400,"INVALID_MFA_PROOF");
+ assert.equal(ok(await post("/v1/staff/commands",b,admin)).id,target);
+ const login={...base,username:"fixture-new-admin",password:password2};
+ error(await post("/v1/auth/login",login),401,"AUTH_DENIED");
+ const t=ok(await post("/v1/auth/login",{...login,mfaCode:code})).accessToken;
+ assert.equal(ok(await http("/v1/auth/me",{token:t})).role,"ADMIN");
+});
+test("administrator recovery is scoped, one-time and revokes old sessions",async()=>{
+ const target=randomUUID(),originalSecret=randomBytes(20),originalPassword=randomBytes(24).toString("hex");
+ const username="fixture-recovery-admin",step=BigInt(Math.floor(Date.now()/30000));
+ const enrollment=cmd("create-admin",{targetId:target,username,password:originalPassword,mfaSecretHex:originalSecret.toString("hex"),mfaCode:totp(originalSecret,step)});
+ ok(await post("/v1/staff/commands",enrollment,admin));
+ const login={...base,username,password:originalPassword,mfaCode:enrollment.mfaCode};
+ const token=ok(await post("/v1/auth/login",login)).accessToken;
+ error(await post("/v1/auth/recovery/issue",undefined,cashier),403,"FORBIDDEN");
+ const first=ok(await post("/v1/auth/recovery/issue",undefined,token)).recoveryCode;
+ const code=ok(await post("/v1/auth/recovery/issue",undefined,token)).recoveryCode;
+ assert.notEqual(first,code);
+ const nextSecret=randomBytes(20),nextPassword=randomBytes(24).toString("hex");
+ const previousStep=BigInt(Math.floor(Date.now()/30000))-1n;
+ const payload={tenantId:ids.tenant,storeId:ids.store,username,recoveryCode:code,password:nextPassword,mfaSecretHex:nextSecret.toString("hex"),mfaCode:totp(nextSecret,previousStep)};
+ error(await post("/v1/auth/recovery/complete",{...payload,recoveryCode:first}),401,"AUTH_DENIED");
+ error(await post("/v1/auth/recovery/complete",{...payload,storeId:randomUUID()}),401,"AUTH_DENIED");
+ const results=await Promise.all([post("/v1/auth/recovery/complete",payload),post("/v1/auth/recovery/complete",payload)]);
+ assert.deepEqual(results.map(r=>r.status).sort(),[200,401]);
+ assert.deepEqual(results.find(r=>r.status===200).body,{recovered:true});
+ error(await http("/v1/auth/me",{token}),401,"SESSION_INVALID");
+ error(await post("/v1/auth/login",login),401,"AUTH_DENIED");
+ error(await post("/v1/auth/login",{...login,password:nextPassword,mfaCode:undefined}),401,"AUTH_DENIED");
+ const fresh=ok(await post("/v1/auth/login",{...login,password:nextPassword,mfaCode:totp(nextSecret,BigInt(Math.floor(Date.now()/30000)))})).accessToken;
+ assert.equal(ok(await http("/v1/auth/me",{token:fresh})).staff_id,target);
+ const [r]=await owner.$queryRaw(Prisma.sql`SELECT token_hash,used_at FROM retail.account_recovery WHERE tenant_id=${ids.tenant}::uuid AND staff_id=${target}::uuid`);
+ assert.equal(r.token_hash,tokenHash(code));assert.ok(r.used_at);
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.account_recovery`),/permission denied/);
+});
+test("database-backed net analytics preserves unknown margin and stock thresholds",async()=>{
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const path="/v1/analytics?from="+day+"&to="+day;
+ error(await http(path,{token:cashier}),403,"FORBIDDEN");
+ const r=ok(await http(path,{token:admin}));assert.equal(r.basis,"NET_EVENT_DATE");
+ const finance=ok(await http("/v1/finance/period?from="+day+"&to="+day,{token:admin}));
+ assert.equal(r.products.reduce((n,p)=>n+BigInt(p.netRevenueMinor),0n).toString(),finance.netSalesMinor);
+ assert.equal(r.products.find(x=>x.id===ids.product).grossMarginMinor,null);
+ const item=r.alerts.find(x=>x.id===supplyProduct);assert.equal(item.available,"40");assert.equal(item.state,"LOW");
+ assert.ok(r.products.every(x=>BigInt(x.quantityRank)>=1n));
+ assert.equal(ok(await http(path+"&limit=1",{token:admin})).products.length,1);
+ assert.ok(finalizedDay.id&&operatingCart&&operatingSale);
+});
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});
  error(await http("/v1/auth/me",{token:cashier}),401,"SESSION_INVALID");
@@ -545,7 +696,16 @@ test("expired administrator token cannot read or mutate",async()=>{
  error(await post("/v1/cash/movements",{shiftId:shift,requestId:randomUUID(),kind:"ENTRY",amountMinor:"1",reason:"Fixture"},admin),401,"SESSION_INVALID");
 });
 test("bounded account login throttle",async()=>{
- const b={...base,username:"fixture-limit",password:"incorrect-password"};
- for(let i=0;i<8;i++)error(await post("/v1/auth/login",b),401,"AUTH_DENIED");
- error(await post("/v1/auth/login",b),429,"LOGIN_RATE_LIMIT");
+ // Fresh HTTP application isolates the account limit from the shared IP budget
+ // consumed by the preceding integration tests; production limits are unchanged.
+ const separate=await createApi();
+ try{
+  await separate.listen(0,"127.0.0.1");
+  const endpoint=(await separate.getUrl())+"/v1/auth/login";
+  const b={...base,username:"fixture-limit",password:"incorrect-password"};
+  const attempt=async body=>{const r=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});return {status:r.status,body:await r.json()};};
+  for(let i=0;i<8;i++)error(await attempt(b),401,"AUTH_DENIED");
+  error(await attempt(b),429,"LOGIN_RATE_LIMIT");
+  error(await attempt({...b,username:"fixture-other-limit"}),401,"AUTH_DENIED");
+ }finally{await separate.close();}
 });

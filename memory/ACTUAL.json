@@ -7,13 +7,13 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DIRECT-TENDERS-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-OPERATIONAL-002.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes."
   ],
-  "next_action": "Implement atomic cash sale cancellation and tender-aware completed-sale refund contracts with independent external reversal evidence; complete mixed suspended carts, final daily close, identity provisioning and persisted analytics. Actual payment provider selection and integration remain external gates. Preserve all evidence and F02 lock.",
+  "next_action": "Certify official CI for exact candidate. Continue partial electronic refunds, late-event adjustments and persistent analytics alerts/replenishment. Preserve provider and infrastructure gates; F02 blocked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -82,6 +82,14 @@
     {
       "checkpoint": "F01-DIRECT-TENDERS-001",
       "purpose": "Direct mixed tender kernel, independent verifier role, unapplied reversal and payment reconciliation"
+    },
+    {
+      "checkpoint": "F01-DIRECT-OPERATIONAL-001-LOCAL",
+      "purpose": "Preserved local operational evidence and original pending review"
+    },
+    {
+      "checkpoint": "F01-DIRECT-OPERATIONAL-002",
+      "purpose": "Authorized recovery and operational integration; 54 API tests"
     }
   ],
   "delegated_slices": {

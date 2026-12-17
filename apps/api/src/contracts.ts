@@ -41,16 +41,37 @@ const cartBase={requestId:id,shiftId:id};
 export const cartSchema=z.discriminatedUnion("action",[
  z.strictObject({...cartBase,action:z.literal("hold"),ttlSeconds:z.number().int().min(30).max(1800),lines:checkoutSchema.shape.lines.max(50)}),
  z.strictObject({...cartBase,action:z.literal("release"),cartId:id}),
- z.strictObject({...cartBase,action:z.literal("checkout"),cartId:id,receivedMinor:integer})
+ z.strictObject({...cartBase,action:z.literal("checkout"),cartId:id,receivedMinor:integer}),
+ z.strictObject({...cartBase,action:z.literal("checkout-mixed"),cartId:id,receivedMinor:integer,paymentIds:z.array(id).min(1).max(10)})
 ]);
 export const cartListSchema=z.strictObject({shiftId:id});
-export const cartResultSchema=z.object({id,status:z.enum(["HELD","RELEASED","EXPIRED","SOLD"]),expiresAt:z.string().optional(),saleId:id.optional(),totalMinor:integer.optional(),changeMinor:integer.optional()});
+export const cartResultSchema=z.object({id,status:z.enum(["HELD","RELEASED","EXPIRED","SOLD"]),expiresAt:z.string().optional(),saleId:id.optional(),totalMinor:integer.optional(),changeMinor:integer.optional(),cashMinor:integer.optional(),noncashMinor:integer.optional()});
 export const cartSnapshotSchema=z.array(z.object({id,status:z.literal("HELD"),expiresAt:z.string(),lines:checkoutSchema.shape.lines}));
 export const cashDailySchema=z.strictObject({day:z.iso.date()});
 export const cashDailySnapshotSchema=z.object({day:z.string(),basis:z.literal("SHIFT_CLOSE_DATE"),closedShifts:integer,openingMinor:z.string(),salesMinor:z.string(),refundMinor:z.string(),entriesMinor:z.string(),withdrawalsMinor:z.string(),expensesMinor:z.string(),expectedMinor:z.string(),countedMinor:z.string(),differenceMinor:z.string(),ledgerDifferenceMinor:z.string()});
 export const mixedCheckoutSchema=z.strictObject({...checkoutSchema.shape,paymentIds:z.array(id).min(1).max(10)});
 export const mixedCheckoutResultSchema=z.object({id,totalMinor:integer,cashMinor:integer,noncashMinor:integer,changeMinor:integer,currency:z.literal("COP")});
-export const paymentDailySchema=z.object({day:z.string(),confirmationBasis:z.literal("PROVIDER_CONFIRMATION_DATE"),saleBasis:z.literal("SALE_DATE"),confirmedCardMinor:z.string(),confirmedTransferMinor:z.string(),appliedConfirmedMinor:z.string(),unappliedConfirmedMinor:z.string(),reversedConfirmedMinor:z.string(),unappliedCount:integer,grossSalesMinor:z.string(),cashSalesMinor:z.string(),noncashSalesMinor:z.string()});
+export const paymentDailySchema=z.object({day:z.string(),confirmationBasis:z.literal("PROVIDER_CONFIRMATION_DATE"),saleBasis:z.literal("SALE_DATE"),confirmedCardMinor:z.string(),confirmedTransferMinor:z.string(),appliedConfirmedMinor:z.string(),unappliedConfirmedMinor:z.string(),reversedConfirmedMinor:z.string(),unappliedCount:integer,grossSalesMinor:z.string(),cashSalesMinor:z.string(),noncashSalesMinor:z.string(),completedRefundMinor:z.string(),pendingCompletedRefundMinor:z.string()});
+export const cancelSaleSchema=z.strictObject({requestId:id,saleId:id,shiftId:id,resellable:z.literal(true),reason:label(500)});
+export const cancellationResultSchema=z.object({id,saleId:id,refundMinor:integer,cashRefundMinor:integer,electronicRefundMinor:integer});
+export const finalizeDaySchema=z.strictObject({requestId:id,day:z.iso.date()});
+export const finalDaySnapshotSchema=z.object({id,day:z.string(),finalizedAt:z.string(),cash:cashDailySnapshotSchema,payments:paymentDailySchema,finance:financeSnapshotSchema});
+const staffBase={requestId:id,targetId:id};
+const newPassword=z.string().min(16).max(128);
+const username=loginSchema.shape.username;
+export const staffManageSchema=z.discriminatedUnion("action",[
+ z.strictObject({...staffBase,action:z.literal("create"),username,password:newPassword}),
+ z.strictObject({...staffBase,action:z.literal("create-admin"),username,password:newPassword,mfaSecretHex:z.string().regex(/^[0-9a-f]{40,128}$/).refine(v=>v.length%2===0),mfaCode:z.string().regex(/^[0-9]{6}$/)}),
+ z.strictObject({...staffBase,action:z.literal("reset"),expectedVersion:positive,password:newPassword}),
+ z.strictObject({...staffBase,action:z.literal("activate"),expectedVersion:positive}),
+ z.strictObject({...staffBase,action:z.literal("deactivate"),expectedVersion:positive})
+]);
+export const staffResultSchema=z.object({id,version:positive});
+export const staffListSnapshotSchema=z.array(z.object({id,username:z.string(),role:z.enum(["ADMIN","CASHIER"]),active:z.boolean(),version:positive}));
+export const analyticsSchema=z.strictObject({...financePeriodSchema.shape,limit:catalogSchema.shape.limit});
+export const analyticsSnapshotSchema=z.object({from:z.string(),to:z.string(),basis:z.literal("NET_EVENT_DATE"),products:z.array(z.object({id,sku:z.string(),name:z.string(),unit:z.enum(["EACH","GRAM"]),netQuantity:z.string(),netRevenueMinor:z.string(),knownCostMinor:z.string().nullable(),grossMarginMinor:z.string().nullable(),revenueRank:z.string(),quantityRank:z.string()})),alerts:z.array(z.object({id,sku:z.string(),name:z.string(),unit:z.enum(["EACH","GRAM"]),available:z.string(),minimum:integer,maximum:integer,state:z.enum(["OUT","LOW","NORMAL","EXCESS"]),nearestExpiry:z.string().nullable()})),productCount:integer,alertCount:integer});
+export const recoveryCodeSchema=z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+export const recoveryCompleteSchema=z.strictObject({tenantId:id,storeId:id,username,recoveryCode:recoveryCodeSchema,password:newPassword,mfaSecretHex:z.string().regex(/^[0-9a-f]{40,128}$/).refine(v=>v.length%2===0),mfaCode:z.string().regex(/^[0-9]{6}$/)});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -77,14 +98,17 @@ export function openApi(){
       "400":error("Invalid request"),"401":error("Invalid credentials or session"),"403":error("Forbidden"),"409":error("Commercial conflict"),"413":error("Payload too large"),"429":error("Rate limit"),"500":error("Internal error"),"503":error("Unavailable")
     }};
     if(body)operation.requestBody={required:true,content:{"application/json":{schema:jsonSchema(body)}}};
-    if(operationId==="catalog")operation.parameters=[{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
+    if(operationId==="catalog"||operationId==="staffList")operation.parameters=[{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     if(operationId==="supplyReport")operation.parameters=[{name:"productId",in:"query",required:true,schema:jsonSchema(id)}];
     if(operationId==="purchaseReport"||operationId==="liability")operation.parameters=[{name:"orderId",in:"query",required:true,schema:jsonSchema(id)}];
-    if(operationId==="financePeriod")operation.parameters=["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())}));
+    if(operationId==="financePeriod"||operationId==="analytics")operation.parameters=["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())}));
     if(operationId==="cartList")operation.parameters=[{name:"shiftId",in:"query",required:true,schema:jsonSchema(id)}];
-    if(operationId==="cashDaily"||operationId==="paymentDaily")operation.parameters=[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}];
+    if(operationId==="cashDaily"||operationId==="paymentDaily"||operationId==="getFinalDay")operation.parameters=[{name:"day",in:"query",required:true,schema:jsonSchema(z.iso.date())}];
+    if(operationId==="analytics")operation.parameters=[...["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())})),{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     paths[path]={[method]:operation};
   };
+  add("/v1/auth/recovery/issue","post","issueRecovery",true,undefined,z.object({recoveryCode:recoveryCodeSchema}));
+  add("/v1/auth/recovery/complete","post","completeRecovery",false,recoveryCompleteSchema,z.object({recovered:z.literal(true)}));
   add("/v1/auth/login","post","login",false,loginSchema,responseSchemas.login);
   add("/v1/auth/me","get","identity",true,undefined,responseSchemas.identity);
   add("/v1/auth/logout","post","logout",true,undefined,z.object({revoked:z.boolean()}));
@@ -104,6 +128,12 @@ export function openApi(){
   add("/v1/cash/daily","get","cashDaily",true,undefined,cashDailySnapshotSchema);
   add("/v1/cash/checkout-mixed","post","mixedCheckout",true,mixedCheckoutSchema,mixedCheckoutResultSchema);
   add("/v1/payments/daily","get","paymentDaily",true,undefined,paymentDailySchema);
+  add("/v1/sales/cancel","post","cancelSale",true,cancelSaleSchema,cancellationResultSchema);
+  add("/v1/cash/finalize-day","post","finalizeDay",true,finalizeDaySchema,finalDaySnapshotSchema);
+  add("/v1/cash/finalized-day","get","getFinalDay",true,undefined,finalDaySnapshotSchema);
+  add("/v1/staff/commands","post","staffManage",true,staffManageSchema,staffResultSchema);
+  add("/v1/staff","get","staffList",true,undefined,staffListSnapshotSchema);
+  add("/v1/analytics","get","analytics",true,undefined,analyticsSnapshotSchema);
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
   return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
 }

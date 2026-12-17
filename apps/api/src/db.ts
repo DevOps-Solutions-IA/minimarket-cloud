@@ -28,6 +28,7 @@ export class Database implements OnModuleInit,OnModuleDestroy {
     await this.expiryRun;
     await this.client.$disconnect();
   }
+  serializable<T>(sql:Prisma.Sql):Promise<T[]> {return this.client.$transaction(tx=>tx.$queryRaw<T[]>(sql),{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:10000});}
   query<T>(sql:Prisma.Sql):Promise<T[]> {return this.client.$queryRaw<T[]>(sql);}
 }
 export {Prisma};

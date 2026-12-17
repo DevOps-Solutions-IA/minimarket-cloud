@@ -89,6 +89,12 @@ The seventh canonical migration supports cash plus independently attested card a
 
 [Payment architecture ADR](docs/architecture/ADR-0006-mixed-tenders.md)
 
+## Operational closure and identity lifecycle
+
+Migration 0008 adds full-sale cancellation with tender-aware refunds, mixed suspended checkout, immutable elapsed-day snapshots, scoped staff management, administrator emergency recovery and PostgreSQL-backed net sales analytics. Laboratory payment attestations are synthetic, not real bank settlement; partial electronic refunds and persistent alert transitions remain pending.
+
+[Operational architecture ADR](docs/architecture/ADR-0007-operational-closure.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

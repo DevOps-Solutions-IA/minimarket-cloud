@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -53,7 +53,8 @@ export class RetailService {
     return row.result;
   }
   async cartCommand(token:string,raw:unknown){
-    const {requestId,action,...input}=parse(cartSchema,raw);
+    const {requestId,action,...rest}=parse(cartSchema,raw);
+    const input=action==="checkout-mixed"&&"paymentIds" in rest?{...rest,paymentIds:[...rest.paymentIds].sort()}:rest;
     const row=await this.one(Prisma.sql`SELECT retail.api_cart_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
     return row.result;
   }
@@ -75,6 +76,26 @@ export class RetailService {
   async paymentDaily(token:string,raw:unknown){
     const q=parse(cashDailySchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_payment_daily(${tokenHash(token)},${q.day}::date) AS result`);
+    return row.result;
+  }
+  async cancelSale(token:string,raw:unknown){
+    const q=parse(cancelSaleSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_cancel_sale(${tokenHash(token)},${q.requestId}::uuid,${q.saleId}::uuid,${q.shiftId}::uuid,${q.reason}) AS result`);
+    return row.result;
+  }
+  async finalizeDay(token:string,raw:unknown){
+    const q=parse(finalizeDaySchema,raw);
+    const [row]=await this.db.serializable<{result:unknown}>(Prisma.sql`SELECT retail.api_finalize_day(${tokenHash(token)},${q.requestId}::uuid,${q.day}::date) AS result`);
+    if(!row)throw new InternalServerErrorException({code:"UNEXPECTED_RESULT"});return row.result;
+  }
+  async getFinalDay(token:string,raw:unknown){
+    const q=parse(cashDailySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_get_final_day(${tokenHash(token)},${q.day}::date) AS result`);
+    return row.result;
+  }
+  async analytics(token:string,raw:unknown){
+    const q=parse(analyticsSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_analytics(${tokenHash(token)},${q.from}::date,${q.to}::date,${Number(q.limit??"50")}::integer) AS result`);
     return row.result;
   }
   movement(token:string,raw:unknown){

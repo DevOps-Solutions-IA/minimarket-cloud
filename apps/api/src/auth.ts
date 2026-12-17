@@ -1,8 +1,8 @@
-import {Injectable,ServiceUnavailableException,HttpException,UnauthorizedException} from "@nestjs/common";
+import {Injectable,ServiceUnavailableException,HttpException,UnauthorizedException,ForbiddenException, BadRequestException} from "@nestjs/common";
 import {randomBytes} from "node:crypto";
 import {Database,Prisma} from "./db.js";
-import {hashPassword,verifyPassword,tokenHash,newToken,readMfaKey,decryptMfa,matchTotp} from "./credentials.js";
-import {loginSchema,parse} from "./contracts.js";
+import {hashPassword,verifyPassword,tokenHash,newToken,readMfaKey,decryptMfa,matchTotp,encryptMfa} from "./credentials.js";
+import {loginSchema,parse,staffManageSchema,catalogSchema,recoveryCompleteSchema} from "./contracts.js";
 type Role="ADMIN"|"CASHIER";
 type Credential={staff_id:string;role:Role;password_hash:string;mfa_ciphertext:string|null;version:bigint};
 type Identity={tenant_id:string;store_id:string;staff_id:string;role:Role};
@@ -54,6 +54,53 @@ export class AuthService {
   async identity(token:string){
     const [a]=await this.db.query<Identity>(Prisma.sql`SELECT tenant_id,store_id,staff_id,role::text AS role FROM retail.auth_identity(${tokenHash(token)})`);
     if(!a)throw denied();return a;
+  }
+  private staffHashing=0;
+  async staffManage(token:string,raw:unknown){
+    const q=parse(staffManageSchema,raw);
+    const a=await this.identity(token);
+    if(a.role!=="ADMIN")throw new ForbiddenException({code:"FORBIDDEN"});
+    let password:string|null=null,mfa:string|null=null;
+    if(q.action==="create-admin"){
+      const secret=Buffer.from(q.mfaSecretHex,"hex");
+      if(matchTotp(secret,q.mfaCode)===null)throw new BadRequestException({code:"INVALID_MFA_PROOF"});
+      mfa=encryptMfa(secret,this.key,a.tenant_id+":"+q.targetId);
+    }
+    if("password" in q){
+      if(this.staffHashing>=2)throw new ServiceUnavailableException({code:"LOGIN_BUSY"});
+      this.staffHashing++;
+      try{password=await hashPassword(q.password);}finally{this.staffHashing--;}
+    }
+    const [row]=await this.db.query<{result:unknown}>(Prisma.sql`SELECT retail.api_staff_manage(${tokenHash(token)},${q.requestId}::uuid,${q.action},${q.targetId}::uuid,${"username" in q?q.username:null},${password},${"expectedVersion" in q?BigInt(q.expectedVersion):null}::bigint,${mfa}) AS result`);
+    return row?.result;
+  }
+  async staffList(token:string,raw:unknown){
+    const q=parse(catalogSchema,raw);
+    const [row]=await this.db.query<{result:unknown}>(Prisma.sql`SELECT retail.api_staff_list(${tokenHash(token)},${q.after??null}::uuid,${Number(q.limit??"50")}::integer) AS result`);
+    return row?.result;
+  }
+  async issueRecovery(token:string){
+    const code=newToken();
+    const [r]=await this.db.query<{issued:boolean}>(Prisma.sql`SELECT retail.api_recovery_issue(${tokenHash(token)},${tokenHash(code)}) AS issued`);
+    if(!r?.issued)throw denied();
+    return {recoveryCode:code};
+  }
+  async completeRecovery(raw:unknown,ip:string){
+    const q=parse(recoveryCompleteSchema,raw);
+    const release=this.throttle.check(ip,q.tenantId+":"+q.username);
+    try{
+      const digest=tokenHash(q.recoveryCode);
+      const [target]=await this.db.query<{id:string|null}>(Prisma.sql`SELECT retail.api_recovery_target(${q.tenantId}::uuid,${q.storeId}::uuid,${q.username},${digest}) AS id`);
+      if(!target?.id)throw denied();
+      const secret=Buffer.from(q.mfaSecretHex,"hex");
+      const step=matchTotp(secret,q.mfaCode);
+      if(step===null)throw denied();
+      const password=await hashPassword(q.password);
+      const cipher=encryptMfa(secret,this.key,q.tenantId+":"+target.id);
+      const [r]=await this.db.query<{recovered:boolean}>(Prisma.sql`SELECT retail.api_recovery_complete(${q.tenantId}::uuid,${q.storeId}::uuid,${q.username},${digest},${password},${cipher},${step}::bigint) AS recovered`);
+      if(!r?.recovered)throw denied();
+      return {recovered:true};
+    }finally{release();}
   }
   async logout(token:string){
     const [r]=await this.db.query<{revoked:boolean}>(Prisma.sql`SELECT retail.auth_revoke(${tokenHash(token)}) AS revoked`);

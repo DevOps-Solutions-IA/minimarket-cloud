@@ -7,8 +7,8 @@ import {AuthService} from "./auth.js";
 import {RetailService} from "./retail.js";
 import {bearer,openApi} from "./contracts.js";
 
-const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE","LEGACY_STOCK_RECONCILIATION_REQUIRED","INSUFFICIENT_UNEXPIRED_STOCK","RECEIPT_EXCEEDS_ORDER","TRACKED_MOVEMENT_UNSUPPORTED","REFUND_EXCEEDS_SALE","REFUND_EXCEEDS_LOT","REFUND_LOT_EXPIRED","REFUND_UNKNOWN_COST","REFUND_CASH_INSUFFICIENT","STALE_STOCK_COUNT","PAYMENT_EXCEEDS_LIABILITY","LOT_RESERVED","SHIFT_HAS_HELD_CARTS","CART_LIMIT","CART_TRACKED_STOCK_REQUIRED","CART_NOT_HELD","CART_EXPIRED","PAYMENT_NOT_CONFIRMED","PAYMENT_SELECTION_INCOMPLETE","NONCASH_EXCEEDS_TOTAL","MIXED_REFUND_UNSUPPORTED","SHIFT_HAS_UNAPPLIED_PAYMENTS"];
-const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT","INVALID_SUPPLY_COMMAND","INVALID_RECEIPT","SUPPLIER_UNAVAILABLE","SUPPLY_PRODUCT_UNAVAILABLE","PURCHASE_UNAVAILABLE","INVALID_RECONCILE_COMMAND","INVALID_REFUND","REFUND_SALE_UNAVAILABLE","INVALID_STOCK_COUNT","INVALID_SUPPLIER_PAYMENT","INVALID_FINANCE_PERIOD","INVALID_CART","INVALID_PAYMENT_SELECTION"];
+const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE","LEGACY_STOCK_RECONCILIATION_REQUIRED","INSUFFICIENT_UNEXPIRED_STOCK","RECEIPT_EXCEEDS_ORDER","TRACKED_MOVEMENT_UNSUPPORTED","REFUND_EXCEEDS_SALE","REFUND_EXCEEDS_LOT","REFUND_LOT_EXPIRED","REFUND_UNKNOWN_COST","REFUND_CASH_INSUFFICIENT","STALE_STOCK_COUNT","PAYMENT_EXCEEDS_LIABILITY","LOT_RESERVED","SHIFT_HAS_HELD_CARTS","CART_LIMIT","CART_TRACKED_STOCK_REQUIRED","CART_NOT_HELD","CART_EXPIRED","PAYMENT_NOT_CONFIRMED","PAYMENT_SELECTION_INCOMPLETE","NONCASH_EXCEEDS_TOTAL","MIXED_REFUND_UNSUPPORTED","SHIFT_HAS_UNAPPLIED_PAYMENTS","SALE_ALREADY_PARTIALLY_REFUNDED","ELECTRONIC_REFUND_REQUIRED","DAY_ALREADY_FINALIZED","DAY_HAS_OPEN_SHIFTS","DAY_HAS_UNAPPLIED_PAYMENTS","DAY_HAS_PENDING_REFUNDS","CASH_LEDGER_DIVERGED","STALE_CREDENTIAL_VERSION","STAFF_HAS_OPEN_SHIFT"];
+const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT","INVALID_SUPPLY_COMMAND","INVALID_RECEIPT","SUPPLIER_UNAVAILABLE","SUPPLY_PRODUCT_UNAVAILABLE","PURCHASE_UNAVAILABLE","INVALID_RECONCILE_COMMAND","INVALID_REFUND","REFUND_SALE_UNAVAILABLE","INVALID_STOCK_COUNT","INVALID_SUPPLIER_PAYMENT","INVALID_FINANCE_PERIOD","INVALID_CART","INVALID_PAYMENT_SELECTION","INVALID_CANCELLATION","INVALID_CLOSURE_DAY","CLOSURE_UNAVAILABLE","INVALID_STAFF_COMMAND"];
 @Catch()
 class ApiErrorFilter implements ExceptionFilter {
   catch(e:unknown,host:ArgumentsHost){
@@ -30,7 +30,7 @@ class ApiErrorFilter implements ExceptionFilter {
         else if(sqlstate==="23505"){status=409;code="RESOURCE_CONFLICT";}
         else if(sqlstate==="22003"){status=400;code="INTEGER_OVERFLOW";}
         else if(["40001","40P01","55P03"].includes(sqlstate)){status=409;code="RETRY_TRANSACTION";}
-      } else if(["P1001","P1002","P2024"].includes(e.code)){status=503;code="DATABASE_UNAVAILABLE";}
+      } else if(e.code==="P2034"){status=409;code="RETRY_TRANSACTION";} else if(["P1001","P1002","P2024"].includes(e.code)){status=503;code="DATABASE_UNAVAILABLE";}
     } else if(e instanceof Prisma.PrismaClientInitializationError){status=503;code="DATABASE_UNAVAILABLE";}
     response.status(status).json({code});
   }
@@ -40,6 +40,8 @@ class ApiController {
   constructor(private readonly auth:AuthService,private readonly retail:RetailService){}
   @Get("health") health(){return {status:"ok"};}
   @Get("openapi.json") contract(){return openApi();}
+  @Post("auth/recovery/issue") @HttpCode(200) issueRecovery(@Headers("authorization") value:unknown){return this.auth.issueRecovery(bearer(value));}
+  @Post("auth/recovery/complete") @HttpCode(200) completeRecovery(@Body() body:unknown,@Ip() ip:string){return this.auth.completeRecovery(body,ip);}
   @Post("auth/login") @HttpCode(200) login(@Body() body:unknown,@Ip() ip:string){return this.auth.login(body,ip);}
   @Get("auth/me") me(@Headers("authorization") value:unknown){return this.auth.identity(bearer(value));}
   @Post("auth/logout") @HttpCode(200) logout(@Headers("authorization") value:unknown){return this.auth.logout(bearer(value));}
@@ -58,6 +60,12 @@ class ApiController {
   @Get("cash/daily") daily(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.cashDaily(bearer(value),q);}
   @Post("cash/checkout-mixed") @HttpCode(200) mixed(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.mixedCheckout(bearer(value),q);}
   @Get("payments/daily") payments(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.paymentDaily(bearer(value),q);}
+  @Post("sales/cancel") @HttpCode(200) cancelSale(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.cancelSale(bearer(value),q);}
+  @Post("cash/finalize-day") @HttpCode(200) finalizeDay(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.finalizeDay(bearer(value),q);}
+  @Get("cash/finalized-day") finalDay(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.getFinalDay(bearer(value),q);}
+  @Post("staff/commands") @HttpCode(200) staffManage(@Headers("authorization") value:unknown,@Body() q:unknown){return this.auth.staffManage(bearer(value),q);}
+  @Get("staff") staff(@Headers("authorization") value:unknown,@Query() q:unknown){return this.auth.staffList(bearer(value),q);}
+  @Get("analytics") analytics(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.analytics(bearer(value),q);}
   @Post("cash/movements") @HttpCode(200) movement(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.movement(bearer(value),q);}
 }
 @Module({controllers:[ApiController],providers:[Database,AuthService,RetailService]})
