@@ -1,0 +1,40 @@
+{
+  "id": "F01-DELEGATED-performance-profile",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-COMMERCIAL-COMPLETION-001.json",
+  "base_sha": "26b81ce8141d008321d677b227aedcb4ecbd0f53",
+  "worker_sha": "e5a3e73b420eb1828054c319281a823215712289",
+  "contract": "B21",
+  "contract_status": "PARTIAL",
+  "files": {
+    "tools/performance/README.md": "41998488d7797237d562b46a26492df0e9331248a42c435966449687ee8d36db",
+    "tools/performance/profile.py": "6b803b586c7c0a39ea1dadf85c3d170067d2819e379d5748e6aef94595fcb0d3",
+    "tools/performance/test_profile.py": "ace945f9fbb86d81b86e3d40d285bc0a02b8320d38e657f73661c10221aab679"
+  },
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/performance",
+        "-v"
+      ],
+      "exit": 0,
+      "sha256": "3d9be5c29c77efb5c52393b357809e333846b9128d83f96c8d34a651ab8e311d"
+    }
+  ],
+  "provider": "antigravity",
+  "usage": {
+    "input_tokens": 27145,
+    "output_tokens": 6928,
+    "thinking_tokens": 1650,
+    "cache_read_tokens": 54617,
+    "total_tokens": 34073
+  },
+  "limitations": "Isolated implementation and selected tests; no complete contract or external acceptance."
+}
