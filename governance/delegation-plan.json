@@ -57,6 +57,17 @@
       "checks": "offline",
       "acceptance": "SQLite durable local cash-only pending checkout journal, versioned price and explicit preallocated stock budget, atomic enqueue/idempotency, crash/restart, conflict quarantine and explicit uncertain server outcome. No online sale claim, electronic offline payment, network or production access.",
       "prompt": "prompts/AGY-B14.md"
+    },
+    {
+      "id": "hardware-service",
+      "contract": "B13",
+      "tier": "routine",
+      "paths": [
+        "services/hardware-service/"
+      ],
+      "checks": "hardware-service",
+      "acceptance": "Bounded Unix-domain socket request/reply service, private owner-only socket directory, explicit local principal boundary, protocol-version handshake and device readiness using existing Rust kernel. Synthetic tests, no physical I/O or public listener.",
+      "prompt": "prompts/AGY-B13-SERVICE.md"
     }
   ]
 }

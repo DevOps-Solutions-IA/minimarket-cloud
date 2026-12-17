@@ -21,7 +21,7 @@ def config(root):
     for t in p["tasks"]:
         require(re.fullmatch("[a-z0-9-]+",t["id"]) and t["id"] not in ids,"invalid task id")
         ids.add(t["id"])
-        require(t["checks"] in ("analytics","hardware","offline") and t["tier"] in ("routine","feature","critical"),"unsupported task")
+        require(t["checks"] in ("analytics","hardware","offline","hardware-service") and t["tier"] in ("routine","feature","critical"),"unsupported task")
         for v in t["paths"]:
             q=Path(v)
             require(not q.is_absolute() and ".." not in q.parts and not any(x.startswith(".") for x in q.parts),"unsafe scope")
@@ -187,6 +187,13 @@ def checks(root,wt,t,folder):
         require((folder_src/"queue.mjs").is_file() and (folder_src/"queue.test.mjs").is_file(),"missing offline queue source/tests")
         require(not (folder_src/"package.json").exists(),"unexpected package manifest")
         cmds=[["node","--test","services/offline-terminal/queue.test.mjs"]]
+    elif t["checks"]=="hardware-service":
+        manifest=wt/"services/hardware-service/Cargo.toml"
+        require(manifest.is_file(),"missing service manifest")
+        import tomllib
+        x=tomllib.loads(manifest.read_text())
+        require(x.get("dependencies")=={"hardware-bridge":{"path":"../hardware-bridge"}} and not any(x.get(k) for k in ("build-dependencies","dev-dependencies","workspace","target","patch","replace")) and not (manifest.parent/"build.rs").exists(),"unexpected service dependency/build script")
+        cmds=[["cargo","fmt","--manifest-path",str(manifest),"--check"],["cargo","clippy","--locked","--offline","--manifest-path",str(manifest),"--target-dir",str(folder/"target"),"--all-targets","--","-D","warnings"],["cargo","test","--locked","--offline","--manifest-path",str(manifest),"--target-dir",str(folder/"target")]]
     else:
         manifest=wt/"services/hardware-bridge/Cargo.toml"
         require(manifest.is_file(),"missing Rust manifest")
