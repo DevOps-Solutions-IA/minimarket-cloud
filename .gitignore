@@ -7,3 +7,5 @@ __pycache__/
 *.key
 node_modules/
 coverage/
+target/
+*.tsbuildinfo

@@ -241,7 +241,7 @@ def reassign(root,tid,provider,reason,journal=JOURNAL):
         root_guard(root,s); r=s["delegations"].get(tid)
         require(r and r["status"]=="BLOCKED" and len(r["attempts"])<2,"not eligible for reassignment")
         require(not s["provider_holds"].get(provider) and (provider!="codex" or not s.get("quota_hold")),"target provider held")
-        require(provider!=r["provider"],"do not retry held provider")
+        require(provider!=r["provider"] or (r["attempts"][-1].get("status")!="PROVIDER_LIMIT" or provider not in s["provider_holds"]),"provider still held")
         t=task(root,tid); wt=Path(r["path"])
         if not core.clean(wt): changes(wt,r["base"],t)
         r.update(status="READY",reassigned_to=provider); r.setdefault("reassignments",[]).append({"at":core.now(),"from":r["provider"],"to":provider,"reason":reason})
