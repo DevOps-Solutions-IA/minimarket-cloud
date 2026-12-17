@@ -1,0 +1,49 @@
+{
+  "id": "F01-DELEGATED-hardware-core",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DELEGATED-analytics-core.json",
+  "base_sha": "70c95d0e6692a6a5eb94795e7f194b31fd99a38d",
+  "worker_sha": "5bb1d7a8c074c26b9970858f7b078e88c57ceaff",
+  "contract": "B13",
+  "contract_status": "PARTIAL",
+  "files": {
+    "services/hardware-bridge/Cargo.lock": "5a734d8c8fb627c77bcc27e7fb792a7d401172110c45d86724081e4dc2191333",
+    "services/hardware-bridge/Cargo.toml": "757d1f466b687840ca934629759d361042232dc5dd04a64cf176ae2842966102",
+    "services/hardware-bridge/README.md": "b1ad9f591b11f4bbad7a58cd5215cf5e3f0d4e570fbb187528b0e0d9ee6f0be1",
+    "services/hardware-bridge/src/contracts.rs": "765bb40b512d1fe79bb73ebf1f9490480b08236c478e8e820c1392cd8b481008",
+    "services/hardware-bridge/src/error.rs": "6c51d9a2373955985ff5c50074bc35c49ef386353838a7860e8fb051000c1048",
+    "services/hardware-bridge/src/lib.rs": "a7eab599f493ff7641167c65ca76b6808a575db7b61acfc536a2bec67b16cf85",
+    "services/hardware-bridge/src/printer.rs": "498416301c9d4231d063c906db6f03f23b7f76d3618dc86d8d36a3103a220d4c",
+    "services/hardware-bridge/src/scale.rs": "f7f5d138f39e39f9529b9ee9867a8cd9272ac4e867dd418e759b42ac0c77fd26",
+    "services/hardware-bridge/src/scanner.rs": "cd0bf6671d94388b556c30700b93140348c46cf96a6b576e6d73aad5cf7fee16",
+    "services/hardware-bridge/tests/printer_tests.rs": "f7450d89d5524c376f6ff312e795a7e1e28eabf059e04b8595e4cbcdf78f8a99",
+    "services/hardware-bridge/tests/scale_tests.rs": "d6e9358bd69a4501bc04d7912f9ba1c0c58abccc3adf634703557fcd0554269c",
+    "services/hardware-bridge/tests/scanner_tests.rs": "e59c073c656906b7490b6fcb3aaba3a35f0241588476fcbf261ff36dab4447af"
+  },
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--manifest-path",
+        "/home/wundah/minimarket-cloud-worktrees/hardware-core/services/hardware-bridge/Cargo.toml",
+        "--target-dir",
+        "/home/wundah/.local/state/minimarket-cloud/orchestrator/collect-hardware-core-1797491830536095255/target"
+      ],
+      "exit": 0,
+      "sha256": "dc744ab82873bcb759ceaf2641609793949f60aaa3736c642f1f8b4a12221c15"
+    }
+  ],
+  "provider": "antigravity",
+  "usage": {
+    "input_tokens": 86433,
+    "output_tokens": 38153,
+    "thinking_tokens": 11432,
+    "cache_read_tokens": 923104,
+    "total_tokens": 124586
+  },
+  "limitations": "Isolated implementation and selected tests; no complete contract or external acceptance."
+}

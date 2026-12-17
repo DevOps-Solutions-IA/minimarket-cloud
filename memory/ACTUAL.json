@@ -7,7 +7,7 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DELEGATED-analytics-core.json",
+  "last_checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-core.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
@@ -54,6 +54,10 @@
     {
       "checkpoint": "F01-DELEGATED-analytics-core",
       "purpose": "Scoped delegated implementation analytics-core"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-hardware-core",
+      "purpose": "Scoped delegated implementation hardware-core"
     }
   ],
   "delegated_slices": {
@@ -62,6 +66,12 @@
       "status": "PARTIAL",
       "checkpoint": "memory/checkpoints/F01-DELEGATED-analytics-core.json",
       "worker_sha": "46baedc9902f10dafa08e4a2136ab609bd2d689f"
+    },
+    "hardware-core": {
+      "contract": "B13",
+      "status": "PARTIAL",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-core.json",
+      "worker_sha": "5bb1d7a8c074c26b9970858f7b078e88c57ceaff"
     }
   }
 }
