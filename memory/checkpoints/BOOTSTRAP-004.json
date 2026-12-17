@@ -1,0 +1,12 @@
+{
+  "id": "BOOTSTRAP-004",
+  "phase": "F01",
+  "state": "NOT_STARTED",
+  "decision": "NO_GO",
+  "parent_sha": "0e83103643b8593f4c9d654d8847c2668a3ba001",
+  "previous_checkpoint": "BOOTSTRAP-003",
+  "scope": "Adaptive routing policy and deterministic selector; no inference or product certification",
+  "routing_tests": "12/12 PASS in isolated preparation",
+  "model_availability": "Codex local catalog only; live entitlement unverified; Claude/Gemini aliases require validation",
+  "next_action": "Start F01 via prompts/F01.md and governance/AI-EXECUTION.md; no commercial development started."
+}

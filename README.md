@@ -53,6 +53,10 @@ flowchart TB
 
 El producto está en desarrollo. El badge de gobernanza acredita únicamente el control inicial, no la disponibilidad comercial.
 
+## Adaptive AI execution
+
+[Resource and model routing policy](governance/AI-EXECUTION.md) · deterministic local tools first, risk-based reasoning, compact evidence-driven context. The selector recommends a model without making an inference request.
+
 ## Engineering cockpit
 
 - [Master Prompt](governance/MASTER-PROMPT.md) · [Especificación comercial](governance/PRODUCT.md) · [Perfil de aceptación](governance/ACCEPTANCE.md)
