@@ -1,6 +1,10 @@
 import test,{before,after} from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,mkdtempSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {OfflineTerminalQueue} from "../../../services/offline-terminal/queue.mjs";
+import {OfflineSyncCoordinator} from "../../../services/offline-sync/sync.mjs";
 import {createRetailClient} from "../../../packages/api-client/src/client.ts";
 import {randomUUID,randomBytes,createHash} from "node:crypto";
 import {PDFDocument,PDFArray,PDFRawStream,decodePDFRawStream} from "pdf-lib";
@@ -40,7 +44,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,37);
+ assert.equal(Object.keys(doc.paths).length,40);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -939,6 +943,65 @@ test("readiness reaches PostgreSQL and request correlation is server-generated",
  const raw=await fetch(url+"/v1/ready",{headers:{"x-request-id":"untrusted-client-marker"}});
  assert.match(raw.headers.get("x-request-id"),uuid);
  assert.equal(raw.headers.get("cache-control"),"no-store");
+});
+test("authoritative preallocated offline checkout reconciles a real SQLite intent to PostgreSQL once",async()=>{
+ const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const requestId=randomUUID(),body={requestId,shiftId:sh,terminalId:ids.register,ttlSeconds:300,lines:[{product_id:supplyProduct,quantity:"10",price_version:"3"}]};
+ const reserve=b=>post("/v1/offline/reserve",b,cashier);
+ error(await reserve({...body,terminalId:randomUUID()}),403,"FORBIDDEN");
+ const before=await report(),lease=ok(await reserve(body));
+ assert.equal(lease.totalMinor,"60");assert.deepEqual(ok(await reserve(body)),lease);
+ assert.equal(BigInt((await report()).sellable),BigInt(before.sellable)-10n);
+ error(await cart(cmd("release",{shiftId:sh,cartId:requestId})),409,"OFFLINE_LEASE_REQUIRED");
+ error(await post("/v1/cash/checkout",{shiftId:sh,requestId,receivedMinor:"100",lines:body.lines},cashier),409,"OFFLINE_LEASE_REQUIRED");
+ error(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10000"},cashier),409,"SHIFT_HAS_HELD_CARTS");
+ const dir=mkdtempSync(join(tmpdir(),"minimarket-server-offline-")),identity={tenantId:lease.tenantId,storeId:lease.storeId,terminalId:lease.terminalId};
+ const queue=OfflineTerminalQueue.open(join(dir,"terminal.sqlite"),{...identity,nowMs:BigInt(lease.issuedAtMs)});
+ try{
+  for(const a of lease.allocations){
+   queue.upsertCatalogPrice({productId:a.productId,priceVersion:BigInt(a.priceVersion),baseUnit:a.baseUnit,priceMinor:BigInt(a.priceMinor),effectiveAtMs:BigInt(lease.issuedAtMs),nowMs:BigInt(lease.issuedAtMs)});
+   queue.grantStockAllocation({allocationId:a.allocationId,productId:a.productId,allocatedQty:BigInt(a.quantity),expiresAtMs:BigInt(lease.expiresAtMs),nowMs:BigInt(lease.issuedAtMs)});
+  }
+  const intent=queue.enqueueCashCheckout({storeId:lease.storeId,shiftId:sh,cashierId:lease.cashierId,requestId,receivedMinor:100n,lines:[{productId:supplyProduct,quantity:10n,priceVersion:3n}],nowMs:BigInt(lease.issuedAtMs)});
+  const request={canonicalPayload:intent.canonicalPayload,payloadHash:intent.payloadHash,totalMinor:"60",receivedMinor:"100",changeMinor:"40"};
+  error(await post("/v1/offline/reconcile",{...request,payloadHash:"0".repeat(64)},cashier),400,"INVALID_OFFLINE_INTENT");
+  error(await post("/v1/offline/reconcile",request,admin),403,"FORBIDDEN");
+  let calls=0;
+  const sync=new OfflineSyncCoordinator({queue,transport:async q=>{
+   calls++;const receipt=ok(await post("/v1/offline/reconcile",{canonicalPayload:q.canonicalPayload,payloadHash:q.payloadHash,totalMinor:q.totalMinor,receivedMinor:q.receivedMinor,changeMinor:q.changeMinor},cashier));
+   if(calls===1)throw new Error("synthetic lost response after server commit");return receipt;
+  }});
+  assert.equal((await sync.syncNext(sh)).outcome,"UNCERTAIN");
+  const ack=await sync.syncNext(sh);assert.equal(ack.outcome,"ACKNOWLEDGED");assert.equal(calls,2);
+  const receipts=await Promise.all(Array.from({length:3},()=>post("/v1/offline/reconcile",request,cashier)));
+  receipts.forEach(x=>assert.equal(ok(x).saleId,ack.saleId));
+  assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)-10n);
+  const [n]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale WHERE request_id=${requestId}::uuid`);assert.equal(n.n,1n);
+  const closed=ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10060"},cashier));assert.equal(closed.difference_minor,"0");
+ }finally{queue.close();rmSync(dir,{recursive:true,force:true});}
+});
+test("expired offline lease retains stock until explicit verified administrator abandonment",async()=>{
+ const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const req=randomUUID(),before=await report(),b={requestId:req,shiftId:sh,terminalId:ids.register,ttlSeconds:30,lines:[{product_id:supplyProduct,quantity:"10",price_version:"3"}]};
+ const lease=ok(await post("/v1/offline/reserve",b,cashier));
+ const cancel={requestId:req,reason:"Fixture physical count and offline journal show no completed sale",verifiedNoPhysicalSale:true};
+ error(await post("/v1/offline/abandon",cancel,cashier),403,"FORBIDDEN");
+ error(await post("/v1/offline/abandon",cancel,admin),409,"OFFLINE_LEASE_UNAVAILABLE");
+ // Observe the real expiration and allow the ordinary expiry worker to scan.
+ await new Promise(resolve=>setTimeout(resolve,Math.max(0,Number(lease.expiresAtMs)-Date.now())+2600));
+ const [row]=await owner.$queryRaw(Prisma.sql`SELECT status FROM retail.suspended_cart WHERE id=${req}::uuid`);
+ assert.equal(row.status,"HELD");assert.equal(BigInt((await report()).sellable),BigInt(before.sellable)-10n);
+ error(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10000"},cashier),409,"SHIFT_HAS_HELD_CARTS");
+ const payload=JSON.stringify({tenantId:ids.tenant,storeId:ids.store,terminalId:ids.register,shiftId:sh,cashierId:lease.cashierId,requestId:req,tenderMethod:"CASH",receivedMinor:"100",lines:[{productId:supplyProduct,quantity:"10",priceVersion:"3"}]});
+ const reconcileBody={canonicalPayload:payload,payloadHash:createHash("sha256").update(payload).digest("hex"),totalMinor:"60",receivedMinor:"100",changeMinor:"40"};
+ error(await post("/v1/offline/reconcile",reconcileBody,cashier),409,"OFFLINE_LEASE_UNAVAILABLE");
+ const resolved=ok(await post("/v1/offline/abandon",cancel,admin));assert.equal(resolved.status,"ABANDONED");
+ assert.deepEqual(ok(await post("/v1/offline/abandon",cancel,admin)),resolved);
+ assert.equal((await report()).sellable,before.sellable);assert.equal((await report()).quantity,before.quantity);
+ error(await post("/v1/offline/reconcile",reconcileBody,cashier),409,"OFFLINE_LEASE_UNAVAILABLE");
+ assert.equal(ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10000"},cashier)).difference_minor,"0");
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.offline_sale_lease`),/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.offline_sale_resolution WHERE request_id=${req}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});

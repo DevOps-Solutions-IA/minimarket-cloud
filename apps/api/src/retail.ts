@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineReconcileSchema,offlineAbandonSchema} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -126,6 +126,18 @@ export class RetailService {
     const q=parse(replenishmentPolicySchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_replenishment_policy(${tokenHash(token)},${q.requestId}::uuid,${q.productId}::uuid,${BigInt(q.expectedVersion)}::bigint,${q.leadDays}::integer,${q.safetyDays}::integer,${q.shelfDays}::integer) AS result`);
     return row.result;
+  }
+  async offlineReserve(token:string,raw:unknown){
+    const q=parse(offlineReserveSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_offline_reserve(${tokenHash(token)},${q.requestId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.lines)}::jsonb,${q.ttlSeconds}::integer) AS result`);return row.result;
+  }
+  async offlineReconcile(token:string,raw:unknown){
+    const q=parse(offlineReconcileSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_offline_reconcile(${tokenHash(token)},${q.canonicalPayload},${q.payloadHash},${BigInt(q.totalMinor)}::bigint,${BigInt(q.receivedMinor)}::bigint,${BigInt(q.changeMinor)}::bigint) AS result`);return row.result;
+  }
+  async offlineAbandon(token:string,raw:unknown){
+    const q=parse(offlineAbandonSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_offline_abandon(${tokenHash(token)},${q.requestId}::uuid,${q.reason},${q.verifiedNoPhysicalSale}) AS result`);return row.result;
   }
   movement(token:string,raw:unknown){
     const q=parse(movementSchema,raw);

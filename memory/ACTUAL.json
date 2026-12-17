@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DELEGATED-offline-sync-boundary.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-INTEGRATION-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Implement authoritative offline lease and sale reconciliation; identify approved Baileys provisioner and AWS target. Preserve independent acceptance and F02 lock.",
+  "next_action": "Verify exact official CI. Continue independent F01 residual contracts: general offline/late-sale reconciliation, real Baileys isolated session/authorized delivery, AWS authorized staging, hardware/fiscal/provider external gates, performance/security and independent acceptance. F02 remains blocked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -131,6 +131,10 @@
     {
       "checkpoint": "F01-DELEGATED-offline-sync-boundary",
       "purpose": "Scoped delegated implementation offline-sync-boundary"
+    },
+    {
+      "checkpoint": "F01-DIRECT-INTEGRATION-001",
+      "purpose": "Authenticated SQLite to PostgreSQL preallocated sale authority; Baileys transport compatibility; disabled AWS Terraform blueprint and mock acceptance"
     }
   ],
   "delegated_slices": {

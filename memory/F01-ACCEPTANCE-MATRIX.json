@@ -1,7 +1,7 @@
 {
   "phase": "F01",
-  "baseline_sha": "685c0df4f7eaf3f155f3a1cb85df7d2f12f9d7d2",
-  "baseline_ci": 50078584038,
+  "baseline_sha": "28c9af1fb03c3d999ce7ea3ee6640bf9a9664423",
+  "baseline_ci": 50103166054,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
     {
@@ -84,9 +84,9 @@
     {
       "id": "B12",
       "status": "PARTIAL",
-      "implemented": "Durable authorized target and queue, scoped claim, immutable PDF dispatcher with pre-dispatch authorization, retry and uncertainty quarantine",
-      "remaining": "Exact Baileys provisioner interface, supervised daemon, real linking/reconnection/delivery and authentic reconciliation",
-      "reference": "F01-DIRECT-DISPATCH-001"
+      "implemented": "Versioned delivery target, durable PDF dispatcher, pre-send authorization, Baileys 7.0.0-rc13 structural socket adapter with verified upstream ACK contract and six synthetic tests",
+      "remaining": "Actual isolated provisioner instance, dependency review, private persistent session, QR and reconnection, real authorized recipient and authentic PDF delivery receipt",
+      "reference": "F01-DIRECT-INTEGRATION-001"
     },
     {
       "id": "B13",
@@ -98,9 +98,9 @@
     {
       "id": "B14",
       "status": "PARTIAL",
-      "implemented": "SQLite cash-only queue and receipt-validating coordinator; durable uncertainty before replay, exact receipt scope/hash and totals, conflict quarantine and restart",
-      "remaining": "Authoritative PostgreSQL stock allocation and revocation, real HTTP reconciliation and terminal acceptance",
-      "reference": "F01-DELEGATED-offline-sync-boundary"
+      "implemented": "Real preallocated PostgreSQL lease -> SQLite cash intent -> authenticated HTTP reconciliation with exact receipt, restart/replay and lost-response protection, expiry retention and audited abandonment",
+      "remaining": "General multi-sale budget and trusted device provisioning, actual late/stale-sale exception workflow, real terminal/power-loss acceptance",
+      "reference": "F01-DIRECT-INTEGRATION-001"
     },
     {
       "id": "B15",
@@ -112,16 +112,16 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "13 canonical migrations, 54 models, 55-table restore and TLS",
+      "implemented": "14 canonical migrations, 56 introspected models, 57-table isolated restore and TLS",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-DIRECT-DISPATCH-001"
+      "reference": "F01-DIRECT-INTEGRATION-001"
     },
     {
       "id": "B17",
       "status": "PARTIAL",
-      "implemented": "Pinned-base Docker image, locked dependency build, isolated actual non-root read-only runtime, database connectivity recovery and healthcheck",
-      "remaining": "AWS IaC, budget, IAM, ingress/TLS, secret custody, production-sized staging and image signing",
-      "reference": "F01-DIRECT-RUNTIME-001"
+      "implemented": "Pinned restricted Docker image and Terraform AWS blueprint (ALB HTTPS, private Fargate, private encrypted RDS, scoped IAM, secret references) with six mock-plan tests",
+      "remaining": "D04 authorized account, budget, network, ECR signature, secrets, actual plan/review and staging deploy; end-to-end TLS and runtime volume acceptance",
+      "reference": "F01-DIRECT-INTEGRATION-001"
     },
     {
       "id": "B18",
@@ -133,16 +133,16 @@
     {
       "id": "B19",
       "status": "PARTIAL",
-      "implemented": "55-table logical restore with integrity and TLS verification",
-      "remaining": "Encrypted scheduled backups, retention and agreed RPO/RTO",
-      "reference": "F01-DIRECT-DELIVERY-001"
+      "implemented": "57-table isolated measured restore, RDS encrypted backup/retention blueprint",
+      "remaining": "Approved encrypted backup storage, schedule/retention, actual restore and accepted RPO/RTO",
+      "reference": "F01-DIRECT-INTEGRATION-001"
     },
     {
       "id": "B20",
       "status": "PARTIAL",
-      "implemented": "Scoped DB roles, TLS/SCRAM and negatives",
-      "remaining": "Threat model, ASVS, scans, independent operational security review",
-      "reference": "F01-DIRECT-CONTINUITY-001"
+      "implemented": "Scoped roles, TLS/SCRAM, negative controls, restricted containers and private infrastructure/IAM blueprint",
+      "remaining": "Independent security review, actual AWS IAM/TLS/secret custody, ASVS and distributed security acceptance",
+      "reference": "F01-DIRECT-INTEGRATION-001"
     },
     {
       "id": "B21",
@@ -161,9 +161,9 @@
     {
       "id": "B23",
       "status": "BLOCKED",
-      "implemented": "API/SDK and official CI available",
-      "remaining": "Authorized AWS staging, external smoke and independent acceptance",
-      "reference": "D04/D06"
+      "implemented": "API SDK, Docker lab and AWS disabled-by-default blueprint validated; no cloud deployment",
+      "remaining": "D04/D06 authorized real staging, independently reviewed candidate, smoke tests and external integration acceptance",
+      "reference": "F01-DIRECT-INTEGRATION-001"
     }
   ],
   "verified_historical_evidence": {

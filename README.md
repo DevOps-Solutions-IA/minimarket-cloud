@@ -127,6 +127,12 @@ The backend has a pinned-base non-root Docker runtime with isolated connectivity
 
 [Runtime lab](infra/api/README.md) · [Hardware IPC](services/hardware-service/README.md)
 
+## Authoritative offline reconciliation, Baileys and cloud blueprint
+
+One preplanned offline cash intent can be reserved by PostgreSQL, queued in SQLite and reconciled with an exact idempotent receipt. Expired uncertain stock is retained pending verified resolution. The Baileys PDF adapter distinguishes server acknowledgement from delivery and never automatically resends an uncertain result. A disabled-by-default AWS Terraform blueprint has static and mock-plan acceptance; real provider/session/cloud activation is not certified.
+
+[Offline authority](docs/architecture/ADR-0014-offline-authority.md) · [Baileys adapter](docs/architecture/ADR-0015-baileys-transport.md) · [AWS blueprint](infra/aws/README.md)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

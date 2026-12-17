@@ -87,6 +87,12 @@ export const replenishmentSnapshotSchema=z.object({from:z.string(),to:z.string()
 export const reportQuerySchema=z.strictObject({kind:z.enum(["SHIFT","DAY"]),id});
 export const deliveryTargetSchema=z.strictObject({requestId:id,expectedVersion:integer,target:label(200),enabled:z.boolean()});
 export const deliveryTargetResultSchema=z.object({version:positive,enabled:z.boolean()});
+export const offlineReserveSchema=z.strictObject({requestId:id,shiftId:id,terminalId:id,lines:checkoutSchema.shape.lines.max(50),ttlSeconds:z.number().int().min(30).max(1800)});
+export const offlineLeaseSchema=z.object({requestId:id,tenantId:id,storeId:id,terminalId:id,shiftId:id,cashierId:id,issuedAtMs:positive,expiresAtMs:positive,ttlSeconds:z.number(),totalMinor:integer,allocations:z.array(z.object({allocationId:id,productId:id,quantity:positive,priceVersion:positive,priceMinor:integer,baseUnit:z.enum(["EACH","GRAM"])}))});
+export const offlineReconcileSchema=z.strictObject({canonicalPayload:z.string().min(1).max(24000),payloadHash:z.string().regex(/^[a-f0-9]{64}$/),totalMinor:integer,receivedMinor:integer,changeMinor:integer});
+export const offlineReceiptSchema=z.object({outcome:z.literal("ACKNOWLEDGED"),tenantId:id,storeId:id,terminalId:id,requestId:id,payloadHash:z.string(),saleId:id,totalMinor:integer,receivedMinor:integer,changeMinor:integer});
+export const offlineAbandonSchema=z.strictObject({requestId:id,reason:label(500),verifiedNoPhysicalSale:z.literal(true)});
+export const offlineAbandonedSchema=z.object({requestId:id,status:z.literal("ABANDONED")});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -164,6 +170,9 @@ export function openApi(){
   add("/v1/reports/closure","get","closureReport",true);
   add("/v1/reports/delivery-target","post","deliveryTarget",true,deliveryTargetSchema,deliveryTargetResultSchema);
   add("/v1/ready","get","ready",false,undefined,z.object({status:z.literal("ready")}));
+  add("/v1/offline/reserve","post","offlineReserve",true,offlineReserveSchema,offlineLeaseSchema);
+  add("/v1/offline/reconcile","post","offlineReconcile",true,offlineReconcileSchema,offlineReceiptSchema);
+  add("/v1/offline/abandon","post","offlineAbandon",true,offlineAbandonSchema,offlineAbandonedSchema);
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
   return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
 }

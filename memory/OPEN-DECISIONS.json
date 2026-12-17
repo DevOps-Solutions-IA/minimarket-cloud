@@ -18,7 +18,8 @@
     {
       "id": "D04",
       "status": "OPEN",
-      "decision": "AWS cuenta/región, presupuesto, concurrencia objetivo, RPO/RTO y SLO."
+      "decision": "AWS cuenta/región, presupuesto, concurrencia objetivo, RPO/RTO y SLO.",
+      "technical_evidence": "Terraform 1.14.5 / AWS provider 6.0.0 locked blueprint validated; six plan-only mock tests. No cloud access, plan against real account, apply or cost incurred. Account, region, network, budget, sizing, secrets and acceptance still OPEN."
     },
     {
       "id": "D05",
@@ -26,7 +27,8 @@
       "decision": "Transporte decidido por propietario: aprovisionador basado en Baileys. Pendiente identificar contrato/versión exacta, cuenta de prueba, sesión aislada, destinatarios autorizados, recuperación y entrega PDF real. No se presupone compatibilidad con Meta Cloud API.",
       "previous_decision": "WhatsApp Business cuenta de prueba, remitente, destinatarios y plantillas autorizadas.",
       "transport": "BAILEYS_PROVISIONER",
-      "transport_status": "OWNER_DECIDED"
+      "transport_status": "OWNER_DECIDED",
+      "technical_evidence": "Baileys MIT 7.0.0-rc13 public package contract verified from installed library of owner-authorized reference project; adapter implemented. No session, credentials or source copied. Exact isolated provisioner instance and authorized actual linking/delivery still OPEN."
     },
     {
       "id": "D06",

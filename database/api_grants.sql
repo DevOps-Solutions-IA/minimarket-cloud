@@ -33,3 +33,5 @@ GRANT EXECUTE ON FUNCTION retail.api_replenishment_policy(text,uuid,uuid,bigint,
 GRANT EXECUTE ON FUNCTION retail.api_closure_report(text,text,uuid) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.api_delivery_target(text,uuid,bigint,text,boolean) TO retail_api_runtime;
+
+GRANT EXECUTE ON FUNCTION retail.api_offline_reserve(text,uuid,uuid,uuid,jsonb,integer),retail.api_offline_reconcile(text,text,text,bigint,bigint,bigint),retail.api_offline_abandon(text,uuid,text,boolean) TO retail_api_runtime;

@@ -155,6 +155,7 @@ model cash_shift {
   staff_store_cash_shift_tenant_id_store_id_actor_idTostaff_store       staff_store            @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store", fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
   staff_store_cash_shift_tenant_id_store_id_close_actor_idTostaff_store staff_store?           @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store", fields: [tenant_id, store_id, close_actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
   register                                                              register               @relation(fields: [tenant_id, store_id, register_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_sale_lease                                                    offline_sale_lease[]
   payment_confirmation                                                  payment_confirmation[]
   sale                                                                  sale[]
   sale_cancellation                                                     sale_cancellation[]
@@ -396,6 +397,43 @@ model lot_allocation {
   @@id([tenant_id, store_id, request_id, lot_id])
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_sale_lease {
+  tenant_id               String                   @db.Uuid
+  store_id                String                   @db.Uuid
+  request_id              String                   @db.Uuid
+  terminal_id             String                   @db.Uuid
+  shift_id                String                   @db.Uuid
+  cashier_id              String                   @db.Uuid
+  issued_at               DateTime                 @db.Timestamptz(6)
+  expires_at              DateTime                 @db.Timestamptz(6)
+  quote                   Json
+  staff_store             staff_store              @relation(fields: [tenant_id, store_id, cashier_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  suspended_cart          suspended_cart           @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift              cash_shift               @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  register                register                 @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_sale_resolution offline_sale_resolution?
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_sale_resolution {
+  tenant_id          String             @db.Uuid
+  store_id           String             @db.Uuid
+  request_id         String             @db.Uuid
+  actor_id           String             @db.Uuid
+  action             String
+  payload_hash       String?
+  received_minor     BigInt?
+  reason             String
+  created_at         DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store        staff_store        @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_sale_lease offline_sale_lease @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+}
+
 model outbox {
   tenant_id    String    @db.Uuid
   store_id     String    @db.Uuid
@@ -576,13 +614,14 @@ model purchase_receipt {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model register {
-  tenant_id  String       @db.Uuid
-  store_id   String       @db.Uuid
-  id         String       @db.Uuid
-  name       String
-  active     Boolean      @default(true)
-  cash_shift cash_shift[]
-  store      store        @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenant_id          String               @db.Uuid
+  store_id           String               @db.Uuid
+  id                 String               @db.Uuid
+  name               String
+  active             Boolean              @default(true)
+  cash_shift         cash_shift[]
+  offline_sale_lease offline_sale_lease[]
+  store              store                @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([tenant_id, store_id, id])
 }
@@ -754,6 +793,8 @@ model staff_store {
   daily_reconciliation                                                 daily_reconciliation[]
   document_delivery_target                                             document_delivery_target[]
   inventory_count                                                      inventory_count[]
+  offline_sale_lease                                                   offline_sale_lease[]
+  offline_sale_resolution                                              offline_sale_resolution[]
   purchase_order                                                       purchase_order[]
   purchase_receipt                                                     purchase_receipt[]
   replenishment_policy                                                 replenishment_policy[]
@@ -920,21 +961,22 @@ model supplier_payment {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model suspended_cart {
-  tenant_id     String      @db.Uuid
-  store_id      String      @db.Uuid
-  id            String      @db.Uuid
-  shift_id      String      @db.Uuid
-  actor_id      String      @db.Uuid
-  request_lines Json
-  created_at    DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  expires_at    DateTime    @db.Timestamptz(6)
-  status        String      @default("HELD")
-  finished_at   DateTime?   @db.Timestamptz(6)
-  sale_id       String?     @db.Uuid
-  cart_line     cart_line[]
-  staff_store   staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  sale          sale?       @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
-  cash_shift    cash_shift  @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenant_id          String              @db.Uuid
+  store_id           String              @db.Uuid
+  id                 String              @db.Uuid
+  shift_id           String              @db.Uuid
+  actor_id           String              @db.Uuid
+  request_lines      Json
+  created_at         DateTime            @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  expires_at         DateTime            @db.Timestamptz(6)
+  status             String              @default("HELD")
+  finished_at        DateTime?           @db.Timestamptz(6)
+  sale_id            String?             @db.Uuid
+  cart_line          cart_line[]
+  offline_sale_lease offline_sale_lease?
+  staff_store        staff_store         @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  sale               sale?               @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift         cash_shift          @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([tenant_id, store_id, id])
   @@unique([tenant_id, store_id, sale_id])
