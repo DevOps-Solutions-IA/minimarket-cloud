@@ -55,7 +55,7 @@ El producto está en desarrollo. El badge de gobernanza acredita únicamente el 
 
 ## Adaptive AI execution
 
-[Resource and model routing policy](governance/AI-EXECUTION.md) · deterministic local tools first, risk-based reasoning, compact evidence-driven context. The selector recommends a model without making an inference request.
+[Resource and model routing policy](governance/AI-EXECUTION.md) · deterministic local tools first, risk-based reasoning, compact evidence-driven context. The selector recommends a model without making an inference request. [Adaptive Model Orchestrator](governance/ORCHESTRATOR.md) handles sequential Codex work packages, private token accounting and resumable local checkpoints. Run the dry plan with `python3 scripts/orchestrator.py`; real model calls require `--run`.
 
 ## Engineering cockpit
 

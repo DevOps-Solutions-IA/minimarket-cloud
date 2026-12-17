@@ -5,7 +5,7 @@ spec=importlib.util.spec_from_file_location("verify",ROOT/"scripts/verify_govern
 v=importlib.util.module_from_spec(spec); spec.loader.exec_module(v)
 class GovernanceTests(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name)/"repo"; shutil.copytree(ROOT,self.root,ignore=shutil.ignore_patterns("__pycache__"))
+        self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name)/"repo"; self.root.mkdir(); [shutil.copytree(ROOT/name,self.root/name,ignore=shutil.ignore_patterns("__pycache__")) for name in ("governance","memory","evidence")]
     def tearDown(self): self.tmp.cleanup()
     def change(self,fn):
         p=self.root/"memory/ACTUAL.json"; s=json.loads(p.read_text()); fn(s); p.write_text(json.dumps(s))

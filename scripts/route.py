@@ -6,7 +6,7 @@ ROOT="/home/wundah/minimarket-cloud"
 TIERS=("local","economy","standard","complex","critical")
 KINDS={"deterministic":0,"routine":1,"feature":2,"architecture":3,"critical":4}
 HIGH_RISK={"auth","money","stock","migration","offline","recovery","release","security","concurrency","production","fiscal","hardware-integrity"}
-CODEX=[None,("gpt-6-luna","low"),("gpt-6.2-sol","medium"),("gpt-6.2-astra","high"),("gpt-6.3-astra","xhigh")]
+CODEX=[None,("gpt-6.2-sol","low"),("gpt-6.2-astra","medium"),("gpt-6.3-astra","high"),("gpt-6.3-astra","xhigh")]
 CLAUDE=[None,("haiku","low"),("sonnet","medium"),("sonnet","high"),("opus","xhigh")]
 GEMINI=[None,("flash","native"),("auto","native"),("pro","native"),("pro","native")]
 def route(kind,risks=(),failures=0,agent="codex"):

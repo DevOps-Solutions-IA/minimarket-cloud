@@ -3,3 +3,5 @@ Retrieve /home/wundah/minimarket-cloud by authorized Remote Desktop Commander in
 Return the next executable prompt in Spanish, including absolute root, branch, actual SHA, all required paths, authorized phase and contracts, restrictions, exact acceptance gates, integration procedure and checkpoint update. No repeat of certified work absent delta, no new phase, no fake PASS. If real dependency blocks closure, state exact owner action; continue independent authorized scope. No file mutation in recovery mode. F02 requires F01 CLOSED_PASS on main.
 
 Mandatory resource discipline: read governance/AI-EXECUTION.md; use scripts/route.py at execution boundaries. No unnecessary rereads, no parallel writers, no repeated failed attempts without diagnosis. Preserve full evidence and all acceptance criteria.
+
+For F01 recover governance/ORCHESTRATOR.md and governance/execution-plan.json; use python3 scripts/orchestrator.py --status to recover the private journal summary without inference. Reconcile any interrupted handoff before another run.

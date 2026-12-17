@@ -2,7 +2,7 @@ import unittest
 from scripts.route import route
 class Routing(unittest.TestCase):
     def test_local(self): self.assertEqual(route("deterministic")["action"],"LOCAL_TOOLS_ONLY")
-    def test_economy(self): self.assertEqual(route("routine")["model"],"gpt-6-luna")
+    def test_economy(self): self.assertEqual(route("routine")["model"],"gpt-6.2-sol")
     def test_feature(self): self.assertEqual(route("feature")["effort"],"medium")
     def test_architecture(self): self.assertEqual(route("architecture")["effort"],"high")
     def test_critical(self): self.assertEqual(route("routine",["money"])["tier"],"critical")
