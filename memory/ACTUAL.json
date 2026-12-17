@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DIRECT-DISPATCH-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-DELEGATED-offline-sync-boundary.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Collect offline sync handoff; connect authoritative server leases and actual provisioner; continue infrastructure.",
+  "next_action": "Review delegated partial slices and complete residual contracts; preserve provider holds and F02 lock.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -127,6 +127,10 @@
     {
       "checkpoint": "F01-DIRECT-DISPATCH-001",
       "purpose": "Actual PDF dispatch state and authorization boundary"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-offline-sync-boundary",
+      "purpose": "Scoped delegated implementation offline-sync-boundary"
     }
   ],
   "delegated_slices": {
@@ -153,6 +157,12 @@
       "status": "PARTIAL",
       "checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-service.json",
       "worker_sha": "ffe55967ab3528b6453779ea7269943cc182eead"
+    },
+    "offline-sync-boundary": {
+      "contract": "B14",
+      "status": "PARTIAL",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-offline-sync-boundary.json",
+      "worker_sha": "72b30780713533540337504f804a4232d2b89c6e"
     }
   }
 }
