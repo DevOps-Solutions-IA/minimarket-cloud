@@ -1,7 +1,7 @@
 {
   "phase": "F01",
-  "baseline_sha": "34eec8d03d46c1ee26429942764c619ec5f779b3",
-  "baseline_ci": 50071502850,
+  "baseline_sha": "7a9979b79019cdc8a8cd056827af22957f234fc2",
+  "baseline_ci": 50078584038,
   "assessment": "NO_GO; partial or blocked is not contract acceptance",
   "contracts": [
     {
@@ -84,9 +84,9 @@
     {
       "id": "B12",
       "status": "PARTIAL",
-      "implemented": "Versioned authorized target, persistent daily document job, scoped worker role, lease and retry/quarantine state machine, immutable events",
-      "remaining": "Exact Baileys interface, worker daemon, pre-send authorization, real linking/reconnection/delivery, operational reconciliation",
-      "reference": "F01-DIRECT-DELIVERY-001"
+      "implemented": "Durable authorized target and queue, scoped claim, immutable PDF dispatcher with pre-dispatch authorization, retry and uncertainty quarantine",
+      "remaining": "Exact Baileys provisioner interface, supervised daemon, real linking/reconnection/delivery and authentic reconciliation",
+      "reference": "F01-DIRECT-DISPATCH-001"
     },
     {
       "id": "B13",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "12 canonical migrations, 54 relational models, 55-table restore and TLS",
+      "implemented": "13 canonical migrations, 54 models, 55-table restore and TLS",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-DIRECT-DELIVERY-001"
+      "reference": "F01-DIRECT-DISPATCH-001"
     },
     {
       "id": "B17",

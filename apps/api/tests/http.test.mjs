@@ -5,6 +5,7 @@ import {createRetailClient} from "../../../packages/api-client/src/client.ts";
 import {randomUUID,randomBytes,createHash} from "node:crypto";
 import {PDFDocument,PDFArray,PDFRawStream,decodePDFRawStream} from "pdf-lib";
 import {PrismaClient,Prisma} from "@prisma/client";
+import {DocumentDispatcher} from "../../../dist/api/document-dispatch.js";
 import {createApi} from "../../../dist/api/app.js";
 import {totp,matchTotp,encryptMfa,decryptMfa,readMfaKey,hashPassword,tokenHash} from "../../../dist/api/credentials.js";
 const ids=JSON.parse(process.env.FIXTURE_IDS);
@@ -887,6 +888,47 @@ test("durable document queue claims once, retries definite non-send, quarantines
  const states=await owner.$queryRaw(Prisma.sql`SELECT state FROM retail.document_delivery_event WHERE job_id=${job.id}::uuid ORDER BY id`);
  assert.deepEqual(states.map(x=>x.state),["PENDING","CLAIMED","RETRY","CLAIMED","UNCERTAIN","DELIVERED"]);
  assert.equal(await claim(randomUUID()),null);
+});
+test("document dispatcher renders identical PDF, checks current target and persists outcomes",async()=>{
+ const makeJob=async()=>{
+  const id=randomUUID();
+  await owner.$executeRaw(Prisma.sql`INSERT INTO retail.closure_report(tenant_id,store_id,kind,closure_id,captured_at,snapshot) SELECT tenant_id,store_id,kind,${id}::uuid,captured_at,jsonb_set(snapshot,'{id}',to_jsonb(${id}::text)) FROM retail.closure_report WHERE closure_id=${finalizedDay.id}::uuid AND kind='DAY'`);
+  return id;
+ };
+ const scope={tenantId:ids.tenant,storeId:ids.store};
+ const jobState=async(id)=>(await owner.$queryRaw(Prisma.sql`SELECT id,status,attempts,document_sha256 FROM retail.document_delivery_job WHERE closure_id=${id}::uuid`))[0];
+ const first=await makeJob();const pdf=await pdfFacts(await fetchPDF("DAY",first));
+ const calls=[];
+ const worker=new DocumentDispatcher(delivery,scope,async q=>{
+   calls.push(q.jobId);assert.equal(q.target,"synthetic-test-recipient");
+   assert.deepEqual(Buffer.from(q.pdf),pdf.bytes);
+   assert.equal(q.sha256,createHash("sha256").update(pdf.bytes).digest("hex"));
+   return {outcome:"DELIVERED",reference:"fixture-worker-receipt"};
+ });
+ assert.equal(await worker.runOne(),"DELIVERED");
+ assert.equal(calls.length,1);assert.equal((await jobState(first)).status,"DELIVERED");
+ assert.equal(await worker.runOne(),"IDLE");
+ const second=await makeJob();
+ const noSend=new DocumentDispatcher(delivery,scope,async()=>({outcome:"NOT_SENT"}));
+ assert.equal(await noSend.runOne(),"RETRY");assert.equal(await noSend.runOne(),"IDLE");
+ const third=await makeJob();
+ let resolveTransport;
+ const slow=new DocumentDispatcher(delivery,scope,()=>new Promise(resolve=>{resolveTransport=resolve;}),20);
+ assert.equal(await slow.runOne(),"UNCERTAIN");assert.equal(await slow.runOne(),"BUSY");
+ resolveTransport({outcome:"DELIVERED",reference:"late-fixture"});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal((await jobState(third)).status,"UNCERTAIN");
+ assert.equal(await slow.runOne(),"IDLE");
+ const fourth=await makeJob();
+ const lease=randomUUID();
+ const [claim]=await delivery.$queryRaw(Prisma.sql`SELECT retail.claim_document_delivery(${ids.tenant}::uuid,${ids.store}::uuid,${lease}::uuid) AS job`);
+ assert.equal(claim.job.snapshot.id,fourth);
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT retail.authorize_document_dispatch(${ids.tenant}::uuid,${ids.store}::uuid,${claim.job.id}::uuid,${lease}::uuid)`),/permission denied/);
+ const target={requestId:randomUUID(),expectedVersion:"1",target:"synthetic-test-recipient",enabled:false};
+ ok(await post("/v1/reports/delivery-target",target,admin));
+ const [gate]=await delivery.$queryRaw(Prisma.sql`SELECT retail.authorize_document_dispatch(${ids.tenant}::uuid,${ids.store}::uuid,${claim.job.id}::uuid,${lease}::uuid) AS allowed`);
+ assert.equal(gate.allowed,false);assert.equal((await jobState(fourth)).status,"CANCELLED");
+ assert.equal((await jobState(second)).status,"RETRY");
 });
 test("readiness reaches PostgreSQL and request correlation is server-generated",async()=>{
  const a=await http("/v1/ready"),b=await http("/v1/ready");

@@ -5,3 +5,4 @@ BEGIN
 END $$;
 GRANT USAGE ON SCHEMA retail TO retail_document_worker;
 GRANT EXECUTE ON FUNCTION retail.claim_document_delivery(uuid,uuid,uuid),retail.finish_document_delivery(uuid,uuid,uuid,uuid,text,text,text) TO retail_document_worker;
+GRANT EXECUTE ON FUNCTION retail.authorize_document_dispatch(uuid,uuid,uuid,uuid) TO retail_document_worker;

@@ -1,0 +1,56 @@
+{
+  "id": "F01-DIRECT-DISPATCH-001",
+  "phase": "F01",
+  "parent_sha": "7a9979b79019cdc8a8cd056827af22957f234fc2",
+  "recorded_at": "2026-12-17T16:36:26.129720+00:00",
+  "source_sha256": {
+    "apps/api/src/document-dispatch.ts": "1b8ea10e5d522583e0ba6d6db9eba3225f88f9b1d69ad4a60b501d0e95bb84f5",
+    "apps/api/tests/http.test.mjs": "d2a318b873b40cdeed5143d8edebf922bee47b448cda74bff0d84c6e22cb16b9",
+    "apps/api/tests/lab.py": "f712e11678766c392c06561e22849f67a2eba49a736e90aef2fc5eab8cf75f49",
+    "database/document_worker_grants.sql": "f51e94d33e96889e7a8b45647a380441245648310f985ea85af878b75f8a7c19",
+    "database/migrations/0013_document_dispatch.sql": "6ce594b233ae732673ac82467b4508e97686b3cd5e138718692ac3f7c219be6c",
+    "docs/architecture/ADR-0013-document-dispatch.md": "26a450370cf90e140978dd6a4e34bda89b3a9dda01148ca8291b18958707f09c",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "66dcf5de4e44d707dfec077fb285a416f1dac730cff9dcf9987e856e8764a6f4"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5",
+    "database/migrations/0011_closure_reports.sql": "aaca108e33bda497b32d515399ae9975350f8f328951b9a7b1877012fe84b134",
+    "database/migrations/0012_document_delivery.sql": "7a6c6f0e22ea2664fcf4c584f2e82900ec974461c049f8baf40601f2e2169166"
+  },
+  "private_log_sha256": {
+    "lab-first.log": "5e2076fe7a4666f2b31826b986de70e2c1b7b315972450cc8c814b69a90a55bd",
+    "governance.log": "6aeca56ee2925d796b3dced4b352a79300225cc92f5da5545f74485cab19dc48",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": 67,
+    "governance": 48,
+    "postgres_reused": 42,
+    "domain_reused": 33,
+    "hardware_reused": 20,
+    "offline_reused": 9,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "openapi_operations": 37,
+    "prisma_models": 54
+  },
+  "recovery": {
+    "tables": 55,
+    "result": "PASS_LAB",
+    "elapsed_seconds": 20.24,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negative_controls": 6
+  },
+  "contracts_closed": [],
+  "limitations": "Injected test transport only; no Baileys linking, live send, or production deployment. B12 remains partial."
+}

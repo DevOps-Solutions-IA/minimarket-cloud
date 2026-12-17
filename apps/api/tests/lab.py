@@ -63,7 +63,7 @@ SELECT retail.apply_stock_movement('{t}','{s}','{pr}','{uid()}','{ad}','RECEIVE'
         old=sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")
         assert old==sale+"|3333|9000|0",old
         migrate();migrate()
-        assert sql("SELECT count(*) FROM retail_migration.applied;")=="12"
+        assert sql("SELECT count(*) FROM retail_migration.applied;")=="13"
         assert sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")==old
         # Reject checksum drift without modifying the actual migration history.
         original=sql("SELECT sha256 FROM retail_migration.applied WHERE name='0001_stock_core.sql';")
