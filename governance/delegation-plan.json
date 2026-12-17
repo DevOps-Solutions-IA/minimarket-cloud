@@ -79,6 +79,17 @@
       "checks": "offline-sync",
       "acceptance": "Offline sync coordinator using existing durable SQLite queue, exact immutable request/hash, injected authoritative transport only. Validate scope and exact receipt, persist uncertainty before dispatch, quarantine explicit conflicts without freeing stock, test restart and replay. No real transport or live allocation authority.",
       "prompt": "prompts/AGY-B14-SYNC.md"
+    },
+    {
+      "id": "performance-profile",
+      "contract": "B21",
+      "tier": "routine",
+      "paths": [
+        "tools/performance/"
+      ],
+      "checks": "performance-profile",
+      "acceptance": "Deterministic dependency-free analysis of bounded synthetic benchmark samples, p50/p95/p99 nearest-rank, unexpected error rate and explicit threshold checks, profile completeness (dataset, duration, concurrency), no fabricated performance or production claims. Tests of insufficient evidence and threshold failures.",
+      "prompt": "prompts/AGY-B21.md"
     }
   ]
 }

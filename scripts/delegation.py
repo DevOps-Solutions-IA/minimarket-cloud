@@ -21,7 +21,7 @@ def config(root):
     for t in p["tasks"]:
         require(re.fullmatch("[a-z0-9-]+",t["id"]) and t["id"] not in ids,"invalid task id")
         ids.add(t["id"])
-        require(t["checks"] in ("analytics","hardware","offline","hardware-service","offline-sync") and t["tier"] in ("routine","feature","critical"),"unsupported task")
+        require(t["checks"] in ("analytics","hardware","offline","hardware-service","offline-sync","performance-profile") and t["tier"] in ("routine","feature","critical"),"unsupported task")
         for v in t["paths"]:
             q=Path(v)
             require(not q.is_absolute() and ".." not in q.parts and not any(x.startswith(".") for x in q.parts),"unsafe scope")
@@ -192,6 +192,9 @@ def checks(root,wt,t,folder):
         require((folder_src/"sync.mjs").is_file() and (folder_src/"sync.test.mjs").is_file(),"missing offline sync source/tests")
         require(not (folder_src/"package.json").exists(),"unexpected package manifest")
         cmds=[["node","--test","services/offline-sync/sync.test.mjs"]]
+    elif t["checks"]=="performance-profile":
+        require((wt/"tools/performance/profile.py").is_file() and (wt/"tools/performance/test_profile.py").is_file(),"missing profile source/tests")
+        cmds=[["python3","-m","unittest","discover","-s","tools/performance","-v"]]
     elif t["checks"]=="hardware-service":
         manifest=wt/"services/hardware-service/Cargo.toml"
         require(manifest.is_file(),"missing service manifest")
