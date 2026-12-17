@@ -9,6 +9,25 @@ export const openSchema=z.strictObject({registerId:id,requestId:id,openingMinor:
 export const checkoutSchema=z.strictObject({shiftId:id,requestId:id,receivedMinor:integer,lines:z.array(z.strictObject({product_id:id,quantity:positive,price_version:positive})).min(1).max(100)});
 export const closeSchema=z.strictObject({shiftId:id,requestId:id,countedMinor:integer});
 export const movementSchema=z.strictObject({shiftId:id,requestId:id,kind:z.enum(["ENTRY","WITHDRAWAL","EXPENSE"]),amountMinor:positive,reason:z.string().trim().min(1).max(500)});
+const label=(max:number)=>z.string().trim().min(1).max(max);
+const commandBase={requestId:id};
+export const supplySchema=z.discriminatedUnion("action",[
+ z.strictObject({...commandBase,action:z.literal("category"),name:label(100)}),
+ z.strictObject({...commandBase,action:z.literal("supplier"),name:label(200)}),
+ z.strictObject({...commandBase,action:z.literal("product"),sku:label(100),name:label(200),unit:z.enum(["EACH","GRAM"]),categoryId:id}),
+ z.strictObject({...commandBase,action:z.literal("product-update"),productId:id,name:label(200),categoryId:id,active:z.boolean()}),
+ z.strictObject({...commandBase,action:z.literal("code"),productId:id,code:label(100),kind:z.enum(["EAN","PLU","ALTERNATE"])}),
+ z.strictObject({...commandBase,action:z.literal("price"),productId:id,priceMinor:integer,expectedVersion:integer}),
+ z.strictObject({...commandBase,action:z.literal("track"),productId:id,minimum:integer,maximum:integer}),
+ z.strictObject({...commandBase,action:z.literal("order"),supplierId:id,lines:z.array(z.strictObject({productId:id,quantity:positive,unitCostMinor:integer})).min(1).max(50)}),
+ z.strictObject({...commandBase,action:z.literal("receive"),orderId:id,productId:id,quantity:positive,batch:label(100),expiresOn:z.iso.date().nullable()}),
+ z.strictObject({...commandBase,action:z.literal("waste"),productId:id,quantity:positive,reason:label(500)})
+]);
+export const purchaseReportSchema=z.strictObject({orderId:id});
+export const purchaseSnapshotSchema=z.object({id,supplierId:id,status:z.enum(["OPEN","PARTIAL","RECEIVED"]),receivedCostMinor:z.string(),lines:z.array(z.object({productId:id,ordered:positive,received:integer,remaining:integer,unitCostMinor:integer,receivedCostMinor:integer}))});
+export const supplyReportSchema=z.strictObject({productId:id});
+export const supplyResultSchema=z.object({id,version:positive.optional(),priceMinor:integer.optional(),quantity:positive.optional(),costMinor:integer.optional(),remaining:integer.optional()});
+export const supplySnapshotSchema=z.object({id,sku:z.string(),quantity:integer,valuationKnown:z.boolean(),valueMinor:integer.nullable(),minimum:integer.nullable(),maximum:integer.nullable(),sellable:integer.nullable(),alert:z.enum(["UNKNOWN","OUT","LOW","NORMAL","EXCESS"]),lotCount:integer,lots:z.array(z.object({id,batch:z.string(),expiresOn:z.string().nullable(),remaining:positive})),sales:z.object({revenueMinor:z.string(),knownCostMinor:z.string(),unknownCostLines:integer,grossMarginMinor:z.string().nullable()}),wasteCostMinor:z.string()});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -36,6 +55,8 @@ export function openApi(){
     }};
     if(body)operation.requestBody={required:true,content:{"application/json":{schema:jsonSchema(body)}}};
     if(operationId==="catalog")operation.parameters=[{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
+    if(operationId==="supplyReport")operation.parameters=[{name:"productId",in:"query",required:true,schema:jsonSchema(id)}];
+    if(operationId==="purchaseReport")operation.parameters=[{name:"orderId",in:"query",required:true,schema:jsonSchema(id)}];
     paths[path]={[method]:operation};
   };
   add("/v1/auth/login","post","login",false,loginSchema,responseSchemas.login);
@@ -46,6 +67,9 @@ export function openApi(){
   add("/v1/cash/checkout","post","checkoutCash",true,checkoutSchema,responseSchemas.checkout);
   add("/v1/cash/close","post","closeShift",true,closeSchema,responseSchemas.close);
   add("/v1/cash/movements","post","cashMovement",true,movementSchema,responseSchemas.movement);
+  add("/v1/supply/commands","post","supplyCommand",true,supplySchema,supplyResultSchema);
+  add("/v1/supply/report","get","supplyReport",true,undefined,supplySnapshotSchema);
+  add("/v1/supply/purchase","get","purchaseReport",true,undefined,purchaseSnapshotSchema);
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
   return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
 }

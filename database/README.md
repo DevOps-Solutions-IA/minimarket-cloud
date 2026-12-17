@@ -8,3 +8,6 @@ Run `pnpm typecheck` and `pnpm test:domain` for exact TypeScript arithmetic. See
 
 ## Additive identity and Prisma adoption
 The third SQL migration creates the authenticated API boundary without changing the original migrations. `database/migrate.py` preserves canonical ordering and SHA-256 journal entries under a database advisory lock. The API laboratory verifies upgrade of a historical sale, replay, divergent histories and checksum rejection, then runs actual HTTP requests using a non-login schema owner and a restricted runtime login. See [API laboratory](../apps/api/README.md). Do not run Prisma migrations or db push against the authoritative SQL schema.
+
+## Fourth migration
+Adds purchase orders/receipts, stock lots, immutable allocations and valuation. Existing SQL history remains unchanged; Prisma maps 28 tables. See [ADR-0003](../docs/architecture/ADR-0003-supply-valuation.md). The same stock and sale transaction remains authoritative.

@@ -36,7 +36,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,9);
+ assert.equal(Object.keys(doc.paths).length,12);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -131,6 +131,125 @@ test("administrator cash movement and blind closure exact accounting",async()=>{
  error(await post("/v1/cash/checkout",{...checkout,requestId:randomUUID()},cashier),409,"SHIFT_CLOSED");
  const [event]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.outbox WHERE aggregate_id=${shift}::uuid AND event_type='cash.shift.closed.v1'`);
  assert.equal(event.n,1n);
+});
+// Supply slice shares the authenticated fixture; no external provider or customer data.
+let supplyProduct,category,supplier,order1,order2,supplyShift,firstReceipt,secondReceipt,thirdReceipt,earlyReceipt;
+const cmd=(action,fields,requestId=randomUUID())=>({action,requestId,...fields});
+const supply=(b,token=admin)=>post("/v1/supply/commands",b,token);
+const report=async(id=supplyProduct)=>ok(await http("/v1/supply/report?productId="+id,{token:admin}));
+const purchase=async(id=order1)=>ok(await http("/v1/supply/purchase?orderId="+id,{token:admin}));
+const future=(days)=>new Date(Date.now()+days*86400000).toISOString().slice(0,10);
+test("supply admin permission and historical unknown costs",async()=>{
+ const b=cmd("category",{name:"Fixture Produce"});
+ error(await supply(b,cashier),403,"FORBIDDEN");
+ error(await http("/v1/supply/report?productId="+ids.product,{token:cashier}),403,"FORBIDDEN");
+ error(await supply({...b,tenantId:ids.other_tenant}),400,"INVALID_INPUT");
+ const legacy=await report(ids.product);
+ assert.equal(legacy.valuationKnown,false);assert.equal(legacy.alert,"UNKNOWN");assert.equal(legacy.valueMinor,null);assert.equal(legacy.sales.grossMarginMinor,null);assert.equal(legacy.sales.unknownCostLines,"2");
+ error(await supply(cmd("track",{productId:ids.product,minimum:"1",maximum:"100"})),409,"LEGACY_STOCK_RECONCILIATION_REQUIRED");
+ error(await reportForeign(),400,"SUPPLY_PRODUCT_UNAVAILABLE");
+ async function reportForeign(){return http("/v1/supply/report?productId="+ids.other_product,{token:admin});}
+});
+test("catalog category, supplier, product, code and optimistic price update",async()=>{
+ const b=cmd("category",{name:"Fixture Produce"});category=ok(await supply(b)).id;
+ assert.deepEqual(ok(await supply(b)),{id:category});
+ error(await supply({...b,name:"Changed"}),409,"IDEMPOTENCY_CONFLICT");
+ supplier=ok(await supply(cmd("supplier",{name:"Fixture Supplier"}))).id;
+ supplyProduct=ok(await supply(cmd("product",{sku:"FRUVER-X",name:"Fixture Fruit",unit:"GRAM",categoryId:category}))).id;
+ ok(await supply(cmd("product-update",{productId:supplyProduct,name:"Fixture Fruit Updated",categoryId:category,active:true})));
+ const code=cmd("code",{productId:supplyProduct,kind:"PLU",code:"90001"});ok(await supply(code));
+ error(await supply({...code,requestId:randomUUID()}),409,"RESOURCE_CONFLICT");
+ const price=cmd("price",{productId:supplyProduct,priceMinor:"5000",expectedVersion:"0"});
+ assert.equal(ok(await supply(price)).version,"1");
+ assert.equal(ok(await supply(price)).version,"1");
+ error(await supply({...price,requestId:randomUUID()}),409,"STALE_PRICE");
+ assert.equal(ok(await supply(cmd("price",{productId:supplyProduct,priceMinor:"5000",expectedVersion:"1"}))).version,"2");
+ ok(await supply(cmd("track",{productId:supplyProduct,minimum:"1000",maximum:"5000"})));
+ const v=await report();assert.equal(v.valueMinor,"0");assert.equal(v.alert,"OUT");assert.equal(v.valuationKnown,true);assert.equal(v.minimum,"1000");
+});
+test("purchase partial receipts conserve exact cumulative cost and replay",async()=>{
+ const b=cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"3000",unitCostMinor:"1001"}]});
+ order1=ok(await supply(b)).id;assert.equal((await purchase()).status,"OPEN");
+ const r1=cmd("receive",{orderId:order1,productId:supplyProduct,quantity:"333",batch:"batch-A",expiresOn:future(2)});
+ firstReceipt=ok(await supply(r1)).id;
+ const r=ok(await supply(r1));assert.equal(r.costMinor,"333");assert.equal(r.remaining,"2667");
+ assert.equal((await purchase()).status,"PARTIAL");
+ error(await supply({...r1,quantity:"334"}),409,"IDEMPOTENCY_CONFLICT");
+ error(await supply(cmd("receive",{orderId:order1,productId:supplyProduct,quantity:"2668",batch:"overflow",expiresOn:null})),409,"RECEIPT_EXCEEDS_ORDER");
+ error(await supply(cmd("receive",{orderId:order1,productId:supplyProduct,quantity:"1",batch:"expired",expiresOn:"2000-01-01"})),400,"INVALID_RECEIPT");
+ const r2=cmd("receive",{orderId:order1,productId:supplyProduct,quantity:"667",batch:"batch-B",expiresOn:future(3)});
+ const rr=await Promise.all(Array.from({length:5},()=>supply(r2)));rr.forEach(ok);assert.ok(rr.every(x=>x.body.id===rr[0].body.id));
+ secondReceipt=rr[0].body.id;assert.equal(rr[0].body.costMinor,"668");
+ const r3=ok(await supply(cmd("receive",{orderId:order1,productId:supplyProduct,quantity:"2000",batch:"batch-C",expiresOn:future(4)})));
+ thirdReceipt=r3.id;assert.equal(r3.costMinor,"2002");assert.equal(r3.remaining,"0");
+ const po=await purchase();assert.equal(po.status,"RECEIVED");assert.equal(po.receivedCostMinor,"3003");
+ const v=await report();assert.equal(v.quantity,"3000");assert.equal(v.valueMinor,"3003");assert.equal(v.lotCount,"3");
+});
+test("weighted average across receipts and FEFO sale cost frozen",async()=>{
+ order2=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"1000",unitCostMinor:"3001"}]}))).id;
+ earlyReceipt=ok(await supply(cmd("receive",{orderId:order2,productId:supplyProduct,quantity:"1000",batch:"earliest",expiresOn:future(1)}))).id;
+ let v=await report();assert.equal(v.valueMinor,"6004");assert.equal(v.quantity,"4000");assert.equal(v.alert,"NORMAL");assert.equal(v.lots[0].id,earlyReceipt);
+ supplyShift=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const b={shiftId:supplyShift,requestId:randomUUID(),receivedMinor:"8000",lines:[{product_id:supplyProduct,quantity:"1500",price_version:"2"}]};
+ const sale=ok(await post("/v1/cash/checkout",b,cashier));assert.equal(sale.total_minor,"7500");
+ assert.deepEqual(ok(await post("/v1/cash/checkout",b,cashier)),sale);
+ v=await report();assert.equal(v.quantity,"2500");assert.equal(v.valueMinor,"3752");assert.equal(v.lots[0].id,secondReceipt);assert.equal(v.lots[0].remaining,"500");assert.equal(v.lots[1].id,thirdReceipt);
+ assert.deepEqual(v.sales,{revenueMinor:"7500",knownCostMinor:"2252",unknownCostLines:"0",grossMarginMinor:"5248"});
+ const rows=await owner.$queryRaw(Prisma.sql`SELECT a.lot_id,a.quantity::text AS quantity FROM retail.lot_allocation a JOIN retail.sale_line sl ON sl.tenant_id=a.tenant_id AND sl.store_id=a.store_id AND sl.stock_request_id=a.request_id WHERE sl.sale_id=${sale.id}::uuid ORDER BY a.lot_id`);
+ assert.deepEqual(Object.fromEntries(rows.map(x=>[x.lot_id,x.quantity])),{[earlyReceipt]:"1000",[firstReceipt]:"333",[secondReceipt]:"167"});
+});
+test("waste cost and expired stock guard; no unvalued tracked movements",async()=>{
+ const w=cmd("waste",{productId:supplyProduct,quantity:"500",reason:"Fixture damaged produce"});
+ assert.equal(ok(await supply(w)).costMinor,"750");assert.equal(ok(await supply(w)).costMinor,"750");
+ let v=await report();assert.equal(v.valueMinor,"3002");assert.equal(v.quantity,"2000");assert.equal(v.wasteCostMinor,"750");
+ // Synthetic date-passage fixture; application has no permission to edit lot expiry.
+ await owner.$executeRaw(Prisma.sql`UPDATE retail.stock_lot SET expires_on=DATE '2000-01-01' WHERE id=${thirdReceipt}::uuid`);
+ v=await report();assert.equal(v.sellable,"0");
+ const rows=ok(await http("/v1/catalog",{token:cashier}));assert.equal(rows.find(x=>x.id===supplyProduct).available,"0");
+ const sale={shiftId:supplyShift,requestId:randomUUID(),receivedMinor:"10000",lines:[{product_id:supplyProduct,quantity:"1",price_version:"2"}]};
+ error(await post("/v1/cash/checkout",sale,cashier),409,"INSUFFICIENT_UNEXPIRED_STOCK");
+ assert.equal((await report()).quantity,"2000");
+ await assert.rejects(owner.$queryRaw(Prisma.sql`SELECT retail.apply_stock_movement(${ids.tenant}::uuid,${ids.store}::uuid,${supplyProduct}::uuid,${randomUUID()}::uuid,${ids.admin}::uuid,'ADJUST',1::bigint,'fixture')`),/TRACKED_MOVEMENT_UNSUPPORTED/);
+ assert.equal(ok(await supply(cmd("waste",{productId:supplyProduct,quantity:"2000",reason:"Fixture expired"}))).costMinor,"3002");
+ v=await report();assert.equal(v.quantity,"0");assert.equal(v.valueMinor,"0");assert.equal(v.wasteCostMinor,"3752");assert.equal(v.sales.knownCostMinor,"2252");
+ const c=ok(await post("/v1/cash/close",{shiftId:supplyShift,requestId:randomUUID(),countedMinor:"17500"},cashier));assert.equal(c.difference_minor,"0");
+});
+test("supply journal, valuation and runtime permissions are immutable",async()=>{
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.stock_value`),/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`UPDATE retail.stock_valuation SET cost_delta=0 WHERE product_id=${supplyProduct}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.purchase_receipt WHERE product_id=${supplyProduct}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ const [r]=await owner.$queryRaw(Prisma.sql`SELECT sum(cost_delta)::text AS value,sum(quantity_delta)::text AS quantity FROM retail.stock_valuation WHERE product_id=${supplyProduct}::uuid`);
+ assert.deepEqual(r,{value:"0",quantity:"0"});
+});
+test("exact cost rounding at int64 boundary and competing partial receipts",async()=>{
+ const [r]=await owner.$queryRaw(Prisma.sql`SELECT retail.round_cost(9223372036854775807::numeric*4611686018427387903,9223372036854775807::bigint)::text AS rounded,retail.round_cost(4611686018427387903::numeric,9223372036854775807::bigint)::text AS below,retail.round_cost(4611686018427387904::numeric,9223372036854775807::bigint)::text AS above`);
+ assert.deepEqual(r,{rounded:"4611686018427387903",below:"0",above:"1"});
+ const b=cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"1000",unitCostMinor:"1001"}]});
+ const order=ok(await supply(b)).id;
+ const attempts=[cmd("receive",{orderId:order,productId:supplyProduct,quantity:"1000",batch:"race-A",expiresOn:future(5)}),cmd("receive",{orderId:order,productId:supplyProduct,quantity:"1000",batch:"race-B",expiresOn:future(5)})];
+ const results=await Promise.all(attempts.map(x=>supply(x)));
+ assert.equal(results.filter(x=>x.status===200).length,1);
+ error(results.find(x=>x.status!==200),409,"RECEIPT_EXCEEDS_ORDER");
+ assert.equal((await purchase(order)).receivedCostMinor,"1001");
+ const v=await report();assert.equal(v.quantity,"1000");assert.equal(v.valueMinor,"1001");
+ assert.equal(v.sales.knownCostMinor,"2252");assert.equal(v.sales.grossMarginMinor,"5248");
+});
+test("multi-line purchase, foreign supplier/product and overflow rollback",async()=>{
+ const other=ok(await supply(cmd("product",{sku:"FIXTURE-EACH",name:"Fixture Each",unit:"EACH",categoryId:category}))).id;
+ ok(await supply(cmd("track",{productId:other,minimum:"2",maximum:"4"})));
+ const b=cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"100",unitCostMinor:"1001"},{productId:other,quantity:"5",unitCostMinor:"20"}]});
+ const order=ok(await supply(b)).id;
+ assert.equal((await purchase(order)).lines.length,2);
+ const bad=cmd("order",{supplierId:supplier,lines:[{productId:other,quantity:"2",unitCostMinor:"9223372036854775807"}]});
+ error(await supply(bad),400,"INTEGER_OVERFLOW");
+ const [count]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.purchase_order WHERE id=${bad.requestId}::uuid`);assert.equal(count.n,0n);
+ error(await supply(cmd("order",{supplierId:randomUUID(),lines:[{productId:other,quantity:"1",unitCostMinor:"1"}]})),400,"SUPPLIER_UNAVAILABLE");
+ error(await supply(cmd("order",{supplierId:supplier,lines:[{productId:ids.other_product,quantity:"1",unitCostMinor:"1"}]})),400,"SUPPLY_PRODUCT_UNAVAILABLE");
+ ok(await supply(cmd("receive",{orderId:order,productId:other,quantity:"1",batch:"low",expiresOn:null})));
+ assert.equal((await report(other)).alert,"LOW");
+ ok(await supply(cmd("receive",{orderId:order,productId:other,quantity:"4",batch:"excess",expiresOn:null})));
+ assert.equal((await report(other)).alert,"EXCESS");
+ assert.equal((await purchase(order)).status,"PARTIAL");
 });
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});

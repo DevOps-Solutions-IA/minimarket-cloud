@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema} from "./contracts.js";
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -21,6 +21,21 @@ export class RetailService {
   close(token:string,raw:unknown){
     const q=parse(closeSchema,raw);
     return this.one(Prisma.sql`SELECT * FROM retail.api_close(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${BigInt(q.countedMinor)}::bigint)`);
+  }
+  async supplyCommand(token:string,raw:unknown){
+    const {requestId,action,...input}=parse(supplySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_supply_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
+    return row.result;
+  }
+  async purchaseReport(token:string,raw:unknown){
+    const q=parse(purchaseReportSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_purchase_report(${tokenHash(token)},${q.orderId}::uuid) AS result`);
+    return row.result;
+  }
+  async supplyReport(token:string,raw:unknown){
+    const q=parse(supplyReportSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_supply_report(${tokenHash(token)},${q.productId}::uuid) AS result`);
+    return row.result;
   }
   movement(token:string,raw:unknown){
     const q=parse(movementSchema,raw);

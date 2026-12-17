@@ -127,7 +127,8 @@ GRANT EXECUTE ON FUNCTION retail.checkout_cash(uuid,uuid,uuid,uuid,uuid,jsonb,bi
         self.denied("UPDATE retail.stock_movement SET reason='altered'"+where+";","IMMUTABLE_STOCK_LEDGER")
         self.denied("DELETE FROM retail.stock_movement"+where+";","IMMUTABLE_STOCK_LEDGER")
         self.denied("TRUNCATE retail.stock_movement;","foreign key constraint")
-        self.denied("TRUNCATE retail.stock_movement,retail.sale_line;","IMMUTABLE_STOCK_LEDGER")
+        self.denied("TRUNCATE retail.stock_movement,retail.sale_line;","foreign key constraint")
+        self.denied("TRUNCATE retail.stock_movement,retail.sale_line,retail.purchase_receipt,retail.stock_lot,retail.stock_valuation,retail.lot_allocation;","IMMUTABLE_STOCK_LEDGER")
     def test_reconciliation_view(self):
         self.movement("RECEIVE",1000); self.movement("RESERVE",200); self.movement("CONSUME_RESERVED",100)
         self.assertEqual(self.sql(f"SELECT ledger_physical,ledger_reserved,movement_count,reconciled FROM retail.stock_reconciliation WHERE tenant_id='{self.tenant}' AND product_id='{self.product}';"),"900|100|3|t")

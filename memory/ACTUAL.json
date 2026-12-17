@@ -7,13 +7,13 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-DIRECT-API-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-DIRECT-SUPPLY-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes."
   ],
-  "next_action": "Implement catalog administration and purchase/receipt costing B03/B05/B06, identity enrollment/recovery residuals, then complete POS and financial contracts. Reuse existing authenticated API and SQL history. Keep F02 blocked.",
+  "next_action": "Complete cost-aware returns, inventory counts and reservations, purchase liabilities/payments and reconciled period finance. Continue authenticated API; preserve unknown legacy cost and original migrations. Complete identity provisioning/recovery and residual catalog before full F01 certification.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -66,6 +66,10 @@
     {
       "checkpoint": "F01-DIRECT-API-001",
       "purpose": "Direct implementation of authenticated NestJS/Prisma API and versioned SDK without CLI inference"
+    },
+    {
+      "checkpoint": "F01-DIRECT-SUPPLY-001",
+      "purpose": "Direct authenticated supply, lot FEFO and exact moving weighted cost implementation"
     }
   ],
   "delegated_slices": {

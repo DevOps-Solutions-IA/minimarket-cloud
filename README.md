@@ -65,6 +65,12 @@ The first NestJS API slice now exposes authenticated identity, paginated catalog
 
 No production deployment, default credentials, external payment confirmation or fiscal acceptance is claimed. Identity provisioning, distributed throttling and remaining product contracts are pending.
 
+## Supply, inventory and historical cost
+
+The fourth canonical migration adds supplier orders, partial receipts, tracked lots, FEFO sale allocation and exact moving weighted average valuation. Authenticated administrators manage products, price versions, suppliers and purchase receipts. Cash checkout retains its original atomic boundary and records immutable historical COGS where valuation is known. Legacy unvalued stock remains explicitly unknown. No fictitious historical costs.
+
+[Supply and valuation ADR](docs/architecture/ADR-0003-supply-valuation.md) · [OpenAPI v1](docs/api/openapi.v1.json)
+
 ## Delivery roadmap
 
 | Fase | Alcance | Puerta de salida |

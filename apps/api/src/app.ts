@@ -7,8 +7,8 @@ import {AuthService} from "./auth.js";
 import {RetailService} from "./retail.js";
 import {bearer,openApi} from "./contracts.js";
 
-const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE"];
-const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT"];
+const conflictCodes=["IDEMPOTENCY_CONFLICT","SHIFT_CLOSED","SHIFT_ALREADY_CLOSED","STALE_PRICE","INSUFFICIENT_AVAILABLE_STOCK","PRICE_UNAVAILABLE","REGISTER_UNAVAILABLE","LEGACY_STOCK_RECONCILIATION_REQUIRED","INSUFFICIENT_UNEXPIRED_STOCK","RECEIPT_EXCEEDS_ORDER","TRACKED_MOVEMENT_UNSUPPORTED"];
+const validationCodes=["INVALID_LIMIT","INVALID_SHIFT_OPEN","INVALID_SHIFT_CLOSE","INVALID_CHECKOUT","INVALID_CHECKOUT_LINES","INVALID_CHECKOUT_LINE","DUPLICATE_CHECKOUT_PRODUCT","INSUFFICIENT_CASH","INVALID_CASH_MOVEMENT","INVALID_SUPPLY_COMMAND","INVALID_RECEIPT","SUPPLIER_UNAVAILABLE","SUPPLY_PRODUCT_UNAVAILABLE","PURCHASE_UNAVAILABLE"];
 @Catch()
 class ApiErrorFilter implements ExceptionFilter {
   catch(e:unknown,host:ArgumentsHost){
@@ -26,6 +26,7 @@ class ApiErrorFilter implements ExceptionFilter {
         else if(sqlstate==="42501"){status=403;code="FORBIDDEN";}
         else if(conflictCodes.some(has)){status=409;code=conflictCodes.find(has)!;}
         else if(validationCodes.some(has)){status=400;code=validationCodes.find(has)!;}
+        else if(["23503","23514","23502","22007","22008","22P02"].includes(sqlstate)){status=400;code="INVALID_INPUT";}
         else if(sqlstate==="23505"){status=409;code="RESOURCE_CONFLICT";}
         else if(sqlstate==="22003"){status=400;code="INTEGER_OVERFLOW";}
         else if(["40001","40P01","55P03"].includes(sqlstate)){status=409;code="RETRY_TRANSACTION";}
@@ -46,6 +47,9 @@ class ApiController {
   @Post("cash/open") @HttpCode(200) open(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.open(bearer(value),q);}
   @Post("cash/checkout") @HttpCode(200) checkout(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.checkout(bearer(value),q);}
   @Post("cash/close") @HttpCode(200) close(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.close(bearer(value),q);}
+  @Post("supply/commands") @HttpCode(200) supply(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.supplyCommand(bearer(value),q);}
+  @Get("supply/purchase") purchaseReport(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.purchaseReport(bearer(value),q);}
+  @Get("supply/report") supplyReport(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.supplyReport(bearer(value),q);}
   @Post("cash/movements") @HttpCode(200) movement(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.movement(bearer(value),q);}
 }
 @Module({controllers:[ApiController],providers:[Database,AuthService,RetailService]})
