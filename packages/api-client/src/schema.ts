@@ -1968,6 +1968,16 @@ export interface operations {
                 } | {
                     requestId: string;
                     /** @constant */
+                    action: "credit-terms-amend";
+                    orderId: string;
+                    expectedVersion: string;
+                    /** Format: date */
+                    dueDate: string;
+                    reference: string;
+                    reason: string;
+                } | {
+                    requestId: string;
+                    /** @constant */
                     action: "credit-terms";
                     orderId: string;
                     /** Format: date */
@@ -2701,6 +2711,7 @@ export interface operations {
                         recoveredMinor?: string;
                         /** Format: date */
                         dueDate?: string;
+                        creditTermsVersion?: string;
                         creditReference?: string;
                         supplierCreditMinor?: string;
                         receivedMinor: string;

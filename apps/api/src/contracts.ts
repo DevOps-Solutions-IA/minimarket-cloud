@@ -16,6 +16,7 @@ export const supplySchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("weight-label-profile"),prefix:z.string().regex(/^2[0-9]$/)}),
  z.strictObject({...commandBase,action:z.literal("conversion-version"),supplierId:id,productId:id,sourceUnit:label(50),expectedVersion:integer,numerator:positive,denominator:positive}),
  z.strictObject({...commandBase,action:z.literal("receive-versioned"),orderId:id,productId:id,quantity:positive,sourceUnit:label(50),conversionVersion:positive,batch:label(100),expiresOn:z.iso.date().nullable()}),
+ z.strictObject({...commandBase,action:z.literal("credit-terms-amend"),orderId:id,expectedVersion:positive,dueDate:z.iso.date(),reference:label(100),reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("credit-terms"),orderId:id,dueDate:z.iso.date(),reference:label(100)}),
  z.strictObject({...commandBase,action:z.literal("catalog-import"),rows:z.array(z.strictObject({productId:id,categoryId:id,sku:label(100),name:label(200),unit:z.enum(["EACH","GRAM"]),priceMinor:integer,minimum:integer,maximum:integer,codes:z.array(z.strictObject({code:label(100),kind:z.enum(["EAN","PLU","ALTERNATE"])})).max(5)})).min(1).max(50)}),
  z.strictObject({...commandBase,action:z.literal("cancel-pending-purchase"),orderId:id,reason:label(500)}),
@@ -57,7 +58,7 @@ export const saleReceiptSchema=z.object({saleId:id,createdAt:z.string(),currency
 export const weightLabelQuery=z.strictObject({code:z.string().regex(/^[0-9]{13}$/)});
 export const weightLabelResult=z.object({productId:id,quantity:positive,priceVersion:positive,priceMinor:integer,totalMinor:integer});
 export const operatingResultSchema=financeSnapshotSchema.extend({operatingResultMinor:z.string().nullable(),basis:z.literal("RECORDED_OPERATIONS_ONLY"),isCompleteAccounting:z.literal(false)});
-export const liabilitySchema=z.object({orderId:id,offsetReceivedMinor:z.string().optional(),offsetAppliedMinor:z.string().optional(),recoverableMinor:z.string().optional(),recoveredMinor:z.string().optional(),dueDate:z.iso.date().optional(),creditReference:z.string().optional(),supplierCreditMinor:z.string().optional(),receivedMinor:z.string(),paidMinor:z.string(),outstandingMinor:z.string()});
+export const liabilitySchema=z.object({orderId:id,offsetReceivedMinor:z.string().optional(),offsetAppliedMinor:z.string().optional(),recoverableMinor:z.string().optional(),recoveredMinor:z.string().optional(),dueDate:z.iso.date().optional(),creditTermsVersion:positive.optional(),creditReference:z.string().optional(),supplierCreditMinor:z.string().optional(),receivedMinor:z.string(),paidMinor:z.string(),outstandingMinor:z.string()});
 const cartBase={requestId:id,shiftId:id};
 const cartDiscounts=z.array(z.strictObject({product_id:id,discount_minor:positive})).min(1).max(50).optional();
 export const cartSchema=z.discriminatedUnion("action",[

@@ -632,16 +632,36 @@ model purchase_conversion {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model purchase_credit_terms {
-  tenant_id      String         @db.Uuid
-  store_id       String         @db.Uuid
-  order_id       String         @db.Uuid
-  actor_id       String         @db.Uuid
-  due_date       DateTime       @db.Date
-  reference      String
-  staff_store    staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  purchase_order purchase_order @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenant_id                       String                            @db.Uuid
+  store_id                        String                            @db.Uuid
+  order_id                        String                            @db.Uuid
+  actor_id                        String                            @db.Uuid
+  due_date                        DateTime                          @db.Date
+  reference                       String
+  staff_store                     staff_store                       @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_order                  purchase_order                    @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_credit_terms_amendment purchase_credit_terms_amendment[]
 
   @@id([tenant_id, store_id, order_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchase_credit_terms_amendment {
+  tenant_id             String                @db.Uuid
+  store_id              String                @db.Uuid
+  order_id              String                @db.Uuid
+  version               BigInt
+  id                    String                @db.Uuid
+  actor_id              String                @db.Uuid
+  due_date              DateTime              @db.Date
+  reference             String
+  reason                String
+  created_at            DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store           staff_store           @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction, map: "purchase_credit_terms_amendmen_tenant_id_store_id_actor_id_fkey")
+  purchase_credit_terms purchase_credit_terms @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, order_id], onDelete: NoAction, onUpdate: NoAction, map: "purchase_credit_terms_amendmen_tenant_id_store_id_order_id_fkey")
+
+  @@id([tenant_id, store_id, order_id, version])
+  @@unique([tenant_id, store_id, id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -899,17 +919,17 @@ model staff_admin_event {
 }
 
 model staff_store {
-  tenant_id                                                                                          String                        @db.Uuid
-  store_id                                                                                           String                        @db.Uuid
-  staff_id                                                                                           String                        @db.Uuid
-  active                                                                                             Boolean                       @default(true)
+  tenant_id                                                                                          String                            @db.Uuid
+  store_id                                                                                           String                            @db.Uuid
+  staff_id                                                                                           String                            @db.Uuid
+  active                                                                                             Boolean                           @default(true)
   admin_command                                                                                      admin_command[]
   auth_session                                                                                       auth_session[]
   cart_command                                                                                       cart_command[]
   cart_stock_event                                                                                   cart_stock_event[]
   cash_movement                                                                                      cash_movement[]
-  cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store                                     cash_shift[]                  @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
-  cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store                               cash_shift[]                  @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
+  cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store                                     cash_shift[]                      @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
+  cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store                               cash_shift[]                      @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
   daily_reconciliation                                                                               daily_reconciliation[]
   document_delivery_target                                                                           document_delivery_target[]
   inventory_count                                                                                    inventory_count[]
@@ -920,15 +940,16 @@ model staff_store {
   purchase_cancellation                                                                              purchase_cancellation[]
   purchase_conversion                                                                                purchase_conversion[]
   purchase_credit_terms                                                                              purchase_credit_terms[]
+  purchase_credit_terms_amendment                                                                    purchase_credit_terms_amendment[]
   purchase_order                                                                                     purchase_order[]
   purchase_receipt                                                                                   purchase_receipt[]
   replenishment_policy                                                                               replenishment_policy[]
   sale                                                                                               sale[]
-  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store   sale_discount_authorization[] @relation("sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store")
-  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store sale_discount_authorization[] @relation("sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store")
+  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store   sale_discount_authorization[]     @relation("sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store")
+  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store sale_discount_authorization[]     @relation("sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store")
   sale_refund                                                                                        sale_refund[]
-  staff                                                                                              staff                         @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
-  store                                                                                              store                         @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff                                                                                              staff                             @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  store                                                                                              store                             @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
   stock_movement                                                                                     stock_movement[]
   supplier_credit_offset                                                                             supplier_credit_offset[]
   supplier_credit_recovery                                                                           supplier_credit_recovery[]

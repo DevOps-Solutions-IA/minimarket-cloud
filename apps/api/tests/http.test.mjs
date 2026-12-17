@@ -1246,6 +1246,43 @@ test("supplier credit offset reconciles two same-supplier orders without cash or
  assert.equal([a,b].filter(v=>v.status===200).length,1);error([a,b].find(v=>v.status!==200),409,"RECOVERY_EXCEEDS_CREDIT");
  assert.equal((await liability(source.order)).recoverableMinor,"0");
 });
+test("discounted mixed suspended checkout reconciles independent tender evidence and preserves reservation",async()=>{
+ const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const lines=[{product_id:supplyProduct,quantity:"100",price_version:"3"}];
+ const held=ok(await cart(cmd("hold",{shiftId:sh,ttlSeconds:300,lines}))).id;
+ const q=cmd("checkout-mixed",{shiftId:sh,cartId:held,receivedMinor:"250",paymentIds:[randomUUID()],discounts:[{product_id:supplyProduct,discount_minor:"100"}]});
+ const before=await report();
+ error(await cart(q),409,"DISCOUNT_AUTHORIZATION_REQUIRED");
+ ok(await post("/v1/sales/discount-authorize",{shiftId:sh,requestId:q.requestId,lines:[{...lines[0],discount_minor:"100"}],reason:"Approved mixed fixture discount"},admin));
+ error(await cart(q),409,"PAYMENT_NOT_CONFIRMED");
+ assert.deepEqual((await report()).lots,before.lots);
+ const p=proof(q.requestId,"TRANSFER","300",sh);await record(p);q.paymentIds=[p.id];
+ error(await cart({...q,receivedMinor:"199"}),400,"INSUFFICIENT_CASH");
+ assert.deepEqual((await report()).lots,before.lots);
+ const rr=await Promise.all([cart(q),cart(q),cart(q)]);rr.forEach(ok);
+ const r=rr[0].body;assert.deepEqual(rr[1].body,r);assert.equal(r.totalMinor,"500");assert.equal(r.cashMinor,"200");assert.equal(r.noncashMinor,"300");assert.equal(r.changeMinor,"50");
+ const receipt=ok(await http("/v1/sales/receipt?saleId="+r.saleId,{token:cashier}));
+ assert.equal(receipt.lines[0].discountMinor,"100");assert.equal(receipt.totalMinor,"500");assert.equal(receipt.noncashMinor,"300");
+ assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)-100n);
+ assert.equal(ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10200"},cashier)).difference_minor,"0");
+});
+test("supplier credit terms amendment is versioned immutable and does not change balances",async()=>{
+ const oid=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"1000",unitCostMinor:"1000"}]}))).id;
+ const q=cmd("credit-terms-amend",{orderId:oid,expectedVersion:"1",dueDate:"2099-12-30",reference:"amend-"+randomUUID(),reason:"Fixture agreed extension"});
+ error(await supply(q),409,"CREDIT_TERMS_REQUIRED");
+ ok(await supply(cmd("credit-terms",{orderId:oid,dueDate:"2099-12-01",reference:"original-terms"})));
+ ok(await supply(cmd("receive",{orderId:oid,productId:supplyProduct,quantity:"1000",batch:"amend-fixture",expiresOn:null})));
+ const before=await liability(oid);assert.equal(before.creditTermsVersion,"1");
+ error(await supply(q,cashier),403,"FORBIDDEN");
+ const alternate={...q,requestId:randomUUID(),dueDate:"2099-12-31",reference:"other-"+randomUUID()};
+ const rr=await Promise.all([supply(q),supply(alternate)]);assert.equal(rr.filter(x=>x.status===200).length,1);
+ error(rr.find(x=>x.status!==200),409,"STALE_CREDIT_TERMS");
+ const winner=rr[0].status===200?q:alternate;
+ assert.deepEqual(ok(await supply(winner)),{id:oid,version:"2"});
+ const after=await liability(oid);assert.equal(after.creditTermsVersion,"2");assert.equal(after.dueDate,winner.dueDate);assert.equal(after.outstandingMinor,before.outstandingMinor);
+ const [orig]=await owner.$queryRaw(Prisma.sql`SELECT due_date::text AS due FROM retail.purchase_credit_terms WHERE order_id=${oid}::uuid`);assert.equal(orig.due,"2099-12-01");
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.purchase_credit_terms_amendment WHERE order_id=${oid}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+});
 test("logout revokes session and rejects subsequent commerce",async()=>{
  assert.deepEqual(ok(await post("/v1/auth/logout",undefined,cashier)),{revoked:true});
  error(await http("/v1/auth/me",{token:cashier}),401,"SESSION_INVALID");
