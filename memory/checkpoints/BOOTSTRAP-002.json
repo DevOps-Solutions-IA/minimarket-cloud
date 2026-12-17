@@ -1,0 +1,29 @@
+{
+  "id": "BOOTSTRAP-002",
+  "phase": "F01",
+  "state": "NOT_STARTED",
+  "decision": "NO_GO",
+  "baseline_sha": "33fa568cbf1eb77faf6d446fb626774ea6918d24",
+  "local_tests": "8/8 PASS",
+  "github_ci": {
+    "run_id": 49987588151,
+    "attempt": 2,
+    "job_id": 154084303633,
+    "conclusion": "success"
+  },
+  "main_protection": {
+    "verified": true,
+    "required_check": "governance",
+    "approvals": 1,
+    "enforce_admins": true,
+    "force_push": false,
+    "deletions": false,
+    "strict": true,
+    "last_push_approval": true
+  },
+  "visibility": "public",
+  "owner_authorized_temporary_public": true,
+  "historical_failure_preserved": "run 49987588151 attempt 1; issue #1",
+  "limitations": "Governance only; no commercial certification. Metadata pending integration under protected main.",
+  "next_action": "Read verified bootstrap checkpoint; begin F01 on phase/f01-backend-infra, establish product criteria and implement B01-B23. Keep F02 blocked until certified closure on main."
+}
