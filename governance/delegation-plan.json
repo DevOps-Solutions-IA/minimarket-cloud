@@ -46,6 +46,17 @@
       "checks": "hardware",
       "acceptance": "Implement a dependency-free Rust library kernel for the hardware bridge: bounded scanner frame decoder with fragmentation and invalid input, stable/tare weight normalization and explicit resolution, adapter interfaces for scale and printer, explicit transport errors/disconnect, bounded print job identity and retry state. No guessed vendor wire protocol or physical device access; use synthetic fixtures and cargo tests. No network listener, system installation, external dependencies or physical acceptance claims. B13 remains partial.",
       "prompt": "prompts/AGY-B13.md"
+    },
+    {
+      "id": "offline-queue",
+      "contract": "B14",
+      "tier": "critical",
+      "paths": [
+        "services/offline-terminal/"
+      ],
+      "checks": "offline",
+      "acceptance": "SQLite durable local cash-only pending checkout journal, versioned price and explicit preallocated stock budget, atomic enqueue/idempotency, crash/restart, conflict quarantine and explicit uncertain server outcome. No online sale claim, electronic offline payment, network or production access.",
+      "prompt": "prompts/AGY-B14.md"
     }
   ]
 }

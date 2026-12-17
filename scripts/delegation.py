@@ -21,7 +21,7 @@ def config(root):
     for t in p["tasks"]:
         require(re.fullmatch("[a-z0-9-]+",t["id"]) and t["id"] not in ids,"invalid task id")
         ids.add(t["id"])
-        require(t["checks"] in ("analytics","hardware") and t["tier"] in ("routine","feature","critical"),"unsupported task")
+        require(t["checks"] in ("analytics","hardware","offline") and t["tier"] in ("routine","feature","critical"),"unsupported task")
         for v in t["paths"]:
             q=Path(v)
             require(not q.is_absolute() and ".." not in q.parts and not any(x.startswith(".") for x in q.parts),"unsafe scope")
@@ -182,6 +182,11 @@ def checks(root,wt,t,folder):
         require((wt/"packages/domain/src/analytics.ts").is_file() and (wt/"packages/domain/tests/analytics.test.mjs").is_file(),"missing analytics source/tests")
         compiler=root/"node_modules/.bin/tsc"; require(compiler.is_file(),"install frozen root dependencies first")
         cmds=[[str(compiler),"-p","tsconfig.json"],["node","--test","packages/domain/tests/analytics.test.mjs"]]
+    elif t["checks"]=="offline":
+        folder_src=wt/"services/offline-terminal"
+        require((folder_src/"queue.mjs").is_file() and (folder_src/"queue.test.mjs").is_file(),"missing offline queue source/tests")
+        require(not (folder_src/"package.json").exists(),"unexpected package manifest")
+        cmds=[["node","--test","services/offline-terminal/queue.test.mjs"]]
     else:
         manifest=wt/"services/hardware-bridge/Cargo.toml"
         require(manifest.is_file(),"missing Rust manifest")

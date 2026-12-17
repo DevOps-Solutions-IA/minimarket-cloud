@@ -9,7 +9,7 @@ except ModuleNotFoundError:
 ROOT=Path(__file__).resolve().parents[1]
 BRANCH="phase/f01-backend-infra"
 ORIGIN="https://github.com/DevOps-Solutions-IA/minimarket-cloud.git"
-POLICY=("scripts/orchestrator.py","scripts/route.py","governance/execution-plan.json","governance/agent-result.schema.json","governance/AI-EXECUTION.md","governance/ORCHESTRATOR.md","governance/phase-contracts.json","AGENTS.md","governance/MASTER-PROMPT.md","prompts/F01.md","scripts/delegation.py","governance/delegation-plan.json","prompts/AGY-B10.md","prompts/AGY-B13.md","governance/MULTIAGENT.md")
+POLICY=("scripts/orchestrator.py","scripts/route.py","governance/execution-plan.json","governance/agent-result.schema.json","governance/AI-EXECUTION.md","governance/ORCHESTRATOR.md","governance/phase-contracts.json","AGENTS.md","governance/MASTER-PROMPT.md","prompts/F01.md","scripts/delegation.py","governance/delegation-plan.json","prompts/AGY-B10.md","prompts/AGY-B13.md","prompts/AGY-B14.md","governance/MULTIAGENT.md")
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat()
 def read(p): return json.loads(p.read_text(encoding="utf-8"))
 def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
