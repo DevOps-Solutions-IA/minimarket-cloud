@@ -154,9 +154,9 @@
     {
       "id": "B22",
       "status": "PARTIAL",
-      "implemented": "Actual reachable application package SBOM and deterministic final runtime OS/native inventory on source 3eef351: 413 installed Debian packages, 1365 ELF paths/hardlinks hashed; CI successor capture configured",
-      "remaining": "Clean build reproducibility, complete non-ELF/native dependency provenance and applicable vulnerability scan; authenticated signed registry digest/provenance and independent acceptance",
-      "reference": "F01-RESIDUAL-INTEGRATION-001"
+      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277.",
+      "remaining": "Authenticate registry publication and signature/provenance; exact OCI runtime admission (Docker direct load incompatible); applicable vulnerability/native dependency/non-ELF provenance review and independent acceptance.",
+      "reference": "F01-OCI-REPRO-001"
     },
     {
       "id": "B23",
@@ -441,20 +441,26 @@
       {
         "id": "B05-MIXED-LEGACY-OPENING",
         "criterion": "Atomic exact quantity/cost split, immutable item origins, old ledger unaffected, concurrent replay and FEFO",
-        "status": "LOCAL_PASS",
-        "test": "mixed legacy opening is atomic, evidence-backed and preserves historical balances"
+        "status": "CI_PASS",
+        "test": "mixed legacy opening is atomic, evidence-backed and preserves historical balances",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
       },
       {
         "id": "B14-ATOMIC-TERMINAL-IMPORT",
         "criterion": "Atomic authenticated batch snapshot import with per-quote bound allocations, rollback, replay, reopen, actual reverse HTTP reconciliation",
-        "status": "LOCAL_PASS",
-        "test": "authenticated batch snapshot imports atomically and consumes only its bound quote, including restart; atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale"
+        "status": "CI_PASS",
+        "test": "authenticated batch snapshot imports atomically and consumes only its bound quote, including restart; atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
       },
       {
         "id": "B18-INDEPENDENT-LOCAL-COLLECTOR",
         "criterion": "Producer SIGKILL/restart, durable SQLite cursor/events/alert intent, actual prior real worker fault log replay",
-        "status": "LOCAL_PASS",
-        "test": "services/observability-collector/test_collector.py; private actual-worker-events.jsonl"
+        "status": "CI_PASS",
+        "test": "services/observability-collector/test_collector.py; private actual-worker-events.jsonl",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
       },
       {
         "id": "B21-FULL-SUCCESSOR-TELEMETRY",
@@ -467,9 +473,18 @@
       {
         "id": "B22-OS-NATIVE-INVENTORY",
         "criterion": "Actual immutable prior image dpkg+ELF inventory byte-identical repeat",
-        "status": "LOCAL_PASS",
+        "status": "CI_PASS",
         "candidate": "3eef351d8f3db5e017b675e4d46c80b02289a241",
-        "test": "evidence/f01-image-admission/os-native.json"
+        "test": "evidence/f01-image-admission/os-native.json",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+      },
+      {
+        "id": "B22-OCI-REPRODUCIBILITY",
+        "criterion": "Two independent no-cache OCI builds identical by manifest, config, 12 layer digests and complete archive SHA",
+        "status": "LOCAL_PASS",
+        "candidate": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+        "test": "evidence/f01-image-admission/repro-8d32277.json"
       }
     ]
   }
