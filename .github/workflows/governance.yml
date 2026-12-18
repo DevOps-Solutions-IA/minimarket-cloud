@@ -106,7 +106,7 @@ jobs:
       - name: Reproducible install
         run: npx --yes pnpm@10.16.0 install --frozen-lockfile --ignore-scripts
       - name: Build pinned API image
-        run: docker build --pull=false -t minimarket-cloud:lab-runtime-001 -f infra/api/Dockerfile .
+        run: docker build --pull=false --build-arg SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" -t minimarket-cloud:lab-runtime-001 -f infra/api/Dockerfile .
       - name: Application SBOM from built image and graph regression
         run: |
           node --test tools/supply-chain/sbom.test.mjs

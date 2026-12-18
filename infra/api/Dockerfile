@@ -1,5 +1,6 @@
 FROM node@sha256:363e1587494626837fa7f9a23bdb453d13b0ff3c67c705c2805cfc69c2d2fad7 AS build
 WORKDIR /app
+ARG SOURCE_DATE_EPOCH=0
 RUN npm install --global --ignore-scripts pnpm@10.16.0
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile --ignore-scripts
@@ -9,6 +10,10 @@ COPY apps/api/src ./apps/api/src
 RUN DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/unused pnpm prisma:generate \
  && pnpm build:api \
  && CI=true pnpm prune --prod --ignore-scripts
+# Normalize package-manager volatile timestamps and all source/runtime copy mtimes.
+# The package graph, versions, binaries and generated program content are unchanged.
+RUN node -e 'const fs=require("node:fs");const e=Number(process.env.SOURCE_DATE_EPOCH);if(!Number.isSafeInteger(e)||e<0||e>253402300799)throw Error("Invalid SOURCE_DATE_EPOCH");const p="/app/node_modules/.modules.yaml";const s=fs.readFileSync(p,"utf8");if((s.match(/^prunedAt: .*$/gm)||[]).length!==1)throw Error("Unexpected pnpm prune metadata");fs.writeFileSync(p,s.replace(/^prunedAt: .*$/m,"prunedAt: "+new Date(e*1000).toUTCString()));const q="/app/node_modules/.pnpm-workspace-state-v1.json";const x=JSON.parse(fs.readFileSync(q,"utf8"));if(typeof x.lastValidatedTimestamp!=="number")throw Error("Unexpected pnpm workspace metadata");x.lastValidatedTimestamp=e*1000;fs.writeFileSync(q,JSON.stringify(x))' \
+ && find /app -xdev -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
 FROM node@sha256:363e1587494626837fa7f9a23bdb453d13b0ff3c67c705c2805cfc69c2d2fad7 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production API_CONTAINER_MODE=1 API_BIND_HOST=0.0.0.0 API_PORT=3302 API_ACCESS_LOG=1 API_METRICS_LOG=1
