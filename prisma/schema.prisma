@@ -387,6 +387,47 @@ model inventory_count {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model legacy_opening_group {
+  tenant_id           String                @db.Uuid
+  store_id            String                @db.Uuid
+  id                  String                @db.Uuid
+  product_id          String                @db.Uuid
+  actor_id            String                @db.Uuid
+  quantity            BigInt
+  cost_minor          BigInt
+  observed_version    BigInt
+  reference           String
+  reason              String
+  created_at          DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store         staff_store           @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value         stock_value           @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  legacy_opening_item legacy_opening_item[]
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, id, product_id])
+  @@unique([tenant_id, store_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model legacy_opening_item {
+  tenant_id            String               @db.Uuid
+  store_id             String               @db.Uuid
+  id                   String               @db.Uuid
+  group_id             String               @db.Uuid
+  product_id           String               @db.Uuid
+  quantity             BigInt
+  cost_minor           BigInt
+  batch                String
+  expires_on           DateTime?            @db.Date
+  evidence_reference   String
+  legacy_opening_group legacy_opening_group @relation(fields: [tenant_id, store_id, group_id, product_id], references: [tenant_id, store_id, id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot_origin     stock_lot_origin[]
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model legacy_stock_opening {
   tenant_id        String             @db.Uuid
   store_id         String             @db.Uuid
@@ -975,6 +1016,7 @@ model staff_store {
   daily_reconciliation                                                                               daily_reconciliation[]
   document_delivery_target                                                                           document_delivery_target[]
   inventory_count                                                                                    inventory_count[]
+  legacy_opening_group                                                                               legacy_opening_group[]
   legacy_stock_opening                                                                               legacy_stock_opening[]
   offline_reserve_batch                                                                              offline_reserve_batch[]
   offline_sale_lease                                                                                 offline_sale_lease[]
@@ -1054,7 +1096,9 @@ model stock_lot_origin {
   receipt_id           String?               @db.Uuid
   opening_id           String?               @db.Uuid
   transfer_id          String?               @db.Uuid
+  mixed_opening_id     String?               @db.Uuid
   stock_lot            stock_lot?
+  legacy_opening_item  legacy_opening_item?  @relation(fields: [tenant_id, store_id, mixed_opening_id, product_id], references: [tenant_id, store_id, id, product_id], onDelete: NoAction, onUpdate: NoAction, map: "stock_lot_origin_mixed_fk")
   legacy_stock_opening legacy_stock_opening? @relation(fields: [tenant_id, store_id, opening_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
   stock_value          stock_value           @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
   purchase_receipt     purchase_receipt?     @relation(fields: [tenant_id, store_id, receipt_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
@@ -1150,6 +1194,7 @@ model stock_value {
   minimum                                                                         BigInt
   maximum                                                                         BigInt
   inventory_count                                                                 inventory_count[]
+  legacy_opening_group                                                            legacy_opening_group?
   legacy_stock_opening                                                            legacy_stock_opening?
   purchase_line                                                                   purchase_line[]
   replenishment_policy                                                            replenishment_policy[]

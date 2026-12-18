@@ -1,0 +1,49 @@
+{
+  "id": "F01-RESIDUAL-INTEGRATION-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-WORKER-INCIDENTS-001.json",
+  "parent_sha": "ebcd70037723e94e3422edce5012592e10b4d66f",
+  "evidence": "evidence/f01-residual-integration/TESTS.json",
+  "evidence_sha256": "13774e137e6bdac96119e2be19150bf5b7b7a4544fc8b5ed0d0c84ff4eddbce0",
+  "local_results": {
+    "api": 93,
+    "postgres": 42,
+    "governance": 48,
+    "offline": 15,
+    "collector": 4,
+    "os_native": 3,
+    "executed": 205,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "application_sbom": 4,
+      "observability": 5,
+      "source": "official CI 50172181973 exact parent; unaffected source"
+    },
+    "total": 292,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "migrations": 24,
+    "prisma_models": 75,
+    "openapi_operations": 47
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 76,
+    "elapsed_seconds": 14.7,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "7e115fdef9fa2acd3beb67bb3eee4dd02948c4fe578f3948fd319591088dffd1",
+    "manifest_sha256": "a04c12831771ee9f24ca35ff1812f58689c1fa0fdd4deb946c245dcd2668da10",
+    "source": "lab-session-order.log; later delta only SQLite terminal/test, not DB migration"
+  },
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "77baf8f1c0abdac848e213d08da96f8f2388d7e4e7d4f0d30f23d7ab7214fe17",
+  "next_action": "Verify successor CI; two clean image builds and compare immutable digests; complete B14 general flexible budget, trusted enrollment and late-sale exception design; external B18 transport/trace/alert delivery; B05 count evidence; remaining D02–D07 gates. F02 remains blocked."
+}

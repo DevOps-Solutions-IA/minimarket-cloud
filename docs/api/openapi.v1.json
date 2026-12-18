@@ -3114,6 +3114,110 @@
                       },
                       "action": {
                         "type": "string",
+                        "const": "legacy-opening-mixed"
+                      },
+                      "productId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "expectedVersion": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "minimum": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "maximum": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "reference": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "lots": {
+                        "minItems": 2,
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "lotId": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                            },
+                            "quantity": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "costMinor": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                            },
+                            "batch": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "expiresOn": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "evidenceReference": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "required": [
+                            "lotId",
+                            "quantity",
+                            "costMinor",
+                            "batch",
+                            "expiresOn",
+                            "evidenceReference"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "action",
+                      "productId",
+                      "expectedVersion",
+                      "minimum",
+                      "maximum",
+                      "reference",
+                      "reason",
+                      "lots"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      },
+                      "action": {
+                        "type": "string",
                         "const": "legacy-opening"
                       },
                       "productId": {

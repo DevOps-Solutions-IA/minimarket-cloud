@@ -294,6 +294,25 @@ BEGIN
   SELECT RAISE(ABORT, 'IMMUTABLE_ALLOCATION');
 END;
 
+CREATE TABLE IF NOT EXISTS imported_quote_batches (
+  batch_id TEXT PRIMARY KEY, payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS imported_quotes (
+  request_id TEXT PRIMARY KEY, batch_id TEXT NOT NULL REFERENCES imported_quote_batches(batch_id),
+  shift_id TEXT NOT NULL, cashier_id TEXT NOT NULL, total_minor INTEGER NOT NULL CHECK(total_minor>=0),
+  expires_at_ms INTEGER NOT NULL CHECK(expires_at_ms>0), lines TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS imported_quote_allocations (
+  allocation_id TEXT PRIMARY KEY REFERENCES stock_allocations(allocation_id),
+  request_id TEXT NOT NULL REFERENCES imported_quotes(request_id)
+);
+CREATE TRIGGER IF NOT EXISTS trg_imported_quote_batches_no_update BEFORE UPDATE ON imported_quote_batches BEGIN SELECT RAISE(ABORT,'IMMUTABLE_QUOTE'); END;
+CREATE TRIGGER IF NOT EXISTS trg_imported_quote_batches_no_delete BEFORE DELETE ON imported_quote_batches BEGIN SELECT RAISE(ABORT,'IMMUTABLE_QUOTE'); END;
+CREATE TRIGGER IF NOT EXISTS trg_imported_quotes_no_update BEFORE UPDATE ON imported_quotes BEGIN SELECT RAISE(ABORT,'IMMUTABLE_QUOTE'); END;
+CREATE TRIGGER IF NOT EXISTS trg_imported_quotes_no_delete BEFORE DELETE ON imported_quotes BEGIN SELECT RAISE(ABORT,'IMMUTABLE_QUOTE'); END;
+CREATE TRIGGER IF NOT EXISTS trg_imported_quote_allocations_no_update BEFORE UPDATE ON imported_quote_allocations BEGIN SELECT RAISE(ABORT,'IMMUTABLE_QUOTE'); END;
+CREATE TRIGGER IF NOT EXISTS trg_imported_quote_allocations_no_delete BEFORE DELETE ON imported_quote_allocations BEGIN SELECT RAISE(ABORT,'IMMUTABLE_QUOTE'); END;
+
 CREATE TABLE IF NOT EXISTS checkout_intents (
   seq INTEGER PRIMARY KEY AUTOINCREMENT,
   intent_id TEXT NOT NULL UNIQUE,
@@ -468,6 +487,7 @@ export class OfflineTerminalQueue {
   #identity;
   #maxUnresolvedIntents;
   #closed = false;
+  #transactionActive = false;
 
   /**
    * @param {DatabaseSync} db
@@ -575,7 +595,9 @@ export class OfflineTerminalQueue {
 
   #withImmediateTx(fn) {
     this.#ensureOpen();
+    if (this.#transactionActive) return fn(); // Internal synchronous calls participate in outer transaction.
     this.#db.exec("BEGIN IMMEDIATE");
+    this.#transactionActive = true;
     try {
       const result = fn();
       this.#db.exec("COMMIT");
@@ -587,6 +609,8 @@ export class OfflineTerminalQueue {
         // Preserve the original failure if SQLite already rolled back.
       }
       throw err;
+    } finally {
+      this.#transactionActive = false;
     }
   }
 
@@ -836,6 +860,67 @@ export class OfflineTerminalQueue {
   }
 
   /**
+   * Import an authenticated online batch response, atomically. This local method
+   * does NOT verify server transport authenticity or enroll a device.
+   * Each imported allocation is bound to exactly one server quote/request ID.
+   */
+  importQuoteBatch(batch, nowMsInput=undefined) {
+    assertPlainObject(batch,"quote batch");
+    assertAllowedKeys(batch,new Set(["batchId","quotes"]),"quote batch");
+    const batchId=parseUuid(batch.batchId,"batchId"),nowMs=parseTimestampMs(nowMsInput);
+    if(!Array.isArray(batch.quotes)||batch.quotes.length<2||batch.quotes.length>10)throw new OfflineQueueError("INVALID_INPUT","2–10 quotes required");
+    const requests=new Set(),allocationIds=new Set();let count=0;
+    const quotes=batch.quotes.map(q=>{
+      assertPlainObject(q,"quote");
+      assertAllowedKeys(q,new Set(["requestId","tenantId","storeId","terminalId","shiftId","cashierId","issuedAtMs","expiresAtMs","ttlSeconds","totalMinor","allocations"]),"quote");
+      const identity=validateIdentityInput(q);validateOptionalIdentityMatch(identity,this.#identity);
+      const requestId=parseUuid(q.requestId),shiftId=parseUuid(q.shiftId),cashierId=parseUuid(q.cashierId);
+      if(requestId===batchId||requests.has(requestId))throw new OfflineQueueError("INVALID_INPUT","duplicate request");
+      requests.add(requestId);
+      const issuedAtMs=parsePositiveInt64(q.issuedAtMs),expiresAtMs=parsePositiveInt64(q.expiresAtMs),totalMinor=parseNonNegativeInt64(q.totalMinor);
+      if(expiresAtMs<=issuedAtMs||!Number.isInteger(q.ttlSeconds)||q.ttlSeconds<30||q.ttlSeconds>1800)throw new OfflineQueueError("INVALID_INPUT","invalid quote interval");
+      if(!Array.isArray(q.allocations)||q.allocations.length<1||q.allocations.length>50)throw new OfflineQueueError("INVALID_INPUT","invalid allocations");
+      const products=new Set();let computed=0n;
+      const allocations=q.allocations.map(a=>{
+        assertPlainObject(a,"allocation");assertAllowedKeys(a,new Set(["allocationId","productId","quantity","priceVersion","priceMinor","baseUnit"]),"allocation");
+        const allocationId=parseUuid(a.allocationId),productId=parseUuid(a.productId);
+        if(allocationIds.has(allocationId)||products.has(productId))throw new OfflineQueueError("INVALID_INPUT","duplicate allocation or product");
+        allocationIds.add(allocationId);products.add(productId);count++;
+        const quantity=parsePositiveInt64(a.quantity),priceVersion=parsePositiveInt64(a.priceVersion),priceMinor=parseNonNegativeInt64(a.priceMinor);
+        computed=assertInt64(computed+computeLineTotalMinor(a.baseUnit,priceMinor,quantity));
+        return {allocationId,productId,quantity:quantity.toString(),priceVersion:priceVersion.toString(),priceMinor:priceMinor.toString(),baseUnit:a.baseUnit};
+      });
+      if(computed!==totalMinor)throw new OfflineQueueError("INVALID_INPUT","quote total mismatch");
+      return {requestId,...identity,shiftId,cashierId,issuedAtMs:issuedAtMs.toString(),expiresAtMs:expiresAtMs.toString(),ttlSeconds:q.ttlSeconds,totalMinor:totalMinor.toString(),allocations};
+    });
+    if(count>100||quotes.some(q=>q.shiftId!==quotes[0].shiftId||q.cashierId!==quotes[0].cashierId))throw new OfflineQueueError("INVALID_INPUT","invalid batch scope");
+    const payload=JSON.stringify({batchId,quotes});
+    return this.#withImmediateTx(()=>{
+      const old=this.#db.prepare("SELECT payload FROM imported_quote_batches WHERE batch_id=?").get(batchId);
+      if(old){if(old.payload!==payload)throw new OfflineQueueError("IDEMPOTENCY_CONFLICT","batch changed");return {batchId,quoteIds:quotes.map(q=>q.requestId),replayed:true};}
+      this.#db.prepare("INSERT INTO imported_quote_batches VALUES (?,?)").run(batchId,payload);
+      for(const q of quotes){
+        const issued=BigInt(q.issuedAtMs),expiry=BigInt(q.expiresAtMs);
+        if(issued>nowMs||expiry<=nowMs)throw new OfflineQueueError("ALLOCATION_EXPIRED","quote no longer valid");
+        if(this.#loadIntentByRequestId(q.requestId)||this.#db.prepare("SELECT 1 FROM imported_quotes WHERE request_id=?").get(q.requestId))throw new OfflineQueueError("IDEMPOTENCY_CONFLICT","request already known");
+        const lines=q.allocations.map(a=>({productId:a.productId,quantity:a.quantity,priceVersion:a.priceVersion})).sort((a,b)=>a.productId.localeCompare(b.productId));
+        this.#db.prepare("INSERT INTO imported_quotes VALUES (?,?,?,?,?,?,?)").run(q.requestId,batchId,q.shiftId,q.cashierId,BigInt(q.totalMinor),expiry,JSON.stringify(lines));
+        for(const a of q.allocations){
+          const v=BigInt(a.priceVersion),price=BigInt(a.priceMinor);
+          const cached=this.#db.prepare("SELECT * FROM catalog_prices WHERE product_id=? AND price_version=?").get(a.productId,v);
+          if(cached){
+            if(cached.base_unit!==a.baseUnit||cached.price_minor!==price||cached.effective_at_ms>nowMs||(cached.expires_at_ms!==null&&cached.expires_at_ms<=nowMs))throw new OfflineQueueError("PRICE_VERSION_CONFLICT","cached quote price differs");
+          }else this.upsertCatalogPrice({productId:a.productId,priceVersion:v,baseUnit:a.baseUnit,priceMinor:price,effectiveAtMs:issued,nowMs});
+          if(this.#db.prepare("SELECT 1 FROM stock_allocations WHERE allocation_id=?").get(a.allocationId))throw new OfflineQueueError("IDEMPOTENCY_CONFLICT","allocation already known");
+          this.grantStockAllocation({allocationId:a.allocationId,productId:a.productId,allocatedQty:BigInt(a.quantity),expiresAtMs:expiry,nowMs});
+          this.#db.prepare("INSERT INTO imported_quote_allocations VALUES (?,?)").run(a.allocationId,q.requestId);
+        }
+      }
+      return {batchId,quoteIds:quotes.map(q=>q.requestId),replayed:false};
+    });
+  }
+
+  /**
    * Inspect local preallocated stock budget for a product.
    * Explicitly reports `isGlobalAuthority: false`.
    */
@@ -988,6 +1073,13 @@ export class OfflineTerminalQueue {
         return { ...existing, replayed: true };
       }
 
+      const boundQuote=this.#db.prepare("SELECT * FROM imported_quotes WHERE request_id=?").get(requestId);
+      if(boundQuote){
+        const lines=normalizedLines.map(a=>({productId:a.productId,quantity:a.quantity.toString(),priceVersion:a.priceVersion.toString()})).sort((a,b)=>a.productId.localeCompare(b.productId));
+        if(boundQuote.shift_id!==shiftId||boundQuote.cashier_id!==cashierId||boundQuote.lines!==JSON.stringify(lines))throw new OfflineQueueError("IDEMPOTENCY_CONFLICT","checkout differs from imported quote");
+        if(boundQuote.expires_at_ms<=nowMs)throw new OfflineQueueError("ALLOCATION_EXPIRED","quote expired");
+      }
+
       const closedShift = this.#db
         .prepare("SELECT shift_id FROM shift_closures WHERE shift_id = ?")
         .get(shiftId);
@@ -1087,16 +1179,19 @@ export class OfflineTerminalQueue {
         // Check preallocated stock budget for this terminal & product.
         const allocations = this.#db
           .prepare(
-            `SELECT allocation_id, remaining_qty, expires_at_ms
-             FROM stock_allocations
-             WHERE tenant_id = ? AND store_id = ? AND terminal_id = ? AND product_id = ?
-             ORDER BY expires_at_ms ASC, allocation_id ASC`,
+            `SELECT a.allocation_id, a.remaining_qty, a.expires_at_ms
+             FROM stock_allocations a LEFT JOIN imported_quote_allocations b ON b.allocation_id=a.allocation_id
+             WHERE a.tenant_id = ? AND a.store_id = ? AND a.terminal_id = ? AND a.product_id = ?
+             AND ((? IS NULL AND b.request_id IS NULL) OR b.request_id=?)
+             ORDER BY a.expires_at_ms ASC, a.allocation_id ASC`,
           )
           .all(
             this.#identity.tenantId,
             this.#identity.storeId,
             this.#identity.terminalId,
             line.productId,
+            boundQuote?requestId:null,
+            requestId,
           );
 
         let activeAvailable = 0n;
@@ -1147,6 +1242,7 @@ export class OfflineTerminalQueue {
         }
       }
 
+      if(boundQuote&&boundQuote.total_minor!==totalMinor)throw new OfflineQueueError("PRICE_VERSION_CONFLICT","quote total differs");
       if (receivedMinor < totalMinor) {
         throw new OfflineQueueError(
           "INSUFFICIENT_CASH",

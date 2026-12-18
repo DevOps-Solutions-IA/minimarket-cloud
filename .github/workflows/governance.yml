@@ -111,6 +111,8 @@ jobs:
         run: |
           node --test tools/supply-chain/sbom.test.mjs
           bash tools/supply-chain/capture-image.sh minimarket-cloud:lab-runtime-001 "$RUNNER_TEMP/minimarket-sbom"
+          python3 tools/supply-chain/test_os_native.py
+          bash tools/supply-chain/capture-os-native.sh minimarket-cloud:lab-runtime-001 "$RUNNER_TEMP/minimarket-sbom/os-native"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: application-sbom
@@ -121,6 +123,8 @@ jobs:
         run: npx --yes pnpm@10.16.0 test:api:container
       - name: Bounded observability regression
         run: node --test apps/api/tests/observability.test.mjs
+      - name: Independent durable collector regression
+        run: python3 services/observability-collector/test_collector.py
       - name: Baileys document transport regression (no network)
         run: node --test apps/api/tests/baileys-transport.test.mjs
       - name: OpenAPI and SDK drift check

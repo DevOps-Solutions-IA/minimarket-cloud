@@ -2086,6 +2086,24 @@ export interface operations {
                 } | {
                     requestId: string;
                     /** @constant */
+                    action: "legacy-opening-mixed";
+                    productId: string;
+                    expectedVersion: string;
+                    minimum: string;
+                    maximum: string;
+                    reference: string;
+                    reason: string;
+                    lots: {
+                        lotId: string;
+                        quantity: string;
+                        costMinor: string;
+                        batch: string;
+                        expiresOn: string | null;
+                        evidenceReference: string;
+                    }[];
+                } | {
+                    requestId: string;
+                    /** @constant */
                     action: "legacy-opening";
                     productId: string;
                     quantity: string;

@@ -35,9 +35,9 @@
     {
       "id": "B05",
       "status": "PARTIAL",
-      "implemented": "Immutable movements, valuation, counts/reservations, explicit reconciled homogeneous legacy opening and exact same-tenant confirmed lot transfer with provenance and value conservation",
-      "remaining": "Mixed/unknown legacy lot reconciliation, in-transit workflow if required, physical handover and independent acceptance",
-      "reference": "F01-INVENTORY-OPERATIONS-001"
+      "implemented": "Immutable movements, valuation, counts/reservations, homogeneous and mixed evidence-backed opening (2–100 lots), exact quantities and item costs/expiry/source, concurrent/replay/FEFO/authorization validation; confirmed lot transfer conserves provenance and value",
+      "remaining": "Unknown/unattested opening costs intentionally stay unvalued; physical count and handover, in-transit if required, independent acceptance",
+      "reference": "F01-RESIDUAL-INTEGRATION-001"
     },
     {
       "id": "B06",
@@ -98,9 +98,9 @@
     {
       "id": "B14",
       "status": "PARTIAL",
-      "implemented": "Real preallocated PostgreSQL lease -> SQLite cash intent -> authenticated HTTP reconciliation with exact receipt, restart/replay and lost-response protection, expiry retention and audited abandonment; atomic 2–10 known cash quote batch with SQLite/HTTP reconciliation",
-      "remaining": "Flexible general offline stock budget, atomic terminal batch import and trusted device provisioning; late completed sale exception workflow; real terminal/power-loss acceptance",
-      "reference": "F01-INVENTORY-OPERATIONS-001"
+      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement",
+      "remaining": "Flexible general offline stock budget for unforeseen baskets, trusted terminal provisioning/revocation, late completed sale exception workflow and physical terminal/power-loss acceptance",
+      "reference": "F01-RESIDUAL-INTEGRATION-001"
     },
     {
       "id": "B15",
@@ -126,9 +126,9 @@
     {
       "id": "B18",
       "status": "PARTIAL",
-      "implemented": "Readiness/liveness, correlation, bounded process histograms and worker alerts, scoped durable queue counts and operational alert codes, triage runbook; append-only classified worker incident journal, bounded retry buffer, actual PostgreSQL lock timeout and recovery fault-injection PASS",
-      "remaining": "External durable collector during process loss, complete distributed traces and alert delivery, approved retention/archival and independent operational acceptance",
-      "reference": "F01-WORKER-INCIDENTS-001"
+      "implemented": "Prior durable PostgreSQL worker incident journal, actual lock fault/recovery; independent local SQLite collector with atomic cursor, stable IDs, sanitized facts, pending alert outbox, producer kill/restart tests and actual lab worker event replay",
+      "remaining": "Durable deployed transport through complete API/DB/site outage, distributed trace propagation, authorized actual alert delivery and retention, independent operational acceptance",
+      "reference": "F01-RESIDUAL-INTEGRATION-001"
     },
     {
       "id": "B19",
@@ -147,16 +147,16 @@
     {
       "id": "B21",
       "status": "PARTIAL",
-      "implemented": "Full-duration actual HTTP capture on aaa0ca6: 551754 requests, 176743 sales, zero HTTP errors or stock/reconciliation violations; p95 catalog 32.78ms/checkout 31.76ms; numerical bounds met; successor diagnostic with database counters, lock waiters, queue counts, host load/memory/disk capacity and worker incident telemetry; no worker failures in short capture",
-      "remaining": "Historical generic worker failures not attributable to a precise cause; comparable full successor capture, container saturation/physical disk I/O and recovery telemetry, independent acceptance",
-      "reference": "F01-WORKER-INCIDENTS-001"
+      "implemented": "Exact ebcd700 full laboratory benchmark, 585709 HTTP; 187183 reconciled sales; p95 catalog 20.34ms, checkout 20.04ms; zero HTTP errors, lost/duplicate/negative stock, worker faults or telemetry errors, 188 DB samples, 1859 resource samples; CI 50172181973 5/5 PASS",
+      "remaining": "Historical worker faults remain unattributed; container saturation/physical disk I/O/recovery telemetry, successor integrated-candidate benchmark where affected, authorized cloud SLO and independent acceptance",
+      "reference": "F01-RESIDUAL-INTEGRATION-001"
     },
     {
       "id": "B22",
       "status": "PARTIAL",
-      "implemented": "Locked CI/API/domain/Rust/DB, actual local built-image reachable Node application SBOM (144 components, 235 edges), deterministic repeat and hashes, CI artifact capture configured; container isolation and recovery PASS",
-      "remaining": "Complete OS/native SBOM, signed registry digest and authenticated provenance, reproducible image builds, applicable scanner/independent acceptance",
-      "reference": "F01-IMAGE-ADMISSION-001"
+      "implemented": "Actual reachable application package SBOM and deterministic final runtime OS/native inventory on source 3eef351: 413 installed Debian packages, 1365 ELF paths/hardlinks hashed; CI successor capture configured",
+      "remaining": "Clean build reproducibility, complete non-ELF/native dependency provenance and applicable vulnerability scan; authenticated signed registry digest/provenance and independent acceptance",
+      "reference": "F01-RESIDUAL-INTEGRATION-001"
     },
     {
       "id": "B23",
@@ -437,6 +437,39 @@
         "criterion": "Actual short diagnostic with DB/host/queue/worker telemetry in stable and burst phases, zero telemetry errors; not full-duration acceptance",
         "status": "LOCAL_PASS",
         "test": "benchmark-corrected.json (private hash)"
+      },
+      {
+        "id": "B05-MIXED-LEGACY-OPENING",
+        "criterion": "Atomic exact quantity/cost split, immutable item origins, old ledger unaffected, concurrent replay and FEFO",
+        "status": "LOCAL_PASS",
+        "test": "mixed legacy opening is atomic, evidence-backed and preserves historical balances"
+      },
+      {
+        "id": "B14-ATOMIC-TERMINAL-IMPORT",
+        "criterion": "Atomic authenticated batch snapshot import with per-quote bound allocations, rollback, replay, reopen, actual reverse HTTP reconciliation",
+        "status": "LOCAL_PASS",
+        "test": "authenticated batch snapshot imports atomically and consumes only its bound quote, including restart; atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale"
+      },
+      {
+        "id": "B18-INDEPENDENT-LOCAL-COLLECTOR",
+        "criterion": "Producer SIGKILL/restart, durable SQLite cursor/events/alert intent, actual prior real worker fault log replay",
+        "status": "LOCAL_PASS",
+        "test": "services/observability-collector/test_collector.py; private actual-worker-events.jsonl"
+      },
+      {
+        "id": "B21-FULL-SUCCESSOR-TELEMETRY",
+        "criterion": "Actual full-duration benchmark with zero worker and telemetry faults, numerical bounds met",
+        "status": "LAB_BOUNDS_MET",
+        "candidate": "ebcd70037723e94e3422edce5012592e10b4d66f",
+        "test": "evidence/f01-b21-full/EBCD700.json",
+        "ci_run": 50172181973
+      },
+      {
+        "id": "B22-OS-NATIVE-INVENTORY",
+        "criterion": "Actual immutable prior image dpkg+ELF inventory byte-identical repeat",
+        "status": "LOCAL_PASS",
+        "candidate": "3eef351d8f3db5e017b675e4d46c80b02289a241",
+        "test": "evidence/f01-image-admission/os-native.json"
       }
     ]
   }

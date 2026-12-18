@@ -26,6 +26,7 @@ export const supplySchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("product-update"),productId:id,name:label(200),categoryId:id,active:z.boolean()}),
  z.strictObject({...commandBase,action:z.literal("code"),productId:id,code:label(100),kind:z.enum(["EAN","PLU","ALTERNATE"])}),
  z.strictObject({...commandBase,action:z.literal("price"),productId:id,priceMinor:integer,expectedVersion:integer}),
+ z.strictObject({...commandBase,action:z.literal("legacy-opening-mixed"),productId:id,expectedVersion:integer,minimum:integer,maximum:integer,reference:label(100),reason:label(500),lots:z.array(z.strictObject({lotId:id,quantity:positive,costMinor:integer,batch:label(100),expiresOn:z.iso.date().nullable(),evidenceReference:label(100)})).min(2).max(100)}),
  z.strictObject({...commandBase,action:z.literal("legacy-opening"),productId:id,quantity:positive,costMinor:integer,expectedVersion:integer,minimum:integer,maximum:integer,batch:label(100),expiresOn:z.iso.date().nullable(),reference:label(100),reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("stock-transfer"),targetStoreId:id,lotId:id,quantity:positive,reference:label(100),confirmedHandover:z.literal(true)}),
  z.strictObject({...commandBase,action:z.literal("track"),productId:id,minimum:integer,maximum:integer}),

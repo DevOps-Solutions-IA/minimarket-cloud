@@ -1090,3 +1090,30 @@ test("multi-connection and worker_threads concurrency serialize budget consumpti
     assert.equal(conflictRace.filter((r) => !r.ok && r.code === "IDEMPOTENCY_CONFLICT").length, 1);
   });
 });
+test("authenticated batch snapshot imports atomically and consumes only its bound quote, including restart",()=>{
+ withTempDb(dbPath=>{
+  const now=1000n;
+  let queue=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:now});
+  const quote=(quantity)=>({requestId:randomUUID(),...IDENTITY,shiftId:SHIFT_ID,cashierId:CASHIER_ID,issuedAtMs:"1000",expiresAtMs:"31000",ttlSeconds:30,totalMinor:String(quantity*2),allocations:[{allocationId:randomUUID(),productId:PRODUCT_A,quantity:String(quantity),priceVersion:"1",priceMinor:"2",baseUnit:"EACH"}]});
+  const first=quote(3),second=quote(5),batch={batchId:randomUUID(),quotes:[first,second]};
+  try{
+   const broken={...batch,quotes:[first,{...second,expiresAtMs:"1000",issuedAtMs:"999"}]};
+   assertQueueError(()=>queue.importQuoteBatch(broken,now),"ALLOCATION_EXPIRED");
+   assert.equal(queue.getProductBudget(PRODUCT_A,now).totalAllocatedQty,0n);
+   assert.equal(queue.importQuoteBatch(batch,now).replayed,false);
+   assert.equal(queue.importQuoteBatch(batch,now).replayed,true);
+   assert.equal(queue.getProductBudget(PRODUCT_A,now).totalAllocatedQty,8n);
+   assertQueueError(()=>queue.importQuoteBatch({...batch,quotes:[second,first]},now),"IDEMPOTENCY_CONFLICT");
+   const enqueue=(q,overrides={})=>queue.enqueueCashCheckout({requestId:q.requestId,shiftId:q.shiftId,cashierId:q.cashierId,receivedMinor:BigInt(q.totalMinor),lines:q.allocations.map(a=>({productId:a.productId,quantity:BigInt(a.quantity),priceVersion:BigInt(a.priceVersion)})),nowMs:now,...overrides});
+   assertQueueError(()=>enqueue(first,{requestId:randomUUID()}),"STOCK_BUDGET_EXHAUSTED");
+   assertQueueError(()=>enqueue(first,{cashierId:ADMIN_ID}),"IDEMPOTENCY_CONFLICT");
+   assertQueueError(()=>enqueue(first,{lines:[{productId:PRODUCT_A,quantity:1n,priceVersion:1n}]}),"IDEMPOTENCY_CONFLICT");
+   assert.deepEqual(enqueue(second).allocations.map(a=>a.allocationId),[second.allocations[0].allocationId]);
+   queue.close();queue=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:now});
+   assert.equal(queue.importQuoteBatch(batch,40000n).replayed,true);
+   assert.equal(enqueue(second).replayed,true);
+   assert.deepEqual(enqueue(first).allocations.map(a=>a.allocationId),[first.allocations[0].allocationId]);
+   assert.equal(queue.getProductBudget(PRODUCT_A,now).activeRemainingQty,0n);
+  }finally{queue.close();}
+ });
+});

@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-WORKER-INCIDENTS-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-RESIDUAL-INTEGRATION-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Verify exact official CI; full successor benchmark without concurrent local builds or regression; reconcile worker incidents and telemetry, preserve external gates; B14 and B22 remaining independent contracts. F02 locked.",
+  "next_action": "Verify successor CI; two clean image builds and compare immutable digests; complete B14 general flexible budget, trusted enrollment and late-sale exception design; external B18 transport/trace/alert delivery; B05 count evidence; remaining D02–D07 gates. F02 remains blocked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -179,6 +179,10 @@
     {
       "checkpoint": "F01-WORKER-INCIDENTS-001",
       "purpose": "Durable classified worker incidents, real fault injection and expanded benchmark telemetry"
+    },
+    {
+      "checkpoint": "F01-RESIDUAL-INTEGRATION-001",
+      "purpose": "Real completed B21 benchmark, mixed opening, bound offline batch import, separate collector, OS/native inventory"
     }
   ],
   "delegated_slices": {

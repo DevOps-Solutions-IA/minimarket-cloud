@@ -1294,6 +1294,33 @@ test("legacy opening preserves ledger and historical unknown cost without fabric
  error(await supply({...q,requestId:randomUUID()}),409,"LEGACY_OPENING_CONFLICT");
  await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.legacy_stock_opening WHERE id=${q.requestId}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
 });
+test("mixed legacy opening is atomic, evidence-backed and preserves historical balances",async()=>{
+ const product=ok(await supply(cmd("product",{sku:"MIXED-LEGACY-"+randomUUID(),name:"Mixed legacy fixture",unit:"EACH",categoryId:category}))).id;
+ await owner.$queryRaw(Prisma.sql`SELECT (retail.apply_stock_movement(${ids.tenant}::uuid,${ids.store}::uuid,${product}::uuid,${randomUUID()}::uuid,${ids.admin}::uuid,'RECEIVE',12::bigint,'Synthetic historical stock')).request_id::text`);
+ const before=await report(product);assert.equal(before.valuationKnown,false);assert.equal(before.quantity,"12");
+ const lots=[{lotId:randomUUID(),quantity:"5",costMinor:"125",batch:"Mixed-A",expiresOn:future(30),evidenceReference:"Invoice evidence A"},{lotId:randomUUID(),quantity:"7",costMinor:"280",batch:"Mixed-B",expiresOn:future(10),evidenceReference:"Invoice evidence B"}];
+ const q=cmd("legacy-opening-mixed",{productId:product,expectedVersion:before.stockVersion,minimum:"1",maximum:"100",reference:"Physical count evidence",reason:"Synthetic verified mixed opening",lots});
+ error(await supply(q,cashier),403,"FORBIDDEN");
+ error(await supply({...q,expectedVersion:"0"}),409,"LEGACY_OPENING_CONFLICT");
+ error(await supply({...q,lots:[lots[0],{...lots[1],quantity:"6"}]}),409,"LEGACY_OPENING_CONFLICT");
+ error(await supply({...q,lots:[lots[0],{...lots[1],lotId:lots[0].lotId}]}),400,"INVALID_SUPPLY_COMMAND");
+ const [counts]=await owner.$queryRaw(Prisma.sql`SELECT (SELECT count(*) FROM retail.purchase_order WHERE tenant_id=${ids.tenant}::uuid) AS purchases,(SELECT count(*) FROM retail.stock_movement WHERE product_id=${product}::uuid) AS movements`);
+ assert.equal((await report(product)).valuationKnown,false);
+ const alternate={...q,requestId:randomUUID(),lots:lots.map(l=>({...l,lotId:randomUUID()}))};
+ const rr=await Promise.all([supply(q),supply(alternate)]);assert.equal(rr.filter(x=>x.status===200).length,1);
+ error(rr.find(x=>x.status!==200),409,"LEGACY_OPENING_CONFLICT");
+ const winner=rr[0].status===200?q:alternate;
+ assert.deepEqual(ok(await supply(winner)),{id:winner.requestId,quantity:"12",costMinor:"405"});
+ const after=await report(product);assert.equal(after.quantity,"12");assert.equal(after.stockVersion,before.stockVersion);assert.equal(after.valueMinor,"405");assert.equal(after.lots.length,2);
+ const records=await owner.$queryRaw(Prisma.sql`SELECT i.quantity,i.cost_minor,i.evidence_reference,i.expires_on::text AS expiry,o.mixed_opening_id FROM retail.legacy_opening_item i JOIN retail.stock_lot_origin o USING(tenant_id,store_id,id,product_id) WHERE i.group_id=${winner.requestId}::uuid ORDER BY i.batch`);
+ assert.deepEqual(records.map(r=>[r.quantity,r.cost_minor,r.evidence_reference,r.expiry]),lots.map(l=>[BigInt(l.quantity),BigInt(l.costMinor),l.evidenceReference,l.expiresOn]));
+ assert.deepEqual(new Set(records.map(r=>r.mixed_opening_id)),new Set(winner.lots.map(l=>l.lotId)));
+ assert.deepEqual((await owner.$queryRaw(Prisma.sql`SELECT (SELECT count(*) FROM retail.purchase_order WHERE tenant_id=${ids.tenant}::uuid) AS purchases,(SELECT count(*) FROM retail.stock_movement WHERE product_id=${product}::uuid) AS movements`))[0],counts);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.legacy_opening_item WHERE group_id=${winner.requestId}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.legacy_opening_item`),/permission denied/);
+ const waste=ok(await supply(cmd("waste",{productId:product,quantity:"1",reason:"FEFO validation"})));assert.ok(waste.id);
+ const final=await report(product);assert.equal(final.quantity,"11");assert.equal(final.lots.find(l=>l.id===winner.lots[1].lotId).remaining,"6");
+});
 test("same-tenant lot transfer conserves exact quantity cost and provenance under concurrent replay",async()=>{
  const product=ok(await supply(cmd("product",{sku:"TRANSFER-FIXTURE",name:"Transfer fixture",unit:"EACH",categoryId:category}))).id;
  ok(await supply(cmd("track",{productId:product,minimum:"1",maximum:"100"})));
@@ -1353,21 +1380,12 @@ test("atomic multi-sale offline batch reserves independently reconciled quotes a
  const dir=mkdtempSync(join(tmpdir(),"minimarket-batch-offline-")),first=result.quotes[0];
  const queue=OfflineTerminalQueue.open(join(dir,"terminal.sqlite"),{tenantId:first.tenantId,storeId:first.storeId,terminalId:first.terminalId,nowMs:BigInt(first.issuedAtMs)});
  try{
-  const importedPrices=new Map();
-  for(let i=0;i<result.quotes.length;i++){
+  const imported=queue.importQuoteBatch(result,BigInt(result.quotes.at(-1).issuedAtMs));
+  assert.equal(imported.replayed,false);assert.equal(queue.importQuoteBatch(result,BigInt(result.quotes.at(-1).issuedAtMs)).replayed,true);
+  for(let i=result.quotes.length-1;i>=0;i--){
    const lease=result.quotes[i];
-   for(const a of lease.allocations){
-    const key=a.productId+":"+a.priceVersion;
-    const facts={baseUnit:a.baseUnit,priceMinor:a.priceMinor};
-    if(importedPrices.has(key))assert.deepEqual(importedPrices.get(key),facts);
-    else{
-     queue.upsertCatalogPrice({productId:a.productId,priceVersion:BigInt(a.priceVersion),baseUnit:a.baseUnit,priceMinor:BigInt(a.priceMinor),effectiveAtMs:BigInt(first.issuedAtMs),nowMs:BigInt(lease.issuedAtMs)});
-     importedPrices.set(key,facts);
-    }
-    queue.grantStockAllocation({allocationId:a.allocationId,productId:a.productId,allocatedQty:BigInt(a.quantity),expiresAtMs:BigInt(lease.expiresAtMs),nowMs:BigInt(lease.issuedAtMs)});
-   }
-   const intent=queue.enqueueCashCheckout({storeId:lease.storeId,shiftId:sh,cashierId:lease.cashierId,requestId:lease.requestId,receivedMinor:BigInt(lease.totalMinor),lines:lease.allocations.map(a=>({productId:a.productId,quantity:BigInt(a.quantity),priceVersion:BigInt(a.priceVersion)})),nowMs:BigInt(lease.issuedAtMs)});
-   const r=ok(await post("/v1/offline/reconcile",{canonicalPayload:intent.canonicalPayload,payloadHash:intent.payloadHash,totalMinor:lease.totalMinor,receivedMinor:lease.totalMinor,changeMinor:"0"},cashier));assert.equal(r.requestId,lease.requestId);
+   const intent=queue.enqueueCashCheckout({storeId:lease.storeId,shiftId:sh,cashierId:lease.cashierId,requestId:lease.requestId,receivedMinor:BigInt(lease.totalMinor),lines:lease.allocations.map(a=>({productId:a.productId,quantity:BigInt(a.quantity),priceVersion:BigInt(a.priceVersion)})),nowMs:BigInt(result.quotes.at(-1).issuedAtMs)});
+   const r=ok(await post("/v1/offline/reconcile",{canonicalPayload:intent.canonicalPayload,payloadHash:intent.payloadHash,totalMinor:lease.totalMinor,receivedMinor:lease.totalMinor,changeMinor:"0"},cashier));assert.equal(r.requestId,lease.requestId);assert.deepEqual(intent.allocations.map(a=>a.allocationId),lease.allocations.map(a=>a.allocationId));
   }
  }finally{queue.close();rmSync(dir,{recursive:true,force:true});}
  assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)-30n);
