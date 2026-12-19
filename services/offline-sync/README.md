@@ -33,3 +33,6 @@ Every transport response is treated as untrusted until validated against the per
 ```bash
 node --test services/offline-sync/sync.test.mjs
 ```
+
+### Flexible budget reconciliation
+The injected authenticated transport must route a payload containing budgetId to /v1/offline/budget/reconcile. An exact bound PENDING_REVIEW response keeps the intent uncertain and replayable after administrative review; NO_PHYSICAL_SALE quarantines it for explicit local reconciliation, never acknowledges a sale. The existing exact authoritative ACK checks remain mandatory. No network credentials or production transport are supplied here.

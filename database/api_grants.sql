@@ -43,3 +43,4 @@ GRANT EXECUTE ON FUNCTION retail.api_operational_status(text) TO retail_api_runt
 GRANT EXECUTE ON FUNCTION retail.api_offline_reserve_batch(text,uuid,uuid,uuid,jsonb,integer) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.record_worker_incident(uuid,uuid,text,text,text,integer) TO retail_api_runtime;
+GRANT EXECUTE ON FUNCTION retail.api_offline_budget_reserve(text,uuid,uuid,uuid,jsonb,integer),retail.api_offline_budget_reconcile(text,uuid,text,text,bigint,bigint,bigint),retail.api_offline_budget_review(text,uuid,text,text,boolean),retail.api_offline_budget_return(text,uuid,text,boolean),retail.api_offline_budget_status(text,uuid,uuid) TO retail_api_runtime;

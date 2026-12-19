@@ -120,6 +120,7 @@ function buildTransportPayload(intent) {
     changeMinor: intent.changeMinor.toString(),
     attemptCount: intent.attemptCount.toString(),
     canonicalPayload: intent.canonicalPayload,
+    ...(intent.budgetId?{budgetId:intent.budgetId}:{}),
   };
 }
 
@@ -300,6 +301,16 @@ export class OfflineSyncCoordinator {
       };
     }
 
+    if(intent.budgetId&&receipt.outcome==="PENDING_REVIEW"){
+      const binding=validateBinding(receipt,intent);
+      return {requestId:intent.requestId,outcome:SYNC_OUTCOME.UNCERTAIN,status:INTENT_STATUS.UNCERTAIN,reason:binding.ok?sanitizeConflictCode(receipt.reason):binding.reason};
+    }
+    if(intent.budgetId&&receipt.outcome==="NO_PHYSICAL_SALE"){
+      const binding=validateBinding(receipt,intent);
+      if(!binding.ok)return {requestId:intent.requestId,outcome:SYNC_OUTCOME.UNCERTAIN,status:INTENT_STATUS.UNCERTAIN,reason:binding.reason};
+      const updated=this.#queue.quarantineConflict(intent.requestId,{errorCode:"VERIFIED_NO_PHYSICAL_SALE",reason:"authoritative_review_requires_local_reconciliation",nowMs:this.#nowMs()});
+      return {requestId:updated.requestId,outcome:SYNC_OUTCOME.CONFLICT,status:updated.status,errorCode:updated.lastErrorCode};
+    }
     if (receipt.outcome === SYNC_OUTCOME.CONFLICT) {
       const binding = validateBinding(receipt, intent);
       if (!binding.ok) {

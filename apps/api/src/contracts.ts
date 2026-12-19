@@ -121,6 +121,16 @@ export const offlineReconcileSchema=z.strictObject({canonicalPayload:z.string().
 export const offlineReceiptSchema=z.object({outcome:z.literal("ACKNOWLEDGED"),tenantId:id,storeId:id,terminalId:id,requestId:id,payloadHash:z.string(),saleId:id,totalMinor:integer,receivedMinor:integer,changeMinor:integer});
 export const offlineAbandonSchema=z.strictObject({requestId:id,reason:label(500),verifiedNoPhysicalSale:z.literal(true)});
 export const offlineAbandonedSchema=z.object({requestId:id,status:z.literal("ABANDONED")});
+export const offlineBudgetReserveSchema=offlineReserveSchema.omit({requestId:true}).extend({budgetId:id});
+export const offlineBudgetGrantSchema=offlineLeaseSchema.omit({requestId:true,totalMinor:true}).extend({budgetId:id,lines:z.array(baseCheckoutLine)});
+export const offlineBudgetReconcileSchema=offlineReconcileSchema.extend({budgetId:id});
+export const offlineBudgetOutcomeSchema=z.discriminatedUnion("outcome",[offlineReceiptSchema,z.object({outcome:z.literal("PENDING_REVIEW"),tenantId:id,storeId:id,terminalId:id,requestId:id,payloadHash:z.string(),reason:z.string()}),z.object({outcome:z.literal("NO_PHYSICAL_SALE"),tenantId:id,storeId:id,terminalId:id,requestId:id,payloadHash:z.string()})]);
+export const offlineBudgetReviewSchema=z.strictObject({requestId:id,action:z.enum(["APPROVE_LATE","NO_PHYSICAL_SALE"]),reason:label(500),verifiedEvidence:z.literal(true)});
+export const offlineBudgetReviewResultSchema=z.object({requestId:id,status:z.enum(["APPROVE_LATE","NO_PHYSICAL_SALE"])});
+export const offlineBudgetReturnSchema=z.strictObject({budgetId:id,reason:label(500),verifiedQueueEmpty:z.literal(true)});
+export const offlineBudgetReturnedSchema=z.object({budgetId:id,status:z.literal("RETURNED")});
+export const offlineBudgetStatusQuery=z.strictObject({budgetId:id,after:id.optional()});
+export const offlineBudgetStatusResult=z.object({budgetId:id,state:z.enum(["ACTIVE","EXPIRED","RETURNED"]),remaining:z.array(baseCheckoutLine),pendingCount:integer,intents:z.array(z.object({requestId:id,payloadHash:z.string(),totalMinor:integer,receivedMinor:integer,changeMinor:integer,resolution:z.enum(["COMMIT","NO_PHYSICAL_SALE","PENDING_REVIEW"]),exceptionReason:z.string().nullable(),review:z.enum(["APPROVE_LATE","NO_PHYSICAL_SALE"]).nullable()})),nextAfter:id.nullable()});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -207,6 +217,11 @@ export function openApi(){
   add("/v1/offline/reserve-batch","post","offlineReserveBatch",true,offlineBatchSchema,offlineBatchResult);
   add("/v1/offline/reserve","post","offlineReserve",true,offlineReserveSchema,offlineLeaseSchema);
   add("/v1/offline/reconcile","post","offlineReconcile",true,offlineReconcileSchema,offlineReceiptSchema);
+  add("/v1/offline/budget/reserve","post","offlineBudgetReserve",true,offlineBudgetReserveSchema,offlineBudgetGrantSchema);
+  add("/v1/offline/budget/reconcile","post","offlineBudgetReconcile",true,offlineBudgetReconcileSchema,offlineBudgetOutcomeSchema);
+  add("/v1/offline/budget/review","post","offlineBudgetReview",true,offlineBudgetReviewSchema,offlineBudgetReviewResultSchema);
+  add("/v1/offline/budget/status","post","offlineBudgetStatus",true,offlineBudgetStatusQuery,offlineBudgetStatusResult);
+  add("/v1/offline/budget/return","post","offlineBudgetReturn",true,offlineBudgetReturnSchema,offlineBudgetReturnedSchema);
   add("/v1/offline/abandon","post","offlineAbandon",true,offlineAbandonSchema,offlineAbandonedSchema);
   add("/v1/sales/discount-authorize","post","discountAuthorize",true,discountAuthorizationSchema,discountAuthorizationResult);
   add("/v1/sales/receipt-pdf","get","saleReceiptPDF",true);

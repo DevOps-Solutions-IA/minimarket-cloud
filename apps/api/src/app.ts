@@ -95,6 +95,11 @@ class ApiController {
   @Post("offline/reserve-batch") @HttpCode(200) offlineReserveBatch(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineReserveBatch(bearer(value),q);}
   @Post("offline/reserve") @HttpCode(200) offlineReserve(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineReserve(bearer(value),q);}
   @Post("offline/reconcile") @HttpCode(200) offlineReconcile(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineReconcile(bearer(value),q);}
+  @Post("offline/budget/reserve") @HttpCode(200) offlineBudgetReserve(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetReserve(bearer(value),q);}
+  @Post("offline/budget/reconcile") @HttpCode(200) offlineBudgetReconcile(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetReconcile(bearer(value),q);}
+  @Post("offline/budget/review") @HttpCode(200) offlineBudgetReview(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetReview(bearer(value),q);}
+  @Post("offline/budget/status") @HttpCode(200) offlineBudgetStatus(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetStatus(bearer(value),q);}
+  @Post("offline/budget/return") @HttpCode(200) offlineBudgetReturn(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetReturn(bearer(value),q);}
   @Post("offline/abandon") @HttpCode(200) offlineAbandon(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineAbandon(bearer(value),q);}
   @Post("cash/movements") @HttpCode(200) movement(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.movement(bearer(value),q);}
 }

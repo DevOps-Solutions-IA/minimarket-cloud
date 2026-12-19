@@ -313,6 +313,18 @@ CREATE TRIGGER IF NOT EXISTS trg_imported_quotes_no_delete BEFORE DELETE ON impo
 CREATE TRIGGER IF NOT EXISTS trg_imported_quote_allocations_no_update BEFORE UPDATE ON imported_quote_allocations BEGIN SELECT RAISE(ABORT,'IMMUTABLE_QUOTE'); END;
 CREATE TRIGGER IF NOT EXISTS trg_imported_quote_allocations_no_delete BEFORE DELETE ON imported_quote_allocations BEGIN SELECT RAISE(ABORT,'IMMUTABLE_QUOTE'); END;
 
+CREATE TABLE IF NOT EXISTS imported_budgets (
+ budget_id TEXT PRIMARY KEY,shift_id TEXT NOT NULL,cashier_id TEXT NOT NULL,expires_at_ms INTEGER NOT NULL,payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS imported_budget_allocations (
+ allocation_id TEXT PRIMARY KEY REFERENCES stock_allocations(allocation_id),
+ budget_id TEXT NOT NULL REFERENCES imported_budgets(budget_id),price_version INTEGER NOT NULL CHECK(price_version>0)
+);
+CREATE TRIGGER IF NOT EXISTS trg_imported_budgets_no_update BEFORE UPDATE ON imported_budgets BEGIN SELECT RAISE(ABORT,'IMMUTABLE_BUDGET'); END;
+CREATE TRIGGER IF NOT EXISTS trg_imported_budgets_no_delete BEFORE DELETE ON imported_budgets BEGIN SELECT RAISE(ABORT,'IMMUTABLE_BUDGET'); END;
+CREATE TRIGGER IF NOT EXISTS trg_imported_budget_allocations_no_update BEFORE UPDATE ON imported_budget_allocations BEGIN SELECT RAISE(ABORT,'IMMUTABLE_BUDGET'); END;
+CREATE TRIGGER IF NOT EXISTS trg_imported_budget_allocations_no_delete BEFORE DELETE ON imported_budget_allocations BEGIN SELECT RAISE(ABORT,'IMMUTABLE_BUDGET'); END;
+
 CREATE TABLE IF NOT EXISTS checkout_intents (
   seq INTEGER PRIMARY KEY AUTOINCREMENT,
   intent_id TEXT NOT NULL UNIQUE,
@@ -658,6 +670,7 @@ export class OfflineTerminalQueue {
       cashierId: row.cashier_id,
       tenderMethod: row.tender_method,
       canonicalPayload: row.canonical_payload,
+      ...(JSON.parse(row.canonical_payload).budgetId?{budgetId:JSON.parse(row.canonical_payload).budgetId}:{}),
       payloadHash: row.payload_hash,
       totalMinor: row.total_minor,
       receivedMinor: row.received_minor,
@@ -920,6 +933,48 @@ export class OfflineTerminalQueue {
     });
   }
 
+  // Atomically import the authenticated server response. Device enrollment and
+  // authentic transport remain the responsibility of the caller.
+  importBudgetGrant(grant,nowMsInput=undefined) {
+    assertPlainObject(grant,"budget grant");
+    assertAllowedKeys(grant,new Set(["budgetId","tenantId","storeId","terminalId","shiftId","cashierId","issuedAtMs","expiresAtMs","ttlSeconds","allocations","lines"]),"budget grant");
+    const identity=validateIdentityInput(grant);validateOptionalIdentityMatch(identity,this.#identity);
+    const budgetId=parseUuid(grant.budgetId),shiftId=parseUuid(grant.shiftId),cashierId=parseUuid(grant.cashierId),nowMs=parseTimestampMs(nowMsInput);
+    const issued=parsePositiveInt64(grant.issuedAtMs),expiry=parsePositiveInt64(grant.expiresAtMs);
+    if(expiry<=issued||!Number.isInteger(grant.ttlSeconds)||grant.ttlSeconds<30||grant.ttlSeconds>1800||!Array.isArray(grant.allocations)||grant.allocations.length<1||grant.allocations.length>50||!Array.isArray(grant.lines)||grant.lines.length!==grant.allocations.length)throw new OfflineQueueError("INVALID_INPUT","invalid budget grant");
+    const products=new Set(),ids=new Set();
+    const allocations=grant.allocations.map(a=>{
+      assertPlainObject(a,"allocation");assertAllowedKeys(a,new Set(["allocationId","productId","quantity","priceVersion","priceMinor","baseUnit"]),"allocation");
+      const allocationId=parseUuid(a.allocationId),productId=parseUuid(a.productId),quantity=parsePositiveInt64(a.quantity),priceVersion=parsePositiveInt64(a.priceVersion),priceMinor=parseNonNegativeInt64(a.priceMinor);
+      if(ids.has(allocationId)||products.has(productId))throw new OfflineQueueError("INVALID_INPUT","duplicate budget product or allocation");
+      ids.add(allocationId);products.add(productId);computeLineTotalMinor(a.baseUnit,priceMinor,quantity);
+      return {allocationId,productId,quantity:quantity.toString(),priceVersion:priceVersion.toString(),priceMinor:priceMinor.toString(),baseUnit:a.baseUnit};
+    }).sort((a,b)=>a.productId.localeCompare(b.productId));
+    const lines=grant.lines.map(x=>{
+      assertPlainObject(x,"budget line");assertAllowedKeys(x,new Set(["product_id","quantity","price_version"]),"budget line");
+      return {productId:parseUuid(x.product_id),quantity:parsePositiveInt64(x.quantity).toString(),priceVersion:parsePositiveInt64(x.price_version).toString()};
+    }).sort((a,b)=>a.productId.localeCompare(b.productId));
+    if(JSON.stringify(lines)!==JSON.stringify(allocations.map(({productId,quantity,priceVersion})=>({productId,quantity,priceVersion}))))throw new OfflineQueueError("INVALID_INPUT","budget allocation mismatch");
+    const payload=JSON.stringify({budgetId,...identity,shiftId,cashierId,issuedAtMs:issued.toString(),expiresAtMs:expiry.toString(),ttlSeconds:grant.ttlSeconds,allocations,lines});
+    return this.#withImmediateTx(()=>{
+      const old=this.#db.prepare("SELECT payload FROM imported_budgets WHERE budget_id=?").get(budgetId);
+      if(old){if(old.payload!==payload)throw new OfflineQueueError("IDEMPOTENCY_CONFLICT","budget changed");return {budgetId,replayed:true};}
+      if(issued>nowMs||expiry<=nowMs)throw new OfflineQueueError("ALLOCATION_EXPIRED","budget no longer valid");
+      this.#db.prepare("INSERT INTO imported_budgets VALUES (?,?,?,?,?)").run(budgetId,shiftId,cashierId,expiry,payload);
+      for(const a of allocations){
+        const v=BigInt(a.priceVersion),price=BigInt(a.priceMinor);
+        const cached=this.#db.prepare("SELECT * FROM catalog_prices WHERE product_id=? AND price_version=?").get(a.productId,v);
+        if(cached){
+          if(cached.base_unit!==a.baseUnit||cached.price_minor!==price||cached.effective_at_ms>nowMs||(cached.expires_at_ms!==null&&cached.expires_at_ms<=nowMs))throw new OfflineQueueError("PRICE_VERSION_CONFLICT","cached budget price differs");
+        }else this.upsertCatalogPrice({productId:a.productId,priceVersion:v,baseUnit:a.baseUnit,priceMinor:price,effectiveAtMs:issued,nowMs});
+        if(this.#db.prepare("SELECT 1 FROM stock_allocations WHERE allocation_id=?").get(a.allocationId))throw new OfflineQueueError("IDEMPOTENCY_CONFLICT","allocation already known");
+        this.grantStockAllocation({allocationId:a.allocationId,productId:a.productId,allocatedQty:BigInt(a.quantity),expiresAtMs:expiry,nowMs});
+        this.#db.prepare("INSERT INTO imported_budget_allocations VALUES (?,?,?)").run(a.allocationId,budgetId,v);
+      }
+      return {budgetId,replayed:false};
+    });
+  }
+
   /**
    * Inspect local preallocated stock budget for a product.
    * Explicitly reports `isGlobalAuthority: false`.
@@ -1005,6 +1060,7 @@ export class OfflineTerminalQueue {
         "shiftId",
         "cashierId",
         "requestId",
+        "budgetId",
         "tenderMethod",
         "paymentMethod",
         "receivedMinor",
@@ -1018,6 +1074,7 @@ export class OfflineTerminalQueue {
     const shiftId = parseUuid(input.shiftId, "shiftId");
     const cashierId = parseUuid(input.cashierId, "cashierId");
     const requestId = parseUuid(input.requestId, "requestId");
+    const budgetId=input.budgetId===undefined?null:parseUuid(input.budgetId,"budgetId");
     const receivedMinor = parseNonNegativeInt64(input.receivedMinor, "receivedMinor");
     const nowMs = parseTimestampMs(input.nowMs, "nowMs");
 
@@ -1049,6 +1106,7 @@ export class OfflineTerminalQueue {
       shiftId,
       cashierId,
       requestId,
+      ...(budgetId?{budgetId}:{}),
       tenderMethod: "CASH",
       receivedMinor: receivedMinor.toString(),
       lines: normalizedLines.map((l) => ({
@@ -1074,6 +1132,11 @@ export class OfflineTerminalQueue {
       }
 
       const boundQuote=this.#db.prepare("SELECT * FROM imported_quotes WHERE request_id=?").get(requestId);
+      if(budgetId){
+        const grant=this.#db.prepare("SELECT * FROM imported_budgets WHERE budget_id=?").get(budgetId);
+        if(!grant||grant.shift_id!==shiftId||grant.cashier_id!==cashierId||boundQuote)throw new OfflineQueueError("INVALID_INPUT","budget identity mismatch");
+        if(grant.expires_at_ms<=nowMs)throw new OfflineQueueError("ALLOCATION_EXPIRED","budget expired");
+      }
       if(boundQuote){
         const lines=normalizedLines.map(a=>({productId:a.productId,quantity:a.quantity.toString(),priceVersion:a.priceVersion.toString()})).sort((a,b)=>a.productId.localeCompare(b.productId));
         if(boundQuote.shift_id!==shiftId||boundQuote.cashier_id!==cashierId||boundQuote.lines!==JSON.stringify(lines))throw new OfflineQueueError("IDEMPOTENCY_CONFLICT","checkout differs from imported quote");
@@ -1180,9 +1243,10 @@ export class OfflineTerminalQueue {
         const allocations = this.#db
           .prepare(
             `SELECT a.allocation_id, a.remaining_qty, a.expires_at_ms
-             FROM stock_allocations a LEFT JOIN imported_quote_allocations b ON b.allocation_id=a.allocation_id
+             FROM stock_allocations a LEFT JOIN imported_quote_allocations b ON b.allocation_id=a.allocation_id LEFT JOIN imported_budget_allocations g ON g.allocation_id=a.allocation_id
              WHERE a.tenant_id = ? AND a.store_id = ? AND a.terminal_id = ? AND a.product_id = ?
              AND ((? IS NULL AND b.request_id IS NULL) OR b.request_id=?)
+             AND ((? IS NULL AND g.budget_id IS NULL) OR (g.budget_id=? AND g.price_version=?))
              ORDER BY a.expires_at_ms ASC, a.allocation_id ASC`,
           )
           .all(
@@ -1192,6 +1256,7 @@ export class OfflineTerminalQueue {
             line.productId,
             boundQuote?requestId:null,
             requestId,
+            budgetId,budgetId,line.priceVersion,
           );
 
         let activeAvailable = 0n;

@@ -1117,3 +1117,31 @@ test("authenticated batch snapshot imports atomically and consumes only its boun
   }finally{queue.close();}
  });
 });
+test("flexible grants bind multiple products to one shift and budget across durable restart",()=>{
+ withTempDb(dbPath=>{
+  const now=1000n;
+  let queue=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:now});
+  const grant=(n)=>{const allocations=[PRODUCT_A,PRODUCT_B].map(productId=>({allocationId:randomUUID(),productId,quantity:String(n),priceVersion:"1",priceMinor:"2",baseUnit:"EACH"}));return {budgetId:randomUUID(),...IDENTITY,shiftId:SHIFT_ID,cashierId:CASHIER_ID,issuedAtMs:"1000",expiresAtMs:"31000",ttlSeconds:30,allocations,lines:allocations.map(a=>({product_id:a.productId,quantity:a.quantity,price_version:a.priceVersion}))};};
+  const a=grant(4),b=grant(8);
+  const enqueue=(budget,product,quantity,overrides={})=>queue.enqueueCashCheckout({budgetId:budget,shiftId:SHIFT_ID,cashierId:CASHIER_ID,requestId:randomUUID(),receivedMinor:BigInt(quantity)*2n,lines:[{productId:product,quantity:BigInt(quantity),priceVersion:1n}],nowMs:now,...overrides});
+  try{
+   const invalid={...a,lines:[a.lines[0],{...a.lines[1],quantity:"9"}]};
+   assertQueueError(()=>queue.importBudgetGrant(invalid,now),"INVALID_INPUT");
+   assert.equal(queue.getProductBudget(PRODUCT_A,now).totalAllocatedQty,0n);
+   assert.equal(queue.importBudgetGrant(a,now).replayed,false);assert.equal(queue.importBudgetGrant(b,now).replayed,false);
+   assertQueueError(()=>enqueue(a.budgetId,PRODUCT_A,5),"STOCK_BUDGET_EXHAUSTED");
+   assertQueueError(()=>enqueue(a.budgetId,PRODUCT_A,1,{cashierId:ADMIN_ID}),"INVALID_INPUT");
+   assertQueueError(()=>enqueue(undefined,PRODUCT_B,1),"STOCK_BUDGET_EXHAUSTED");
+   const first=enqueue(a.budgetId,PRODUCT_A,3);
+   assert.equal(JSON.parse(first.canonicalPayload).budgetId,a.budgetId);
+   assert.deepEqual(first.allocations.map(x=>x.allocationId),[a.allocations[0].allocationId]);
+   queue.close();queue=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:now});
+   assert.equal(queue.importBudgetGrant(a,40000n).replayed,true);
+   assert.equal(queue.getIntent(first.requestId).budgetId,a.budgetId);
+   assertQueueError(()=>enqueue(a.budgetId,PRODUCT_A,2),"STOCK_BUDGET_EXHAUSTED");
+   assert.deepEqual(enqueue(b.budgetId,PRODUCT_A,8).allocations.map(x=>x.allocationId),[b.allocations[0].allocationId]);
+   assert.deepEqual(enqueue(a.budgetId,PRODUCT_B,4).allocations.map(x=>x.allocationId),[a.allocations[1].allocationId]);
+   assertQueueError(()=>enqueue(b.budgetId,PRODUCT_B,1,{nowMs:40000n}),"ALLOCATION_EXPIRED");
+  }finally{queue.close();}
+ });
+});
