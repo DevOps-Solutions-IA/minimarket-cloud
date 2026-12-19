@@ -98,9 +98,9 @@
     {
       "id": "B14",
       "status": "PARTIAL",
-      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement",
-      "remaining": "Flexible general offline stock budget for unforeseen baskets, trusted terminal provisioning/revocation, late completed sale exception workflow and physical terminal/power-loss acceptance",
-      "reference": "F01-RESIDUAL-INTEGRATION-001"
+      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement; centrally reserved flexible product budget with immutable generations, SQLite grant scope/price binding, exact HTTP consumption and pending review, late verified cash replay, administrative non-sale disposition, paginated status and verified return/close guard.",
+      "remaining": "Trusted physical terminal enrollment/revocation and real transport/power-loss acceptance; historical fixed-quote late adjudication and actual completed-sale compensation for stale price, expired lots or over-budget discrepancies; independent acceptance.",
+      "reference": "F01-OFFLINE-BUDGET-001"
     },
     {
       "id": "B15",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "23 canonical migrations, 73 introspected models, 74-table isolated restore/TLS",
+      "implemented": "25 canonical migrations, 82 introspected Prisma models, 83-table isolated restore/TLS verify-full and privilege negatives",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-WORKER-INCIDENTS-001"
+      "reference": "F01-OFFLINE-BUDGET-001"
     },
     {
       "id": "B17",
@@ -485,6 +485,19 @@
         "status": "LOCAL_PASS",
         "candidate": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
         "test": "evidence/f01-image-admission/repro-8d32277.json"
+      },
+      {
+        "id": "B14-FLEXIBLE-CENTRAL-BUDGET",
+        "criterion": "Central flexible multi-product budget, immutable generation and scope-bound SQLite grant, replay, over-budget pending, exact late admin-approved sale, verified return and cash closure",
+        "status": "LOCAL_PASS",
+        "test": "flexible offline budget consumes independent cash sales, retains exceptions, and requires verified return; flexible grants bind multiple products to one shift and budget across durable restart",
+        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
+      },
+      {
+        "id": "B16-0025-RESTORE",
+        "criterion": "Additive actual PostgreSQL migration, 83 table fingerprints with ACL/sequence and TLS isolation",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
       }
     ]
   }

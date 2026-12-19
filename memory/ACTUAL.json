@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-OCI-REPRO-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-OFFLINE-BUDGET-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "B14 flexible general centrally reserved product budgets, trusted terminal enrollment/revocation and late completed-sale compensation; B18 actual deployed durable transport, distributed propagation and authorized alert delivery; B22 exact OCI runtime admission, authentic registry signature/provenance and applicable scan; B05 physical count/unknown-cost exception; external D02–D07 and protected review. F02 blocked.",
+  "next_action": "B14 trusted device registration/revocation, fixed-quote late adjudication and completed-sale compensation without inventing inventory/cash; B18 deployed durable transport, distributed propagation and authorized alert delivery; B22 exact candidate runtime admission, authentic registry signature/provenance and applicable scan; B05 physical count/unknown-cost exception; external D02–D07 and protected review. F02 blocked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -187,6 +187,13 @@
     {
       "checkpoint": "F01-OCI-REPRO-001",
       "purpose": "OCI reproducibility corrected via pinned isolated exporter; exact local archives and official CI artifact hashes retained. Not signed or deployed."
+    },
+    {
+      "checkpoint": "F01-OFFLINE-BUDGET-001",
+      "purpose": "Centrally reserved flexible offline budget with bound terminal SQLite queue, late exception workflow, status and verified return; actual HTTP and restoration PASS, independent acceptance pending",
+      "functional_candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7",
+      "ci_run": 50451309329,
+      "ci_status": "in_progress"
     }
   ],
   "delegated_slices": {
