@@ -1,0 +1,64 @@
+{
+  "id": "F01-DIRECT-DELIVERY-001",
+  "phase": "F01",
+  "parent_sha": "94841e3128b91492fd2345cc5a5c5598c9ff1331",
+  "recorded_at": "2026-12-17T14:06:05.438252+00:00",
+  "source_sha256": {
+    "apps/api/src/app.ts": "b40ee975e2e9668be24c3a88e975b2e08f3472014cf4621ea1ec85647dc9c1a3",
+    "apps/api/src/contracts.ts": "48294abec3c4a166e3360894d734a11c915c7f0b2773b79e2c13d26813c95cb7",
+    "apps/api/src/reports.ts": "cc9393b554af917d7535205ca262e18dcdca2c34b361c24a2e67cc4361680cfc",
+    "apps/api/tests/http.test.mjs": "ed6cc6aca4fcd8b3e220c985e5ab544de3a383502e95a0b01d1c757ce6cff789",
+    "apps/api/tests/lab.py": "99d6f35b83315235f4b017e3304f92b1fe7516acc426231bc46cf9f4d90877ca",
+    "apps/api/tests/recovery_lab.py": "312e950c4e1024f6c9a92ffc7af755fd7dc8f56b65649e63baf8332115cb7a18",
+    "database/api_grants.sql": "2735e4ef70776a92d26d315c239b3440c3cabf5b964f18f30217d0dc4c28d385",
+    "database/document_worker_grants.sql": "89155bffea6be8fc18b4e8a9c1396dbb5b4984317c0af0a622dbd6805128b3a6",
+    "database/migrations/0012_document_delivery.sql": "7a6c6f0e22ea2664fcf4c584f2e82900ec974461c049f8baf40601f2e2169166",
+    "docs/api/openapi.v1.json": "003b091f051268a3aa31418582b5eb78cd3b30529f5f6f256644306bfc9c54e6",
+    "docs/architecture/ADR-0012-document-delivery.md": "7d14c96d5dfb2d03540a4910a41f1776384e6a5171d2bc7dbef5313592604c1f",
+    "packages/api-client/src/schema.ts": "dedaa5adaae8f9bd85305b31e2e98723adacd7e80b26baafaa7adf0578ff3e1b",
+    "prisma/schema.prisma": "5948ec2ecd11f475101ad3a0e736ea010eb448f014f5c782e75ec77b0c44c5ff"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5",
+    "database/migrations/0011_closure_reports.sql": "aaca108e33bda497b32d515399ae9975350f8f328951b9a7b1877012fe84b134"
+  },
+  "private_log_sha256": {
+    "recovery-first.log": "5f738bbaa540d3b74576e65e8f8fcbdb6e127ddb096cb3a506a652de4655a5e1",
+    "prisma.log": "e7352908e4c241a74d4a6f6fbc4a1ef0bf5fa49418040885f3e646b19bf9a045",
+    "recovery-final.log": "cf3c58161e2efd8fdafe7dfc8a69f07a8659cbbb2d570fb54cba1df5a63c4819",
+    "postgres.log": "25fc685419a14e93fe9865291d8ad02760e05714b0f38375d415ed97f4b4ce29",
+    "generate.log": "22ac31c938cbe77e1e7496e8e8c0cb3757784291a4146940b3193c623c7091f0",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": 65,
+    "postgres": 42,
+    "governance": 48,
+    "domain_reused": 33,
+    "hardware_reused": 13,
+    "prisma_models": 54,
+    "openapi_operations": 36,
+    "contract": "PASS",
+    "sdk": "PASS"
+  },
+  "recovery": {
+    "tables": 55,
+    "result": "PASS_LAB",
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "elapsed_seconds": 11.5
+  },
+  "historical_failure": "Initial recovery restored all data but TLS reload failed; public ephemeral cert readability corrected under restrictive umask, private key remains 0600; final PASS. Original failure retained.",
+  "contracts_closed": [],
+  "limitations": "Synthetic delivery state only, no actual Baileys adapter/daemon/account/send. Pending external gates. Parallel B14 worktree disjoint."
+}

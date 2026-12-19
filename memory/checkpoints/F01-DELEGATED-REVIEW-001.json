@@ -1,0 +1,63 @@
+{
+  "id": "F01-DELEGATED-REVIEW-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-core.json",
+  "parent_sha": "625d6dde6abe02579b8be65d00519771507ec440",
+  "scope": "Evidence reconciliation, delegated code quality checks and CI coverage; no full contract closure",
+  "verified_delegations": {
+    "analytics-core": {
+      "worker_sha": "46baedc9902f10dafa08e4a2136ab609bd2d689f",
+      "integrated_sha": "da8b99f0343c9cae61282b63b4242a1ff4431470",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-analytics-core.json",
+      "files": 2,
+      "tests": 9,
+      "status": "PARTIAL",
+      "usage": {
+        "input_tokens": 60760,
+        "output_tokens": 20255,
+        "thinking_tokens": 6954,
+        "cache_read_tokens": 346830,
+        "total_tokens": 81015
+      }
+    },
+    "hardware-core": {
+      "worker_sha": "5bb1d7a8c074c26b9970858f7b078e88c57ceaff",
+      "integrated_sha": "625d6dde6abe02579b8be65d00519771507ec440",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-core.json",
+      "files": 12,
+      "tests": 13,
+      "status": "PARTIAL",
+      "usage": {
+        "input_tokens": 86433,
+        "output_tokens": 38153,
+        "thinking_tokens": 11432,
+        "cache_read_tokens": 923104,
+        "total_tokens": 124586
+      }
+    }
+  },
+  "additional_checks": [
+    {
+      "command": "cargo fmt --manifest-path services/hardware-bridge/Cargo.toml --check",
+      "exit": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "cargo clippy --locked --offline --manifest-path services/hardware-bridge/Cargo.toml --all-targets -- -D warnings",
+      "exit": 0,
+      "sha256": "a79e095403eff1eee90df3c25f70521117f833b667a398ee8e28a92a0f7f4a0d"
+    }
+  ],
+  "quota_observation": {
+    "remaining_fraction": 0.685808002948761,
+    "reset_time": "2026-12-24T07:02:14Z",
+    "source": "agy usage --json",
+    "reported_total_tokens_two_tasks": 205601,
+    "cache_read_tokens_separate": 1269934,
+    "note": "Do not add thinking or cache fields to provider-reported total; absolute quota unknown."
+  },
+  "contracts_closed": [],
+  "remaining": "B10 requires persisted data/API and alert delivery; B13 needs authenticated bridge, durable queue and actual physical devices. B01/B02/B16 API, identity and Prisma adoption remain priority. F02 locked. Codex hold preserved."
+}

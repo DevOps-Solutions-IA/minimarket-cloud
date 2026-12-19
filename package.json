@@ -1,0 +1,48 @@
+{
+  "name": "minimarket-cloud",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.16.0",
+  "engines": {
+    "node": ">=22.18.0 <23"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test:domain": "node --test packages/domain/tests/*.test.mjs",
+    "test:database": "python3 database/tests/test_stock.py",
+    "prisma:generate": "prisma generate",
+    "build:api": "tsc -p tsconfig.api.json",
+    "test:api": "python3 apps/api/tests/lab.py",
+    "start:api": "node dist/api/main.js",
+    "generate:contract": "node scripts/api-contract.mjs --write && openapi-typescript docs/api/openapi.v1.json -o packages/api-client/src/schema.ts",
+    "check:contract": "node scripts/api-contract.mjs && openapi-typescript docs/api/openapi.v1.json -o packages/api-client/src/schema.ts --check",
+    "check:sdk": "tsc -p tsconfig.sdk.json",
+    "test:api:recovery": "python3 apps/api/tests/lab.py --recovery",
+    "test:api:container": "python3 apps/api/tests/lab.py --recovery --container-image minimarket-cloud:lab-runtime-001"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "openapi-typescript": "7.13.0",
+    "prisma": "6.19.3",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.14",
+    "@nestjs/core": "11.2.14",
+    "@nestjs/platform-express": "11.2.14",
+    "@node-rs/argon2": "2.2.2",
+    "@prisma/client": "6.19.3",
+    "openapi-fetch": "0.17.0",
+    "pdf-lib": "1.17.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7"
+  },
+  "pnpm": {
+    "overrides": {
+      "@prisma/config>effect": "3.22.1",
+      "@prisma/config>deepmerge-ts": "8.0.2"
+    }
+  }
+}

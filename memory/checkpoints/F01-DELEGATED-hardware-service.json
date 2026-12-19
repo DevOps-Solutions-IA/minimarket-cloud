@@ -1,0 +1,72 @@
+{
+  "id": "F01-DELEGATED-hardware-service",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-RUNTIME-001.json",
+  "base_sha": "8fb7b53d64c049ce43a1ad387bcb79da2e08f1f2",
+  "worker_sha": "ffe55967ab3528b6453779ea7269943cc182eead",
+  "contract": "B13",
+  "contract_status": "PARTIAL",
+  "files": {
+    "services/hardware-service/Cargo.lock": "51b2338dac025d149a4d0dd462a987898426b0342025edd90b4cf246a1aa9ca3",
+    "services/hardware-service/Cargo.toml": "777d96fb626715f0b97a2acdb1150730b8d181b146bf30282e1b7be418b6a443",
+    "services/hardware-service/README.md": "e18955752fcbba3d3356ae25c8a943c12033ce5219ab2402212789007eeb4618",
+    "services/hardware-service/src/lib.rs": "0b8fb1879ee400abf40424b0590f33f5fb14eb16c3e2f432264e04df6d642945",
+    "services/hardware-service/tests/service_tests.rs": "95a4daa0a4cd97d806ab75ba03d4fa212ef6c9a9fe731cb49ca66f1a60a40493"
+  },
+  "checks": [
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "/home/wundah/minimarket-cloud-worktrees/hardware-service/services/hardware-service/Cargo.toml",
+        "--check"
+      ],
+      "exit": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "--offline",
+        "--manifest-path",
+        "/home/wundah/minimarket-cloud-worktrees/hardware-service/services/hardware-service/Cargo.toml",
+        "--target-dir",
+        "/home/wundah/.local/state/minimarket-cloud/orchestrator/collect-hardware-service-1797518340051060508/target",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit": 0,
+      "sha256": "0891ef64bb07faf882415375bbf520e08b553299ab68822f2ac03307db84e26b"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--offline",
+        "--manifest-path",
+        "/home/wundah/minimarket-cloud-worktrees/hardware-service/services/hardware-service/Cargo.toml",
+        "--target-dir",
+        "/home/wundah/.local/state/minimarket-cloud/orchestrator/collect-hardware-service-1797518340051060508/target"
+      ],
+      "exit": 0,
+      "sha256": "0fa7ee9673fae2ebaa9607f841a63f5834ee842308680e639b08aab1b4a1bfec"
+    }
+  ],
+  "provider": "antigravity",
+  "usage": {
+    "input_tokens": 41861,
+    "output_tokens": 8695,
+    "thinking_tokens": 3100,
+    "cache_read_tokens": 196902,
+    "total_tokens": 50556
+  },
+  "limitations": "Isolated implementation and selected tests; no complete contract or external acceptance."
+}

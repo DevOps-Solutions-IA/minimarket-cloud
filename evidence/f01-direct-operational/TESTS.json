@@ -1,0 +1,114 @@
+{
+  "id": "F01-DIRECT-OPERATIONAL-001-LOCAL",
+  "phase": "F01",
+  "parent_sha": "4e1a8e9f584c227a0512a933ef68bb473e8e063a",
+  "recorded_at": "2026-12-17T09:13:37.561714+00:00",
+  "scope": "Local tested operational slice; pending connector review prevents publishing migration 0008",
+  "source_sha256": {
+    "database/migrations/0008_operational_closure.sql": "2f54580677eb3970a6b30189eac8b1f079e0cdde95c154a54dadc7bee3d19e87",
+    "database/api_grants.sql": "ce2e27b7558009b28223384b676a06c748be99bee7a6f07f041c50e3bc87eb6b",
+    "database/payment_verifier_grants.sql": "b4beaf85f9e6676c5dd6636593654242a0046d24b317a968a16068b858cb8d34",
+    "apps/api/src/app.ts": "97485d7b3a589916a6d200a3f4445b89216b03a36f3d2621f28d11762d6eafa9",
+    "apps/api/src/auth.ts": "54f74ceb1ea93024e6983a64ba9104be8d29054082c2b6b92f6320d00a06670d",
+    "apps/api/src/contracts.ts": "0b5b31459ea550ad4b4c25c2c86fe89e99ec89542f6958e8ce9643c9d9adb612",
+    "apps/api/src/db.ts": "9350f3799f4e77950f20e159203628af411816adaef4eaeddde160a7d5763b8a",
+    "apps/api/src/retail.ts": "2ad3c75187bf1c19534ed0c72ed74bb117af57aaa0e85ee6992b5bc80de41a6d",
+    "apps/api/tests/lab.py": "b558d02109d3944befa74ea68b53bb06800f24fbfa06e233f5b7b29e363aa4c7",
+    "apps/api/tests/http.test.mjs": "079b4a219be482235cd3b89fd48e4fe454707d62c73205266e07398fb8dd3802",
+    "docs/api/openapi.v1.json": "14047057ab95f06b5f950d487ee5fcaa087c8849b0a64128b1e6316a628ae061",
+    "packages/api-client/src/schema.ts": "de5b29b7c2b63a851dce1e6e89f87d726d75789883f1c41458cc5c9bfbb31a53",
+    "prisma/schema.prisma": "306d29e7ce75aab2e4839442efad202e0cb2a40e327664416ecc44ef533d3416",
+    "docs/architecture/ADR-0007-operational-closure.md": "310d0a92a843a9ad9a40ebd19eb36fb7ed6d1ee04204ba9bc11f26b2229e8332"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d"
+  },
+  "private_log_sha256": {
+    "api-first.log": "648cbfb8b9f95e3e8ad08fa8f3a24230ee71819a471faa5bbb600181254fdea4",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "governance.log": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5",
+    "postgres-final.log": "326e50d7a414f4c5db2c9ccd7a7cc4d84958f880b63a3345996a84e4e340258a",
+    "prisma-introspect.log": "6419a816148294a6abcf6b2177257aae9991c5e424445c3410c69cf3de7d8e61",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": {
+      "passed": 53,
+      "new": 7
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 43,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-TENDERS-001",
+      "reason": "Unchanged implementation; prior official CI 50015489358 completed success"
+    }
+  },
+  "steps": [
+    {
+      "step": 1,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Full atomic cancellation of previously unrefunded identified resellable sales with known cost",
+      "residual": "Damaged, unidentified, expired or unknown-cost goods and already partly refunded sales"
+    },
+    {
+      "step": 2,
+      "result": "PARTIAL",
+      "scope": "Cash and independently attested full electronic refunds for complete cancellation",
+      "residual": "Partial electronic refunds, actual provider authentication and settlement"
+    },
+    {
+      "step": 3,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Mixed tender suspended checkout; failed checkout restores hold",
+      "residual": "Actual provider and operational acceptance"
+    },
+    {
+      "step": 4,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Immutable elapsed-day as-of cash, payment and finance snapshot; prior open shifts and unresolved funds blocked",
+      "residual": "Fiscal close, real provider settlement, late-event adjustments"
+    },
+    {
+      "step": 5,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Admin/cashier enrollment, MFA proof, cashier activation/deactivation, immutable audit",
+      "residual": "Administrator lifecycle and distributed operational acceptance"
+    },
+    {
+      "step": 6,
+      "result": "PARTIAL",
+      "scope": "Versioned cashier password reset and session revocation",
+      "residual": "Administrator emergency recovery operation awaiting connector review; distributed rate limits"
+    },
+    {
+      "step": 7,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Persistent PostgreSQL net sales, unit-separated quantity rank, revenue rank, known margin and stock/expiry alerts",
+      "residual": "Margin ranking, persistent alert transitions and replenishment workflow"
+    }
+  ],
+  "contracts_closed": [],
+  "policy_decisions": [
+    "Full cancellation only for known-cost original lots and resellable attestation, no prior partial refunds",
+    "Full electronic attestation by separate verifier, not actual provider",
+    "Past-day serializable immutable as-of snapshot, late facts remain visible separately",
+    "Fresh administrator session for staff mutations, no administrator MFA bypass",
+    "Net event-date analytics with revenue/quantity ranking, missing cost null"
+  ],
+  "limitations": "No actual provider, no partial electronic refund, no administrator emergency recovery yet, no CI on this local delta, no production or CLI inference. Pending reviewed command targets migration 0008; do not commit that migration until review is reconciled."
+}

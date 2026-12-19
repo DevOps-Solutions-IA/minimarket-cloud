@@ -1,0 +1,69 @@
+{
+  "id": "F01-DIRECT-RUNTIME-001",
+  "phase": "F01",
+  "parent_sha": "8fb7b53d64c049ce43a1ad387bcb79da2e08f1f2",
+  "recorded_at": "2026-12-17T14:38:59.858410+00:00",
+  "source_sha256": {
+    ".dockerignore": "385e269eba0590c4576d2463ab4050110ae689adadaa26e56425a21af82c17e6",
+    ".github/workflows/governance.yml": "f379c6bb39542abae5e660403f3133a500357623fc02b301ff5c393d98028573",
+    "apps/api/src/app.ts": "7d7facc6648bc3e773529d7a7bcf284b1ce29124127efd99a4d1e6f4471f1bca",
+    "apps/api/src/contracts.ts": "0301ec3a6672b044e552660040fcfc1c0566b40c271c3105e866972b3104b863",
+    "apps/api/src/db.ts": "5f4dda487d6e784a1ef6bb5da06314cdaebb0cd820b518da8d210e2edc3c0187",
+    "apps/api/src/main.ts": "689b3eb0ab114fad86e57ac60b0d66259b216693918ef77aa2d5dafdf3a317a6",
+    "apps/api/tests/container_lab.py": "bdca44278b9ca8a1732a99792da470e7232c0ef4d28c6051303f9376c5a60ed1",
+    "apps/api/tests/http.test.mjs": "0eb3c6a1a3dadeb9575c2aebddcf2a7941aeda772d52f791b56e000ecd0f0528",
+    "apps/api/tests/lab.py": "8efa332b443007f05f8dc664c0238624076acbd8d516293abce164e101f6c283",
+    "docs/api/openapi.v1.json": "a0af9f65d01e842a4480b2a2c4641c24c598d0e01bc4a6bf7617e6407c38a9a1",
+    "infra/api/Dockerfile": "f8a1ca45ff862a2dfdfe42d8d19c6f4fa466fcfc36ac1d218efa1db25c28f0ab",
+    "infra/api/README.md": "a3bf3db3b775e032a90cbb9c7d1ca4737b1a04235eb46e8a91903dc45de54262",
+    "package.json": "411d064775e8d2cecf2d57140fe27f4cbc5598ab05355107fd93219bed18d07e",
+    "packages/api-client/src/schema.ts": "1f0b9e59cb642527fedf73d1346b14c763935c29df5ad818a3eb4780245e3e5b"
+  },
+  "private_log_sha256": {
+    "build-first.log": "d20072fbfa431af50cef56d2392231b522d82300a1d880289266792ad372794f",
+    "lab-first.log": "932a481175ca7c2026e247432190e3d7cf6bec37ee51faf3dd09c0a91d156d36",
+    "lab-final.log": "00fe20a417130cdfa1c62615171df05e525ddc79b0de0fae4b97d9f548af551c",
+    "build-final.log": "67d50b12779ed838a25af53a9ab126b7ddb40fde6655a62d3b1fefd324dcba13",
+    "governance.log": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": 66,
+    "governance": 48,
+    "reused": {
+      "postgres": 42,
+      "domain": 33,
+      "hardware": 13,
+      "offline": 9,
+      "source": "Official CI 50071502850; unchanged implementations"
+    },
+    "contract": "PASS",
+    "sdk": "PASS",
+    "openapi_operations": 37,
+    "prisma_models": 54
+  },
+  "runtime": {
+    "image_id": "sha256:d152d4ed415a8b59ab365d70028fe8c2eb5157febea87881b998d7091006be88",
+    "base": "node@sha256:363e1587494626837fa7f9a23bdb453d13b0ff3c67c705c2805cfc69c2d2fad7",
+    "node": "22.23.3",
+    "controls": [
+      "non-root read-only root and no capabilities",
+      "actual database readiness and denial",
+      "disconnect 503 with liveness",
+      "reconnect readiness",
+      "safe structured logs"
+    ],
+    "result": "PASS_LAB"
+  },
+  "recovery": {
+    "tables": 55,
+    "result": "PASS_LAB",
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negative_controls": 6,
+    "elapsed_seconds": 11.5
+  },
+  "historical_failure": "66 HTTP PASS but initial readiness timed out on lost connection. Shared in-flight DB probe, HTTP deadline and configured finite driver timeouts; final 66/66 and runtime controls PASS. Initial failure retained.",
+  "contracts_closed": [],
+  "limitations": "B17/B18 partial, no AWS or production. Base differs from CI patch version. No signed/reproducible image claim, metrics/traces or deployment TLS. Antigravity handoff separate."
+}

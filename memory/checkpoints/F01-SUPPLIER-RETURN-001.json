@@ -1,0 +1,43 @@
+{
+  "id": "F01-SUPPLIER-RETURN-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-PERFORMANCE-HARDENING-001.json",
+  "parent_sha": "62c4dd24a225db66a03416a4bf4361334f61210c",
+  "evidence": "evidence/f01-supplier-return/TESTS.json",
+  "evidence_sha256": "d9b7893c5296968fc7dee05b09d8eecd04ca86740ddefbc0145be48996cbc79a",
+  "local_results": {
+    "api": 76,
+    "postgres": 42,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Exact prior official CI 50114106240; unaffected components"
+    },
+    "total": 258,
+    "executed": 118,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 58,
+    "openapi_operations": 40
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 59,
+    "elapsed_seconds": 12.57,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "1639162355584f1fe19ee926781c005677d73d7e4f881129092c99a8a1f683c9",
+    "manifest_sha256": "90823bd942e6ea76f5d57f6f6fb7336653dba2889a600a208a761af15bceb672"
+  },
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "c9a0bcd57f9f5093f3ad2ada4bf42b80b0be771faf45a9c74a0c38662386e413",
+  "next_action": "Verify exact CI. Complete B07 discounts and immutable sale receipts; B04 versioned conversion factors and B06 credit terms; B09 operating profit. Preserve B21 actual benchmark and external gates, F02 locked."
+}

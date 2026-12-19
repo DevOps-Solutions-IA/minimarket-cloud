@@ -1,0 +1,105 @@
+{
+  "id": "F01-COMMERCIAL-COMPLETION-001",
+  "phase": "F01",
+  "parent_sha": "74f11124b93b74ff9332c09ffd8c10c0a0871e8c",
+  "recorded_at": "2026-12-17T17:26:57.286195+00:00",
+  "source_sha256": {
+    "README.md": "593b84c2d8abefb9ce269c88fc97de37283776f60141abb5ed1d6cad6bae97b0",
+    "apps/api/src/app.ts": "afd6ad03211361239643d227b2468547d0dfd1d81395b69124b31acb5c87b299",
+    "apps/api/src/contracts.ts": "de18608e00e244eb0481b98a63644e087b31545b98280717f9e7c97d43abe137",
+    "apps/api/tests/http.test.mjs": "09cc1358b36bf13cf391ca7d62764b7e6ff9706496ef1c3cc5d0239c0a956a20",
+    "apps/api/tests/lab.py": "23e61a680f8db8d271104afdac605d86238b7b154f5668eca26f62ed043a3751",
+    "database/migrations/0015_catalog_purchase_completion.sql": "774856790c79f67bb34672ea4d6e906cd14fb32ab7b9fa5cd6ae948686c44d50",
+    "docs/api/openapi.v1.json": "ca98d8b655d6cd24a4ef13746cd5d891755320fe62bb578f4e59900d02643d51",
+    "docs/architecture/ADR-0016-commercial-completion.md": "b74b1400d67e2c9459d38a8ff5e0962492e4fd0c416c70ade938a1448c759712",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "f763f21215077d9181958dc2b67b47d491116089e647632c9e915d15298dd83c",
+    "packages/api-client/src/schema.ts": "00fd21d6879eed119ac15de208b4140218c30816d798f5a92be615b438eedafa",
+    "prisma/schema.prisma": "712ac12c252f7ec0f1f734eb53151df7b81977c008e8098754ef88ca1ffbe4ea"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5",
+    "database/migrations/0011_closure_reports.sql": "aaca108e33bda497b32d515399ae9975350f8f328951b9a7b1877012fe84b134",
+    "database/migrations/0012_document_delivery.sql": "7a6c6f0e22ea2664fcf4c584f2e82900ec974461c049f8baf40601f2e2169166",
+    "database/migrations/0013_document_dispatch.sql": "6ce594b233ae732673ac82467b4508e97686b3cd5e138718692ac3f7c219be6c",
+    "database/migrations/0014_offline_preallocated_sale.sql": "8b0d9f8124b74095fc5630df29d4b4437be4c62a6a52595c560e025f16c187e6"
+  },
+  "private_log_sha256": {
+    "agy-quota-before.log": "f1c73abc157e78786c99bd5e252bbddec16026645d973ea73a8bdef862e89dd3",
+    "lab-first.log": "703e82e897d4474c3a6dc8c88bc20cbfac9a7db8a627445a0e6c4ee5545b49a6",
+    "lab-final.log": "06ced4ea110588577dd80602ceef6c4e1f51bb095976bc2bff122f4b3dd734ce",
+    "build.log": "b0d09aa46c1df7a01c0bbf10f0fbbaf67b5358486422e8cbb37a8987e32f7c27",
+    "prisma.log": "c4be61e486b1281d608259d0997a7114688c442af1a396186f2268630ea724d2",
+    "governance-compat.log": "a093e1ff72ddebee6fd3b5834b031932ee73dfc9f9c8643259197a5b41420301",
+    "agy-help.log": "4d827f9b9a317cb146f967404b07c66cc2feb980335354d2030d07ab77ed6365",
+    "postgres.log": "3869368aeb79169e6f1fb132c93cc6635ead6206eb1bf356641dae6115069640",
+    "generate.log": "ccdf2302a369c16c0e1cd72acb76cf47faf6277869564f88b81c99a5783159db",
+    "agy-models.log": "359eecae311e1d5b9d0c70774017ff723df4a00f9190bb12ba7cb1858e2706a7",
+    "agy-version.log": "cb1d9a30bc4ab8a397f39b7d786bb82aca0b816077eefc35d7c822017d75f6a5",
+    "governance.log": "a7a20c0eb53e2072bf0184f0497f51694d7fe61d6fe419b1bc4f7e7b0fd09700",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": 72,
+    "postgres": 42,
+    "governance": 48,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Official CI 50106607901; unchanged sources"
+    },
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 57,
+    "openapi_operations": 40
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 58,
+    "elapsed_seconds": 11.92,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "a3756fa330e5b77f3af778d41efc383c3669d9616f905d538a25ebeadfbd9bfb",
+    "manifest_sha256": "1ea4ae44356d81e161cfab0b582b14f607f156843e3e15081804c82ab009bdbc"
+  },
+  "requirements_delta": {
+    "basis": "Local verification of previously outstanding requirements, not full-contract closure",
+    "completed": [
+      {
+        "id": "B03-IMPORT",
+        "criterion": "Validated atomic new-product import, exact initial prices and zero stock, rollback/replay and authorization",
+        "status": "LOCAL_PASS",
+        "test": "catalog import is atomic, scoped, priced, tracked and idempotent"
+      },
+      {
+        "id": "B06-CANCEL",
+        "criterion": "Cancel outstanding quantities without erasing received stock or liabilities; deny subsequent receipts; concurrent cancellation and receipt",
+        "status": "LOCAL_PASS",
+        "tests": [
+          "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",
+          "concurrent purchase receipt and cancellation serialize without losing received stock"
+        ]
+      },
+      {
+        "id": "B10-CANCELLED-INCOMING",
+        "criterion": "Exclude cancelled orders from incoming stock forecasts",
+        "status": "LOCAL_PASS",
+        "test": "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast"
+      }
+    ]
+  },
+  "contracts_closed": [],
+  "limitations": "Create-only import no legacy stock/fiscal classification; cancellation of unreceived quantities only, not supplier returns. F01 partial. No external activation. Antigravity handoff independently collected next."
+}

@@ -1,0 +1,147 @@
+{
+  "id": "F01-DIRECT-CONTINUITY-001",
+  "phase": "F01",
+  "parent_sha": "2a160e760b254dead35b256fba7821f4c4f25ed8",
+  "recorded_at": "2026-12-17T13:08:35.148031+00:00",
+  "scope": "Financial continuity, persistent alerts, local PostgreSQL recovery and transport security; no external provider or production certification",
+  "source_sha256": {
+    ".github/workflows/governance.yml": "2f95371a65027f17f2f9c2b3db516424a79b3a0b1d7e057129d41839dc439950",
+    "README.md": "0a67d57b42604edf3c5530670938faabfd2aa21b2000b83aaad38374ebacf029",
+    "apps/api/src/app.ts": "4b8b0a396a9a369de08e39f9ff940c82d34334cf3ae8625cf60cd6c557dcf128",
+    "apps/api/src/contracts.ts": "da3f6cfdf7910885cd4dab37e211128bd4c26ab0b850b3ae686c65ab72d70d84",
+    "apps/api/src/db.ts": "cb3ad5b08afc0c05269f4958ac3004e92aa5bc7d576b9663f79468b379029d5a",
+    "apps/api/src/retail.ts": "758899106fe6b96324bb42d76787bef42932c524fed78a8fd923dfb71a9a6f18",
+    "apps/api/tests/http.test.mjs": "defb97a35b1e18f0842635186737277d6d4594fa469c1c20f9f404fb50cf28be",
+    "apps/api/tests/lab.py": "767ed9512d0502b90200ac625dbd8db03f263b91efd7000e84b82f56559859d0",
+    "apps/api/tests/recovery_lab.py": "9f73941f3a43c3911ff5111a91b3d430436564fcdfa44cb42d96554ede4e7fa8",
+    "database/api_grants.sql": "ac2722385444736ca994cb85fd61559c7618231f9eced0ed99c3eb6ffb6653ee",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/payment_verifier_grants.sql": "68cd0904c7f1da56b7969ff7af008fdc56e583a16b7613355f8cfc786f79ea05",
+    "docs/api/openapi.v1.json": "e16f25d7013fe7f75d95c5ff1cbe207512779daf9e280aca0379e6f32ca4710c",
+    "docs/architecture/ADR-0008-financial-continuity.md": "b31dd00535cf4ce01becbbaf13be6b2d1d9bd540f7bff509c1f0acdeb27ed8b2",
+    "memory/OPEN-DECISIONS.json": "5224663777caa8529585c95a83cbe918becaa583a6667896df14ac611ff06674",
+    "package.json": "7a6362987527f6cf27b342fc65d72a1b0f1085447973be139a78e2acf4090a7f",
+    "packages/api-client/src/schema.ts": "24924d8fc6d626a25c267c9bf0d60ce8d07ddad09efb2fa2c4b732d4e038dc8f",
+    "prisma/schema.prisma": "aecf8a5f856f98a210032f65d21aed9e48cca02153ac0b8b43579adff84a8828"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8"
+  },
+  "private_log_sha256": {
+    "api-first.log": "32712cadb2716de4f0f1704df30d6c6910bdf2b8eb51c602696e1002314ffd8d",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "generate.log": "c5c06eff2033230fbde06193f095738624b26835c4d411e193c59f2b7e301756",
+    "governance.log": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5",
+    "postgres-final.log": "9bb45bcaa0432dd142783e75d4c9ec2637b5df8ed29c8c03cb6c29ebb4cbec70",
+    "prisma-introspect.log": "b5d707dd57c03271c725068044863bc57593217bdf4c353b29065038d21ee037",
+    "recovery-certified.log": "52fb7887a76c42f951bf3005cf23ec46866ca064aa9881ad0f610c7ad5cead9c",
+    "recovery-diagnostic.log": "753e4940fe4329852ec12911568d48802f3623270d99045ffc6d63cf0bf9c900",
+    "recovery-final.log": "641d73f077b30f5ab0c78f28c2e524e7a0c7a9684390fccbeae98f220d2acb95",
+    "recovery-first.log": "2a7141f15778c50c794efd10d67d179486f75db408c21b6f377d1e3007e81431",
+    "recovery-fourth.log": "eada17e90e8dfef4bf151a7a0d0dcac56baadd4d7b5598ace4e09b35d24ec199",
+    "recovery-second.log": "d927d79908ca2cd7bfaa2a75d64607fce8f58f9992a4be591613920c4dd1ac03",
+    "recovery-third.log": "d67f13b1897204ecf144d3d18c076a7540ac2e7852b44593c84c2cb785f290b6",
+    "recovery-verified.log": "52cbde6578ec4a2b7ec7b551e390b859040274ef11b1a67554c7a20bca80ef3b",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": {
+      "passed": 59,
+      "new": 5
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 48,
+    "openapi_operations": 32,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-OPERATIONAL-002",
+      "official_ci": 50056093154,
+      "reason": "Unchanged implementations; official CI repeats them"
+    }
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 49,
+    "backup_sha256": "c2777aa1f55f8d6963a13eb1a844e2087e7826f28ded68a264b3ffa9b845d489",
+    "restored_manifest_sha256": "289f01d1e4ca887c87a8b49d48c8f6e2db3e38ce6e420b25422c620f4c067692",
+    "elapsed_seconds": 10.66,
+    "scope": "Independent network-none PostgreSQL instance; table row hashes, routines/ACL/relations/constraints/indexes/triggers/sequences; exact three equivalent AND-parenthesis normalizations",
+    "tls": "TLS 1.3 verify-full + SCRAM channel binding",
+    "negative_controls": [
+      "plaintext",
+      "untrusted CA",
+      "hostname mismatch",
+      "wrong password",
+      "POS direct ledger read",
+      "verifier direct ledger read"
+    ],
+    "verifier_privilege": "PASS"
+  },
+  "historical_failures": [
+    "Initial fingerprint query ambiguous relation kind; cast corrected",
+    "Initial ACL fingerprint representation discrepancy; normalize sorted effective ACLs",
+    "Temporary Python quote syntax failure corrected",
+    "Final DDL fingerprint identified exact three logically equivalent nested AND expressions; normalize only those representations",
+    "Prisma duplicate-reference assertion expected original message; SQLSTATE 23505 validated instead; final 59/59 PASS"
+  ],
+  "contracts": {
+    "B07": {
+      "status": "PARTIAL",
+      "implemented": "Partial mixed/electronic refunds with exact tender caps and immutable independently attested evidence, original lot/cost restoration and idempotency",
+      "remaining": "Real provider/operational acceptance; residual POS/fiscal scope"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "implemented": "Cross-path refund-reference uniqueness, cash-only drawer reconciliation and unresolved partial-refund visibility",
+      "remaining": "Actual provider settlement and operational exceptions"
+    },
+    "B09": {
+      "status": "PARTIAL",
+      "implemented": "Immutable versioned late-event daily reconciliation with prior/current facts and unresolved/reconciled status",
+      "remaining": "Real bank settlement, formal accounting adjustments and remaining profit scope"
+    },
+    "B10": {
+      "status": "PARTIAL",
+      "implemented": "Numeric gross-margin ranking with unknown costs excluded; persistent deduplicated stock/expiry alert events, automatic scan and pagination",
+      "remaining": "Persistent replenishment workflow and operational notifications/load acceptance"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Additive ninth migration, 48 introspected retail models; historical migration preservation; isolated PostgreSQL restore with table/DDL/ACL/sequence comparison",
+      "remaining": "Production TLS, operational credentials and cloud staging"
+    },
+    "B19": {
+      "status": "PARTIAL",
+      "implemented": "Logical backup SHA and isolated network-none restoration, fresh restricted login credentials, measured lab elapsed time",
+      "remaining": "Authorized backup storage, automated scheduling/retention and target RPO/RTO"
+    },
+    "B20": {
+      "status": "PARTIAL",
+      "implemented": "TLS 1.3 verify-full SCRAM channel binding, six negative controls and separate verifier privilege after restore",
+      "remaining": "Deployment security assessment, key custody, distributed limits and independent security review"
+    }
+  },
+  "contracts_closed": [],
+  "policy_decisions": [
+    "Partial and full cancellation attestation paths cannot mix on same sale; sequential partial refunds can fully refund",
+    "Late-event revisions preserve original closing snapshot; status internal, not actual bank settlement",
+    "Periodic alert worker samples one due store per 10s; three-day expiry threshold provisional",
+    "D07 added as OPEN actual payment provider acceptance; D04 AWS/RPO/RTO/SLO remains OPEN"
+  ],
+  "limitations": "No actual payment provider or money movement; no AWS staging/production, actual backup storage or RPO/RTO acceptance, distributed security certification, independent review, or F01 closure. No CLI inference."
+}

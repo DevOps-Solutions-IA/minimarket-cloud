@@ -1,0 +1,45 @@
+{
+  "id": "F01-WORKER-INCIDENTS-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-IMAGE-MANIFEST-001.json",
+  "parent_sha": "dec8f94f126ae3bbd72a45a7bf03cb54cda09ba3",
+  "evidence": "evidence/f01-worker-incidents/TESTS.json",
+  "evidence_sha256": "c8888c9bcc8e21a13e5a05b49065159e42052b0089fca379c39a8170f49b7c55",
+  "local_results": {
+    "api": 92,
+    "postgres": 42,
+    "observability": 5,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "sbom": 4,
+      "source": "Exact prior official CI 50133318836; unaffected tests"
+    },
+    "total": 283,
+    "executed": 139,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 73,
+    "openapi_operations": 47
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 74,
+    "elapsed_seconds": 14.54,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "ed837a812b15623455f14796d48c3adee149c8e5a0bba43d9ea25f5e978ccd9a",
+    "manifest_sha256": "d8492de5131e2e67e0af288854eaaa9c5ebd8d5ff51f9005ee909097a14fc5ca"
+  },
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "2dc59c79cca53b0f3f11383a78573d4a2137a35c9c95b5bbc5c6c13ebfbeb2f2",
+  "next_action": "Verify exact official CI; full successor benchmark without concurrent local builds or regression; reconcile worker incidents and telemetry, preserve external gates; B14 and B22 remaining independent contracts. F02 locked."
+}

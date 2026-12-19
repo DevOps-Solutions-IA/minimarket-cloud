@@ -1,0 +1,106 @@
+{
+  "id": "F01-DIRECT-SUPPLY-001",
+  "phase": "F01",
+  "parent_sha": "2dea7d8d005b3c2834e2300be227b78919e46359",
+  "recorded_at": "2026-12-17T07:54:11.313876+00:00",
+  "scope": "Additive supply, FEFO, inventory valuation and historical cost slice; no full contract closure",
+  "source_sha256": {
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/api_grants.sql": "b779556245a3c6cee7f6dbf262923cfa77d615393aca4f007334a630d7cba015",
+    "database/tests/test_stock.py": "d460778135bab213204e9ffed66f742e638d23af91ad7452ca4389699f8f7194",
+    "apps/api/src/app.ts": "e93a12c4fbad26314c358f42adf4559c9aeac864d9e57471dbc2585ddbd26834",
+    "apps/api/src/contracts.ts": "a4825df2aaf25e7d60eb5f984f480042708034cee55589cf2a5f8dbbc905885d",
+    "apps/api/src/retail.ts": "a0d19977687e6fb7ba7562d1c71e96652d85da0e05d120c533909d2052b21525",
+    "apps/api/tests/lab.py": "a1ec9bc226c7f2d43817d9e16df8e4baca48a026cc0daa4f1afd0e8e5f7767c7",
+    "apps/api/tests/http.test.mjs": "9a12e3eaaf36593b0ad22f541d794826f44fdb68129a26fa187ee85cd74893de",
+    "docs/api/openapi.v1.json": "19e176a060a1b971bb5a51ffa194810235a5e62278852024acfc4f20bc0d5f80",
+    "packages/api-client/src/schema.ts": "be6e4ae7d6a8d1192b66d8caa127c3089eba9322d807a3613bb213e7e2e25834",
+    "prisma/schema.prisma": "150603169bcd468f30fdcd4bad8a5b01a17fd692cc30b6a857f68a97a2e7b3c8",
+    "docs/architecture/ADR-0003-supply-valuation.md": "5c63065f1e4e29160bb3220151f8834fa6bcd093c1b05e4d1a60d933c4a1e35e"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f"
+  },
+  "private_log_sha256": {
+    "api-final.log": "b17ac6ca763b0ec4f0fcb79a15898895439a241e262b18e8b4c6e225a049f03b",
+    "api-initial.log": "0bf7522527c2246d976946d3a9be0b0ff6911ee601d163c1d13ec85c4cad96ac",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "governance.log": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5",
+    "postgres-regression-first-failure.log": "b49c03cbce85d2da59fa0f25acb7c7351dcfce51cc810fccd92f5289bf428e29",
+    "postgres-regression.log": "2870d38bc7ecade0effedbaf7d294ee46e6fe4215cc60760dbd68d2fc17b1909",
+    "prisma-introspect.log": "55c96ba9c6dd08cc78a0e0ad353f8306dfac085916c102a2ecc6f9589750cd44",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": {
+      "passed": 26,
+      "new": 8
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 28,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-API-001 and F01-DELEGATED-REVIEW-001",
+      "reason": "No domain, governance or hardware implementation changed; official CI will independently repeat them"
+    }
+  },
+  "historical_failure": {
+    "result": "41/42 PostgreSQL regression; new foreign key from purchase_receipt prevents TRUNCATE before the stock trigger",
+    "resolution": "Preserve initial log; test both foreign-key rejection and immutable trigger using all dependent tables in disposable laboratory; final 42/42 PASS; no constraints removed"
+  },
+  "contracts": {
+    "B03": {
+      "status": "PARTIAL",
+      "implemented": "Category and product creation/update, code registration, versioned price updates, authenticated administration",
+      "remaining": "Searchable admin lists, full category/code editing, scanner lookup, taxes, import and promotion rules"
+    },
+    "B04": {
+      "status": "PARTIAL",
+      "implemented": "Lots with expiry, FEFO allocation, exact gram/each quantities, rejection of expired stock sales, waste with lot allocations",
+      "remaining": "Pack conversion, variable-weight barcode rules, perishable policy, real scale and explicit lot corrections"
+    },
+    "B05": {
+      "status": "PARTIAL",
+      "implemented": "Moving weighted-average exact valuation, immutable cost journal, reconciliation, minimum/maximum thresholds and sellable alert state",
+      "remaining": "Opening legacy valuation reconciliation, inventory counts, lot-aware adjustments, owned reservations and full alerts"
+    },
+    "B06": {
+      "status": "PARTIAL",
+      "implemented": "Suppliers, multi-line orders, partial receipts, order status, cost and stock atomicity, idempotency and concurrency",
+      "remaining": "Supplier management, cancellations, purchase returns, invoices, payments and accounts payable"
+    },
+    "B09": {
+      "status": "PARTIAL",
+      "implemented": "Immutable historical sale-line COGS, known gross margin, separate waste cost, unknown legacy costs kept NULL",
+      "remaining": "Period-based consolidated finance, expenses/payments reconciliation, returns, accounting and profit reporting"
+    },
+    "B10": {
+      "status": "PARTIAL",
+      "implemented": "Persisted stock thresholds and current sellable stock alert state from real lots",
+      "remaining": "Historical alert transitions/deduplication, integration of analytical kernel, replenishment workflow and delivery"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Fourth canonical migration, 28 introspected models, previous data preservation, strict history, actual PostgreSQL regression",
+      "remaining": "Operational TLS, backup/restore and staging"
+    }
+  },
+  "contracts_closed": [],
+  "policy_decisions": [
+    "FEFO physical allocation with moving weighted average valuation, not lot-specific valuation",
+    "Expiry inclusive in America/Bogota as provisional business timezone",
+    "Legacy stock valuation never invented; opt-in tracking requires zero physical/reserved balance",
+    "Tracked returns, adjustments and reservations fail closed until their cost-aware contracts exist"
+  ],
+  "limitations": "No production or real data, no external payment or fiscal claim, no CLI inference. First 100 active lots in report; total lot count included. No accounts payable or net profit claim."
+}

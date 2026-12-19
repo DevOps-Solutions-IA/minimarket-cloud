@@ -1,0 +1,70 @@
+{
+  "id": "F01-DIRECT-SUPPLY-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-API-001.json",
+  "parent_sha": "2dea7d8d005b3c2834e2300be227b78919e46359",
+  "evidence": "evidence/f01-direct-supply/TESTS.json",
+  "evidence_sha256": "24115c5bded767e79eb4328d400b7b7bdb234ed32194d9939c1aca846c66571e",
+  "local_results": {
+    "api": {
+      "passed": 26,
+      "new": 8
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 28,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-API-001 and F01-DELEGATED-REVIEW-001",
+      "reason": "No domain, governance or hardware implementation changed; official CI will independently repeat them"
+    }
+  },
+  "contracts": {
+    "B03": {
+      "status": "PARTIAL",
+      "implemented": "Category and product creation/update, code registration, versioned price updates, authenticated administration",
+      "remaining": "Searchable admin lists, full category/code editing, scanner lookup, taxes, import and promotion rules"
+    },
+    "B04": {
+      "status": "PARTIAL",
+      "implemented": "Lots with expiry, FEFO allocation, exact gram/each quantities, rejection of expired stock sales, waste with lot allocations",
+      "remaining": "Pack conversion, variable-weight barcode rules, perishable policy, real scale and explicit lot corrections"
+    },
+    "B05": {
+      "status": "PARTIAL",
+      "implemented": "Moving weighted-average exact valuation, immutable cost journal, reconciliation, minimum/maximum thresholds and sellable alert state",
+      "remaining": "Opening legacy valuation reconciliation, inventory counts, lot-aware adjustments, owned reservations and full alerts"
+    },
+    "B06": {
+      "status": "PARTIAL",
+      "implemented": "Suppliers, multi-line orders, partial receipts, order status, cost and stock atomicity, idempotency and concurrency",
+      "remaining": "Supplier management, cancellations, purchase returns, invoices, payments and accounts payable"
+    },
+    "B09": {
+      "status": "PARTIAL",
+      "implemented": "Immutable historical sale-line COGS, known gross margin, separate waste cost, unknown legacy costs kept NULL",
+      "remaining": "Period-based consolidated finance, expenses/payments reconciliation, returns, accounting and profit reporting"
+    },
+    "B10": {
+      "status": "PARTIAL",
+      "implemented": "Persisted stock thresholds and current sellable stock alert state from real lots",
+      "remaining": "Historical alert transitions/deduplication, integration of analytical kernel, replenishment workflow and delivery"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Fourth canonical migration, 28 introspected models, previous data preservation, strict history, actual PostgreSQL regression",
+      "remaining": "Operational TLS, backup/restore and staging"
+    }
+  },
+  "contracts_closed": [],
+  "next_action": "Complete cost-aware returns, inventory counts and reservations, purchase liabilities/payments and reconciled period finance. Continue authenticated API; preserve unknown legacy cost and original migrations. Complete identity provisioning/recovery and residual catalog before full F01 certification."
+}

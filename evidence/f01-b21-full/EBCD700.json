@@ -1,0 +1,90 @@
+{
+  "candidate": "ebcd70037723e94e3422edce5012592e10b4d66f",
+  "official_ci": {
+    "run": 50172181973,
+    "jobs_passed": 5,
+    "conclusion": "success"
+  },
+  "metadata": {
+    "run_kind": "real_benchmark",
+    "skus": 10000,
+    "movements": 100000,
+    "concurrent_registers": 10,
+    "concurrent_readers": 20,
+    "stable_duration_seconds": 1800.101080359,
+    "burst_duration_seconds": 60.020024512999925,
+    "total_requests": 585709,
+    "unexpected_errors": 0,
+    "lost_operations": 0,
+    "duplicate_operations": 0,
+    "negative_stock_events": 0
+  },
+  "evaluation": {
+    "certification": "NOT_ESTABLISHED",
+    "evidence_kind": "real_benchmark",
+    "failures": [],
+    "is_real_benchmark": true,
+    "metrics": {
+      "catalog": {
+        "count": 379819,
+        "p50_ms": 4.845326999900863,
+        "p95_ms": 20.34146000002511,
+        "p99_ms": 62.740981000009924
+      },
+      "checkout": {
+        "count": 205890,
+        "p50_ms": 4.704727999996976,
+        "p95_ms": 20.039470999967307,
+        "p99_ms": 62.319690000033006
+      },
+      "unexpected_error_fraction": 0.0
+    },
+    "status": "BOUNDS_MET"
+  },
+  "reconciliation": {
+    "fixture": "10000 legacy catalog items and 100000 synthetic ledger movements; 10 tracked checkout products with canonical receipts",
+    "requested": 187183,
+    "acknowledged": 187183,
+    "committed": 187183,
+    "identity_mismatch": 0,
+    "unreconciled_balances": 0,
+    "lot_mismatch": 0,
+    "error_codes": {},
+    "telemetryErrors": 0,
+    "workerSnapshot": {
+      "cart_expiry": {
+        "runs": 930,
+        "failed": 0,
+        "consecutiveFailures": 0,
+        "lastDurationMs": 40.78861599997617
+      },
+      "inventory_alerts": {
+        "runs": 186,
+        "failed": 0,
+        "consecutiveFailures": 0,
+        "lastDurationMs": 24.964857999933884
+      }
+    },
+    "incidentBuffer": {
+      "pending": 0,
+      "dropped": 0
+    },
+    "durableIncidents": [],
+    "scope": "isolated laboratory; not production certification"
+  },
+  "telemetry": {
+    "resource_samples": 1859,
+    "database_samples": 188,
+    "max_process_rss_bytes": 708055040,
+    "max_lock_waiters": 0,
+    "min_workspace_available_bytes": 47075602432,
+    "max_host_load_1m": 4.8
+  },
+  "private_sha256": {
+    "full.json": "c14657678c7c46d7c42a60c64bc878804270c460233e386b28b661a27ab5c0eb",
+    "environment.txt": "053b5859e5f7e559b27002725b3a8f04a5c6050b0aa457b9b011e1c72cdb1cf2",
+    "run.log": "70d35e1c216c02cdebc21472de69861e2478845bd4255dbc7b3caa38be503ba9",
+    "evaluation.json": "5e2830731340e21bb60885dfd08798f05b7e425cc27e583c3825e702ae9d52e8"
+  },
+  "limitations": "Exact isolated laboratory candidate, no physical disk I/O/container saturation or production SLO certification. Historical generic worker failures remain unattributed. Independent review and AWS gates remain OPEN."
+}

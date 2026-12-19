@@ -1,0 +1,190 @@
+{
+  "id": "F01-WORKER-INCIDENTS-001",
+  "phase": "F01",
+  "parent_sha": "dec8f94f126ae3bbd72a45a7bf03cb54cda09ba3",
+  "recorded_at": "2026-12-17T22:23:09.607125+00:00",
+  "source_sha256": {
+    "apps/api/src/db.ts": "e30ad201a2ec3a0b11444fa45cbc4dce917c67057b7193fba7b50dbaf8ddaa46",
+    "apps/api/src/worker-incidents.ts": "9c0334b8d3b01bcdcc466545d772f58cdb8a0215af1265b39d94bddd59086f5e",
+    "apps/api/tests/http.test.mjs": "af24efc097c3e5af93d9f0febfbf423a5cf7ab472bf42ef34762c7753cb1f481",
+    "apps/api/tests/lab.py": "d64da8ce8ede7f8d276a5a119ed414383af1142fa84d6068446a7545fa41cb2a",
+    "apps/api/tests/observability.test.mjs": "bcf4fa92ca657732bfe6ac7a0105ce8d4e48075567e117aa7cd8404f7fa941d9",
+    "database/api_grants.sql": "ce661c60a0d2c79e253615d91ca44799971c7944c213a29cbdcebe9819bf3593",
+    "database/migrations/0023_worker_incidents.sql": "d085f6e162cb6ee29d8b9c9fe0cf3c42e867168cf7d316b3cf4970aff83111ab",
+    "docs/architecture/ADR-0022-worker-incident-telemetry.md": "0dc67d24e4710890584b48fdc1001b49324a70210a6f7fb7e1d5c7502b84e674",
+    "docs/operations/OPERATIONS-RUNBOOK.md": "f700266d80d9a1c4ff5b6dae4d836e03f1c8118ef83c8d697172d655f591af4d",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "2dc59c79cca53b0f3f11383a78573d4a2137a35c9c95b5bbc5c6c13ebfbeb2f2",
+    "prisma/schema.prisma": "25962f22569e7c134ecb733b54cbf1e329aede47fb61cb909300dfee63450484",
+    "tools/performance/README.md": "87b267ce14e44668dac45b411cefffbbd98df952add3c4dc773346153baa42fb",
+    "tools/performance/run-benchmark.mjs": "b130229a3ce00834cdbcb95fd22e2b375b8681242d8084774d58060aa7f8781b"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5",
+    "database/migrations/0011_closure_reports.sql": "aaca108e33bda497b32d515399ae9975350f8f328951b9a7b1877012fe84b134",
+    "database/migrations/0012_document_delivery.sql": "7a6c6f0e22ea2664fcf4c584f2e82900ec974461c049f8baf40601f2e2169166",
+    "database/migrations/0013_document_dispatch.sql": "6ce594b233ae732673ac82467b4508e97686b3cd5e138718692ac3f7c219be6c",
+    "database/migrations/0014_offline_preallocated_sale.sql": "8b0d9f8124b74095fc5630df29d4b4437be4c62a6a52595c560e025f16c187e6",
+    "database/migrations/0015_catalog_purchase_completion.sql": "774856790c79f67bb34672ea4d6e906cd14fb32ab7b9fa5cd6ae948686c44d50",
+    "database/migrations/0016_supplier_return_conversion.sql": "59c8cfdab23c71697ed822c7cea34acbff0a7ff256db604e1ac2a82c36c36d2b",
+    "database/migrations/0017_commercial_contracts.sql": "8fe9e29a2eaf50853aff249c491d9346f5acadeeca6b73421fcac643da5c84f8",
+    "database/migrations/0018_commercial_reconciliation.sql": "5caf920936583677df4a7be10fc1f313533da517df5f634c62743cb06b25d683",
+    "database/migrations/0019_credit_terms_amendment.sql": "405aaed243c28c93909c01d4cb686842b2f9d7b88eb99b6d1df7c334b636f499",
+    "database/migrations/0020_inventory_origins.sql": "cd2f97218d761acbe16770e2d668f50d92a43b0c2eb42c1020482f633ee9e15c",
+    "database/migrations/0021_operational_status.sql": "f53bb203a30217033d78ec7f8e506698090ae91f7d54412781ad731397fe1f89",
+    "database/migrations/0022_offline_batch.sql": "76cd6e343bcfa041dc490e59adcfa0042a03421dbd88dfaac82f14b40c6c373a"
+  },
+  "private_log_sha256": {
+    "benchmark.log": "a62d3f33f153285fca0a612d0182890e91a8918ceba032e0c74abf43d75d0d74",
+    "metrics.log": "b1ce73b3e275dc83e8f0db44bcaa9b3a36603b56baa08d3947c67006900c3f12",
+    "benchmark-diagnostic.json": "50d08999f61831184ce419d30539c086db1419b2a885a23a7c781bf97fd4e84d",
+    "contract-final.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "build.log": "b0d09aa46c1df7a01c0bbf10f0fbbaf67b5358486422e8cbb37a8987e32f7c27",
+    "prisma.log": "7fe5391189ec7b36c715184e55c7cdac1f527f83db007147dfd521ef795ba8f6",
+    "benchmark-corrected-evaluation.json": "23fd49b3836dc8be3cd9cd736919700714e41463728f5cca965c00af2cd300b2",
+    "lab.log": "025648a26b2591979578ba8b7411883468e0ecaa54bd0a18d66ab457b589effb",
+    "sdk-final.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f",
+    "benchmark-corrected.log": "f12fc22d464c86f4d307920b424225fa6932583ece88bff904ad199976882a3c",
+    "benchmark-corrected.json": "4f7c7ee384aafe8c5ca2b5477ee0ac0ca1193f3881d296b91ce8ab9a47872321",
+    "postgres.log": "9f57f735de24a3c2d949162cb51f898d0d733cfb80157b5dcfc516e80835eb67",
+    "generate.log": "244d0c1453eedab7331b24ed4ed2b0548f96dee801dbc3777be6d1f19a514393",
+    "lab-fault-injection.log": "d57fbaffb8f8de71fda0dd77120019275815e09190003251349a0a9d720ee830",
+    "benchmark-evaluation.json": "0a260dff1977cafbeed58f3438ca0b5d06580a2b22c0a531c0f176622e1aba4c",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": 92,
+    "postgres": 42,
+    "observability": 5,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "sbom": 4,
+      "source": "Exact prior official CI 50133318836; unaffected tests"
+    },
+    "total": 283,
+    "executed": 139,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 73,
+    "openapi_operations": 47
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 74,
+    "elapsed_seconds": 14.54,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "ed837a812b15623455f14796d48c3adee149c8e5a0bba43d9ea25f5e978ccd9a",
+    "manifest_sha256": "d8492de5131e2e67e0af288854eaaa9c5ebd8d5ff51f9005ee909097a14fc5ca"
+  },
+  "fault_injection": {
+    "result": "PASS",
+    "actual_lock_timeout_events": 2,
+    "recovery_events": 1,
+    "note": "Isolated deliberate table lock, observed by real worker; not cause attribution of historical failures."
+  },
+  "benchmark": {
+    "first": {
+      "metadata": {
+        "run_kind": "real_benchmark",
+        "skus": 10000,
+        "movements": 100000,
+        "concurrent_registers": 10,
+        "concurrent_readers": 20,
+        "stable_duration_seconds": 15.042568999999999,
+        "burst_duration_seconds": 5.018705179,
+        "total_requests": 10076,
+        "unexpected_errors": 0,
+        "lost_operations": 0,
+        "duplicate_operations": 0,
+        "negative_stock_events": 0
+      },
+      "telemetryErrors": 3,
+      "sha256": "50d08999f61831184ce419d30539c086db1419b2a885a23a7c781bf97fd4e84d"
+    },
+    "corrected": {
+      "metadata": {
+        "run_kind": "real_benchmark",
+        "skus": 10000,
+        "movements": 100000,
+        "concurrent_registers": 10,
+        "concurrent_readers": 20,
+        "stable_duration_seconds": 15.089951461999998,
+        "burst_duration_seconds": 5.021232157999999,
+        "total_requests": 10070,
+        "unexpected_errors": 0,
+        "lost_operations": 0,
+        "duplicate_operations": 0,
+        "negative_stock_events": 0
+      },
+      "evaluation": {
+        "certification": "NOT_ESTABLISHED",
+        "evidence_kind": "real_benchmark",
+        "failures": [
+          "stable_duration_seconds_below_minimum: 15.089951461999998 < 1800",
+          "burst_duration_seconds_below_minimum: 5.021232157999999 < 60"
+        ],
+        "is_real_benchmark": true,
+        "metrics": {
+          "catalog": {
+            "count": 6678,
+            "p50_ms": 14.182091999999102,
+            "p95_ms": 58.6467530000009,
+            "p99_ms": 63.268011000000115
+          },
+          "checkout": {
+            "count": 3392,
+            "p50_ms": 14.179097000000183,
+            "p95_ms": 59.132800999999745,
+            "p99_ms": 64.16987499999959
+          },
+          "unexpected_error_fraction": 0.0
+        },
+        "status": "FAIL"
+      },
+      "sales": 3092,
+      "telemetryErrors": 0,
+      "databaseSamples": 3,
+      "workers": {
+        "cart_expiry": {
+          "runs": 10,
+          "failed": 0,
+          "consecutiveFailures": 0,
+          "lastDurationMs": 38.14337599999999
+        },
+        "inventory_alerts": {
+          "runs": 2,
+          "failed": 0,
+          "consecutiveFailures": 0,
+          "lastDurationMs": 43.00984999999855
+        }
+      },
+      "incidentBuffer": {
+        "pending": 0,
+        "dropped": 0
+      },
+      "sha256": "4f7c7ee384aafe8c5ca2b5477ee0ac0ca1193f3881d296b91ce8ab9a47872321"
+    },
+    "full_duration_completed": false
+  },
+  "original_failures": [
+    "Diagnostic telemetry failed three times because phase was scoped inside try; moved phase to enclosing scope and added stage-coded failure logging; corrected real diagnostic has zero telemetry errors."
+  ],
+  "contracts_closed": [],
+  "limitations": "Historical worker failure causes unknown. Journal persists only when DB available, memory buffer can be lost on process death; overflow disclosed. Full candidate benchmark and external telemetry acceptance pending. F02 blocked."
+}

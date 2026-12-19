@@ -1,0 +1,189 @@
+import {Injectable,InternalServerErrorException} from "@nestjs/common";
+import {Database,Prisma} from "./db.js";
+import {tokenHash} from "./credentials.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,offlineBudgetReserveSchema,offlineBudgetReconcileSchema,offlineBudgetReviewSchema,offlineBudgetReturnSchema,offlineBudgetStatusQuery,discountAuthorizationSchema,receiptQuery,weightLabelQuery} from "./contracts.js";
+@Injectable()
+export class RetailService {
+  constructor(private readonly db:Database){}
+  private async one(sql:Prisma.Sql){const [row]=await this.db.query<Record<string,unknown>>(sql);if(!row)throw new InternalServerErrorException({code:"UNEXPECTED_RESULT"});return row;}
+  catalog(token:string,raw:unknown){
+    const q=parse(catalogSchema,raw);
+    return this.db.query(Prisma.sql`SELECT id,sku,name,base_unit::text AS base_unit,price_minor,price_version,available FROM retail.api_catalog(${tokenHash(token)},${q.after??null}::uuid,${Number(q.limit??"50")}::integer)`);
+  }
+  open(token:string,raw:unknown){
+    const q=parse(openSchema,raw);
+    return this.one(Prisma.sql`SELECT * FROM retail.api_open(${tokenHash(token)},${q.registerId}::uuid,${q.requestId}::uuid,${BigInt(q.openingMinor)}::bigint)`);
+  }
+  checkout(token:string,raw:unknown){
+    const q=parse(checkoutSchema,raw);
+    return this.one(Prisma.sql`SELECT * FROM retail.api_checkout(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${JSON.stringify(q.lines)}::jsonb,${BigInt(q.receivedMinor)}::bigint)`);
+  }
+  close(token:string,raw:unknown){
+    const q=parse(closeSchema,raw);
+    return this.one(Prisma.sql`SELECT * FROM retail.api_close(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${BigInt(q.countedMinor)}::bigint)`);
+  }
+  async operationalStatus(token:string){
+    return (await this.one(Prisma.sql`SELECT retail.api_operational_status(${tokenHash(token)}) AS result`)).result;
+  }
+  async supplyCommand(token:string,raw:unknown){
+    const {requestId,action,...input}=parse(supplySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_supply_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
+    return row.result;
+  }
+  async purchaseReport(token:string,raw:unknown){
+    const q=parse(purchaseReportSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_purchase_report(${tokenHash(token)},${q.orderId}::uuid) AS result`);
+    return row.result;
+  }
+  async supplyReport(token:string,raw:unknown){
+    const q=parse(supplyReportSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_supply_report(${tokenHash(token)},${q.productId}::uuid) AS result`);
+    return row.result;
+  }
+  async reconcileCommand(token:string,raw:unknown){
+    const {requestId,action,...input}=parse(reconcileSchema,raw);
+    const row=await this.one(action==="refund-mixed"?Prisma.sql`SELECT retail.api_refund_mixed(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`:Prisma.sql`SELECT retail.api_reconcile_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
+    return row.result;
+  }
+  async liability(token:string,raw:unknown){
+    const q=parse(purchaseReportSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_liability(${tokenHash(token)},${q.orderId}::uuid) AS result`);
+    return row.result;
+  }
+  async discountAuthorize(token:string,raw:unknown){
+    const q=parse(discountAuthorizationSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_discount_authorize(${tokenHash(token)},${q.requestId}::uuid,${q.shiftId}::uuid,${JSON.stringify(q.lines)}::jsonb,${q.reason}) AS result`)).result;
+  }
+  async saleReceipt(token:string,raw:unknown){
+    const q=parse(receiptQuery,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_sale_receipt(${tokenHash(token)},${q.saleId}::uuid) AS result`)).result;
+  }
+  async weightLabel(token:string,raw:unknown){
+    const q=parse(weightLabelQuery,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_weight_label(${tokenHash(token)},${q.code}) AS result`)).result;
+  }
+  async operatingResult(token:string,raw:unknown){
+    const q=parse(financePeriodSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_operating_result(${tokenHash(token)},${q.from}::date,${q.to}::date) AS result`)).result;
+  }
+  async financePeriod(token:string,raw:unknown){
+    const q=parse(financePeriodSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_finance_period(${tokenHash(token)},${q.from}::date,${q.to}::date) AS result`);
+    return row.result;
+  }
+  async cartCommand(token:string,raw:unknown){
+    const {requestId,action,...rest}=parse(cartSchema,raw);
+    const input=action==="checkout-mixed"&&"paymentIds" in rest?{...rest,paymentIds:[...rest.paymentIds].sort()}:rest;
+    const row=await this.one(Prisma.sql`SELECT retail.api_cart_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
+    return row.result;
+  }
+  async cartList(token:string,raw:unknown){
+    const q=parse(cartListSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_cart_list(${tokenHash(token)},${q.shiftId}::uuid) AS result`);
+    return row.result;
+  }
+  async cashDaily(token:string,raw:unknown){
+    const q=parse(cashDailySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_cash_daily(${tokenHash(token)},${q.day}::date) AS result`);
+    return row.result;
+  }
+  async mixedCheckout(token:string,raw:unknown){
+    const q=parse(mixedCheckoutSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_checkout_mixed(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${JSON.stringify(q.lines)}::jsonb,${BigInt(q.receivedMinor)}::bigint,${JSON.stringify([...q.paymentIds].sort())}::jsonb) AS result`);
+    return row.result;
+  }
+  async paymentDaily(token:string,raw:unknown){
+    const q=parse(cashDailySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_payment_daily(${tokenHash(token)},${q.day}::date) AS result`);
+    return row.result;
+  }
+  async cancelSale(token:string,raw:unknown){
+    const q=parse(cancelSaleSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_cancel_sale(${tokenHash(token)},${q.requestId}::uuid,${q.saleId}::uuid,${q.shiftId}::uuid,${q.reason}) AS result`);
+    return row.result;
+  }
+  async finalizeDay(token:string,raw:unknown){
+    const q=parse(finalizeDaySchema,raw);
+    const [row]=await this.db.serializable<{result:unknown}>(Prisma.sql`SELECT retail.api_finalize_day(${tokenHash(token)},${q.requestId}::uuid,${q.day}::date) AS result`);
+    if(!row)throw new InternalServerErrorException({code:"UNEXPECTED_RESULT"});return row.result;
+  }
+  async getFinalDay(token:string,raw:unknown){
+    const q=parse(cashDailySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_get_final_day(${tokenHash(token)},${q.day}::date) AS result`);
+    return row.result;
+  }
+  async analytics(token:string,raw:unknown){
+    const q=parse(analyticsSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_analytics(${tokenHash(token)},${q.from}::date,${q.to}::date,${Number(q.limit??"50")}::integer) AS result`);
+    return row.result;
+  }
+  async reconcileDay(token:string,raw:unknown){
+    const q=parse(dayReconcileSchema,raw);
+    const [row]=await this.db.serializable<{result:unknown}>(Prisma.sql`SELECT retail.api_reconcile_day(${tokenHash(token)},${q.requestId}::uuid,${q.day}::date,${q.reason}) AS result`);
+    if(!row)throw new InternalServerErrorException({code:"UNEXPECTED_RESULT"});return row.result;
+  }
+  async dayRevisions(token:string,raw:unknown){
+    const q=parse(dayRevisionsSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_day_revisions(${tokenHash(token)},${q.day}::date,${BigInt(q.after??"0")}::bigint,${Number(q.limit??"50")}::integer) AS result`);
+    return row.result;
+  }
+  async refreshAlerts(token:string){
+    const row=await this.one(Prisma.sql`SELECT retail.api_refresh_alerts(${tokenHash(token)}) AS result`);
+    return row.result;
+  }
+  async alertHistory(token:string,raw:unknown){
+    const q=parse(cursorSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_alert_history(${tokenHash(token)},${BigInt(q.after??"0")}::bigint,${Number(q.limit??"50")}::integer) AS result`);
+    return row.result;
+  }
+  async replenishment(token:string,raw:unknown){
+    const q=parse(replenishmentSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_replenishment(${tokenHash(token)},${q.from}::date,${q.to}::date,${q.after??null}::uuid,${Number(q.limit??"50")}::integer) AS result`);
+    return row.result;
+  }
+  async replenishmentPolicy(token:string,raw:unknown){
+    const q=parse(replenishmentPolicySchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_replenishment_policy(${tokenHash(token)},${q.requestId}::uuid,${q.productId}::uuid,${BigInt(q.expectedVersion)}::bigint,${q.leadDays}::integer,${q.safetyDays}::integer,${q.shelfDays}::integer) AS result`);
+    return row.result;
+  }
+  async offlineReserveBatch(token:string,raw:unknown){
+    const q=parse(offlineBatchSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_reserve_batch(${tokenHash(token)},${q.batchId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.intents)}::jsonb,${q.ttlSeconds}::integer) AS result`)).result;
+  }
+  async offlineReserve(token:string,raw:unknown){
+    const q=parse(offlineReserveSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_offline_reserve(${tokenHash(token)},${q.requestId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.lines)}::jsonb,${q.ttlSeconds}::integer) AS result`);return row.result;
+  }
+  async offlineReconcile(token:string,raw:unknown){
+    const q=parse(offlineReconcileSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_offline_reconcile(${tokenHash(token)},${q.canonicalPayload},${q.payloadHash},${BigInt(q.totalMinor)}::bigint,${BigInt(q.receivedMinor)}::bigint,${BigInt(q.changeMinor)}::bigint) AS result`);return row.result;
+  }
+  async offlineBudgetReserve(token:string,raw:unknown){
+    const q=parse(offlineBudgetReserveSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_reserve(${tokenHash(token)},${q.budgetId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.lines)}::jsonb,${q.ttlSeconds}::integer) AS result`)).result;
+  }
+  async offlineBudgetReconcile(token:string,raw:unknown){
+    const q=parse(offlineBudgetReconcileSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_reconcile(${tokenHash(token)},${q.budgetId}::uuid,${q.canonicalPayload},${q.payloadHash},${BigInt(q.totalMinor)}::bigint,${BigInt(q.receivedMinor)}::bigint,${BigInt(q.changeMinor)}::bigint) AS result`)).result;
+  }
+  async offlineBudgetReview(token:string,raw:unknown){
+    const q=parse(offlineBudgetReviewSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_review(${tokenHash(token)},${q.requestId}::uuid,${q.action},${q.reason},${q.verifiedEvidence}) AS result`)).result;
+  }
+  async offlineBudgetStatus(token:string,raw:unknown){
+    const q=parse(offlineBudgetStatusQuery,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_status(${tokenHash(token)},${q.budgetId}::uuid,${q.after??null}::uuid) AS result`)).result;
+  }
+  async offlineBudgetReturn(token:string,raw:unknown){
+    const q=parse(offlineBudgetReturnSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_return(${tokenHash(token)},${q.budgetId}::uuid,${q.reason},${q.verifiedQueueEmpty}) AS result`)).result;
+  }
+  async offlineAbandon(token:string,raw:unknown){
+    const q=parse(offlineAbandonSchema,raw);
+    const row=await this.one(Prisma.sql`SELECT retail.api_offline_abandon(${tokenHash(token)},${q.requestId}::uuid,${q.reason},${q.verifiedNoPhysicalSale}) AS result`);return row.result;
+  }
+  movement(token:string,raw:unknown){
+    const q=parse(movementSchema,raw);
+    return this.one(Prisma.sql`SELECT request_id,kind::text AS kind,amount_minor FROM retail.api_cash_movement(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${q.kind}::retail.cash_kind,${BigInt(q.amountMinor)}::bigint,${q.reason})`);
+  }
+}

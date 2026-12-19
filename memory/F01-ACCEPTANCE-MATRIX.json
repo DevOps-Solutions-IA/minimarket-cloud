@@ -1,0 +1,504 @@
+{
+  "phase": "F01",
+  "baseline_sha": "dec8f94f126ae3bbd72a45a7bf03cb54cda09ba3",
+  "baseline_ci": 50133318836,
+  "assessment": "NO_GO; partial or blocked is not contract acceptance",
+  "contracts": [
+    {
+      "id": "B01",
+      "status": "PARTIAL",
+      "implemented": "HTTP, OpenAPI SDK, ADR and transaction model",
+      "remaining": "Complete requirement-test/event coverage and compatibility review",
+      "reference": "F01-DIRECT-API-001"
+    },
+    {
+      "id": "B02",
+      "status": "PARTIAL",
+      "implemented": "Scoped roles, MFA, recovery and revocation",
+      "remaining": "Distributed limits, operational key custody and full lifecycle acceptance",
+      "reference": "F01-DIRECT-OPERATIONAL-002"
+    },
+    {
+      "id": "B03",
+      "status": "PARTIAL",
+      "implemented": "SKU/category/codes/price versions and atomic create-only import with price and tracked zero stock, scoped authorization, duplicate rollback and replay",
+      "remaining": "Applicable tax classification (D03) and final contract acceptance",
+      "reference": "F01-COMMERCIAL-COMPLETION-001"
+    },
+    {
+      "id": "B04",
+      "status": "PARTIAL",
+      "implemented": "Exact receipt conversions, immutable versioned supplier factors and scoped configurable internal variable-weight label resolver with check digit and current price",
+      "remaining": "Physical scale/scanner/printer acceptance, external label format confirmation and independent contract acceptance",
+      "reference": "F01-COMMERCIAL-CONTRACTS-001"
+    },
+    {
+      "id": "B05",
+      "status": "PARTIAL",
+      "implemented": "Immutable movements, valuation, counts/reservations, homogeneous and mixed evidence-backed opening (2–100 lots), exact quantities and item costs/expiry/source, concurrent/replay/FEFO/authorization validation; confirmed lot transfer conserves provenance and value",
+      "remaining": "Unknown/unattested opening costs intentionally stay unvalued; physical count and handover, in-transit if required, independent acceptance",
+      "reference": "F01-RESIDUAL-INTEGRATION-001"
+    },
+    {
+      "id": "B06",
+      "status": "PARTIAL",
+      "implemented": "Orders, receipt, payable, payment, cancellation, lot returns, recoverable, recorded recovery and bounded same-supplier credit offsets, immutable original terms; immutable versioned credit terms amendments",
+      "remaining": "Authentic external credit agreements and settlement, invoice/fiscal scope and independent acceptance",
+      "reference": "F01-CREDIT-TERMS-001"
+    },
+    {
+      "id": "B07",
+      "status": "PARTIAL",
+      "implemented": "Atomic online sales and returns, approved direct/suspended discounts, original receipt PDF and historical immutable-ledger reconstruction; focal discounted mixed suspended checkout PASS",
+      "remaining": "Offline discount authorization if required, physical printer, fiscal/payment provider acceptance and independent review",
+      "reference": "F01-CREDIT-TERMS-001"
+    },
+    {
+      "id": "B08",
+      "status": "PARTIAL",
+      "implemented": "Shift and daily close, cash ledger and payment separation",
+      "remaining": "External payment confirmation and offline close acceptance",
+      "reference": "F01-DIRECT-TENDERS-001"
+    },
+    {
+      "id": "B09",
+      "status": "PARTIAL",
+      "implemented": "Historical cost, daily revisions, external expense journal and immutable reversals; supplier recoveries and offsets separate from cash; recorded operating result",
+      "remaining": "External record completeness and settlement, full applicable accrual/fiscal scope, independent acceptance",
+      "reference": "F01-COMMERCIAL-RECONCILIATION-001"
+    },
+    {
+      "id": "B10",
+      "status": "PARTIAL",
+      "implemented": "Analytics, stock alerts, replenishment with outstanding receipts net of cancelled purchases",
+      "remaining": "Operational load and delivery notifications",
+      "reference": "F01-COMMERCIAL-COMPLETION-001"
+    },
+    {
+      "id": "B11",
+      "status": "PARTIAL",
+      "implemented": "Immutable shift/day facts, cash/tender/cost/inventory exceptions, private reproducible PDF with SHA-256 and content/auth tests",
+      "remaining": "Visual/print and load acceptance, private rendered artifact storage/retention, full shift waste attribution, legacy report policy",
+      "reference": "F01-DIRECT-REPORTS-001"
+    },
+    {
+      "id": "B12",
+      "status": "PARTIAL",
+      "implemented": "Versioned delivery target, durable PDF dispatcher, pre-send authorization, Baileys 7.0.0-rc13 structural socket adapter with verified upstream ACK contract and six synthetic tests",
+      "remaining": "Actual isolated provisioner instance, dependency review, private persistent session, QR and reconnection, real authorized recipient and authentic PDF delivery receipt",
+      "reference": "F01-DIRECT-INTEGRATION-001"
+    },
+    {
+      "id": "B13",
+      "status": "PARTIAL",
+      "implemented": "Rust protocol kernel and executable Linux same-user private Unix-domain socket, version handshake, disconnected-device reporting, bounded frames/deadline and seven integration tests",
+      "remaining": "Real scanner/scale/printer drivers, cross-user/browser authentication, Windows/platform packaging, supervision and physical acceptance",
+      "reference": "F01-DIRECT-HARDWARE-SERVICE-001"
+    },
+    {
+      "id": "B14",
+      "status": "PARTIAL",
+      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement; centrally reserved flexible product budget with immutable generations, SQLite grant scope/price binding, exact HTTP consumption and pending review, late verified cash replay, administrative non-sale disposition, paginated status and verified return/close guard.",
+      "remaining": "Trusted physical terminal enrollment/revocation and real transport/power-loss acceptance; historical fixed-quote late adjudication and actual completed-sale compensation for stale price, expired lots or over-budget discrepancies; independent acceptance.",
+      "reference": "F01-OFFLINE-BUDGET-001"
+    },
+    {
+      "id": "B15",
+      "status": "BLOCKED",
+      "implemented": "Tax-neutral lab only",
+      "remaining": "D03 fiscal scope and applicable provider acceptance",
+      "reference": "D03"
+    },
+    {
+      "id": "B16",
+      "status": "PARTIAL",
+      "implemented": "25 canonical migrations, 82 introspected Prisma models, 83-table isolated restore/TLS verify-full and privilege negatives",
+      "remaining": "Operational database acceptance and measured index/load review",
+      "reference": "F01-OFFLINE-BUDGET-001"
+    },
+    {
+      "id": "B17",
+      "status": "PARTIAL",
+      "implemented": "Pinned restricted Docker image and Terraform AWS blueprint (ALB HTTPS, private Fargate, private encrypted RDS, scoped IAM, secret references) with six mock-plan tests; exact local 0022 image startup/disconnect/reconnect and restricted runtime PASS",
+      "remaining": "D04 authorized account, budget, network, ECR signature, secrets, actual plan/review and staging deploy; end-to-end TLS and runtime volume acceptance",
+      "reference": "F01-IMAGE-ADMISSION-001"
+    },
+    {
+      "id": "B18",
+      "status": "PARTIAL",
+      "implemented": "Prior durable PostgreSQL worker incident journal, actual lock fault/recovery; independent local SQLite collector with atomic cursor, stable IDs, sanitized facts, pending alert outbox, producer kill/restart tests and actual lab worker event replay",
+      "remaining": "Durable deployed transport through complete API/DB/site outage, distributed trace propagation, authorized actual alert delivery and retention, independent operational acceptance",
+      "reference": "F01-RESIDUAL-INTEGRATION-001"
+    },
+    {
+      "id": "B19",
+      "status": "PARTIAL",
+      "implemented": "74-table isolated restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint",
+      "remaining": "Approved encrypted backup storage, schedule/retention, actual restore and accepted RPO/RTO",
+      "reference": "F01-WORKER-INCIDENTS-001"
+    },
+    {
+      "id": "B20",
+      "status": "PARTIAL",
+      "implemented": "Scoped roles, TLS/SCRAM, negative controls, restricted containers and private infrastructure/IAM blueprint",
+      "remaining": "Independent security review, actual AWS IAM/TLS/secret custody, ASVS and distributed security acceptance",
+      "reference": "F01-DIRECT-INTEGRATION-001"
+    },
+    {
+      "id": "B21",
+      "status": "PARTIAL",
+      "implemented": "Exact ebcd700 full laboratory benchmark, 585709 HTTP; 187183 reconciled sales; p95 catalog 20.34ms, checkout 20.04ms; zero HTTP errors, lost/duplicate/negative stock, worker faults or telemetry errors, 188 DB samples, 1859 resource samples; CI 50172181973 5/5 PASS",
+      "remaining": "Historical worker faults remain unattributed; container saturation/physical disk I/O/recovery telemetry, successor integrated-candidate benchmark where affected, authorized cloud SLO and independent acceptance",
+      "reference": "F01-RESIDUAL-INTEGRATION-001"
+    },
+    {
+      "id": "B22",
+      "status": "PARTIAL",
+      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277.",
+      "remaining": "Authenticate registry publication and signature/provenance; exact OCI runtime admission (Docker direct load incompatible); applicable vulnerability/native dependency/non-ELF provenance review and independent acceptance.",
+      "reference": "F01-OCI-REPRO-001"
+    },
+    {
+      "id": "B23",
+      "status": "BLOCKED",
+      "implemented": "API SDK, Docker lab and AWS disabled-by-default blueprint validated; no cloud deployment",
+      "remaining": "D04/D06 authorized real staging, independently reviewed candidate, smoke tests and external integration acceptance",
+      "reference": "F01-DIRECT-INTEGRATION-001"
+    }
+  ],
+  "verified_historical_evidence": {
+    "F01-DIRECT-001.json": {
+      "evidence": "evidence/f01-direct/TESTS.json",
+      "sha256": "5e3e45fb616f053750bb3dfb9876e0d41398d589597e1434070f9130d204ce8a"
+    },
+    "F01-DIRECT-API-001.json": {
+      "evidence": "evidence/f01-direct-api/TESTS.json",
+      "sha256": "5f37783c8c3362fee71895914775b3c3cf682a4b63bb2c4199a1e0a0a3b00b0e"
+    },
+    "F01-DIRECT-CART-001.json": {
+      "evidence": "evidence/f01-direct-cart/TESTS.json",
+      "sha256": "479498b34b74fd39b8b8f2373c60648860fa87a2c8f9806ecce3590c6e8c747a"
+    },
+    "F01-DIRECT-CONTINUITY-001.json": {
+      "evidence": "evidence/f01-direct-continuity/TESTS.json",
+      "sha256": "6f7b1669027aa9aed38978c5687a0c46f8d25503f8375c835b8ebcfa7c706db7"
+    },
+    "F01-DIRECT-OPERATIONAL-001-LOCAL.json": {
+      "evidence": "evidence/f01-direct-operational/TESTS.json",
+      "sha256": "37fb863713bc814d53f9c09d4b20ee2338117b4f5ae03933b97ae6797a81c7ab"
+    },
+    "F01-DIRECT-OPERATIONAL-002.json": {
+      "evidence": "evidence/f01-direct-operational/RECOVERY-TESTS.json",
+      "sha256": "6bf0845b4624b3cd21a3c99496f2a14d6958dcdada6996e4a38447ea42acfe8b"
+    },
+    "F01-DIRECT-RECONCILIATION-001.json": {
+      "evidence": "evidence/f01-direct-reconciliation/TESTS.json",
+      "sha256": "b19d3d50137278db785d79f5bbb29d7dc87c0292a0da3696a773ff65a0f93521"
+    },
+    "F01-DIRECT-SUPPLY-001.json": {
+      "evidence": "evidence/f01-direct-supply/TESTS.json",
+      "sha256": "24115c5bded767e79eb4328d400b7b7bdb234ed32194d9939c1aca846c66571e"
+    },
+    "F01-DIRECT-TENDERS-001.json": {
+      "evidence": "evidence/f01-direct-tenders/TESTS.json",
+      "sha256": "a63280a6c24d6808ca3047db45d78e36b69f03f9d9984279e71842d67c1206d0"
+    },
+    "F01-DIRECT-REPLENISHMENT-001.json": {
+      "evidence": "evidence/f01-direct-replenishment/TESTS.json",
+      "sha256": "4dbd9c1b9e362d3efd568db61d4afb7c8186f22952bfd1b124b3bcec564af64f"
+    }
+  },
+  "progress": {
+    "basis": "Equal-weight contract status index, not effort/time estimate or certification. CLOSED_PASS=1, PARTIAL=0.5, BLOCKED/NOT_STARTED=0. F02 all 20 not started.",
+    "f01_counts": {
+      "PARTIAL": 21,
+      "BLOCKED": 2
+    },
+    "f01_addressed_percent": 91.3,
+    "f01_development_index_percent": 45.7,
+    "project_development_index_percent": 24.4,
+    "f01_formal_closure_percent": 0,
+    "project_formal_closure_percent": 0
+  },
+  "requirements_delta": {
+    "basis": "Local verification of previously outstanding requirements, not full-contract closure",
+    "completed": [
+      {
+        "id": "B03-IMPORT",
+        "criterion": "Validated atomic new-product import, exact initial prices and zero stock, rollback/replay and authorization",
+        "status": "CI_PASS",
+        "test": "catalog import is atomic, scoped, priced, tracked and idempotent",
+        "ci_run": 50114106240
+      },
+      {
+        "id": "B06-CANCEL",
+        "criterion": "Cancel outstanding quantities without erasing received stock or liabilities; deny subsequent receipts; concurrent cancellation and receipt",
+        "status": "CI_PASS",
+        "tests": [
+          "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",
+          "concurrent purchase receipt and cancellation serialize without losing received stock"
+        ],
+        "ci_run": 50114106240
+      },
+      {
+        "id": "B10-CANCELLED-INCOMING",
+        "criterion": "Exclude cancelled orders from incoming stock forecasts",
+        "status": "CI_PASS",
+        "test": "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",
+        "ci_run": 50114106240
+      },
+      {
+        "id": "B21-EVALUATOR",
+        "criterion": "Reproducible percentile/error/invariant evaluator with evidence bounds; synthetic data cannot certify actual workload",
+        "status": "CI_PASS",
+        "test": "tools/performance/test_profile.py (13 tests)",
+        "ci_run": 50114106240
+      },
+      {
+        "id": "B04-EXACT-RECEIPT-CONVERSION",
+        "criterion": "Exact rational conversion of purchase quantity into base units with immutable input and canonical receipt; reject fractional and overreceipt",
+        "status": "CI_PASS",
+        "test": "converted purchase receipt is exact, audited and rejects fractional base units",
+        "ci_run": 50116990196
+      },
+      {
+        "id": "B06-SUPPLIER-RETURN-PAYABLE",
+        "criterion": "Original-lot supplier return against outstanding payable, cumulative rounding, reserve and payment concurrency safeguards",
+        "status": "CI_PASS",
+        "tests": [
+          "supplier return reduces exact payable and specific free lot, with carrying cost separated",
+          "supplier return never invents a refund against a settled payable",
+          "supplier return respects reserved lot and races safely with payment"
+        ],
+        "ci_run": 50116990196
+      },
+      {
+        "id": "B09-SUPPLIER-RETURN-REPORT",
+        "criterion": "Separate credit, weighted carrying cost and variance from ordinary adjustment in a consistent financial snapshot",
+        "status": "CI_PASS",
+        "test": "supplier return reduces exact payable and specific free lot, with carrying cost separated",
+        "ci_run": 50116990196
+      },
+      {
+        "id": "B04-CONVERSION-LABEL",
+        "criterion": "Versioned exact conversion and configured weight label resolution",
+        "status": "CI_PASS",
+        "test": "versioned supplier factors reject stale version and weight label resolves exact grams",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B06-SETTLED-CREDIT",
+        "criterion": "Paid supplier return recoverable, immutable terms and capped recorded recovery",
+        "status": "CI_PASS",
+        "test": "paid supplier return creates recoverable, never cash; credit terms and recorded recovery reconcile",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B07-AUTHORIZED-DISCOUNT",
+        "criterion": "Exact authorization bound to online checkout and proportional refund",
+        "status": "CI_PASS",
+        "test": "administrator-authorized exact discount is bound to checkout and immutable receipt",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B07-RECEIPT-PDF",
+        "criterion": "Immutable original sale snapshot and deterministic non-fiscal PDF",
+        "status": "CI_PASS",
+        "test": "administrator-authorized exact discount is bound to checkout and immutable receipt",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B09-OPERATING-RESULT",
+        "criterion": "Recorded operating result and unique external expense, without invented settlement or duplicate cash posting",
+        "status": "CI_PASS",
+        "test": "operating result reconciles recorded operations and does not claim complete accounting",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B21-SHORT-LATENCY",
+        "criterion": "Real short HTTP workload meets latency/invariant thresholds; full-duration acceptance excluded",
+        "status": "CI_PASS",
+        "test": "benchmark-optimized.json (private hashed capture)",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B07-SUSPENDED-DISCOUNT",
+        "criterion": "Approved online cash suspended-cart discount, rollback of reservations and concurrent replay",
+        "status": "CI_PASS",
+        "test": "authorized suspended cart discount preserves reservation on failure and sells exactly once",
+        "ci_run": 50127294685
+      },
+      {
+        "id": "B07-LEGACY-RECEIPT",
+        "criterion": "Historical receipt with immutable monetary facts, explicit absent labels and deterministic PDF",
+        "status": "CI_PASS",
+        "test": "legacy receipt uses immutable original money and does not invent historic descriptions",
+        "ci_run": 50127294685
+      },
+      {
+        "id": "B09-EXPENSE-REVERSAL",
+        "criterion": "Immutable expense correction with replay and duplicate reversal denial",
+        "status": "CI_PASS",
+        "test": "expense reversal preserves original journal and revises recorded result exactly once",
+        "ci_run": 50127294685
+      },
+      {
+        "id": "B06-CREDIT-OFFSET",
+        "criterion": "Same-supplier credit offset bounded by source credit and target liability with concurrent recovery exclusion",
+        "status": "CI_PASS",
+        "test": "supplier credit offset reconciles two same-supplier orders without cash or duplicate recovery",
+        "ci_run": 50127294685
+      },
+      {
+        "id": "B06-CREDIT-TERMS-AMEND",
+        "criterion": "Versioned immutable credit term changes, expected version and concurrent replay protection",
+        "status": "CI_PASS",
+        "test": "supplier credit terms amendment is versioned immutable and does not change balances",
+        "ci_run": 50129276837
+      },
+      {
+        "id": "B07-DISCOUNT-MIXED-CART",
+        "criterion": "Approved mixed suspended checkout with reservation rollback, independent evidence, exact change and idempotence",
+        "status": "CI_PASS",
+        "test": "discounted mixed suspended checkout reconciles independent tender evidence and preserves reservation",
+        "ci_run": 50129276837
+      },
+      {
+        "id": "B05-LEGACY-OPENING",
+        "criterion": "Adopt exact reconciled homogeneous legacy balance with explicit cost/lot evidence; preserve history and unknown historic cost",
+        "status": "CI_PASS",
+        "test": "legacy opening preserves ledger and historical unknown cost without fabricating purchases",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B05-LOT-TRANSFER",
+        "criterion": "Confirmed dual-scope same-tenant lot transfer with exact quantity/cost and no profit, reservation/permission/replay guards",
+        "status": "CI_PASS",
+        "test": "same-tenant lot transfer conserves exact quantity cost and provenance under concurrent replay",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B18-OPERATIONS-STATUS",
+        "criterion": "Scoped operational aggregate and durable delivery failure alerts without recipient disclosure",
+        "status": "CI_PASS",
+        "test": "operational status is scoped and reports durable delivery failures without recipient data",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B18-BOUNDED-METRICS",
+        "criterion": "Bounded histogram labels and deduplicated process-local worker failure alert",
+        "status": "CI_PASS",
+        "test": "apps/api/tests/observability.test.mjs",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B14-OFFLINE-BATCH",
+        "criterion": "Atomic known multi-sale offline quote batch and real SQLite reconciliation; rollback and replay",
+        "status": "CI_PASS",
+        "test": "atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B22-APP-SBOM-GRAPH",
+        "criterion": "Deterministic actual installed dependency graph, missing required and external paths fail closed",
+        "status": "CI_PASS",
+        "test": "tools/supply-chain/sbom.test.mjs",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B21-FULL-NUMERICAL-BOUNDS",
+        "criterion": "Historical aaa0ca6 actual full duration numerical bounds only, not operational closure",
+        "status": "LAB_BOUNDS_MET",
+        "candidate": "aaa0ca64af5be9fda401838ff8953a65004c7e51",
+        "test": "evidence/f01-b21-full/AAA0CA6.json"
+      },
+      {
+        "id": "B22-ACTUAL-APP-SBOM",
+        "criterion": "Actual built-image installed app graph, deterministic repeat, verified hash and local runtime isolation/recovery",
+        "status": "CI_PASS",
+        "candidate": "3eef351d8f3db5e017b675e4d46c80b02289a241",
+        "test": "evidence/f01-image-admission/provenance.json",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B18-WORKER-INCIDENTS",
+        "criterion": "Append-only exact replay classified incident journal and bounded retry/overflow reporting",
+        "status": "LOCAL_PASS",
+        "test": "worker incident journal records exact replay and recovery; raw runtime access denied; observability.test.mjs"
+      },
+      {
+        "id": "B18-REAL-LOCK-FAULT",
+        "criterion": "Actual PostgreSQL lock timeout and recovery persisted by running worker",
+        "status": "LOCAL_PASS",
+        "test": "real worker lock timeout is classified and persisted after lock release"
+      },
+      {
+        "id": "B21-SUCCESSOR-TELEMETRY",
+        "criterion": "Actual short diagnostic with DB/host/queue/worker telemetry in stable and burst phases, zero telemetry errors; not full-duration acceptance",
+        "status": "LOCAL_PASS",
+        "test": "benchmark-corrected.json (private hash)"
+      },
+      {
+        "id": "B05-MIXED-LEGACY-OPENING",
+        "criterion": "Atomic exact quantity/cost split, immutable item origins, old ledger unaffected, concurrent replay and FEFO",
+        "status": "CI_PASS",
+        "test": "mixed legacy opening is atomic, evidence-backed and preserves historical balances",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+      },
+      {
+        "id": "B14-ATOMIC-TERMINAL-IMPORT",
+        "criterion": "Atomic authenticated batch snapshot import with per-quote bound allocations, rollback, replay, reopen, actual reverse HTTP reconciliation",
+        "status": "CI_PASS",
+        "test": "authenticated batch snapshot imports atomically and consumes only its bound quote, including restart; atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+      },
+      {
+        "id": "B18-INDEPENDENT-LOCAL-COLLECTOR",
+        "criterion": "Producer SIGKILL/restart, durable SQLite cursor/events/alert intent, actual prior real worker fault log replay",
+        "status": "CI_PASS",
+        "test": "services/observability-collector/test_collector.py; private actual-worker-events.jsonl",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+      },
+      {
+        "id": "B21-FULL-SUCCESSOR-TELEMETRY",
+        "criterion": "Actual full-duration benchmark with zero worker and telemetry faults, numerical bounds met",
+        "status": "LAB_BOUNDS_MET",
+        "candidate": "ebcd70037723e94e3422edce5012592e10b4d66f",
+        "test": "evidence/f01-b21-full/EBCD700.json",
+        "ci_run": 50172181973
+      },
+      {
+        "id": "B22-OS-NATIVE-INVENTORY",
+        "criterion": "Actual immutable prior image dpkg+ELF inventory byte-identical repeat",
+        "status": "CI_PASS",
+        "candidate": "3eef351d8f3db5e017b675e4d46c80b02289a241",
+        "test": "evidence/f01-image-admission/os-native.json",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+      },
+      {
+        "id": "B22-OCI-REPRODUCIBILITY",
+        "criterion": "Two independent no-cache OCI builds identical by manifest, config, 12 layer digests and complete archive SHA",
+        "status": "LOCAL_PASS",
+        "candidate": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+        "test": "evidence/f01-image-admission/repro-8d32277.json"
+      },
+      {
+        "id": "B14-FLEXIBLE-CENTRAL-BUDGET",
+        "criterion": "Central flexible multi-product budget, immutable generation and scope-bound SQLite grant, replay, over-budget pending, exact late admin-approved sale, verified return and cash closure",
+        "status": "LOCAL_PASS",
+        "test": "flexible offline budget consumes independent cash sales, retains exceptions, and requires verified return; flexible grants bind multiple products to one shift and budget across durable restart",
+        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
+      },
+      {
+        "id": "B16-0025-RESTORE",
+        "criterion": "Additive actual PostgreSQL migration, 83 table fingerprints with ACL/sequence and TLS isolation",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
+      }
+    ]
+  }
+}

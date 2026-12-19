@@ -1,0 +1,11 @@
+{
+  "image_config_id": "sha256:364a794db634eece0c6cfdcdce58a113897a2f69c5296a3d964c3264c8345a11",
+  "os_packages": 413,
+  "native_elf_paths": 1365,
+  "sha256": "974a5186574571dbc5f6bf58b672d2ac3e3ecccbee55ab8fa0deda3a89fea693",
+  "deterministic_inventory": true,
+  "scope": "Installed dpkg package records and final filesystem ELF regular files/hardlinks; no vulnerability or native dependency graph claim",
+  "source_commit": "3eef351d8f3db5e017b675e4d46c80b02289a241",
+  "private_manifest_sha256": "1c2afdcf890138c617eed50100cf191fa4a1b69129b1268c387b2efcf6dcba85",
+  "tests_pass": 3
+}

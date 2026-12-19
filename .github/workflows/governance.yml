@@ -22,5 +22,114 @@ jobs:
         run: python3 scripts/verify_governance.py
       - name: Negative and positive governance tests
         run: python3 -m unittest discover -s tests -v
+      - name: Performance evidence evaluator regression
+        run: python3 -m unittest discover -s tools/performance -v
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: '1.14.5'
+          terraform_wrapper: false
+      - name: AWS blueprint static and mocked admission checks
+        env:
+          TF_IN_AUTOMATION: '1'
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          terraform -chdir=infra/aws fmt -check -recursive
+          terraform -chdir=infra/aws init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=infra/aws validate
+          terraform -chdir=infra/aws test -no-color
       - name: Check whitespace
         run: git diff --check HEAD
+  domain:
+    name: domain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.2'
+      - name: Reproducible dependency install
+        run: npx --yes pnpm@10.16.0 install --frozen-lockfile --ignore-scripts
+      - name: Strict typecheck
+        run: npx --yes pnpm@10.16.0 typecheck
+      - name: Exact domain tests
+        run: npx --yes pnpm@10.16.0 test:domain
+      - name: Durable offline SQLite queue
+        run: node --test services/offline-terminal/queue.test.mjs
+      - name: Offline synchronization coordinator
+        run: node --test services/offline-sync/sync.test.mjs
+  postgres-invariants:
+    name: postgres-invariants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Real PostgreSQL transactions and concurrency
+        run: python3 database/tests/test_stock.py
+  hardware-core:
+    name: hardware-core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.92.0 --profile minimal --component rustfmt --component clippy
+      - name: Rust format
+        run: cargo +1.92.0 fmt --manifest-path services/hardware-bridge/Cargo.toml --check
+      - name: Rust static checks
+        run: cargo +1.92.0 clippy --locked --offline --manifest-path services/hardware-bridge/Cargo.toml --all-targets -- -D warnings
+      - name: Hardware protocol kernel tests
+        run: cargo +1.92.0 test --locked --offline --manifest-path services/hardware-bridge/Cargo.toml
+      - name: Hardware local service format
+        run: cargo +1.92.0 fmt --manifest-path services/hardware-service/Cargo.toml --check
+      - name: Hardware local service static checks
+        run: cargo +1.92.0 clippy --locked --offline --manifest-path services/hardware-service/Cargo.toml --all-targets -- -D warnings
+      - name: Hardware local service IPC and executable tests
+        run: cargo +1.92.0 test --locked --offline --manifest-path services/hardware-service/Cargo.toml
+  api-integration:
+    name: api-integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.2'
+      - name: Reproducible install
+        run: npx --yes pnpm@10.16.0 install --frozen-lockfile --ignore-scripts
+      - name: Build pinned API image
+        run: docker build --pull=false --build-arg SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" -t minimarket-cloud:lab-runtime-001 -f infra/api/Dockerfile .
+      - name: Application SBOM from built image and graph regression
+        run: |
+          node --test tools/supply-chain/sbom.test.mjs
+          bash tools/supply-chain/capture-image.sh minimarket-cloud:lab-runtime-001 "$RUNNER_TEMP/minimarket-sbom"
+          python3 tools/supply-chain/test_os_native.py
+          bash tools/supply-chain/capture-os-native.sh minimarket-cloud:lab-runtime-001 "$RUNNER_TEMP/minimarket-sbom/os-native"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: application-sbom
+          path: ${{ runner.temp }}/minimarket-sbom/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Authenticated HTTP, isolated runtime and PostgreSQL recovery
+        run: npx --yes pnpm@10.16.0 test:api:container
+      - name: Bounded observability regression
+        run: node --test apps/api/tests/observability.test.mjs
+      - name: Independent durable collector regression
+        run: python3 services/observability-collector/test_collector.py
+      - name: Baileys document transport regression (no network)
+        run: node --test apps/api/tests/baileys-transport.test.mjs
+      - name: OpenAPI and SDK drift check
+        run: npx --yes pnpm@10.16.0 check:contract
+      - name: SDK strict types
+        run: npx --yes pnpm@10.16.0 check:sdk
+      - name: Dependency advisory gate
+        run: npx --yes pnpm@10.16.0 audit --audit-level high

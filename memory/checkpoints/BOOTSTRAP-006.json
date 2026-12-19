@@ -1,0 +1,23 @@
+{
+  "id": "BOOTSTRAP-006",
+  "phase": "F01",
+  "state": "NOT_STARTED",
+  "decision": "NO_GO",
+  "parent_sha": "70e1b5ae24a012b131f874a0c5130e1695a32ea0",
+  "previous_checkpoint": "BOOTSTRAP-005",
+  "observed_failure": {
+    "group": "architecture",
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "exit_code": 1,
+    "elapsed_seconds": 3.42,
+    "class": "PROVIDER_LIMIT",
+    "usage": null,
+    "provider_retry_display": "Dec 19th, 2026 3:08 AM (timezone unspecified)",
+    "event_sha256": "09532a78cf7f5a243db58fcbcc88b70cfbc7f96c02a50d7f6531046928cbe1ae",
+    "product_changes": false
+  },
+  "policy": "Older capable models first; no quota fallback; 3 calls and 60000 observed uncached-input-plus-output tokens per invocation; soft boundary",
+  "local_tests": "38 tests passed before documentation update; final suite rerun before commit",
+  "next_action": "No product changes from first attempt. Wait for actual provider access restoration; reconcile quota hold explicitly, then start bounded F01 run."
+}

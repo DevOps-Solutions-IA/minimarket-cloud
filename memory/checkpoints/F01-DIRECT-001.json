@@ -1,0 +1,113 @@
+{
+  "id": "F01-DIRECT-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "BOOTSTRAP-006",
+  "parent_sha": "88853da9987cc81f32bd378b6e8f597cc8da67f7",
+  "scope": "Direct implementation by ChatGPT, no Codex inference, no provider retry",
+  "evidence": "evidence/f01-direct/TESTS.json",
+  "evidence_sha256": "5e3e45fb616f053750bb3dfb9876e0d41398d589597e1434070f9130d204ce8a",
+  "local_results": {
+    "domain": 24,
+    "postgres": 42,
+    "typecheck": "PASS",
+    "governance": 38
+  },
+  "contracts_closed": [],
+  "contract_matrix": {
+    "B01": {
+      "status": "PARTIAL",
+      "implemented": "ADR transaction boundaries, ER diagram, SQL command/error contracts",
+      "remaining": "Complete full product architecture, versioned OpenAPI, SDK and traceability matrix"
+    },
+    "B02": {
+      "status": "PARTIAL",
+      "implemented": "Composite tenant/store keys, active staff membership and role checks, no PUBLIC execution, isolated runtime permission tests",
+      "remaining": "Authenticated NestJS identity, MFA, revocation, scoped runtime/read isolation and session-derived actor"
+    },
+    "B03": {
+      "status": "PARTIAL",
+      "implemented": "SKU, unique codes, immutable price versions and current-price reference",
+      "remaining": "Catalog service, categories, promotions, import, tax configuration, price administration"
+    },
+    "B04": {
+      "status": "PARTIAL",
+      "implemented": "Exact gram/unit conversion, scale tare arithmetic, weighted price",
+      "remaining": "Physical hardware, lot/FEFO and configured variable-weight code formats"
+    },
+    "B05": {
+      "status": "PARTIAL",
+      "implemented": "Append-only movement ledger, available stock, idempotency, reservations aggregate, reconciliation view, concurrency",
+      "remaining": "Lot/FEFO, per-terminal reservation ownership, weighted costing, counts, alerts and full inventory service"
+    },
+    "B06": {
+      "status": "NOT_STARTED",
+      "remaining": "Purchase orders, supplier accounting and linked receipts; stock receipt primitive exists only"
+    },
+    "B07": {
+      "status": "PARTIAL",
+      "implemented": "Atomic cash checkout with server price, replay, multiple products, stock debit, cash ledger, change",
+      "remaining": "Authentication adapter, discounts, suspended sales, returns, confirmed external/mixed tenders, tax/fiscal and complete acceptance"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "implemented": "Shift opening, manual admin cash movements, counted/expected difference, one close outbox event, serialized sale vs close",
+      "remaining": "Full blind-close application contract, refunds, external payments, daily consolidation and offline outstanding checks"
+    },
+    "B09": {
+      "status": "NOT_STARTED",
+      "remaining": "Historical COGS, gross margin and financial reports; exact arithmetic foundation exists"
+    },
+    "B10": {
+      "status": "NOT_STARTED"
+    },
+    "B11": {
+      "status": "NOT_STARTED",
+      "remaining": "Actual PDF renderer and closure snapshot beyond cash event"
+    },
+    "B12": {
+      "status": "NOT_STARTED",
+      "remaining": "Outbox delivery worker and real authorized WhatsApp"
+    },
+    "B13": {
+      "status": "NOT_STARTED"
+    },
+    "B14": {
+      "status": "NOT_STARTED"
+    },
+    "B15": {
+      "status": "NOT_STARTED"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Two canonical SQL migrations executed on PostgreSQL 16.14 in disposable isolated containers",
+      "remaining": "Prisma mapping and adoption, upgrade fixture with persisted data, runtime roles, TLS and restoration"
+    },
+    "B17": {
+      "status": "NOT_STARTED"
+    },
+    "B18": {
+      "status": "NOT_STARTED"
+    },
+    "B19": {
+      "status": "NOT_STARTED"
+    },
+    "B20": {
+      "status": "NOT_STARTED"
+    },
+    "B21": {
+      "status": "NOT_STARTED"
+    },
+    "B22": {
+      "status": "PARTIAL",
+      "implemented": "Pinned TypeScript dependency and lockfile, strict typecheck, domain and PostgreSQL suites, CI jobs defined",
+      "remaining": "Full dependency/SBOM/security/build/provenance gates"
+    },
+    "B23": {
+      "status": "NOT_STARTED"
+    }
+  },
+  "restrictions": "No deployment, external calls, real customer data or auth bypass; no public API exposed. Codex quota hold unchanged.",
+  "next_action": "Recover F01-DIRECT-001 and reuse tested kernel. Complete B01 architecture/API boundary, then B02 identity and Prisma adoption; continue remaining B01-B23 obligations. Do not repeat unchanged tests except required regression. Codex quota hold remains until provider confirms restored access."
+}

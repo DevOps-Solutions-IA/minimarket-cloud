@@ -1,0 +1,2792 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "application",
+      "name": "minimarket-cloud",
+      "version": "0.0.0",
+      "properties": [
+        {
+          "name": "minimarket:sourceCommit",
+          "value": "3eef351d8f3db5e017b675e4d46c80b02289a241"
+        },
+        {
+          "name": "minimarket:pnpmLockSha256",
+          "value": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2"
+        },
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "411d064775e8d2cecf2d57140fe27f4cbc5598ab05355107fd93219bed18d07e"
+        },
+        {
+          "name": "minimarket:scope",
+          "value": "Installed reachable Node production package instances only; excludes OS, global tools, native binary inventory and signatures"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "minimarket:missingOptionalDependencies",
+        "value": "[\"@nestjs/common@11.2.14:class-transformer\",\"@nestjs/common@11.2.14:class-validator\",\"@nestjs/core@11.2.14:@nestjs/microservices\",\"@nestjs/core@11.2.14:@nestjs/websockets\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-android-arm-eabi\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-android-arm64\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-darwin-arm64\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-darwin-x64\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-freebsd-x64\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-linux-arm-gnueabihf\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-linux-arm64-gnu\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-linux-arm64-musl\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-win32-arm64-msvc\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-win32-ia32-msvc\",\"@node-rs/argon2@2.2.2:@node-rs/argon2-win32-x64-msvc\",\"c12@3.1.0:magicast\"]"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "npm:@borewit/text-codec@0.2.3#7234a0035bf0cb58983aa664",
+      "name": "@borewit/text-codec",
+      "version": "0.2.3",
+      "purl": "pkg:npm/%40borewit/text-codec@0.2.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "8e95c7e8716b82d250ce7e3493aee18827de61890c6a9527e9c3755c9ec1151b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@lukeed/csprng@1.1.0#c5bdae2c67e68810f92328d2",
+      "name": "@lukeed/csprng",
+      "version": "1.1.0",
+      "purl": "pkg:npm/%40lukeed/csprng@1.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "6a9f35ffcc03107aa0141305aad63e8958003cdf58cad7dd861d76184fbb6ccd"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@nestjs/common@11.2.14#51ed9818202e4ba56b4777f1",
+      "name": "@nestjs/common",
+      "version": "11.2.14",
+      "purl": "pkg:npm/%40nestjs/common@11.2.14",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "6b378cafa29826fd1dd41020cbd88fff061aa058083a5cf0e8668f82b7e54c2c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@nestjs/core@11.2.14#d1e19b1c773d782ab6a13e29",
+      "name": "@nestjs/core",
+      "version": "11.2.14",
+      "purl": "pkg:npm/%40nestjs/core@11.2.14",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "4f28a2f929c5529ed61536e2dfdf5f3fb3d91925c22eec93753d10672855a64a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@nestjs/platform-express@11.2.14#03054fd0a5bc3a292a2d4414",
+      "name": "@nestjs/platform-express",
+      "version": "11.2.14",
+      "purl": "pkg:npm/%40nestjs/platform-express@11.2.14",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "2455b2380731d9b435638f978ac0892a5cb19d7aed9ed92c1c7264afeb60b53a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@node-rs/argon2-linux-x64-gnu@2.2.2#89e93e2e467c56b54ceb00b3",
+      "name": "@node-rs/argon2-linux-x64-gnu",
+      "version": "2.2.2",
+      "purl": "pkg:npm/%40node-rs/argon2-linux-x64-gnu@2.2.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "d318e5435428e74f69aae54e728a1da0c5b213f6e80cab66e662dcde6cf35f32"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@node-rs/argon2-linux-x64-musl@2.2.2#e4a55934b3316b055226ac4b",
+      "name": "@node-rs/argon2-linux-x64-musl",
+      "version": "2.2.2",
+      "purl": "pkg:npm/%40node-rs/argon2-linux-x64-musl@2.2.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "e2d51ed185b6c487e8d2623de96064654d53073450cee611c8ab430280d41eb5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@node-rs/argon2@2.2.2#642b216cb33fdec98e4448ac",
+      "name": "@node-rs/argon2",
+      "version": "2.2.2",
+      "purl": "pkg:npm/%40node-rs/argon2@2.2.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "e85a1a6729f9fe1f5a40eaaf344e238334fa4c45ad9780a5f6a87b1238f3b8d5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@pdf-lib/standard-fonts@1.0.0#cb60d70edd981a0b20a9e234",
+      "name": "@pdf-lib/standard-fonts",
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40pdf-lib/standard-fonts@1.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "55f26afbf621e1993e6e4828fd3ef4570acef13dcb8e3878b43a14adbb43f944"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@pdf-lib/upng@1.0.1#7ea7dbbd6d23c585861d3ac4",
+      "name": "@pdf-lib/upng",
+      "version": "1.0.1",
+      "purl": "pkg:npm/%40pdf-lib/upng@1.0.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "11e3bde19c32d4b61feadb43a301f23477b217fc7f44394194988a98b95851aa"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@prisma/client@6.19.3#9b0784e5c4265537817dbaee",
+      "name": "@prisma/client",
+      "version": "6.19.3",
+      "purl": "pkg:npm/%40prisma/client@6.19.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "219e507d9671f4d8bcf6161274201015bd97aaaff76eb464b8de7ab624f1beba"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@prisma/config@6.19.3#0fc8a3c6da01b713cd51b552",
+      "name": "@prisma/config",
+      "version": "6.19.3",
+      "purl": "pkg:npm/%40prisma/config@6.19.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "778b251b77f9d7a879dd4b476235fe1dc4619d353dba4978ed94b240807a4f63"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@prisma/debug@6.19.3#964b6a8c2ea6132630a2c5d8",
+      "name": "@prisma/debug",
+      "version": "6.19.3",
+      "purl": "pkg:npm/%40prisma/debug@6.19.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "08357eb5f03858f6bae4e1a9c90ca7be108ccada59da5d38bed3e05f93ef8023"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@prisma/engines-version@7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7#def3d615c52b3e50c696337c",
+      "name": "@prisma/engines-version",
+      "version": "7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7",
+      "purl": "pkg:npm/%40prisma/engines-version@7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "9f367c6ab7af589f028ee00eefaa14e5ba97c0b6e704e5682413598dbbdf4478"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@prisma/engines@6.19.3#8bbc96a9db7c87dec9dbf056",
+      "name": "@prisma/engines",
+      "version": "6.19.3",
+      "purl": "pkg:npm/%40prisma/engines@6.19.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "9a37d6e75fb63c0f5cf93cb238054405668a5ef24a7fb770869129c1854ecc57"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@prisma/fetch-engine@6.19.3#50fa9a79bbb8745c3b39e87f",
+      "name": "@prisma/fetch-engine",
+      "version": "6.19.3",
+      "purl": "pkg:npm/%40prisma/fetch-engine@6.19.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "26b719404f0ecc2303d03a703ea8569969684f5892cf78fe1a1bdb6bfc827401"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@prisma/get-platform@6.19.3#74bd405bbfe7b0bf4531719a",
+      "name": "@prisma/get-platform",
+      "version": "6.19.3",
+      "purl": "pkg:npm/%40prisma/get-platform@6.19.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "fb1301e79e9686faa137f7cc61bad17cc0e38e2449cbb07e4f91ee65aedcca60"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@standard-schema/spec@1.1.0#2494ae5698c6c5b6639c0074",
+      "name": "@standard-schema/spec",
+      "version": "1.1.0",
+      "purl": "pkg:npm/%40standard-schema/spec@1.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "58e5bd75ddd0684c88b07cd799585cc72a37fd6efb8ab0c936d49e230d5164fb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@tokenizer/inflate@0.4.1#7183a6e86b41da324586b765",
+      "name": "@tokenizer/inflate",
+      "version": "0.4.1",
+      "purl": "pkg:npm/%40tokenizer/inflate@0.4.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "4ba101b9622ea114524755490b2172aa622308e7bfe6c0f4483c9f2c7c8862e1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@tokenizer/token@1.0.0#6372bb55d4a88ce072b7393e",
+      "name": "@tokenizer/token",
+      "version": "1.0.0",
+      "purl": "pkg:npm/%40tokenizer/token@1.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "3d78733e4584c24cb4daf1d6b1a55825002ae793f9cb2d4b8f828bf798efd873"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:accepts@2.0.0#fcda6e43d8242c162f7cd2a1",
+      "name": "accepts",
+      "version": "2.0.0",
+      "purl": "pkg:npm/accepts@2.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "c579f3f992d488ac2f4ae751df8fd4169f034f4b6f6716f9a3ddfaf130993d63"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:append-field@1.0.0#5de54f2fc89120f3c3f3a483",
+      "name": "append-field",
+      "version": "1.0.0",
+      "purl": "pkg:npm/append-field@1.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "e8af240292f03363891c9fbb252d78dfcba4a4cba574d30aace32341d2fe7a22"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:body-parser@2.4.0#9ff07da90dce1d1d23349e7f",
+      "name": "body-parser",
+      "version": "2.4.0",
+      "purl": "pkg:npm/body-parser@2.4.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "9410a56eb52cfe53ec48f013c872d4d336bb1cad66ea166bf3d97d2807bf542a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:busboy@1.6.0#09c6dfcb48b84c18250e2a54",
+      "name": "busboy",
+      "version": "1.6.0",
+      "purl": "pkg:npm/busboy@1.6.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "4faefdc1fc73a2c8a87dfa0cc6ca3dc3d9e518abf9b92d84aa495c59b3e20c92"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:bytes@3.1.2#e93e3b51f197f7d9f44b320a",
+      "name": "bytes",
+      "version": "3.1.2",
+      "purl": "pkg:npm/bytes@3.1.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "99b21c09ce812dc76a06cd87c4753247cb9615c6a8501c5a5a9d9caa22ea2d12"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:c12@3.1.0#6ad6196cc06d02b0fc383d23",
+      "name": "c12",
+      "version": "3.1.0",
+      "purl": "pkg:npm/c12@3.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "d2294442eb2c79d4d7ab834662aa6cc0b2aee8b82d9f9b93e9709be7dc64f862"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:call-bind-apply-helpers@1.0.2#f58dd6a699d85062dc2c3344",
+      "name": "call-bind-apply-helpers",
+      "version": "1.0.2",
+      "purl": "pkg:npm/call-bind-apply-helpers@1.0.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "59639b628c6846f674857c6a613fd47e2e4d2a24036cdf0f7a62ac634f4c8a5f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:call-bound@1.0.4#6d5558ed01b4a1be0ae10850",
+      "name": "call-bound",
+      "version": "1.0.4",
+      "purl": "pkg:npm/call-bound@1.0.4",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "dcc8abb3c4ad3774234272149020cb36d7b1a3d377a419454d1e7adb368dd9c3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:chokidar@4.0.3#fe1cd81be66ba647bfed58cb",
+      "name": "chokidar",
+      "version": "4.0.3",
+      "purl": "pkg:npm/chokidar@4.0.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "4764fed21a281c69d98e06b4c3e7c22a8936069ed2d320330d9831d8a8bddd5a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:citty@0.1.6#16fa85d5a13a1cb78f208756",
+      "name": "citty",
+      "version": "0.1.6",
+      "purl": "pkg:npm/citty@0.1.6",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "c71d515c0ce6d47460407b48cc0094b0cb569f37bdd1597c8807e6e2c1cb214f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:citty@0.2.2#a73676b84a2dcb8a2d555ba8",
+      "name": "citty",
+      "version": "0.2.2",
+      "purl": "pkg:npm/citty@0.2.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "ea8a976053566a0cad710ee13fdd4d02e54553d3b54a387b496619bc47a56238"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:confbox@0.2.4#5c7df46c3744b1d6f1a15e31",
+      "name": "confbox",
+      "version": "0.2.4",
+      "purl": "pkg:npm/confbox@0.2.4",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "eb47edeadede9479597593fc79789426d09c90f10368a47726620438eed9d18d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:confbox@0.3.2#af3979e0661d2cb9ae61368a",
+      "name": "confbox",
+      "version": "0.3.2",
+      "purl": "pkg:npm/confbox@0.3.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "c04e899222228e8a832a0d869315a604077b61a44986b9fb4f5ad225fc8f402f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:consola@3.4.2#a88044241add8bebbb465e98",
+      "name": "consola",
+      "version": "3.4.2",
+      "purl": "pkg:npm/consola@3.4.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "53e4b4053b58f62c0af88dc35efbe8711910f99d50a3df8de05b2e94bce4abce"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:content-disposition@1.1.0#9f1325b2e2757c37d8cb0cef",
+      "name": "content-disposition",
+      "version": "1.1.0",
+      "purl": "pkg:npm/content-disposition@1.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "20ca1508f7b48509f2e5079ef94a84d56bc5d147d31f0310bf515a8c52ecf5f7"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:content-type@1.0.5#d28d5250a2de496ca4f095d7",
+      "name": "content-type",
+      "version": "1.0.5",
+      "purl": "pkg:npm/content-type@1.0.5",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "bd78a5427ffca1966621301edc6cac2146c8c1e137f122161ba90dca7ec89f77"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:content-type@2.1.0#e3faa6b44f65c67aaefa384b",
+      "name": "content-type",
+      "version": "2.1.0",
+      "purl": "pkg:npm/content-type@2.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "33102772db7c8375395bdcc11e7004c597b4cdbe457d8dd0ae2e56f5a2d28637"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:cookie-signature@1.2.2#75f4582c049310798a7eaba6",
+      "name": "cookie-signature",
+      "version": "1.2.2",
+      "purl": "pkg:npm/cookie-signature@1.2.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "c07dac3271d2ab772ac105f714c3f44bea5180a9a40bf95c2db8d6cb29bb28be"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:cookie@0.7.2#fd42829029e5f8952af0f5f4",
+      "name": "cookie",
+      "version": "0.7.2",
+      "purl": "pkg:npm/cookie@0.7.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "7fa781bd142e7f38b66bff64b4e3a8be9e53e340e7ddaf27caebd00322602208"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:cors@2.8.6#b34929dc0d8378c33c893050",
+      "name": "cors",
+      "version": "2.8.6",
+      "purl": "pkg:npm/cors@2.8.6",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "b314218cdfc9e9442efd35c74c4176902c0bbd74700ba30d6055e70a76455174"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:debug@4.4.3#88b2b7330c2d651b6e2adf7e",
+      "name": "debug",
+      "version": "4.4.3",
+      "purl": "pkg:npm/debug@4.4.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "ea8e33d63fe5f3a4c36609b6c3df8e2ef1f8b8ba2fc3a2e1e53cb27291f384af"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:deepmerge-ts@8.0.2#4cf5f02290837dc022d9f1c7",
+      "name": "deepmerge-ts",
+      "version": "8.0.2",
+      "purl": "pkg:npm/deepmerge-ts@8.0.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "acba39ae6d1a41fb87555e2a3ed8343b8264e477e547b2e8cacc422eea6a05dd"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:defu@6.1.7#809105f5cdf1fce5d612e119",
+      "name": "defu",
+      "version": "6.1.7",
+      "purl": "pkg:npm/defu@6.1.7",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "a2cf72e05920ca73e75922ddc8696cdc58c7d5dd6f3e013b5a494f4011bfbeb7"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:depd@2.0.0#1ae07195426671f2644cdfd0",
+      "name": "depd",
+      "version": "2.0.0",
+      "purl": "pkg:npm/depd@2.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "5a3659bcc2e47b25ebf9f23f38eb9452a58920bfe4b59410bfa6fe84639a3b99"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:destr@2.0.5#b82f0e79b06f3c101a98b2ac",
+      "name": "destr",
+      "version": "2.0.5",
+      "purl": "pkg:npm/destr@2.0.5",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "5a2d60148ed6f5fee2ee4c069ad8d445edafca6846bad19edb8a572053d70b5e"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:dotenv@16.6.1#7d8ca2ad8ae91597d43a88c7",
+      "name": "dotenv",
+      "version": "16.6.1",
+      "purl": "pkg:npm/dotenv@16.6.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "922be338d27d6b0b3a238f8da99daeb1f42ef972e71b4568d5104bbef661f5f5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:dunder-proto@1.0.1#b6fba095393b048155237723",
+      "name": "dunder-proto",
+      "version": "1.0.1",
+      "purl": "pkg:npm/dunder-proto@1.0.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "24df71008e4225c858f389dd2728b76cf66b752256d42a38ed7930aacae7fe2b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:ee-first@1.1.1#4fdce8123b738172638a4050",
+      "name": "ee-first",
+      "version": "1.1.1",
+      "purl": "pkg:npm/ee-first@1.1.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "a4eece6ff6b38bf7ac107323f381cc60500097a9cbdd473f5d5b45e68822cb89"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:effect@3.22.1#73377283d445d785f61cfeef",
+      "name": "effect",
+      "version": "3.22.1",
+      "purl": "pkg:npm/effect@3.22.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "d5aa70267dcb4947c0aef06182e95251a721fd7ce4b5e8fd183676c92d0efea2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:empathic@2.0.0#d35431687a191c00a6e399f4",
+      "name": "empathic",
+      "version": "2.0.0",
+      "purl": "pkg:npm/empathic@2.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "eea39f4070343bdf6b63f64ffe1acae84f7263130d5db383352f52aa36ffa156"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:encodeurl@2.0.3#fd3fd47321e08919abbb613e",
+      "name": "encodeurl",
+      "version": "2.0.3",
+      "purl": "pkg:npm/encodeurl@2.0.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "531cd32b12f405a0628681755fbd06b818d9caee3101d5201da96969882bcd4d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:es-define-property@1.0.1#5fad75d9d37b54adce230508",
+      "name": "es-define-property",
+      "version": "1.0.1",
+      "purl": "pkg:npm/es-define-property@1.0.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "3a2cb30dae30a96705dcd9aa2d5fb190cf8200f27badccfa5a81a4374e5708b4"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795",
+      "name": "es-errors",
+      "version": "1.3.0",
+      "purl": "pkg:npm/es-errors@1.3.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "1a0a0bcccc76b915cb64073317312840cf6363e9144b96f406d0059774dd5278"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:es-object-atoms@1.1.2#01e3f30bb9af872cd0f9d7be",
+      "name": "es-object-atoms",
+      "version": "1.1.2",
+      "purl": "pkg:npm/es-object-atoms@1.1.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "e4b7882975d10c68457945c883e1060d0b058af5b1216215c872263f42e12fc9"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:escape-html@1.0.3#9083b6d4e14be126bceddddb",
+      "name": "escape-html",
+      "version": "1.0.3",
+      "purl": "pkg:npm/escape-html@1.0.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "bd320a3e9d23249f5f7d3ce72f2fa426e28a6b2704bd2b281d0c92806a1f5223"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:etag@1.8.1#19ed737de0deb88a255dfbd3",
+      "name": "etag",
+      "version": "1.8.1",
+      "purl": "pkg:npm/etag@1.8.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "836b9a5dd1c6af638f4602e83e2568277f9ab1f457db0b95d949c2a4ddb0462a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:express@5.2.1#228f2dc113d13f60428aba42",
+      "name": "express",
+      "version": "5.2.1",
+      "purl": "pkg:npm/express@5.2.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "2980b885bad92f757a2d44674e905cf875867d5685111d8ab8f285635b11367d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:exsolve@1.3.1#c5d87f7f071209f1467c3942",
+      "name": "exsolve",
+      "version": "1.3.1",
+      "purl": "pkg:npm/exsolve@1.3.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "da8d1f7f3b7ae1ad131fd81c6ebde4a12ece13f2ba541235a04e04a81a1ecd47"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:fast-check@3.23.2#5740f5a4de357131febbd924",
+      "name": "fast-check",
+      "version": "3.23.2",
+      "purl": "pkg:npm/fast-check@3.23.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "b994e87a5691e4edb1eead91c23093b86149bcb73c0af5e55f3593d16e1b35d4"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:fast-safe-stringify@2.1.1#fb545ac3521e9cb95dbafeeb",
+      "name": "fast-safe-stringify",
+      "version": "2.1.1",
+      "purl": "pkg:npm/fast-safe-stringify@2.1.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "7b85852566b84d312a5b11dfcb4ed3892ea2e4af01d904d344d97efb72181c09"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:file-type@21.3.4#59c49bdf6ae7bce1532419f9",
+      "name": "file-type",
+      "version": "21.3.4",
+      "purl": "pkg:npm/file-type@21.3.4",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "1f3a56f9acc26acb7aa40d79e23d7489bdbb795e41d5baed24d104ab49fe6e65"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:finalhandler@2.1.1#2fa88c77cbda017c8fd03021",
+      "name": "finalhandler",
+      "version": "2.1.1",
+      "purl": "pkg:npm/finalhandler@2.1.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "42f5503e57f067caf49dda0353d766f8eb4616429d3c43234ba673ee8acd1196"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:forwarded@0.2.0#6f00d6e0ca7c5540eff5d552",
+      "name": "forwarded",
+      "version": "0.2.0",
+      "purl": "pkg:npm/forwarded@0.2.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "550a78f64b6a76bc353d6a10152af5750613d0d910f8478943176c1a6196158a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:fresh@2.0.0#055fcce2ab1e02643aa7a83f",
+      "name": "fresh",
+      "version": "2.0.0",
+      "purl": "pkg:npm/fresh@2.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "3895d6c15a9e65c1cca20c675db7637423ec2d087bb221ef79e09ed2e7d34ec0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:function-bind@1.1.2#0fb1d1c2b4245e31a3f9075f",
+      "name": "function-bind",
+      "version": "1.1.2",
+      "purl": "pkg:npm/function-bind@1.1.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "edb1c4faf4148e6e3d74ed8dbac1a1dc359a647ff4207aad4851396dc7a3559a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:get-intrinsic@1.3.0#ce2da4abd0b1cb51d7f8ebd0",
+      "name": "get-intrinsic",
+      "version": "1.3.0",
+      "purl": "pkg:npm/get-intrinsic@1.3.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "45b14763baacc59b0fd7b39e3ad983d5d2aaf7f5ed682f2fce9edb469826c999"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:get-proto@1.0.1#e58097bf9eee5693880c69ee",
+      "name": "get-proto",
+      "version": "1.0.1",
+      "purl": "pkg:npm/get-proto@1.0.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "73839e012ac7134a632c9d9fc6bdb700ac9ab5553cce39eb789ba2b65663e734"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:giget@2.0.0#8ede3c3ffa165f2ce05f2c88",
+      "name": "giget",
+      "version": "2.0.0",
+      "purl": "pkg:npm/giget@2.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "11dcabb81c0170f788b52ae03c31e9e007307242d0e3077ad044ecf84a06a626"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:gopd@1.2.0#ec7856f816b44faa76f22887",
+      "name": "gopd",
+      "version": "1.2.0",
+      "purl": "pkg:npm/gopd@1.2.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "33ace32dc861f6da9d1fd9d0a44c66e8c6ff3b13358d070683c1c2978ff5f19f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:has-symbols@1.1.0#ea9e57e698e8fe69e10cc50e",
+      "name": "has-symbols",
+      "version": "1.1.0",
+      "purl": "pkg:npm/has-symbols@1.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "5190268c0e3308d7446d1f7c036238f329f786938453e6017cb90980b3612e7a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:hasown@2.0.4#cee66b2a0bcd58c9417f4291",
+      "name": "hasown",
+      "version": "2.0.4",
+      "purl": "pkg:npm/hasown@2.0.4",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "40b750c55a8bacf2c5ac316f5299dd44d48acc101c189a00cd59d39376b5eb89"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:http-errors@2.0.1#94fffdd78e1642d6d3c24a89",
+      "name": "http-errors",
+      "version": "2.0.1",
+      "purl": "pkg:npm/http-errors@2.0.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "d540721372bf8bf77b5fad31f6567a916e24d0aeeb78c81ba92b69feea9f1eef"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:iconv-lite@0.7.3#4ead9975eb6b392d14c61747",
+      "name": "iconv-lite",
+      "version": "0.7.3",
+      "purl": "pkg:npm/iconv-lite@0.7.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "f24ad03476d51470a5b069e65b03ef6383d615897ffe2239edf22584ea0e3d03"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:ieee754@1.2.1#0047bd512f8b17c9f2fbd5d6",
+      "name": "ieee754",
+      "version": "1.2.1",
+      "purl": "pkg:npm/ieee754@1.2.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "a8004b9c8dffe2e1b01a058ecf968a5d50beabcabc43cc98c655184ba6afc050"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:inherits@2.0.4#933ff41726cc3818ddb6e7ce",
+      "name": "inherits",
+      "version": "2.0.4",
+      "purl": "pkg:npm/inherits@2.0.4",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "be645800bc94fd8de29c8ae91690549b316cc437100108aeea7b2f347693cc80"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:ipaddr.js@1.9.1#2bd5bd1f972ba579b29ebe52",
+      "name": "ipaddr.js",
+      "version": "1.9.1",
+      "purl": "pkg:npm/ipaddr.js@1.9.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "fc1071893728a0e78fa40ce0dbe04c5a1021179fdcb5b229f274e3556d6a87cd"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:is-promise@4.0.0#45282c017775a556b576b9f5",
+      "name": "is-promise",
+      "version": "4.0.0",
+      "purl": "pkg:npm/is-promise@4.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "ae7a1bff928cb99f0b828f8a8236f623828f5f48ce930268ac5726554e083b50"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:iterare@1.2.1#457c5e5754abdba4cb610983",
+      "name": "iterare",
+      "version": "1.2.1",
+      "purl": "pkg:npm/iterare@1.2.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "9877f1b13d0ae4e19087fe6276f90b4f5c79562b3ca70b9272f5fa98f2f1898b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:jiti@2.7.0#16be1f1a8bdbd657398f1031",
+      "name": "jiti",
+      "version": "2.7.0",
+      "purl": "pkg:npm/jiti@2.7.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "aab8aafc42d9aeec14a6e2fe0e15ea1514c0c205a624055a7e776f2ec456283c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:load-esm@1.0.3#a043a9131723157badac52c8",
+      "name": "load-esm",
+      "version": "1.0.3",
+      "purl": "pkg:npm/load-esm@1.0.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "98814c27ecab2f0a8966f939fccf49ae029d25b8f6d0bfcf52ccb9f15b3f7b9e"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:math-intrinsics@1.1.0#3f80dead888cb85a5b693108",
+      "name": "math-intrinsics",
+      "version": "1.1.0",
+      "purl": "pkg:npm/math-intrinsics@1.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "39d74aa5a354153130706286dd60a2d8409ce0c8f66546eff2edcac0afff17e1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:media-typer@0.3.0#a7917c4d63d37f6c338bb6be",
+      "name": "media-typer",
+      "version": "0.3.0",
+      "purl": "pkg:npm/media-typer@0.3.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "8ccf875e488e700b79ec48386e2f47c51c5f26297ec74e5e4e5d92dc5d70ef30"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:media-typer@1.1.1#6d61803bfc4d3a30c486e726",
+      "name": "media-typer",
+      "version": "1.1.1",
+      "purl": "pkg:npm/media-typer@1.1.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "532b2af00ae4de1bb2853f233a1ee6d3c19703d18d2c4e173cdc59f7a01e1bba"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:merge-descriptors@2.0.0#4305c70ccf3c4e30c416711b",
+      "name": "merge-descriptors",
+      "version": "2.0.0",
+      "purl": "pkg:npm/merge-descriptors@2.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "36d6d2cd304c06d5b690625af7ecc07995d5e220eba014ee3818af8c51421fed"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:mime-db@1.52.0#ce2761ae657a3cd5f0571e36",
+      "name": "mime-db",
+      "version": "1.52.0",
+      "purl": "pkg:npm/mime-db@1.52.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "d03e37b915a050af548d543f4e45ff5de06ec767c19e745f18c431d9dc26b5bf"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:mime-db@1.54.0#58689e4d77599d54c14733a8",
+      "name": "mime-db",
+      "version": "1.54.0",
+      "purl": "pkg:npm/mime-db@1.54.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "33bdbb99915697ac01df12490b9d479a55529123842e67975e6d76d0010aa142"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:mime-types@2.1.35#3bae322984a485af22adac32",
+      "name": "mime-types",
+      "version": "2.1.35",
+      "purl": "pkg:npm/mime-types@2.1.35",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "5053cc10259c3913ab6b6c8f13170a619c0d1836c1d9081238329a559fafeb3a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:mime-types@3.0.2#145d1e2c901a152074c49bbd",
+      "name": "mime-types",
+      "version": "3.0.2",
+      "purl": "pkg:npm/mime-types@3.0.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "644fc05ded7d8a20c069a07c7c61373593d4859c91b1386f544cbf247e39820c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:ms@2.1.3#8417cd24c7d9d8a2ee219383",
+      "name": "ms",
+      "version": "2.1.3",
+      "purl": "pkg:npm/ms@2.1.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "1a6b4d9739790c0b94ab96c8cc0507e281c164c311ff4fbf5e57fb8d26290b40"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:multer@2.5.0#ebcaac657086a653c5357819",
+      "name": "multer",
+      "version": "2.5.0",
+      "purl": "pkg:npm/multer@2.5.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "258d6b7f66c5c1d1e824bf73089e34c65776f9dfd98bb03b4e62c0943c35f188"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:negotiator@1.1.0#fa561a40e0b9982284a65572",
+      "name": "negotiator",
+      "version": "1.1.0",
+      "purl": "pkg:npm/negotiator@1.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "2bc164db19aca1e7af967b7211f7d728940f48ff22d56aa75be587f3bb13ee56"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:node-fetch-native@1.6.7#4e5d093c176486b372bc0c5c",
+      "name": "node-fetch-native",
+      "version": "1.6.7",
+      "purl": "pkg:npm/node-fetch-native@1.6.7",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "4004b1f38434b03353f4cb7f301287f4c2b8e88297a33c4f71415e98def8d984"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:nypm@0.6.12#698d029af0c4434b005b1894",
+      "name": "nypm",
+      "version": "0.6.12",
+      "purl": "pkg:npm/nypm@0.6.12",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "f8d3871cd02196c5c61593979b11b6466ce5079cc21a59841b08df6f25abae9d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:object-assign@4.1.1#367cf9bcab5139eb35f082cb",
+      "name": "object-assign",
+      "version": "4.1.1",
+      "purl": "pkg:npm/object-assign@4.1.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "5990bbffa235fc675debd925d50f6c3f48a2b4526d8c9f7555cadec9029d0d7f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:object-inspect@1.14.0#13df952d19a74bb7a032a9fa",
+      "name": "object-inspect",
+      "version": "1.14.0",
+      "purl": "pkg:npm/object-inspect@1.14.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "b3d6a8950168f6c4ddf16aa81224f6b1ecc8e3a7a9316f7455731b11e675d682"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:ohash@2.0.12#0ab0a5832f30031ce3294498",
+      "name": "ohash",
+      "version": "2.0.12",
+      "purl": "pkg:npm/ohash@2.0.12",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "d19ecffe989da6710978f4d59b9de1feb8f26bdc74b2ffb3aa1ec2a1b8c162ad"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:on-finished@2.4.2#3cf6e2276444a070d6cb7da9",
+      "name": "on-finished",
+      "version": "2.4.2",
+      "purl": "pkg:npm/on-finished@2.4.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "72a8f458b98a063fe2205933df3c2aef16fbe4d08a79010a23eeca1e9428b876"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:once@1.4.0#80121ac6db0e39b8ac2dc0f0",
+      "name": "once",
+      "version": "1.4.0",
+      "purl": "pkg:npm/once@1.4.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "33840d74c14c94bfb75c76374765b635531b1eacb88d7f1f2f380c94d0ea1328"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:openapi-fetch@0.17.0#fd73906fd68d7ca4387d8bb1",
+      "name": "openapi-fetch",
+      "version": "0.17.0",
+      "purl": "pkg:npm/openapi-fetch@0.17.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "e99c487d1b91ae7cd6baf8dc745564fa5c256c549965ff00f46bddc1ff3ad608"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:openapi-typescript-helpers@0.1.0#221544977dba64724fbd00dd",
+      "name": "openapi-typescript-helpers",
+      "version": "0.1.0",
+      "purl": "pkg:npm/openapi-typescript-helpers@0.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "449b77404eaf4e12ea8ddd856b866c6a07e98e6a72e85f3698ae44cdf1e762c1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:pako@1.0.11#e64c249bb00d678d2cd5f232",
+      "name": "pako",
+      "version": "1.0.11",
+      "purl": "pkg:npm/pako@1.0.11",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "0014f350a6834ed6a2d1211e0a2e3aa471cb426edf63379c785f9647ea2b4e01"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:parseurl@1.3.3#6a29dd0a06b481aee47211ce",
+      "name": "parseurl",
+      "version": "1.3.3",
+      "purl": "pkg:npm/parseurl@1.3.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "98c7b953c844cac7c0be2d5abc6559c6fd3a6075fd159b04c0f1bf46145bfed2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:path-to-regexp@8.4.2#1eec32d3447db2fa280a0409",
+      "name": "path-to-regexp",
+      "version": "8.4.2",
+      "purl": "pkg:npm/path-to-regexp@8.4.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "3c37dce1e0587231f7c9f63e137dd0ed4d6f25552c89b5b5939c6a3d36113634"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:pathe@2.0.3#f2169b80ca24e7b6eeb3e3af",
+      "name": "pathe",
+      "version": "2.0.3",
+      "purl": "pkg:npm/pathe@2.0.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "6cccffe6bb2a39e2e4f257aefc3f5d553d98199a0c79558bdb5ea2880fa030a3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:pdf-lib@1.17.1#15209dcf296fd5c81d4b4cb5",
+      "name": "pdf-lib",
+      "version": "1.17.1",
+      "purl": "pkg:npm/pdf-lib@1.17.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "951726fe11b7376919050c18d2cd9237d6e211d7ee0b01104990cb95105fe182"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:perfect-debounce@1.0.0#507db4d569721f0214249408",
+      "name": "perfect-debounce",
+      "version": "1.0.0",
+      "purl": "pkg:npm/perfect-debounce@1.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "2cfc9ce7d4d70af344e0b48ee44992bc35a5d272faad550c0561a75d2fb9ab61"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:pkg-types@2.4.0#2b88e92b6a8777172d39e73b",
+      "name": "pkg-types",
+      "version": "2.4.0",
+      "purl": "pkg:npm/pkg-types@2.4.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "8c8fe44107f3a1d00d61ba4d242688595851f5ef26bae00e7eeb66f406cff0ec"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:prisma@6.19.3#4fbdb9ca9e1af09f99b7807e",
+      "name": "prisma",
+      "version": "6.19.3",
+      "purl": "pkg:npm/prisma@6.19.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "640c40516faa0c333995d0e22cf9e09815c3d7f80ef71ac793283d2c9cac41be"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:proxy-addr@2.0.8#22f955c9db183665639cc7e9",
+      "name": "proxy-addr",
+      "version": "2.0.8",
+      "purl": "pkg:npm/proxy-addr@2.0.8",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "b2e305ca817ae4e8b088e07f38c5df1d7ad77aa3473809e4c37a9a1c83600225"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:pure-rand@6.1.0#4dffc4d1c5b169f2e8ed8002",
+      "name": "pure-rand",
+      "version": "6.1.0",
+      "purl": "pkg:npm/pure-rand@6.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "e1a7720a77fd356d282ac02a5fdeae6428b5e622ea5eb46c5ab367d28b099143"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:qs@6.17.2#650422e2728b6687bc6ac9cf",
+      "name": "qs",
+      "version": "6.17.2",
+      "purl": "pkg:npm/qs@6.17.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "4da377e7e6cc332ec5ee3b18c323d0772cfd453982499f140bfd31a6ea9ccd0e"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:range-parser@1.3.0#09c3d6e76ace26def200a63a",
+      "name": "range-parser",
+      "version": "1.3.0",
+      "purl": "pkg:npm/range-parser@1.3.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "3461c9c15204b32f459c97920bb678e42341e9e9675e4b748907ce4de740f26d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:raw-body@3.0.2#588dbbf4c41386f3bd6ca8d9",
+      "name": "raw-body",
+      "version": "3.0.2",
+      "purl": "pkg:npm/raw-body@3.0.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "3072f77ab429d8b89e78c85e0cdefb6e3ef554a9fb19443d006a892a74361e78"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:rc9@2.1.2#04f4c3b801c6228faacba49c",
+      "name": "rc9",
+      "version": "2.1.2",
+      "purl": "pkg:npm/rc9@2.1.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "6cc846b3739fb5087f9cd565acedb3de8918ab304a0c1049276d9a43310680c7"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:readdirp@4.1.2#e6b8f096d2efaec236b6a3bc",
+      "name": "readdirp",
+      "version": "4.1.2",
+      "purl": "pkg:npm/readdirp@4.1.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "9869f6d7ed7a299100bf6f87263f442092bba77c2ef55d8d8f418fd634cf9aac"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:reflect-metadata@0.2.2#7f4d4ed69ba620d613a03545",
+      "name": "reflect-metadata",
+      "version": "0.2.2",
+      "purl": "pkg:npm/reflect-metadata@0.2.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "e0f6d5cf809e02e338f501d3030e917fa57e3a10044387de890cbf142b4f4083"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:router@2.3.0#63830e2830d00ff1e97f74d7",
+      "name": "router",
+      "version": "2.3.0",
+      "purl": "pkg:npm/router@2.3.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "9ae4391f679387555d0f6b95fec1572d48a847d70b338081720ecc43353ac4ed"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:rxjs@7.8.2#bd03afd2b00c9e87d0e6e3af",
+      "name": "rxjs",
+      "version": "7.8.2",
+      "purl": "pkg:npm/rxjs@7.8.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "2399f5d968d1d693ecd206e7972fd26cb7e3daa45931ecc12202b3a924be38b7"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:safer-buffer@2.1.2#81ec127c63bbad87604346ba",
+      "name": "safer-buffer",
+      "version": "2.1.2",
+      "purl": "pkg:npm/safer-buffer@2.1.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "4247a3a63c45a6a7ced1557fe4dd9d2a163af4915d594b95e5867b69a53edb52"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:send@1.2.1#8c7b00da4120085fbd7333d1",
+      "name": "send",
+      "version": "1.2.1",
+      "purl": "pkg:npm/send@1.2.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "303cfb195f13651e5174c23310e6a71e319b4bf85f9afe9e16b16567cbab02f8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:serve-static@2.2.1#5fd59c0d2cc9cea79e791250",
+      "name": "serve-static",
+      "version": "2.2.1",
+      "purl": "pkg:npm/serve-static@2.2.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "4f2884fa761dee155f31cb960d792c2900dbaa6aecbe6ebcc3bcfd7e754706b8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:setprototypeof@1.2.0#1c69ba4f9c7b5d7cc8978ec3",
+      "name": "setprototypeof",
+      "version": "1.2.0",
+      "purl": "pkg:npm/setprototypeof@1.2.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "5b39ddf23d2c12a751cb4af2ce12dd5c87314350be7526fff69b4a3ff2a2d538"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:side-channel-list@1.0.1#a1a15f4248f5f196a3840013",
+      "name": "side-channel-list",
+      "version": "1.0.1",
+      "purl": "pkg:npm/side-channel-list@1.0.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "90f0c08c6c17f4a3fa3dd61873223957b89da4201f01dc0c8b95b0b9e6a2a59a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:side-channel-map@1.0.1#9d9013cc69c4ce26f5defbb0",
+      "name": "side-channel-map",
+      "version": "1.0.1",
+      "purl": "pkg:npm/side-channel-map@1.0.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "914a8bd732b82523d95bb697eec3e6d95badc5eb13b196fb0772e59354a3ab25"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:side-channel-weakmap@1.0.2#85a66443a5d9057f10940e22",
+      "name": "side-channel-weakmap",
+      "version": "1.0.2",
+      "purl": "pkg:npm/side-channel-weakmap@1.0.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "8c11f0a1c6cfa549588d991a5cb1b04d62953277ed29f47463d415d5946388a8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:side-channel@1.1.1#2c12b90d0b4b6e9ddcf8989a",
+      "name": "side-channel",
+      "version": "1.1.1",
+      "purl": "pkg:npm/side-channel@1.1.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "14da3b013c3762da85cfd8b173290285394dfa41870bc4a1e8243aaa38316f2a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:statuses@2.0.2#1242183ca3b4e38a2083d65d",
+      "name": "statuses",
+      "version": "2.0.2",
+      "purl": "pkg:npm/statuses@2.0.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "dc2508da5568ba768d94b73126cd20a5df934bc0c651ad681022236484ca156c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:streamsearch@1.1.0#a0ba5e35843ea23686ec0ebd",
+      "name": "streamsearch",
+      "version": "1.1.0",
+      "purl": "pkg:npm/streamsearch@1.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "029b54b7db483222a64b99ab0e27b37d0ca59ca4a95d591b121b2cfb3a45eacb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:strtok3@10.10.1#ca1fbf9d3c0c4eb48a0a16fa",
+      "name": "strtok3",
+      "version": "10.10.1",
+      "purl": "pkg:npm/strtok3@10.10.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "9b4fe9e29131361fd3dada1f715bca9022267ae900f2acf9d1ad2af2aee320bb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:tinyexec@1.5.1#6bec1cca85a7ba9666fb9b39",
+      "name": "tinyexec",
+      "version": "1.5.1",
+      "purl": "pkg:npm/tinyexec@1.5.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "6d1161afa930245b734c6dfd5e9d22063833b951da256cdb0321a0ef086d85eb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:toidentifier@1.0.1#14e72cb8391004a0d0f9c74d",
+      "name": "toidentifier",
+      "version": "1.0.1",
+      "purl": "pkg:npm/toidentifier@1.0.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "f34c59f784d43da6e633390d85d14ca60539b4676159444f313c62fcfc3b68dc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:token-types@6.2.1#b1d1f724bac3cf3a1bedc1d1",
+      "name": "token-types",
+      "version": "6.2.1",
+      "purl": "pkg:npm/token-types@6.2.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "4555361cfc196d305a50ca9960022d7382901a171f67516985b6fec245af8cb9"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:tslib@1.14.1#585e4fdcd2daa9933f045542",
+      "name": "tslib",
+      "version": "1.14.1",
+      "purl": "pkg:npm/tslib@1.14.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "f685f35daa1c75b3e6e3e2e9158de36130e34aee095498f65af9e508ea2d56b0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:tslib@2.8.1#662679447e1133b648838106",
+      "name": "tslib",
+      "version": "2.8.1",
+      "purl": "pkg:npm/tslib@2.8.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "f02b4851df316f29bdfcd404aa1eb41e4e216b5859015f81fcd3e91caf8be931"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:tslib@2.9.1#03ad156565c73b59cd5d9213",
+      "name": "tslib",
+      "version": "2.9.1",
+      "purl": "pkg:npm/tslib@2.9.1",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "7e9ccc6977540dd94f86f98d0ab9ac405cd3507ac5a2c34752498b250718366b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:type-is@1.6.18#c367393adcde725630fb1451",
+      "name": "type-is",
+      "version": "1.6.18",
+      "purl": "pkg:npm/type-is@1.6.18",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "87917e3dda1080179447633c3edff7e4b917d62b463893c88cef5be0b2babc63"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:type-is@2.1.0#7f8643bb920c14ea68c6bfd2",
+      "name": "type-is",
+      "version": "2.1.0",
+      "purl": "pkg:npm/type-is@2.1.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "87b5f716ec743cdf6d610487698c8558a608b6e0adac522e1a4315b94b081694"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:typescript@5.9.3#c8faa8ca39667fd7cfcc78ea",
+      "name": "typescript",
+      "version": "5.9.3",
+      "purl": "pkg:npm/typescript@5.9.3",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:uid@2.0.2#e5af8cd697816ae80e2b2516",
+      "name": "uid",
+      "version": "2.0.2",
+      "purl": "pkg:npm/uid@2.0.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "8753e681157fc3572f34200898c40284985bd6c87fde8329433446ae5c11beca"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:uint8array-extras@1.6.0#bc3d4a3e326e322cf1784340",
+      "name": "uint8array-extras",
+      "version": "1.6.0",
+      "purl": "pkg:npm/uint8array-extras@1.6.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "883937367ce5be56870e5bb6b064c55c9ce758af40b7dd884d5a7a3261d93013"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:unpipe@1.0.0#2fcab317afa67a504f6b1c6f",
+      "name": "unpipe",
+      "version": "1.0.0",
+      "purl": "pkg:npm/unpipe@1.0.0",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "28b717f978d2a4fc72cd08236931443b63fe6586102df3d1967e2b21ea8c5e11"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:vary@1.1.2#33c5fc590a528550edff68d5",
+      "name": "vary",
+      "version": "1.1.2",
+      "purl": "pkg:npm/vary@1.1.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "73edaee964d527117a9f69d6360fbe6cec534abd9127794be01a6af58a139daa"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:wrappy@1.0.2#1a4d044cba836b9bc02e231b",
+      "name": "wrappy",
+      "version": "1.0.2",
+      "purl": "pkg:npm/wrappy@1.0.2",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "712ac9c4c3cef8bc79f42cf6075ff18551f4cb768f35158214fd643853ad7abc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:zod@4.6.7#d14dff8822d4393587d29d0f",
+      "name": "zod",
+      "version": "4.6.7",
+      "purl": "pkg:npm/zod@4.6.7",
+      "properties": [
+        {
+          "name": "minimarket:packageJsonSha256",
+          "value": "c2d190d9ee4e0bdb60332aaa2130a6a98d65ddb903fe1d29248b15de57832c45"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "application",
+      "dependsOn": [
+        "npm:@nestjs/common@11.2.14#51ed9818202e4ba56b4777f1",
+        "npm:@nestjs/core@11.2.14#d1e19b1c773d782ab6a13e29",
+        "npm:@nestjs/platform-express@11.2.14#03054fd0a5bc3a292a2d4414",
+        "npm:@node-rs/argon2@2.2.2#642b216cb33fdec98e4448ac",
+        "npm:@prisma/client@6.19.3#9b0784e5c4265537817dbaee",
+        "npm:openapi-fetch@0.17.0#fd73906fd68d7ca4387d8bb1",
+        "npm:pdf-lib@1.17.1#15209dcf296fd5c81d4b4cb5",
+        "npm:reflect-metadata@0.2.2#7f4d4ed69ba620d613a03545",
+        "npm:rxjs@7.8.2#bd03afd2b00c9e87d0e6e3af",
+        "npm:zod@4.6.7#d14dff8822d4393587d29d0f"
+      ]
+    },
+    {
+      "ref": "npm:@borewit/text-codec@0.2.3#7234a0035bf0cb58983aa664",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:@lukeed/csprng@1.1.0#c5bdae2c67e68810f92328d2",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:@nestjs/common@11.2.14#51ed9818202e4ba56b4777f1",
+      "dependsOn": [
+        "npm:file-type@21.3.4#59c49bdf6ae7bce1532419f9",
+        "npm:iterare@1.2.1#457c5e5754abdba4cb610983",
+        "npm:load-esm@1.0.3#a043a9131723157badac52c8",
+        "npm:reflect-metadata@0.2.2#7f4d4ed69ba620d613a03545",
+        "npm:rxjs@7.8.2#bd03afd2b00c9e87d0e6e3af",
+        "npm:tslib@2.8.1#662679447e1133b648838106",
+        "npm:uid@2.0.2#e5af8cd697816ae80e2b2516"
+      ]
+    },
+    {
+      "ref": "npm:@nestjs/core@11.2.14#d1e19b1c773d782ab6a13e29",
+      "dependsOn": [
+        "npm:@nestjs/common@11.2.14#51ed9818202e4ba56b4777f1",
+        "npm:@nestjs/platform-express@11.2.14#03054fd0a5bc3a292a2d4414",
+        "npm:fast-safe-stringify@2.1.1#fb545ac3521e9cb95dbafeeb",
+        "npm:iterare@1.2.1#457c5e5754abdba4cb610983",
+        "npm:path-to-regexp@8.4.2#1eec32d3447db2fa280a0409",
+        "npm:reflect-metadata@0.2.2#7f4d4ed69ba620d613a03545",
+        "npm:rxjs@7.8.2#bd03afd2b00c9e87d0e6e3af",
+        "npm:tslib@2.8.1#662679447e1133b648838106",
+        "npm:uid@2.0.2#e5af8cd697816ae80e2b2516"
+      ]
+    },
+    {
+      "ref": "npm:@nestjs/platform-express@11.2.14#03054fd0a5bc3a292a2d4414",
+      "dependsOn": [
+        "npm:@nestjs/common@11.2.14#51ed9818202e4ba56b4777f1",
+        "npm:@nestjs/core@11.2.14#d1e19b1c773d782ab6a13e29",
+        "npm:cors@2.8.6#b34929dc0d8378c33c893050",
+        "npm:express@5.2.1#228f2dc113d13f60428aba42",
+        "npm:multer@2.5.0#ebcaac657086a653c5357819",
+        "npm:path-to-regexp@8.4.2#1eec32d3447db2fa280a0409",
+        "npm:tslib@2.8.1#662679447e1133b648838106"
+      ]
+    },
+    {
+      "ref": "npm:@node-rs/argon2-linux-x64-gnu@2.2.2#89e93e2e467c56b54ceb00b3",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:@node-rs/argon2-linux-x64-musl@2.2.2#e4a55934b3316b055226ac4b",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:@node-rs/argon2@2.2.2#642b216cb33fdec98e4448ac",
+      "dependsOn": [
+        "npm:@node-rs/argon2-linux-x64-gnu@2.2.2#89e93e2e467c56b54ceb00b3",
+        "npm:@node-rs/argon2-linux-x64-musl@2.2.2#e4a55934b3316b055226ac4b"
+      ]
+    },
+    {
+      "ref": "npm:@pdf-lib/standard-fonts@1.0.0#cb60d70edd981a0b20a9e234",
+      "dependsOn": [
+        "npm:pako@1.0.11#e64c249bb00d678d2cd5f232"
+      ]
+    },
+    {
+      "ref": "npm:@pdf-lib/upng@1.0.1#7ea7dbbd6d23c585861d3ac4",
+      "dependsOn": [
+        "npm:pako@1.0.11#e64c249bb00d678d2cd5f232"
+      ]
+    },
+    {
+      "ref": "npm:@prisma/client@6.19.3#9b0784e5c4265537817dbaee",
+      "dependsOn": [
+        "npm:prisma@6.19.3#4fbdb9ca9e1af09f99b7807e",
+        "npm:typescript@5.9.3#c8faa8ca39667fd7cfcc78ea"
+      ]
+    },
+    {
+      "ref": "npm:@prisma/config@6.19.3#0fc8a3c6da01b713cd51b552",
+      "dependsOn": [
+        "npm:c12@3.1.0#6ad6196cc06d02b0fc383d23",
+        "npm:deepmerge-ts@8.0.2#4cf5f02290837dc022d9f1c7",
+        "npm:effect@3.22.1#73377283d445d785f61cfeef",
+        "npm:empathic@2.0.0#d35431687a191c00a6e399f4"
+      ]
+    },
+    {
+      "ref": "npm:@prisma/debug@6.19.3#964b6a8c2ea6132630a2c5d8",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:@prisma/engines-version@7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7#def3d615c52b3e50c696337c",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:@prisma/engines@6.19.3#8bbc96a9db7c87dec9dbf056",
+      "dependsOn": [
+        "npm:@prisma/debug@6.19.3#964b6a8c2ea6132630a2c5d8",
+        "npm:@prisma/engines-version@7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7#def3d615c52b3e50c696337c",
+        "npm:@prisma/fetch-engine@6.19.3#50fa9a79bbb8745c3b39e87f",
+        "npm:@prisma/get-platform@6.19.3#74bd405bbfe7b0bf4531719a"
+      ]
+    },
+    {
+      "ref": "npm:@prisma/fetch-engine@6.19.3#50fa9a79bbb8745c3b39e87f",
+      "dependsOn": [
+        "npm:@prisma/debug@6.19.3#964b6a8c2ea6132630a2c5d8",
+        "npm:@prisma/engines-version@7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7#def3d615c52b3e50c696337c",
+        "npm:@prisma/get-platform@6.19.3#74bd405bbfe7b0bf4531719a"
+      ]
+    },
+    {
+      "ref": "npm:@prisma/get-platform@6.19.3#74bd405bbfe7b0bf4531719a",
+      "dependsOn": [
+        "npm:@prisma/debug@6.19.3#964b6a8c2ea6132630a2c5d8"
+      ]
+    },
+    {
+      "ref": "npm:@standard-schema/spec@1.1.0#2494ae5698c6c5b6639c0074",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:@tokenizer/inflate@0.4.1#7183a6e86b41da324586b765",
+      "dependsOn": [
+        "npm:debug@4.4.3#88b2b7330c2d651b6e2adf7e",
+        "npm:token-types@6.2.1#b1d1f724bac3cf3a1bedc1d1"
+      ]
+    },
+    {
+      "ref": "npm:@tokenizer/token@1.0.0#6372bb55d4a88ce072b7393e",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:accepts@2.0.0#fcda6e43d8242c162f7cd2a1",
+      "dependsOn": [
+        "npm:mime-types@3.0.2#145d1e2c901a152074c49bbd",
+        "npm:negotiator@1.1.0#fa561a40e0b9982284a65572"
+      ]
+    },
+    {
+      "ref": "npm:append-field@1.0.0#5de54f2fc89120f3c3f3a483",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:body-parser@2.4.0#9ff07da90dce1d1d23349e7f",
+      "dependsOn": [
+        "npm:bytes@3.1.2#e93e3b51f197f7d9f44b320a",
+        "npm:content-type@2.1.0#e3faa6b44f65c67aaefa384b",
+        "npm:debug@4.4.3#88b2b7330c2d651b6e2adf7e",
+        "npm:http-errors@2.0.1#94fffdd78e1642d6d3c24a89",
+        "npm:iconv-lite@0.7.3#4ead9975eb6b392d14c61747",
+        "npm:on-finished@2.4.2#3cf6e2276444a070d6cb7da9",
+        "npm:qs@6.17.2#650422e2728b6687bc6ac9cf",
+        "npm:raw-body@3.0.2#588dbbf4c41386f3bd6ca8d9",
+        "npm:type-is@2.1.0#7f8643bb920c14ea68c6bfd2"
+      ]
+    },
+    {
+      "ref": "npm:busboy@1.6.0#09c6dfcb48b84c18250e2a54",
+      "dependsOn": [
+        "npm:streamsearch@1.1.0#a0ba5e35843ea23686ec0ebd"
+      ]
+    },
+    {
+      "ref": "npm:bytes@3.1.2#e93e3b51f197f7d9f44b320a",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:c12@3.1.0#6ad6196cc06d02b0fc383d23",
+      "dependsOn": [
+        "npm:chokidar@4.0.3#fe1cd81be66ba647bfed58cb",
+        "npm:confbox@0.2.4#5c7df46c3744b1d6f1a15e31",
+        "npm:defu@6.1.7#809105f5cdf1fce5d612e119",
+        "npm:dotenv@16.6.1#7d8ca2ad8ae91597d43a88c7",
+        "npm:exsolve@1.3.1#c5d87f7f071209f1467c3942",
+        "npm:giget@2.0.0#8ede3c3ffa165f2ce05f2c88",
+        "npm:jiti@2.7.0#16be1f1a8bdbd657398f1031",
+        "npm:ohash@2.0.12#0ab0a5832f30031ce3294498",
+        "npm:pathe@2.0.3#f2169b80ca24e7b6eeb3e3af",
+        "npm:perfect-debounce@1.0.0#507db4d569721f0214249408",
+        "npm:pkg-types@2.4.0#2b88e92b6a8777172d39e73b",
+        "npm:rc9@2.1.2#04f4c3b801c6228faacba49c"
+      ]
+    },
+    {
+      "ref": "npm:call-bind-apply-helpers@1.0.2#f58dd6a699d85062dc2c3344",
+      "dependsOn": [
+        "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795",
+        "npm:function-bind@1.1.2#0fb1d1c2b4245e31a3f9075f"
+      ]
+    },
+    {
+      "ref": "npm:call-bound@1.0.4#6d5558ed01b4a1be0ae10850",
+      "dependsOn": [
+        "npm:call-bind-apply-helpers@1.0.2#f58dd6a699d85062dc2c3344",
+        "npm:get-intrinsic@1.3.0#ce2da4abd0b1cb51d7f8ebd0"
+      ]
+    },
+    {
+      "ref": "npm:chokidar@4.0.3#fe1cd81be66ba647bfed58cb",
+      "dependsOn": [
+        "npm:readdirp@4.1.2#e6b8f096d2efaec236b6a3bc"
+      ]
+    },
+    {
+      "ref": "npm:citty@0.1.6#16fa85d5a13a1cb78f208756",
+      "dependsOn": [
+        "npm:consola@3.4.2#a88044241add8bebbb465e98"
+      ]
+    },
+    {
+      "ref": "npm:citty@0.2.2#a73676b84a2dcb8a2d555ba8",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:confbox@0.2.4#5c7df46c3744b1d6f1a15e31",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:confbox@0.3.2#af3979e0661d2cb9ae61368a",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:consola@3.4.2#a88044241add8bebbb465e98",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:content-disposition@1.1.0#9f1325b2e2757c37d8cb0cef",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:content-type@1.0.5#d28d5250a2de496ca4f095d7",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:content-type@2.1.0#e3faa6b44f65c67aaefa384b",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:cookie-signature@1.2.2#75f4582c049310798a7eaba6",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:cookie@0.7.2#fd42829029e5f8952af0f5f4",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:cors@2.8.6#b34929dc0d8378c33c893050",
+      "dependsOn": [
+        "npm:object-assign@4.1.1#367cf9bcab5139eb35f082cb",
+        "npm:vary@1.1.2#33c5fc590a528550edff68d5"
+      ]
+    },
+    {
+      "ref": "npm:debug@4.4.3#88b2b7330c2d651b6e2adf7e",
+      "dependsOn": [
+        "npm:ms@2.1.3#8417cd24c7d9d8a2ee219383"
+      ]
+    },
+    {
+      "ref": "npm:deepmerge-ts@8.0.2#4cf5f02290837dc022d9f1c7",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:defu@6.1.7#809105f5cdf1fce5d612e119",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:depd@2.0.0#1ae07195426671f2644cdfd0",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:destr@2.0.5#b82f0e79b06f3c101a98b2ac",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:dotenv@16.6.1#7d8ca2ad8ae91597d43a88c7",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:dunder-proto@1.0.1#b6fba095393b048155237723",
+      "dependsOn": [
+        "npm:call-bind-apply-helpers@1.0.2#f58dd6a699d85062dc2c3344",
+        "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795",
+        "npm:gopd@1.2.0#ec7856f816b44faa76f22887"
+      ]
+    },
+    {
+      "ref": "npm:ee-first@1.1.1#4fdce8123b738172638a4050",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:effect@3.22.1#73377283d445d785f61cfeef",
+      "dependsOn": [
+        "npm:@standard-schema/spec@1.1.0#2494ae5698c6c5b6639c0074",
+        "npm:fast-check@3.23.2#5740f5a4de357131febbd924"
+      ]
+    },
+    {
+      "ref": "npm:empathic@2.0.0#d35431687a191c00a6e399f4",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:encodeurl@2.0.3#fd3fd47321e08919abbb613e",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:es-define-property@1.0.1#5fad75d9d37b54adce230508",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:es-object-atoms@1.1.2#01e3f30bb9af872cd0f9d7be",
+      "dependsOn": [
+        "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795"
+      ]
+    },
+    {
+      "ref": "npm:escape-html@1.0.3#9083b6d4e14be126bceddddb",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:etag@1.8.1#19ed737de0deb88a255dfbd3",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:express@5.2.1#228f2dc113d13f60428aba42",
+      "dependsOn": [
+        "npm:accepts@2.0.0#fcda6e43d8242c162f7cd2a1",
+        "npm:body-parser@2.4.0#9ff07da90dce1d1d23349e7f",
+        "npm:content-disposition@1.1.0#9f1325b2e2757c37d8cb0cef",
+        "npm:content-type@1.0.5#d28d5250a2de496ca4f095d7",
+        "npm:cookie-signature@1.2.2#75f4582c049310798a7eaba6",
+        "npm:cookie@0.7.2#fd42829029e5f8952af0f5f4",
+        "npm:debug@4.4.3#88b2b7330c2d651b6e2adf7e",
+        "npm:depd@2.0.0#1ae07195426671f2644cdfd0",
+        "npm:encodeurl@2.0.3#fd3fd47321e08919abbb613e",
+        "npm:escape-html@1.0.3#9083b6d4e14be126bceddddb",
+        "npm:etag@1.8.1#19ed737de0deb88a255dfbd3",
+        "npm:finalhandler@2.1.1#2fa88c77cbda017c8fd03021",
+        "npm:fresh@2.0.0#055fcce2ab1e02643aa7a83f",
+        "npm:http-errors@2.0.1#94fffdd78e1642d6d3c24a89",
+        "npm:merge-descriptors@2.0.0#4305c70ccf3c4e30c416711b",
+        "npm:mime-types@3.0.2#145d1e2c901a152074c49bbd",
+        "npm:on-finished@2.4.2#3cf6e2276444a070d6cb7da9",
+        "npm:once@1.4.0#80121ac6db0e39b8ac2dc0f0",
+        "npm:parseurl@1.3.3#6a29dd0a06b481aee47211ce",
+        "npm:proxy-addr@2.0.8#22f955c9db183665639cc7e9",
+        "npm:qs@6.17.2#650422e2728b6687bc6ac9cf",
+        "npm:range-parser@1.3.0#09c3d6e76ace26def200a63a",
+        "npm:router@2.3.0#63830e2830d00ff1e97f74d7",
+        "npm:send@1.2.1#8c7b00da4120085fbd7333d1",
+        "npm:serve-static@2.2.1#5fd59c0d2cc9cea79e791250",
+        "npm:statuses@2.0.2#1242183ca3b4e38a2083d65d",
+        "npm:type-is@2.1.0#7f8643bb920c14ea68c6bfd2",
+        "npm:vary@1.1.2#33c5fc590a528550edff68d5"
+      ]
+    },
+    {
+      "ref": "npm:exsolve@1.3.1#c5d87f7f071209f1467c3942",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:fast-check@3.23.2#5740f5a4de357131febbd924",
+      "dependsOn": [
+        "npm:pure-rand@6.1.0#4dffc4d1c5b169f2e8ed8002"
+      ]
+    },
+    {
+      "ref": "npm:fast-safe-stringify@2.1.1#fb545ac3521e9cb95dbafeeb",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:file-type@21.3.4#59c49bdf6ae7bce1532419f9",
+      "dependsOn": [
+        "npm:@tokenizer/inflate@0.4.1#7183a6e86b41da324586b765",
+        "npm:strtok3@10.10.1#ca1fbf9d3c0c4eb48a0a16fa",
+        "npm:token-types@6.2.1#b1d1f724bac3cf3a1bedc1d1",
+        "npm:uint8array-extras@1.6.0#bc3d4a3e326e322cf1784340"
+      ]
+    },
+    {
+      "ref": "npm:finalhandler@2.1.1#2fa88c77cbda017c8fd03021",
+      "dependsOn": [
+        "npm:debug@4.4.3#88b2b7330c2d651b6e2adf7e",
+        "npm:encodeurl@2.0.3#fd3fd47321e08919abbb613e",
+        "npm:escape-html@1.0.3#9083b6d4e14be126bceddddb",
+        "npm:on-finished@2.4.2#3cf6e2276444a070d6cb7da9",
+        "npm:parseurl@1.3.3#6a29dd0a06b481aee47211ce",
+        "npm:statuses@2.0.2#1242183ca3b4e38a2083d65d"
+      ]
+    },
+    {
+      "ref": "npm:forwarded@0.2.0#6f00d6e0ca7c5540eff5d552",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:fresh@2.0.0#055fcce2ab1e02643aa7a83f",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:function-bind@1.1.2#0fb1d1c2b4245e31a3f9075f",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:get-intrinsic@1.3.0#ce2da4abd0b1cb51d7f8ebd0",
+      "dependsOn": [
+        "npm:call-bind-apply-helpers@1.0.2#f58dd6a699d85062dc2c3344",
+        "npm:es-define-property@1.0.1#5fad75d9d37b54adce230508",
+        "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795",
+        "npm:es-object-atoms@1.1.2#01e3f30bb9af872cd0f9d7be",
+        "npm:function-bind@1.1.2#0fb1d1c2b4245e31a3f9075f",
+        "npm:get-proto@1.0.1#e58097bf9eee5693880c69ee",
+        "npm:gopd@1.2.0#ec7856f816b44faa76f22887",
+        "npm:has-symbols@1.1.0#ea9e57e698e8fe69e10cc50e",
+        "npm:hasown@2.0.4#cee66b2a0bcd58c9417f4291",
+        "npm:math-intrinsics@1.1.0#3f80dead888cb85a5b693108"
+      ]
+    },
+    {
+      "ref": "npm:get-proto@1.0.1#e58097bf9eee5693880c69ee",
+      "dependsOn": [
+        "npm:dunder-proto@1.0.1#b6fba095393b048155237723",
+        "npm:es-object-atoms@1.1.2#01e3f30bb9af872cd0f9d7be"
+      ]
+    },
+    {
+      "ref": "npm:giget@2.0.0#8ede3c3ffa165f2ce05f2c88",
+      "dependsOn": [
+        "npm:citty@0.1.6#16fa85d5a13a1cb78f208756",
+        "npm:consola@3.4.2#a88044241add8bebbb465e98",
+        "npm:defu@6.1.7#809105f5cdf1fce5d612e119",
+        "npm:node-fetch-native@1.6.7#4e5d093c176486b372bc0c5c",
+        "npm:nypm@0.6.12#698d029af0c4434b005b1894",
+        "npm:pathe@2.0.3#f2169b80ca24e7b6eeb3e3af"
+      ]
+    },
+    {
+      "ref": "npm:gopd@1.2.0#ec7856f816b44faa76f22887",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:has-symbols@1.1.0#ea9e57e698e8fe69e10cc50e",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:hasown@2.0.4#cee66b2a0bcd58c9417f4291",
+      "dependsOn": [
+        "npm:function-bind@1.1.2#0fb1d1c2b4245e31a3f9075f"
+      ]
+    },
+    {
+      "ref": "npm:http-errors@2.0.1#94fffdd78e1642d6d3c24a89",
+      "dependsOn": [
+        "npm:depd@2.0.0#1ae07195426671f2644cdfd0",
+        "npm:inherits@2.0.4#933ff41726cc3818ddb6e7ce",
+        "npm:setprototypeof@1.2.0#1c69ba4f9c7b5d7cc8978ec3",
+        "npm:statuses@2.0.2#1242183ca3b4e38a2083d65d",
+        "npm:toidentifier@1.0.1#14e72cb8391004a0d0f9c74d"
+      ]
+    },
+    {
+      "ref": "npm:iconv-lite@0.7.3#4ead9975eb6b392d14c61747",
+      "dependsOn": [
+        "npm:safer-buffer@2.1.2#81ec127c63bbad87604346ba"
+      ]
+    },
+    {
+      "ref": "npm:ieee754@1.2.1#0047bd512f8b17c9f2fbd5d6",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:inherits@2.0.4#933ff41726cc3818ddb6e7ce",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:ipaddr.js@1.9.1#2bd5bd1f972ba579b29ebe52",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:is-promise@4.0.0#45282c017775a556b576b9f5",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:iterare@1.2.1#457c5e5754abdba4cb610983",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:jiti@2.7.0#16be1f1a8bdbd657398f1031",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:load-esm@1.0.3#a043a9131723157badac52c8",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:math-intrinsics@1.1.0#3f80dead888cb85a5b693108",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:media-typer@0.3.0#a7917c4d63d37f6c338bb6be",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:media-typer@1.1.1#6d61803bfc4d3a30c486e726",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:merge-descriptors@2.0.0#4305c70ccf3c4e30c416711b",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:mime-db@1.52.0#ce2761ae657a3cd5f0571e36",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:mime-db@1.54.0#58689e4d77599d54c14733a8",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:mime-types@2.1.35#3bae322984a485af22adac32",
+      "dependsOn": [
+        "npm:mime-db@1.52.0#ce2761ae657a3cd5f0571e36"
+      ]
+    },
+    {
+      "ref": "npm:mime-types@3.0.2#145d1e2c901a152074c49bbd",
+      "dependsOn": [
+        "npm:mime-db@1.54.0#58689e4d77599d54c14733a8"
+      ]
+    },
+    {
+      "ref": "npm:ms@2.1.3#8417cd24c7d9d8a2ee219383",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:multer@2.5.0#ebcaac657086a653c5357819",
+      "dependsOn": [
+        "npm:append-field@1.0.0#5de54f2fc89120f3c3f3a483",
+        "npm:busboy@1.6.0#09c6dfcb48b84c18250e2a54",
+        "npm:type-is@1.6.18#c367393adcde725630fb1451"
+      ]
+    },
+    {
+      "ref": "npm:negotiator@1.1.0#fa561a40e0b9982284a65572",
+      "dependsOn": [
+        "npm:content-type@2.1.0#e3faa6b44f65c67aaefa384b"
+      ]
+    },
+    {
+      "ref": "npm:node-fetch-native@1.6.7#4e5d093c176486b372bc0c5c",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:nypm@0.6.12#698d029af0c4434b005b1894",
+      "dependsOn": [
+        "npm:citty@0.2.2#a73676b84a2dcb8a2d555ba8",
+        "npm:pathe@2.0.3#f2169b80ca24e7b6eeb3e3af",
+        "npm:tinyexec@1.5.1#6bec1cca85a7ba9666fb9b39"
+      ]
+    },
+    {
+      "ref": "npm:object-assign@4.1.1#367cf9bcab5139eb35f082cb",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:object-inspect@1.14.0#13df952d19a74bb7a032a9fa",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:ohash@2.0.12#0ab0a5832f30031ce3294498",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:on-finished@2.4.2#3cf6e2276444a070d6cb7da9",
+      "dependsOn": [
+        "npm:ee-first@1.1.1#4fdce8123b738172638a4050"
+      ]
+    },
+    {
+      "ref": "npm:once@1.4.0#80121ac6db0e39b8ac2dc0f0",
+      "dependsOn": [
+        "npm:wrappy@1.0.2#1a4d044cba836b9bc02e231b"
+      ]
+    },
+    {
+      "ref": "npm:openapi-fetch@0.17.0#fd73906fd68d7ca4387d8bb1",
+      "dependsOn": [
+        "npm:openapi-typescript-helpers@0.1.0#221544977dba64724fbd00dd"
+      ]
+    },
+    {
+      "ref": "npm:openapi-typescript-helpers@0.1.0#221544977dba64724fbd00dd",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:pako@1.0.11#e64c249bb00d678d2cd5f232",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:parseurl@1.3.3#6a29dd0a06b481aee47211ce",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:path-to-regexp@8.4.2#1eec32d3447db2fa280a0409",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:pathe@2.0.3#f2169b80ca24e7b6eeb3e3af",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:pdf-lib@1.17.1#15209dcf296fd5c81d4b4cb5",
+      "dependsOn": [
+        "npm:@pdf-lib/standard-fonts@1.0.0#cb60d70edd981a0b20a9e234",
+        "npm:@pdf-lib/upng@1.0.1#7ea7dbbd6d23c585861d3ac4",
+        "npm:pako@1.0.11#e64c249bb00d678d2cd5f232",
+        "npm:tslib@1.14.1#585e4fdcd2daa9933f045542"
+      ]
+    },
+    {
+      "ref": "npm:perfect-debounce@1.0.0#507db4d569721f0214249408",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:pkg-types@2.4.0#2b88e92b6a8777172d39e73b",
+      "dependsOn": [
+        "npm:confbox@0.3.2#af3979e0661d2cb9ae61368a",
+        "npm:exsolve@1.3.1#c5d87f7f071209f1467c3942",
+        "npm:pathe@2.0.3#f2169b80ca24e7b6eeb3e3af"
+      ]
+    },
+    {
+      "ref": "npm:prisma@6.19.3#4fbdb9ca9e1af09f99b7807e",
+      "dependsOn": [
+        "npm:@prisma/config@6.19.3#0fc8a3c6da01b713cd51b552",
+        "npm:@prisma/engines@6.19.3#8bbc96a9db7c87dec9dbf056",
+        "npm:typescript@5.9.3#c8faa8ca39667fd7cfcc78ea"
+      ]
+    },
+    {
+      "ref": "npm:proxy-addr@2.0.8#22f955c9db183665639cc7e9",
+      "dependsOn": [
+        "npm:forwarded@0.2.0#6f00d6e0ca7c5540eff5d552",
+        "npm:ipaddr.js@1.9.1#2bd5bd1f972ba579b29ebe52"
+      ]
+    },
+    {
+      "ref": "npm:pure-rand@6.1.0#4dffc4d1c5b169f2e8ed8002",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:qs@6.17.2#650422e2728b6687bc6ac9cf",
+      "dependsOn": [
+        "npm:es-define-property@1.0.1#5fad75d9d37b54adce230508",
+        "npm:side-channel@1.1.1#2c12b90d0b4b6e9ddcf8989a"
+      ]
+    },
+    {
+      "ref": "npm:range-parser@1.3.0#09c3d6e76ace26def200a63a",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:raw-body@3.0.2#588dbbf4c41386f3bd6ca8d9",
+      "dependsOn": [
+        "npm:bytes@3.1.2#e93e3b51f197f7d9f44b320a",
+        "npm:http-errors@2.0.1#94fffdd78e1642d6d3c24a89",
+        "npm:iconv-lite@0.7.3#4ead9975eb6b392d14c61747",
+        "npm:unpipe@1.0.0#2fcab317afa67a504f6b1c6f"
+      ]
+    },
+    {
+      "ref": "npm:rc9@2.1.2#04f4c3b801c6228faacba49c",
+      "dependsOn": [
+        "npm:defu@6.1.7#809105f5cdf1fce5d612e119",
+        "npm:destr@2.0.5#b82f0e79b06f3c101a98b2ac"
+      ]
+    },
+    {
+      "ref": "npm:readdirp@4.1.2#e6b8f096d2efaec236b6a3bc",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:reflect-metadata@0.2.2#7f4d4ed69ba620d613a03545",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:router@2.3.0#63830e2830d00ff1e97f74d7",
+      "dependsOn": [
+        "npm:debug@4.4.3#88b2b7330c2d651b6e2adf7e",
+        "npm:depd@2.0.0#1ae07195426671f2644cdfd0",
+        "npm:is-promise@4.0.0#45282c017775a556b576b9f5",
+        "npm:parseurl@1.3.3#6a29dd0a06b481aee47211ce",
+        "npm:path-to-regexp@8.4.2#1eec32d3447db2fa280a0409"
+      ]
+    },
+    {
+      "ref": "npm:rxjs@7.8.2#bd03afd2b00c9e87d0e6e3af",
+      "dependsOn": [
+        "npm:tslib@2.9.1#03ad156565c73b59cd5d9213"
+      ]
+    },
+    {
+      "ref": "npm:safer-buffer@2.1.2#81ec127c63bbad87604346ba",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:send@1.2.1#8c7b00da4120085fbd7333d1",
+      "dependsOn": [
+        "npm:debug@4.4.3#88b2b7330c2d651b6e2adf7e",
+        "npm:encodeurl@2.0.3#fd3fd47321e08919abbb613e",
+        "npm:escape-html@1.0.3#9083b6d4e14be126bceddddb",
+        "npm:etag@1.8.1#19ed737de0deb88a255dfbd3",
+        "npm:fresh@2.0.0#055fcce2ab1e02643aa7a83f",
+        "npm:http-errors@2.0.1#94fffdd78e1642d6d3c24a89",
+        "npm:mime-types@3.0.2#145d1e2c901a152074c49bbd",
+        "npm:ms@2.1.3#8417cd24c7d9d8a2ee219383",
+        "npm:on-finished@2.4.2#3cf6e2276444a070d6cb7da9",
+        "npm:range-parser@1.3.0#09c3d6e76ace26def200a63a",
+        "npm:statuses@2.0.2#1242183ca3b4e38a2083d65d"
+      ]
+    },
+    {
+      "ref": "npm:serve-static@2.2.1#5fd59c0d2cc9cea79e791250",
+      "dependsOn": [
+        "npm:encodeurl@2.0.3#fd3fd47321e08919abbb613e",
+        "npm:escape-html@1.0.3#9083b6d4e14be126bceddddb",
+        "npm:parseurl@1.3.3#6a29dd0a06b481aee47211ce",
+        "npm:send@1.2.1#8c7b00da4120085fbd7333d1"
+      ]
+    },
+    {
+      "ref": "npm:setprototypeof@1.2.0#1c69ba4f9c7b5d7cc8978ec3",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:side-channel-list@1.0.1#a1a15f4248f5f196a3840013",
+      "dependsOn": [
+        "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795",
+        "npm:object-inspect@1.14.0#13df952d19a74bb7a032a9fa"
+      ]
+    },
+    {
+      "ref": "npm:side-channel-map@1.0.1#9d9013cc69c4ce26f5defbb0",
+      "dependsOn": [
+        "npm:call-bound@1.0.4#6d5558ed01b4a1be0ae10850",
+        "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795",
+        "npm:get-intrinsic@1.3.0#ce2da4abd0b1cb51d7f8ebd0",
+        "npm:object-inspect@1.14.0#13df952d19a74bb7a032a9fa"
+      ]
+    },
+    {
+      "ref": "npm:side-channel-weakmap@1.0.2#85a66443a5d9057f10940e22",
+      "dependsOn": [
+        "npm:call-bound@1.0.4#6d5558ed01b4a1be0ae10850",
+        "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795",
+        "npm:get-intrinsic@1.3.0#ce2da4abd0b1cb51d7f8ebd0",
+        "npm:object-inspect@1.14.0#13df952d19a74bb7a032a9fa",
+        "npm:side-channel-map@1.0.1#9d9013cc69c4ce26f5defbb0"
+      ]
+    },
+    {
+      "ref": "npm:side-channel@1.1.1#2c12b90d0b4b6e9ddcf8989a",
+      "dependsOn": [
+        "npm:es-errors@1.3.0#efa89cbf1dd638da0558a795",
+        "npm:object-inspect@1.14.0#13df952d19a74bb7a032a9fa",
+        "npm:side-channel-list@1.0.1#a1a15f4248f5f196a3840013",
+        "npm:side-channel-map@1.0.1#9d9013cc69c4ce26f5defbb0",
+        "npm:side-channel-weakmap@1.0.2#85a66443a5d9057f10940e22"
+      ]
+    },
+    {
+      "ref": "npm:statuses@2.0.2#1242183ca3b4e38a2083d65d",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:streamsearch@1.1.0#a0ba5e35843ea23686ec0ebd",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:strtok3@10.10.1#ca1fbf9d3c0c4eb48a0a16fa",
+      "dependsOn": [
+        "npm:@tokenizer/token@1.0.0#6372bb55d4a88ce072b7393e"
+      ]
+    },
+    {
+      "ref": "npm:tinyexec@1.5.1#6bec1cca85a7ba9666fb9b39",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:toidentifier@1.0.1#14e72cb8391004a0d0f9c74d",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:token-types@6.2.1#b1d1f724bac3cf3a1bedc1d1",
+      "dependsOn": [
+        "npm:@borewit/text-codec@0.2.3#7234a0035bf0cb58983aa664",
+        "npm:@tokenizer/token@1.0.0#6372bb55d4a88ce072b7393e",
+        "npm:ieee754@1.2.1#0047bd512f8b17c9f2fbd5d6"
+      ]
+    },
+    {
+      "ref": "npm:tslib@1.14.1#585e4fdcd2daa9933f045542",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:tslib@2.8.1#662679447e1133b648838106",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:tslib@2.9.1#03ad156565c73b59cd5d9213",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:type-is@1.6.18#c367393adcde725630fb1451",
+      "dependsOn": [
+        "npm:media-typer@0.3.0#a7917c4d63d37f6c338bb6be",
+        "npm:mime-types@2.1.35#3bae322984a485af22adac32"
+      ]
+    },
+    {
+      "ref": "npm:type-is@2.1.0#7f8643bb920c14ea68c6bfd2",
+      "dependsOn": [
+        "npm:content-type@2.1.0#e3faa6b44f65c67aaefa384b",
+        "npm:media-typer@1.1.1#6d61803bfc4d3a30c486e726",
+        "npm:mime-types@3.0.2#145d1e2c901a152074c49bbd"
+      ]
+    },
+    {
+      "ref": "npm:typescript@5.9.3#c8faa8ca39667fd7cfcc78ea",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:uid@2.0.2#e5af8cd697816ae80e2b2516",
+      "dependsOn": [
+        "npm:@lukeed/csprng@1.1.0#c5bdae2c67e68810f92328d2"
+      ]
+    },
+    {
+      "ref": "npm:uint8array-extras@1.6.0#bc3d4a3e326e322cf1784340",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:unpipe@1.0.0#2fcab317afa67a504f6b1c6f",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:vary@1.1.2#33c5fc590a528550edff68d5",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:wrappy@1.0.2#1a4d044cba836b9bc02e231b",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:zod@4.6.7#d14dff8822d4393587d29d0f",
+      "dependsOn": []
+    }
+  ]
+}

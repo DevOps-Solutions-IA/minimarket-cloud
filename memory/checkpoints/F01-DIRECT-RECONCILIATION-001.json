@@ -1,0 +1,65 @@
+{
+  "id": "F01-DIRECT-RECONCILIATION-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-SUPPLY-001.json",
+  "parent_sha": "c8595381e22f6cd4f5c292b60ebc73dce2b768c8",
+  "evidence": "evidence/f01-direct-reconciliation/TESTS.json",
+  "evidence_sha256": "b19d3d50137278db785d79f5bbb29d7dc87c0292a0da3696a773ff65a0f93521",
+  "local_results": {
+    "api": {
+      "passed": 34,
+      "new": 8
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 31,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-SUPPLY-001",
+      "reason": "No domain, governance or hardware implementation changed; official CI independently repeats them"
+    }
+  },
+  "contracts": {
+    "B05": {
+      "status": "PARTIAL",
+      "implemented": "Version-checked physical counts of identified lots, signed exact adjustments, immutable count and valuation journal, explicit surplus cost",
+      "remaining": "Legacy opening reconciliation, new/unidentified lots, terminal-owned reservations, full inventory workflows"
+    },
+    "B06": {
+      "status": "PARTIAL",
+      "implemented": "Accrued received-cost liability per purchase order, recorded external supplier payments, unique references, idempotency and concurrent overpayment prevention",
+      "remaining": "Invoices, due dates, supplier returns, credit notes, cancellations and confirmed bank reconciliation"
+    },
+    "B07": {
+      "status": "PARTIAL",
+      "implemented": "Authorized partial/full line cash refunds against original sale quantity and lot allocation, historical cost restored, duplicate and excess refunds rejected",
+      "remaining": "Atomic entire-sale cancellation, damaged/no-restock or unknown-lot returns, legacy unknown-cost reconciliation, promotions, suspended sales and fiscal acceptance"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "implemented": "Refund cash availability check, current-shift locking and exact close net of refunds, immutable original sales and shifts",
+      "remaining": "Mixed/external payment confirmation, electronic refunds, daily consolidation and offline closure gates"
+    },
+    "B09": {
+      "status": "PARTIAL",
+      "implemented": "Period finance single snapshot with net revenue, known historical cost, gross margin only if cost known, waste, signed adjustments, expenses, receipts and recorded supplier payments",
+      "remaining": "Full operating profit, accounts payable/credit workflows, all payment rails, fiscal and accounting reconciliation"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Fifth additive canonical migration, 31 real relational models, previous migration and data preservation, actual PostgreSQL regression",
+      "remaining": "Operational TLS, backup/restore and staging"
+    }
+  },
+  "contracts_closed": [],
+  "next_action": "Implement per-terminal lot-aware reservation ownership and expiry/release/consume, then confirmed mixed tenders and reconciliation. Complete identity enrollment/recovery, remaining inventory and supplier residuals, without reopening completed slices."
+}

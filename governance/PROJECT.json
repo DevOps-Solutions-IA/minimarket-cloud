@@ -19,5 +19,7 @@
     "NADA SE PIERDE",
     "EVIDENCE FIRST"
   ],
-  "status": "BOOTSTRAP_PENDING_CI"
+  "status": "BOOTSTRAP_CI_PASS",
+  "repository_visibility": "public",
+  "visibility_policy": "Temporary public visibility authorized by owner; no secrets, customer data or production evidence in Git. Reassess private visibility with protection and CI available."
 }

@@ -1,0 +1,28 @@
+{
+  "id": "BOOTSTRAP-003",
+  "phase": "F01",
+  "state": "NOT_STARTED",
+  "decision": "NO_GO",
+  "previous_checkpoint": "BOOTSTRAP-002",
+  "base_main_sha": "33fa568cbf1eb77faf6d446fb626774ea6918d24",
+  "parent_sha": "2c7f1640bdbaba30600496397305d9f7f4870f98",
+  "cli_versions": {
+    "codex": "0.174.0",
+    "claude": "2.1.303",
+    "gemini": "0.11.0",
+    "node": "22.22.2",
+    "pnpm": "10.16.0",
+    "rust": "1.92.0",
+    "docker": "28.5.2",
+    "python": "3.13.12"
+  },
+  "scope": "Governance and local tool availability; no commercial implementation or external acceptance",
+  "blockers": [
+    "Hardware models and access",
+    "Fiscal scope",
+    "AWS staging authorization and commercial SLO",
+    "WhatsApp authorized account",
+    "Independent review and physical acceptance"
+  ],
+  "next_action": "Start F01 via prompts/F01.md after preflight. Implement B01-B23; maintain external acceptance blockers."
+}

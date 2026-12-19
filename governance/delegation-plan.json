@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "phase": "F01",
+  "max_parallel": 2,
+  "max_per_provider": 1,
+  "minimum_free_gib": 20,
+  "providers": {
+    "antigravity": {
+      "models": {
+        "routine": "gemini-4-hydrogen-low",
+        "feature": "gemini-4-hydrogen-medium",
+        "critical": "gemini-4-hydrogen-high",
+        "escalation": "gemini-4-hydrogen-xhigh"
+      },
+      "quota_reserve_fraction": 0.1
+    },
+    "codex": {
+      "models": {
+        "routine": "gpt-6-luna",
+        "feature": "gpt-6.2-sol",
+        "critical": "gpt-6.2-astra",
+        "escalation": "gpt-6.3-astra"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "id": "analytics-core",
+      "contract": "B10",
+      "tier": "feature",
+      "paths": [
+        "packages/domain/src/analytics.ts",
+        "packages/domain/tests/analytics.test.mjs"
+      ],
+      "checks": "analytics",
+      "acceptance": "Implement deterministic inventory and sales analytics as pure TypeScript: exact bigint arithmetic; explicit EACH/GRAM dimension; ranking separately by quantity and revenue; low/out/excess alerts and transitions, stock days and replenishment recommendation with explicit lead time, history window and integer rounding. Do not invent margin if cost absent. Validate invalid inputs, boundary cases, duplicate IDs, sorting ties and overflow; include meaningful node:test tests. No API or database changes; B10 remains partial until integration and acceptance.",
+      "prompt": "prompts/AGY-B10.md"
+    },
+    {
+      "id": "hardware-core",
+      "contract": "B13",
+      "tier": "feature",
+      "paths": [
+        "services/hardware-bridge/"
+      ],
+      "checks": "hardware",
+      "acceptance": "Implement a dependency-free Rust library kernel for the hardware bridge: bounded scanner frame decoder with fragmentation and invalid input, stable/tare weight normalization and explicit resolution, adapter interfaces for scale and printer, explicit transport errors/disconnect, bounded print job identity and retry state. No guessed vendor wire protocol or physical device access; use synthetic fixtures and cargo tests. No network listener, system installation, external dependencies or physical acceptance claims. B13 remains partial.",
+      "prompt": "prompts/AGY-B13.md"
+    },
+    {
+      "id": "offline-queue",
+      "contract": "B14",
+      "tier": "critical",
+      "paths": [
+        "services/offline-terminal/"
+      ],
+      "checks": "offline",
+      "acceptance": "SQLite durable local cash-only pending checkout journal, versioned price and explicit preallocated stock budget, atomic enqueue/idempotency, crash/restart, conflict quarantine and explicit uncertain server outcome. No online sale claim, electronic offline payment, network or production access.",
+      "prompt": "prompts/AGY-B14.md"
+    },
+    {
+      "id": "hardware-service",
+      "contract": "B13",
+      "tier": "routine",
+      "paths": [
+        "services/hardware-service/"
+      ],
+      "checks": "hardware-service",
+      "acceptance": "Bounded Unix-domain socket request/reply service, private owner-only socket directory, explicit local principal boundary, protocol-version handshake and device readiness using existing Rust kernel. Synthetic tests, no physical I/O or public listener.",
+      "prompt": "prompts/AGY-B13-SERVICE.md"
+    },
+    {
+      "id": "offline-sync-boundary",
+      "contract": "B14",
+      "tier": "routine",
+      "paths": [
+        "services/offline-sync/"
+      ],
+      "checks": "offline-sync",
+      "acceptance": "Offline sync coordinator using existing durable SQLite queue, exact immutable request/hash, injected authoritative transport only. Validate scope and exact receipt, persist uncertainty before dispatch, quarantine explicit conflicts without freeing stock, test restart and replay. No real transport or live allocation authority.",
+      "prompt": "prompts/AGY-B14-SYNC.md"
+    },
+    {
+      "id": "performance-profile",
+      "contract": "B21",
+      "tier": "routine",
+      "paths": [
+        "tools/performance/"
+      ],
+      "checks": "performance-profile",
+      "acceptance": "Deterministic dependency-free analysis of bounded synthetic benchmark samples, p50/p95/p99 nearest-rank, unexpected error rate and explicit threshold checks, profile completeness (dataset, duration, concurrency), no fabricated performance or production claims. Tests of insufficient evidence and threshold failures.",
+      "prompt": "prompts/AGY-B21.md"
+    }
+  ]
+}

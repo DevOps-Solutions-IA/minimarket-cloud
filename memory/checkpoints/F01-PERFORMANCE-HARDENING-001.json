@@ -1,0 +1,34 @@
+{
+  "id": "F01-PERFORMANCE-HARDENING-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DELEGATED-performance-profile.json",
+  "parent_sha": "177c95664fa4debf1cb655688f73caa7713f20f1",
+  "evidence": "evidence/f01-performance-hardening/TESTS.json",
+  "evidence_sha256": "bc9930ce442ec35673a8ab82983991cf4e26a6d08fbb51078c4a25913e57d47a",
+  "local_results": {
+    "api": 72,
+    "postgres": 42,
+    "governance": 48,
+    "performance_evaluator": 13,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Official CI 50106607901; unchanged source"
+    },
+    "total": 254,
+    "executed": 175,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "models": 57,
+    "openapi_operations": 40
+  },
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "bfe474583733c25b8c095911eb805007a6c7801a23e1bfb38f251ff2eb998c6a",
+  "next_action": "Verify exact official CI. Close B06 supplier returns/credit and B04 conversions, then B07 discounts/receipts; actual B21 isolated capture and external acceptance. Keep F02 locked and all D02-D07 decisions explicit."
+}

@@ -1,0 +1,36 @@
+{
+  "id": "F01-DELEGATED-offline-sync-boundary",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-DISPATCH-001.json",
+  "base_sha": "7a9979b79019cdc8a8cd056827af22957f234fc2",
+  "worker_sha": "72b30780713533540337504f804a4232d2b89c6e",
+  "contract": "B14",
+  "contract_status": "PARTIAL",
+  "files": {
+    "services/offline-sync/README.md": "4aec0c11a26ced945a4dda4ff35496302073752622231067a4ace64e9f60db36",
+    "services/offline-sync/sync.mjs": "649d6a5c0c2530f47e31fbee47a759f1ce3fffa6730ab47db835900fb0e1f4f9",
+    "services/offline-sync/sync.test.mjs": "3800c034071fc3a32fb0c53fbaa40f16bc17c35ffd482bf2745187bffada71de"
+  },
+  "checks": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "services/offline-sync/sync.test.mjs"
+      ],
+      "exit": 0,
+      "sha256": "4297394c03048ad5bad59d41287a537e7d958f9619347060673774dc6321f523"
+    }
+  ],
+  "provider": "antigravity",
+  "usage": {
+    "input_tokens": 62242,
+    "output_tokens": 12241,
+    "thinking_tokens": 2965,
+    "cache_read_tokens": 462933,
+    "total_tokens": 74483
+  },
+  "limitations": "Isolated implementation and selected tests; no complete contract or external acceptance."
+}

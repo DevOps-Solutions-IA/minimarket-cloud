@@ -1,0 +1,38 @@
+{
+  "id": "F01-MULTIAGENT-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-001.json",
+  "parent_sha": "cde544899a0215d1fbaba9ecbb0c5108afc6484a",
+  "preserved_product_evidence": "evidence/f01-direct/TESTS.json",
+  "antigravity": {
+    "version": "1.5.32",
+    "models": [
+      "gemini-4-hydrogen-low",
+      "gemini-4-hydrogen-medium",
+      "gemini-4-hydrogen-high",
+      "gemini-4-hydrogen-xhigh"
+    ],
+    "quota_observed_fraction": 1,
+    "quota_reset_observed": "2026-12-24T07:01:59Z",
+    "live_smoke": {
+      "status": "SUCCESS",
+      "mode": "plan",
+      "sandbox": true,
+      "total_tokens": 11603,
+      "input_tokens": 11578,
+      "output_tokens": 25,
+      "thinking_tokens": 20,
+      "cache_read_tokens": 0
+    },
+    "code_writing_auto": "NOT_VERIFIED"
+  },
+  "delegations": [
+    "analytics-core",
+    "hardware-core"
+  ],
+  "codex_hold_preserved": true,
+  "scope": "orchestration only; product contracts not closed",
+  "next_action": "Run allocated Antigravity analytics-core and hardware-core slices via existing orchestrator; collect tested partial results; then continue residual B01–B23. Codex remains held until its entitlement is restored."
+}

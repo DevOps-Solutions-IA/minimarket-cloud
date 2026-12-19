@@ -1,0 +1,19 @@
+{
+  "id": "F01-DIRECT-HARDWARE-SERVICE-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-service.json",
+  "parent_sha": "34eec8d03d46c1ee26429942764c619ec5f779b3",
+  "evidence": "evidence/f01-direct-hardware-service/TESTS.json",
+  "evidence_sha256": "c8489ee9016f5582098654e7803d72ebf07460f9df0df82b22e7609c4c55e326",
+  "local_results": {
+    "hardware_service": 7,
+    "agent_original": 4,
+    "additional": 3,
+    "clippy": "PASS",
+    "format": "PASS"
+  },
+  "contracts_closed": [],
+  "next_action": "Continue B12 actual Baileys provisioner, B14 authoritative allocation and reconciliation, and remaining B17-B23 infrastructure/security acceptance. Preserve F02 lock, main and external gates."
+}

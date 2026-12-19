@@ -1,0 +1,10 @@
+[package]
+name = "hardware-bridge"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Protocol-agnostic, zero-dependency Rust hardware bridge core for Minimarket Cloud (F01/B13 partial)."
+
+[dependencies]
+
+[dev-dependencies]

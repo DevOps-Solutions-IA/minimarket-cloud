@@ -1,3 +1,3 @@
-# Adaptador de agente
-Lee `AGENTS.md` completo y todos sus archivos referenciados. Gemini CLI: comprueba contexto efectivo y archivos del repositorio antes de actuar.
-No dupliques las reglas canónicas ni sustituyas la evidencia por texto generado.
+# Gemini CLI — canonical project context
+@./AGENTS.md
+Explicitly read every referenced canonical document and checkpoint before coding; verify effective context. Gemini is an interchangeable agent, not an additional concurrent writer. Respect native sandbox and approval controls. On context compaction recover shared JSON and verified evidence.
