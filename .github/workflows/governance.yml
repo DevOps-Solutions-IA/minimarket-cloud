@@ -105,14 +105,21 @@ jobs:
           node-version: '22.22.2'
       - name: Reproducible install
         run: npx --yes pnpm@10.16.0 install --frozen-lockfile --ignore-scripts
-      - name: Build pinned API image
-        run: docker build --pull=false --build-arg SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" -t minimarket-cloud:lab-runtime-001 -f infra/api/Dockerfile .
+      - name: Verify and admit the exact pinned OCI API image
+        run: |
+          python3 tools/supply-chain/test_oci_admission.py
+          docker buildx create --name minimarket-ci-oci --driver docker-container --driver-opt image=moby/buildkit@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea
+          docker buildx build --builder minimarket-ci-oci --platform linux/amd64 --pull=false --build-arg SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" --provenance=false --sbom=false --output "type=oci,dest=$RUNNER_TEMP/minimarket-api.oci.tar,rewrite-timestamp=true" -f infra/api/Dockerfile .
+          python3 tools/supply-chain/oci_admission.py admit "$RUNNER_TEMP/minimarket-api.oci.tar" --output "$RUNNER_TEMP/oci-admission.json"
+          python3 -c 'import json,os;d=json.load(open(os.environ["RUNNER_TEMP"]+"/oci-admission.json"));open(os.environ["GITHUB_ENV"],"a").write("MINIMARKET_OCI_REF="+d["runtime_reference"]+"\n")'
       - name: Application SBOM from built image and graph regression
         run: |
           node --test tools/supply-chain/sbom.test.mjs
-          bash tools/supply-chain/capture-image.sh minimarket-cloud:lab-runtime-001 "$RUNNER_TEMP/minimarket-sbom"
+          bash tools/supply-chain/capture-image.sh "$MINIMARKET_OCI_REF" "$RUNNER_TEMP/minimarket-sbom"
           python3 tools/supply-chain/test_os_native.py
-          bash tools/supply-chain/capture-os-native.sh minimarket-cloud:lab-runtime-001 "$RUNNER_TEMP/minimarket-sbom/os-native"
+          bash tools/supply-chain/capture-os-native.sh "$MINIMARKET_OCI_REF" "$RUNNER_TEMP/minimarket-sbom/os-native"
+          cp "$RUNNER_TEMP/oci-admission.json" "$RUNNER_TEMP/minimarket-sbom/oci-admission.json"
+          (cd "$RUNNER_TEMP/minimarket-sbom" && sha256sum oci-admission.json >> SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: application-sbom
@@ -122,7 +129,7 @@ jobs:
       - name: Authenticated HTTP, isolated runtime and PostgreSQL recovery
         run: |
           mkdir -m 700 "$RUNNER_TEMP/b18-spool"
-          B18_INCIDENT_SPOOL_DIR="$RUNNER_TEMP/b18-spool" npx --yes pnpm@10.16.0 test:api:container
+          B18_INCIDENT_SPOOL_DIR="$RUNNER_TEMP/b18-spool" python3 apps/api/tests/lab.py --recovery --container-image "$MINIMARKET_OCI_REF"
           python3 services/observability-collector/verify_runtime.py --spool "$RUNNER_TEMP/b18-spool"
       - name: Bounded observability regression
         run: node --test apps/api/tests/observability.test.mjs
