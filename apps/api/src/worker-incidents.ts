@@ -23,13 +23,14 @@ export class WorkerIncidents {
  private readonly failed=new Set<WorkerName>();
  private running:Promise<void>|undefined;
  private dropped=0;
- constructor(private readonly persist:(e:Incident)=>Promise<void>,private readonly emit:(e:unknown)=>void,private readonly cap=128){
+ constructor(private readonly persist:(e:Incident)=>Promise<void>,private readonly emit:(e:unknown)=>void,private readonly cap=128,private readonly appendIndependent?:(e:Incident)=>void){
   if(!Number.isInteger(cap)||cap<1||cap>1024)throw Error("Invalid incident capacity");
  }
  observe(worker:WorkerName,success:boolean,durationMs:number,error?:unknown){
   if(success&&!this.failed.has(worker))return;
   if(success)this.failed.delete(worker);else this.failed.add(worker);
   const event:Incident=Object.freeze({id:randomUUID(),instanceId:this.instanceId,worker,state:success?"RECOVERED":"FAILED",category:success?"RECOVERED":classifyWorkerFailure(error),durationMs:Math.max(0,Math.min(2147483647,Math.round(Number.isFinite(durationMs)?durationMs:0)))});
+  if(this.appendIndependent)try{this.appendIndependent(event);}catch{this.emit({event:"worker_incident_spool_unavailable"});}
   this.emit({event:"worker_incident",...event});
   if(this.pending.length>=this.cap){this.dropped++;this.emit({event:"worker_incident_buffer_overflow",dropped:this.dropped});return;}
   this.pending.push(event);

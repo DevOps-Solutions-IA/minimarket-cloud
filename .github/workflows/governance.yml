@@ -120,11 +120,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Authenticated HTTP, isolated runtime and PostgreSQL recovery
-        run: npx --yes pnpm@10.16.0 test:api:container
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/b18-spool"
+          B18_INCIDENT_SPOOL_DIR="$RUNNER_TEMP/b18-spool" npx --yes pnpm@10.16.0 test:api:container
+          python3 services/observability-collector/verify_runtime.py --spool "$RUNNER_TEMP/b18-spool"
       - name: Bounded observability regression
         run: node --test apps/api/tests/observability.test.mjs
       - name: Independent durable collector regression
         run: python3 services/observability-collector/test_collector.py
+      - name: Authenticated durable external laboratory relay and crash recovery
+        run: python3 services/observability-collector/test_relay.py
       - name: Baileys document transport regression (no network)
         run: node --test apps/api/tests/baileys-transport.test.mjs
       - name: OpenAPI and SDK drift check

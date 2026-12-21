@@ -64,7 +64,7 @@ def verify_container(source,image,env):
             logs=call("docker","logs",api)
             assert env["MFA_ENCRYPTION_KEY"] not in logs and old.password not in logs and "synthetic-untrusted-marker" not in logs
             entries=[json.loads(line) for line in logs.splitlines() if line.startswith('{"event":"http_request"')]
-            assert len(entries)>=5 and all(set(x)=={"event","requestId","method","status","durationMs"} for x in entries)
+            assert len(entries)>=5 and all(set(x)=={"event","requestId","method","status","durationMs","traceId","spanId","parentSpanId"} for x in entries)
             print("PASS bounded structured request logs, no raw request identifiers or credentials",flush=True)
             print("PASS container image",call("docker","image","inspect",image,"--format","{{.Id}}"),flush=True)
         finally:

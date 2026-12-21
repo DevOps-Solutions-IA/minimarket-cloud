@@ -44,4 +44,26 @@ class CollectorTests(unittest.TestCase):
         request=str(uuid.uuid4());self.append({"event":"http_request","requestId":request,"method":"GET","status":503,"durationMs":4.2,"url":"private"});self.append({"unrecognized":"ignored"})
         result=self.run_collector();self.assertEqual(result["ignored_total"],1)
         payload=json.loads(self.rows("SELECT payload FROM events")[0][0]);self.assertEqual(payload["requestId"],request);self.assertNotIn("url",payload)
+    def test_dedicated_spool_scans_new_producers_and_isolates_malformed_source(self):
+        spool=self.root/"spool";spool.mkdir(mode=0o700)
+        good=spool/("worker-"+str(uuid.uuid4())+".jsonl")
+        bad=spool/("worker-"+str(uuid.uuid4())+".jsonl")
+        good.write_bytes(json.dumps(event()).encode()+b"\n");good.chmod(0o600)
+        bad.write_bytes(b"not-json\n");bad.chmod(0o600)
+        args=[sys.executable,str(P),"--spool-dir",str(spool),"--db",str(self.db)]
+        r=subprocess.run(args,capture_output=True,text=True)
+        self.assertEqual(r.returncode,1);result=json.loads(r.stdout)
+        self.assertEqual(result["accepted"],1);self.assertEqual(result["blocked_sources"],[bad.stem])
+        self.assertEqual(self.rows("SELECT count(*) FROM events"),[(1,)])
+        self.assertEqual(self.rows("SELECT count(*) FROM cursors"),[(1,)])
+        fresh=spool/("worker-"+str(uuid.uuid4())+".jsonl")
+        fresh.write_bytes(json.dumps(event("RECOVERED")).encode()+b"\n");fresh.chmod(0o600)
+        r=subprocess.run(args,capture_output=True,text=True);result=json.loads(r.stdout)
+        self.assertEqual(result["accepted"],1);self.assertEqual(result["blocked_sources"],[bad.stem])
+        self.assertEqual(self.rows("SELECT count(*) FROM events"),[(2,)])
+    def test_malformed_trace_rolls_back_and_historical_event_compatible(self):
+        request=str(uuid.uuid4());e={"event":"http_request","requestId":request,"method":"GET","status":200,"durationMs":1}
+        self.append(e);self.run_collector()
+        self.append({**e,"requestId":str(uuid.uuid4()),"traceId":"0"*32,"spanId":"a"*16,"parentSpanId":None})
+        self.run_collector(ok=False);self.assertEqual(self.rows("SELECT count(*) FROM events"),[(1,)])
 if __name__=="__main__":unittest.main()

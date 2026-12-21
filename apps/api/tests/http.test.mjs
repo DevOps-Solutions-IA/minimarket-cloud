@@ -1,6 +1,6 @@
 import test,{before,after} from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync,mkdtempSync,rmSync} from "node:fs";
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createServer as createHttpsServer} from "node:https";
@@ -987,7 +987,7 @@ test("offline HTTPS transport validates TLS, fixed origin, credential scope and 
    if(req.method!=="POST"||!["/v1/offline/reconcile","/v1/offline/budget/reconcile"].includes(req.url)){res.writeHead(404).end();return;}
    const chunks=[];let length=0;
    for await(const chunk of req){length+=chunk.length;if(length>262144){res.destroy();return;}chunks.push(chunk);}
-   const forward=await fetch(url+req.url,{method:"POST",headers:{authorization:req.headers.authorization,"x-terminal-proof":req.headers["x-terminal-proof"],"content-type":"application/json"},body:Buffer.concat(chunks)});
+   const forward=await fetch(url+req.url,{method:"POST",headers:{authorization:req.headers.authorization,"x-terminal-proof":req.headers["x-terminal-proof"],traceparent:req.headers.traceparent,"content-type":"application/json"},body:Buffer.concat(chunks)});
    const data=Buffer.from(await forward.arrayBuffer());
    if(tlsDropNext){tlsDropNext=false;res.destroy();return;}
    res.writeHead(forward.status,{"content-type":"application/json"});res.end(data);
@@ -1006,6 +1006,26 @@ test("offline HTTPS transport validates TLS, fixed origin, credential scope and 
  assert.equal(tlsCalls,start);
  tlsRedirectNext=true;await assert.rejects(transport(payload,signal()),/OFFLINE_TRANSPORT_HTTP_REJECTED/);assert.equal(tlsCalls,start+1);
  await assert.rejects(transport(payload,signal()),/OFFLINE_TRANSPORT_HTTP_REJECTED/);assert.equal(tlsCalls,start+2);
+});
+test("actual HTTPS terminal trace correlates with API child span, sanitized collector and invalid parent rejection",async()=>{
+ const traces=[],apiLogs=[],old=process.env.API_ACCESS_LOG,prior=console.log;
+ process.env.API_ACCESS_LOG="1";
+ console.log=(value,...rest)=>{try{const e=JSON.parse(value);if(e.event==="http_request")apiLogs.push(e);}catch{}prior(value,...rest);};
+ try{
+  const transport=createOfflineHttpsTransport({origin:tlsOrigin,terminalId:ids.register,enrollmentId:terminalEnrollment,credentialPath:terminalFile,getAccessToken:()=>cashier,ca:tlsCA,observeTrace:e=>traces.push(e)});
+  await assert.rejects(transport({terminalId:ids.register,canonicalPayload:"{}",payloadHash:"0".repeat(64),totalMinor:"0",receivedMinor:"0",changeMinor:"0"},{signal:AbortSignal.timeout(3000)}),/OFFLINE_TRANSPORT_HTTP_REJECTED/);
+  assert.equal(traces.length,1);
+  const client=traces[0],server=apiLogs.find(e=>e.traceId===client.traceId);
+  assert.ok(server);assert.equal(server.parentSpanId,client.spanId);assert.notEqual(server.spanId,client.spanId);assert.equal(client.outcome,"OFFLINE_TRANSPORT_HTTP_REJECTED");
+  const response=await fetch(url+"/v1/health",{headers:{traceparent:"not-valid-secret"}});await response.json();
+  const invalid=apiLogs.find(e=>e.requestId===response.headers.get("x-request-id"));assert.ok(invalid);assert.equal(invalid.parentSpanId,null);assert.doesNotMatch(JSON.stringify(apiLogs),/not-valid-secret/);
+  const source=join(tlsDir,"traces.jsonl"),db=join(tlsDir,"trace-collector.sqlite");
+  writeFileSync(source,[client,server].map(e=>JSON.stringify(e)).join("\n")+"\n",{mode:0o600});
+  const result=JSON.parse(execFileSync("python3",["services/observability-collector/collector.py","--source-id","trace-lab","--source",source,"--db",db]));
+  assert.equal(result.accepted,2);
+  const count=execFileSync("python3",["-c","import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);print(c.execute(\"SELECT count(*) FROM events WHERE json_extract(payload,'$.traceId')=?\",(sys.argv[2],)).fetchone()[0])",db,client.traceId],{encoding:"utf8"}).trim();
+  assert.equal(count,"2");
+ }finally{console.log=prior;if(old===undefined)delete process.env.API_ACCESS_LOG;else process.env.API_ACCESS_LOG=old;}
 });
 const terminalTransport=()=>createOfflineHttpsTransport({origin:tlsOrigin,terminalId:ids.register,enrollmentId:terminalEnrollment,credentialPath:terminalFile,getAccessToken:()=>cashier,ca:tlsCA});
 test("authoritative preallocated offline checkout reconciles a real SQLite intent to PostgreSQL once",async()=>{

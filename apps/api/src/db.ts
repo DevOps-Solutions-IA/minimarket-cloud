@@ -1,6 +1,7 @@
 import {Injectable,type OnModuleDestroy,type OnModuleInit} from "@nestjs/common";
 import {PrismaClient,Prisma} from "@prisma/client";
 import {WorkerIncidents} from "./worker-incidents.js";
+import {IncidentSpool} from "./incident-spool.js";
 import {OperationalMetrics} from "./observability.js";
 import {openApi} from "./contracts.js";
 @Injectable()
@@ -8,12 +9,13 @@ export class Database implements OnModuleInit,OnModuleDestroy {
   readonly metrics=new OperationalMetrics(Object.keys(openApi().paths),event=>console.log(JSON.stringify(event)));
   private metricsTimer:ReturnType<typeof setInterval>|undefined;
   private readonly client=new PrismaClient({log:[]});
+  private readonly spool=process.env.B18_INCIDENT_SPOOL_DIR===undefined?undefined:new IncidentSpool(process.env.B18_INCIDENT_SPOOL_DIR);
   readonly incidents=new WorkerIncidents(async e=>{
     await this.client.$transaction(async tx=>{
       await tx.$executeRaw`SET LOCAL statement_timeout = '1500ms'`;
       await tx.$queryRaw(Prisma.sql`SELECT retail.record_worker_incident(${e.id}::uuid,${e.instanceId}::uuid,${e.worker},${e.state},${e.category},${e.durationMs}::integer)`);
     },{timeout:2000,maxWait:1000});
-  },event=>console.error(JSON.stringify(event)));
+  },event=>console.error(JSON.stringify(event)),128,this.spool?e=>this.spool!.append(e):undefined);
   private timer:ReturnType<typeof setInterval>|undefined;
   private expiryRun:Promise<void>|undefined;
   private alertTimer:ReturnType<typeof setInterval>|undefined;
@@ -59,7 +61,7 @@ export class Database implements OnModuleInit,OnModuleDestroy {
     await this.expiryRun;await this.alertRun;
     await this.incidents.flush();
     console.log(JSON.stringify({event:"worker_incident_shutdown",...this.incidents.snapshot()}));
-    await this.client.$disconnect();
+    try{this.spool?.close();}finally{await this.client.$disconnect();}
   }
   private readinessProbe:Promise<boolean>|undefined;
   async ready():Promise<boolean>{

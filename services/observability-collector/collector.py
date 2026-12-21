@@ -3,12 +3,22 @@
 Source must be an append-only durable transport file, on a separate process/volume
 from API and PostgreSQL. No network delivery, raw payload storage or credentials.
 """
-import argparse,json,os,re,sqlite3,stat
+import argparse,json,os,re,sqlite3,stat,time
 from pathlib import Path
 UUID=re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 WORKERS={"cart_expiry","inventory_alerts"}
 CATEGORIES={"LOCK_TIMEOUT","STATEMENT_TIMEOUT","POOL_TIMEOUT","TRANSACTION_TIMEOUT","DEADLOCK","SERIALIZATION","CONNECTION","OTHER"}
 MAX_LINE=16384
+TRACE_ID=re.compile(r"^[0-9a-f]{32}$")
+SPAN_ID=re.compile(r"^[0-9a-f]{16}$")
+OUTCOMES={"HTTP_ACCEPTED","OFFLINE_TRANSPORT_RESPONSE_FAILED","OFFLINE_TRANSPORT_HTTP_REJECTED","OFFLINE_TRANSPORT_RECEIPT_LIMIT","OFFLINE_TRANSPORT_RECEIPT_INVALID","OFFLINE_TRANSPORT_REQUEST_FAILED"}
+def trace_fields(e,required=False):
+    keys=("traceId","spanId","parentSpanId")
+    if not required and not any(k in e for k in keys):return {}
+    t,s,p=(e.get(k) for k in keys)
+    def valid(x,pattern):return isinstance(x,str) and pattern.fullmatch(x) is not None and any(c!="0" for c in x)
+    if not all(k in e for k in keys) or not valid(t,TRACE_ID) or not valid(s,SPAN_ID) or (p is not None and (not valid(p,SPAN_ID) or p==s)):raise ValueError("invalid trace context")
+    return {k:e[k] for k in keys}
 def uid(x):
     return isinstance(x,str) and UUID.fullmatch(x) is not None
 def integer(x,lo,hi):
@@ -27,7 +37,12 @@ def normalize(raw):
         if not uid(e.get("requestId")) or e.get("method") not in ("GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS","OTHER") or not integer(e.get("status"),100,599):raise ValueError("invalid request event")
         duration=e.get("durationMs")
         if type(duration) not in (int,float) or not 0<=duration<=2147483647:raise ValueError("invalid request duration")
-        return (e["requestId"],{k:e[k] for k in ("event","requestId","method","status","durationMs")})
+        return (e["requestId"],{**{k:e[k] for k in ("event","requestId","method","status","durationMs")},**trace_fields(e)})
+    if kind=="offline_transport":
+        if not uid(e.get("id")) or not isinstance(e.get("outcome"),str) or e["outcome"] not in OUTCOMES or not integer(e.get("durationMs"),0,2147483647):raise ValueError("invalid transport event")
+        trace=trace_fields(e,True)
+        if trace["parentSpanId"] is not None:raise ValueError("offline transport must be root span")
+        return (e["id"],{**{k:e[k] for k in ("event","id","outcome","durationMs")},**trace})
     return None
 def connect(path):
     os.umask(0o077)
@@ -40,7 +55,7 @@ def connect(path):
     CREATE TABLE IF NOT EXISTS alert_intents(event_id TEXT PRIMARY KEY, payload TEXT NOT NULL, status TEXT NOT NULL CHECK(status='PENDING'));
     """)
     return db
-def collect(db,source,path,limit=1000):
+def collect(db,source,path,limit=1000,strict=False):
     if not isinstance(source,str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}",source) or not 1<=limit<=10000:raise ValueError("invalid collection scope")
     fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
     with os.fdopen(fd,"rb") as f:
@@ -58,7 +73,9 @@ def collect(db,source,path,limit=1000):
                 if len(line)>MAX_LINE:raise ValueError("oversize line; source retained for review")
                 if not line.endswith(b"\n"):break
                 item=normalize(line)
-                if item is None:ignored+=1
+                if item is None:
+                    if strict:raise ValueError("unknown or malformed event in dedicated spool")
+                    ignored+=1
                 else:
                     event_id,payload=item;kind=payload["event"]
                     encoded=json.dumps(payload,sort_keys=True,separators=(",",":"),allow_nan=False)
@@ -76,9 +93,41 @@ def collect(db,source,path,limit=1000):
             return {"accepted":accepted,"replayed":replay,"ignored_total":ignored,"offset":offset}
         except BaseException:
             db.execute("ROLLBACK");raise
+def collect_spool(db,directory,limit=1000):
+    st=directory.lstat()
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid!=os.getuid() or st.st_mode&0o077:
+        raise ValueError("spool directory must be private and owned")
+    accepted=replayed=files=0;blocked=[]
+    for path in sorted(directory.glob("worker-*.jsonl")):
+        if not UUID.fullmatch(path.stem.removeprefix("worker-")):continue
+        files+=1
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_uid!=os.getuid() or st.st_mode&0o077:
+                raise ValueError("invalid spool file")
+            result=collect(db,path.stem,path,limit,strict=True)
+            accepted+=result["accepted"];replayed+=result["replayed"]
+        except (ValueError,OSError,sqlite3.Error):
+            blocked.append(path.stem)
+    return {"files":files,"accepted":accepted,"replayed":replayed,"blocked_sources":blocked}
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--source-id",required=True);p.add_argument("--source",type=Path,required=True);p.add_argument("--db",type=Path,required=True);p.add_argument("--limit",type=int,default=1000);a=p.parse_args()
+    p=argparse.ArgumentParser()
+    p.add_argument("--source-id");p.add_argument("--source",type=Path);p.add_argument("--spool-dir",type=Path)
+    p.add_argument("--db",type=Path,required=True);p.add_argument("--limit",type=int,default=1000)
+    p.add_argument("--watch",action="store_true");a=p.parse_args()
+    if a.spool_dir is not None:
+        if a.source_id or a.source:p.error("choose dedicated spool or single source")
+    elif not a.source_id or not a.source or a.watch:p.error("provide source-id/source or spool-dir")
+    if not 1<=a.limit<=10000:p.error("invalid limit")
     db=connect(a.db)
-    try:print(json.dumps(collect(db,a.source_id,a.source,a.limit)))
+    try:
+        if a.spool_dir is None:print(json.dumps(collect(db,a.source_id,a.source,a.limit)));return
+        while True:
+            result=collect_spool(db,a.spool_dir,a.limit)
+            print(json.dumps(result),flush=True)
+            if not a.watch:
+                if result["blocked_sources"]:raise SystemExit(1)
+                return
+            time.sleep(5 if result["blocked_sources"] else 1)
     finally:db.close()
 if __name__=="__main__":main()

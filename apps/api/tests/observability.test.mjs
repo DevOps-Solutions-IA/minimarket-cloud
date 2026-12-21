@@ -48,3 +48,47 @@ test("incident buffer overflow explicitly disclosed; one flush in flight",async(
  assert.ok(events.some(e=>e.event==="worker_incident_buffer_overflow"));
  const a=m.flush(),b=m.flush();assert.equal(a,b);release();await a;assert.equal(m.snapshot().pending,0);
 });
+
+import {traceContext} from "../../../dist/api/trace-context.js";
+import {IncidentSpool} from "../../../dist/api/incident-spool.js";
+import {mkdtempSync,rmSync,readdirSync,readFileSync,chmodSync,symlinkSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {spawn,execFileSync} from "node:child_process";
+import {once} from "node:events";
+test("strict v00 trace context creates a new child and rejects malformed or zero identity",()=>{
+ const tid="a".repeat(32),sid="b".repeat(16);
+ const child=traceContext("00-"+tid+"-"+sid+"-01");
+ assert.equal(child.traceId,tid);assert.equal(child.parentSpanId,sid);assert.notEqual(child.spanId,sid);
+ for(const value of [undefined,["00-"+tid+"-"+sid+"-01"],"00-"+"0".repeat(32)+"-"+sid+"-01","00-"+tid+"-"+"0".repeat(16)+"-00","ff-"+tid+"-"+sid+"-01","00-"+tid.toUpperCase()+"-"+sid+"-01","00-"+tid+"-"+sid+"-01,secret"]){
+  const root=traceContext(value);assert.equal(root.parentSpanId,null);assert.notEqual(root.traceId,tid);assert.match(root.traceId,/^[0-9a-f]{32}$/);
+ }
+});
+test("actual worker incident is fsynced before SIGKILL and recovered by independent collector",async()=>{
+ const root=mkdtempSync(join(tmpdir(),"minimarket-b18-spool-"));
+ const code=`import {IncidentSpool} from './dist/api/incident-spool.js';import {WorkerIncidents} from './dist/api/worker-incidents.js';const s=new IncidentSpool(process.argv[1]);const w=new WorkerIncidents(async()=>{throw Error('DB unavailable')},()=>{},128,e=>s.append(e));w.observe('cart_expiry',false,12,{code:'P1001',message:'secret'});await w.flush();console.log('ready');setInterval(()=>{},1000);`;
+ const child=spawn(process.execPath,["--input-type=module","-e",code,root],{stdio:["ignore","pipe","pipe"]});
+ const closed=once(child,"close");let timeout;
+ try{
+  await Promise.race([once(child.stdout,"data").then(([v])=>assert.match(String(v),/ready/)),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error("child failed to start")),5000);})]);clearTimeout(timeout);
+  child.kill("SIGKILL");assert.deepEqual(await closed,[null,"SIGKILL"]);
+  const file=readdirSync(root).find(f=>f.endsWith(".jsonl"));assert.ok(file);
+  assert.doesNotMatch(readFileSync(join(root,file),"utf8"),/secret/);
+  const args=["services/observability-collector/collector.py","--source-id",file,"--source",join(root,file),"--db",join(root,"collector.sqlite")];
+  assert.equal(JSON.parse(execFileSync("python3",args)).accepted,1);
+  assert.equal(JSON.parse(execFileSync("python3",args)).accepted,0);
+  const counts=execFileSync("python3",["-c","import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);print(c.execute('SELECT count(*) FROM alert_intents').fetchone()[0])",join(root,"collector.sqlite")],{encoding:"utf8"}).trim();
+  assert.equal(counts,"1");
+ }finally{clearTimeout(timeout);if(child.exitCode===null&&child.signalCode===null){child.kill("SIGKILL");await closed;}rmSync(root,{recursive:true,force:true});}
+});
+test("spool requires private real directory and reports unavailable without hiding worker failure",async()=>{
+ const root=mkdtempSync(join(tmpdir(),"minimarket-b18-private-")),link=root+"-link";
+ try{
+  chmodSync(root,0o755);assert.throws(()=>new IncidentSpool(root),/DIRECTORY_INVALID/);chmodSync(root,0o700);
+  symlinkSync(root,link);assert.throws(()=>new IncidentSpool(link),/DIRECTORY_INVALID/);
+  const spool=new IncidentSpool(root);spool.close();
+  const events=[], writes=[];const worker=new WorkerIncidents(async e=>{writes.push(e);},e=>events.push(e),128,e=>spool.append(e));
+  worker.observe("cart_expiry",false,2,{code:"P1001"});await worker.flush();
+  assert.ok(events.some(e=>e.event==="worker_incident_spool_unavailable"));assert.equal(writes.length,1);
+ }finally{rmSync(link,{force:true});rmSync(root,{recursive:true,force:true});}
+});
