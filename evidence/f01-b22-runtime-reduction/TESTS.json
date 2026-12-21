@@ -1,0 +1,160 @@
+{
+  "id": "F01-B22-RUNTIME-REDUCTION-001",
+  "phase": "F01",
+  "recorded_at": "2026-12-21T22:52:33.168733+00:00",
+  "previous_evidence": "evidence/f01-b22-exact-ci/TESTS.json",
+  "previous_evidence_sha256": "a2b55e4e30482660ae215a79a068c713c4c50c920de7a4a10366f275536efb06",
+  "source_commit": "2b2b17393d73d360ebd18ef5931c926dc297a971",
+  "prototype_recipes": "Preserved exact private Dockerfiles and hashes; no repository Dockerfile changed or certified. Build stage same original pinned Node and same application code, alternate runtime base plus content-locked Debian dependencies and removal of unnecessary global package managers from final filesystem.",
+  "same_trivy_db_sha256": "f0eaf3a528a345ac81119a679002dec5017dbd487130c5e84dddb4887b51e78a",
+  "scanner": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+  "original": {
+    "manifest": "sha256:b0e913836f194694e059ed3e31732706b045f430fc8ad605f877bb07691d9685",
+    "archive_bytes": 507593728,
+    "os_packages": 413,
+    "critical": 52,
+    "high": 1397
+  },
+  "prototypes": [
+    {
+      "scope": "PRIVATE_PROTOTYPE_ONLY",
+      "os": "Debian 12",
+      "runtime_base_manifest": "sha256:bbf39cb344bb33c1f2eedb3b45b4a890eecfbac91a4f7bac020a95d4e4ea147e",
+      "os_packages": 91,
+      "node_version": "22.23.3",
+      "archive_sha256": "sha256:bf314b92c1c38b1a22cb034b61a6f6c00e0cd46c276cb9ab3d3a5312d77d836c",
+      "archive_bytes": 182488064,
+      "manifest": "sha256:72c4f7bbf356b4c942fa90191e1d79c6d4c4cf5925b495ff18ae1e07deec8d94",
+      "config": "sha256:3476bfc2bfff453f4b6a3909bd8655c25cd8c424d4f76c840c45a4882266d6c8",
+      "layers": 10,
+      "size_reduction_percent": 64.05,
+      "scan_severity": {
+        "CRITICAL": {
+          "findings": 1,
+          "fix_available": 0
+        },
+        "HIGH": {
+          "findings": 29,
+          "fix_available": 20
+        },
+        "MEDIUM": {
+          "findings": 135,
+          "fix_available": 25
+        },
+        "LOW": {
+          "findings": 107,
+          "fix_available": 10
+        },
+        "UNKNOWN": {
+          "findings": 12,
+          "fix_available": 2
+        }
+      },
+      "secrets_detected": 0,
+      "security_status": "FAIL",
+      "report_sha256": "156663543c7bea77e53278ab6d6229b2ec89aefd991d9ad11d363c1a576e6021",
+      "private_log_sha256": {
+        "slim-base-runtime.log": "a84223aa5d856d77812ed1eec2231f9986bd40a829b40b776f751b454f886a59",
+        "slim-apt-resolution.log": "c31821e344ae2a89c4b081d6c2cce6000638886162c79e2dc5ec485de199691d",
+        "slim-deb-lock.log": "3598cb212c464797574d5558871bf68a00ef6f0c5fb868e99a0252e94729e2b8",
+        "Dockerfile.slim-prototype": "93546e49d034771cffab68bd9d3f80494845ad60542e345b2218cc39f44df8b9",
+        "slim-prototype-build.log": "88d3948a8533578f6eb88fee3a45d3b632626561811ccda781d84d9e02aa5097",
+        "slim-prototype-admission.json": "5f83619e89379774a8014d7951b9ee540945f435042d83d071e796291beb3d48",
+        "slim-prototype-trivy.log": "6cef536c25062b07c9c47f90f53976a0b3e169ce5525248820dffe81c0180fec",
+        "slim-prototype-lab.log": "987ec9e0fed5a58d5a2db4104b773ecea400890546be6b0539323751089d2599",
+        "slim-prototype-runtime.log": "91131550f56cf6644da6cb8b3103576f360bca52604745dec810bb116f137da1"
+      },
+      "locked_deb_sha256": {
+        "ca-certificates.deb": "b9f76b5271a7ac373fd5e7e1b5b826a71ddd702b42a0d104955ecb1acfffc94b",
+        "libssl3.deb": "cb4784740daa9b3b0eaea2b444bbefa686794afbbf3d678d238c1fd9875f2efd",
+        "openssl.deb": "5cdf0b735b1c8a96ae0bf83ed328c83c2170f8320dedb035e98705b60b2d0cfe"
+      },
+      "reproducibility": "NOT_TESTED_SECOND_BUILD",
+      "official_ci": "NOT_EXECUTED",
+      "runtime": {
+        "result": "PASS_ACTUAL_LAB",
+        "api": 100,
+        "tables_restored": 92,
+        "tls": "TLS 1.3 verify-full SCRAM channel binding",
+        "recovery_elapsed_seconds": 16.97,
+        "backup_sha256": "46888536e8138457c34be80b782c648a58443b0b3f33dd2cb6ad23d0c0e08e66",
+        "manifest_sha256": "80625a83e1097b16b35726f50d5ff10a49bd5555aad10aa8dd5408390c8a15f3",
+        "relay_archive": {
+          "result": "PASS_ACTUAL_LAB",
+          "producer_files": 2,
+          "collected": 3,
+          "remote_stored": 3,
+          "pending_alerts": 2,
+          "archived_segments": 2,
+          "archived_events": 3,
+          "restored_events": 3,
+          "remote_duplicates": 0,
+          "source_deletion": "NOT_EXECUTED",
+          "external_notification": "NOT_EXECUTED"
+        }
+      }
+    },
+    {
+      "scope": "PRIVATE_PROTOTYPE_ONLY",
+      "os": "Debian 13",
+      "runtime_base_manifest": "sha256:fb93d5cf675f6b2c297e1290a0c4f629f9027f9ca95af14d228412b8c8c07e91",
+      "os_packages": 81,
+      "node_version": "22.23.3",
+      "archive_sha256": "sha256:b63a666582d50e2194b6c1092d9e40849da75ed334202db2f5575c9c95b7df2d",
+      "archive_bytes": 184794624,
+      "manifest": "sha256:b27cd95792f741cbe2a91553a59a710cab654a64ca0e9633fcf9baea8a2fb0fd",
+      "config": "sha256:734842440d075560d72a883803565f2bba4f326c150744d4b4c98a6a72104751",
+      "layers": 10,
+      "size_reduction_percent": 63.59,
+      "scan_severity": {
+        "CRITICAL": {
+          "findings": 0,
+          "fix_available": 0
+        },
+        "HIGH": {
+          "findings": 58,
+          "fix_available": 8
+        },
+        "MEDIUM": {
+          "findings": 110,
+          "fix_available": 37
+        },
+        "LOW": {
+          "findings": 75,
+          "fix_available": 8
+        },
+        "UNKNOWN": {
+          "findings": 19,
+          "fix_available": 0
+        }
+      },
+      "secrets_detected": 0,
+      "security_status": "FAIL",
+      "report_sha256": "85e9c0c0d299ade9eac758b7ff3eca85d99d73bbdbfd5e1aad31dffab3bb355c",
+      "private_log_sha256": {
+        "trixie-base-runtime.log": "36d54eabaad56165798de707872494bb3ebe9f03ef61eeee8d78d4a1aa6561f7",
+        "trixie-apt-resolution.log": "62e5ddc79c16c30e03fc494c2c007be27d413a32a2264cfcbb2334cee8b156e8",
+        "trixie-deb-lock.log": "7c72668b2fe2d4e60ad6f168bda2fe5a0863f12bf6db8455d775c4b30126b6c0",
+        "Dockerfile.trixie-prototype": "21dada5a245ee3269063c53fa06158cbe74531c37741d5380b310168b48fb2f9",
+        "trixie-prototype-build.log": "b621ff24d204c61481554bec975b45de6d61aaff1c47b61e02b24368a126bc9f",
+        "trixie-prototype-admission.json": "52ac4ed2ca864308bb4144c934a5d2c22d8fbc7a84dd976b6ab4f876008cd872",
+        "trixie-prototype-trivy.log": "29eaf84b8f1473631783465350b0961001cae6a9439ca1e7270dd4393815255a"
+      },
+      "locked_deb_sha256": {
+        "ca-certificates.deb": "c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54",
+        "libssl3t64.deb": "0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031",
+        "openssl-provider-legacy.deb": "15c713d20c7a6793d71cd1fc701410d4dd263ca4dd993361387dce1d48bb0bda",
+        "openssl.deb": "e525d011b6f9911b831260b9204e421c0fc1c3bf007b0070d4928ee7f7f4b890"
+      },
+      "reproducibility": "NOT_TESTED_SECOND_BUILD",
+      "official_ci": "NOT_EXECUTED",
+      "runtime": "NOT_EXECUTED"
+    }
+  ],
+  "decision": "NO_GO",
+  "pending": [
+    "Neither reduced image passes security gate; Debian 12 has one critical and 29 high, Debian 13 zero critical and 58 high. Debian 13 full runtime, both exact independent reproducibility builds, source-to-release binding and CI not performed.",
+    "Next evaluate supported minimal runtime without apt/dpkg execution tools, util-linux, unneeded shell/packages or global package managers; retain truthful package metadata, content pins, Node ABI, Prisma, TLS and full behavior. Remediate all fixable high/critical, review unfixed and scan with independent approval. No suppression or release.",
+    "External registry/signature/provenance and B18/B19/physical acceptance remain pending."
+  ]
+}
