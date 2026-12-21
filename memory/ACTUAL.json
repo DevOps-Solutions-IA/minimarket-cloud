@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-B18-DURABLE-TRANSPORT-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-B18-VERIFIED-ARCHIVE-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Verify B18 official CI; continue independent B18 retention/notification and broader tracing only as authorized; do not claim external delivery. B18: authorized independent off-site staging and live alert destination, genuine notification/receipt, retention and archival/capacity/rotation policy, OS supervision and operational acceptance. Local receiver STORED is not a human/provider notification; broader DB/worker/provider trace coverage and validated persistent trace-log transport remain pending. B18/B19: complete physical/site loss resilience, independent failure domain, measured authorized SLO/RPO/RTO; laboratory single host cannot certify these. B14: physical target terminal and independently evidenced separately authorized stock/accounting corrections; no scope expansion to expired or excess-budget sale. B22/B05 and external D02–D07 remain; independent review, no main merge, production or F02.",
+  "next_action": "Verify official CI exact current B18 archive successor; B18 external alert/retention/offsite/operational acceptance requires owner authorization and real destinations. Continue independent B22 exact OCI runtime admission and provenance; no registry publication or paid resources without authorization. B18: approved offsite deployment, actual human/provider notification recipient and authentic receipt, retention period and total storage/capacity policy (no purge authorized), OS supervision and independent operational acceptance. Local immutable archival copy and restoration do not establish independent physical failure domain; broader DB/worker/provider trace coverage and persistent trace-log transport remain. B19: physical/site loss resilience and authorized comparable SLO/RPO/RTO; no production/cloud claim. B14: physical device and separately authorized witnessed stock/accounting exception compensation. B22: exact OCI runtime admission, authenticated registry/signature/provenance and vulnerability/native provenance review; B05 physical acceptance and D02–D07. No main merge, production or F02.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -233,6 +233,14 @@
       "purpose": "Persistent independently authenticated incident transport, exact ACK, actual worker failure recovery and terminal/API trace",
       "functional_candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf",
       "ci_run": 50896726836,
+      "ci_status": "in_progress",
+      "ci_conclusion": null
+    },
+    {
+      "checkpoint": "F01-B18-VERIFIED-ARCHIVE-001",
+      "purpose": "Bounded sealed incident rotation and verified non-destructive archive, actual restoration and idempotent replay",
+      "functional_candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+      "ci_run": 50898316609,
       "ci_status": "in_progress",
       "ci_conclusion": null
     }
