@@ -98,9 +98,9 @@
     {
       "id": "B14",
       "status": "PARTIAL",
-      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement; centrally reserved flexible product budget with immutable generations, SQLite grant scope/price binding, exact HTTP consumption and pending review, late verified cash replay, administrative non-sale disposition, paginated status and verified return/close guard.; software terminal credential enrollment, scoped proof, immutable quote/budget binding, revocation and independently reviewed recovery; fixed quote pending review, admin approved exact late settlement or verified non-sale; private Linux credential file.",
-      "remaining": "B14 actual physical custody, hardware-backed identity if required, transport and power-loss acceptance; no operational terminal enrolled (D02/D06). B14 changed-price completed-sale accounting policy requires owner decision; actual expired-lot and over-budget physical discrepancy require independently verified stock and accounting correction. Existing checks continue to block posting. Independent acceptance.",
-      "reference": "F01-OFFLINE-TRUST-001"
+      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement; centrally reserved flexible product budget with immutable generations, SQLite grant scope/price binding, exact HTTP consumption and pending review, late verified cash replay, administrative non-sale disposition, paginated status and verified return/close guard.; software terminal credential enrollment, scoped proof, immutable quote/budget binding, revocation and independently reviewed recovery; fixed quote pending review, admin approved exact late settlement or verified non-sale; private Linux credential file.; direct fixed-origin HTTPS reconciliation with scope-bound private credential, TLS failure/redirect rejection and actual socket loss after PostgreSQL commit; exact retry without duplicate; real terminal process SIGKILL after dispatch with preserved SQLite intent and budget.",
+      "remaining": "B14 physical target terminal enrollment/custody, hardware-backed identity if required, deployed authorized HTTPS/CA and physical power loss, unattended retry scheduling and acceptance (D02/D06). Actual process SIGKILL and laboratory TLS transport PASS. B14 changed-price completed-sale accounting policy requires owner decision; expired-lot and over-budget physical discrepancy require independently verified stock and cash/accounting correction. Commercial checks remain fail closed. Independent acceptance.",
+      "reference": "F01-OFFLINE-HTTPS-001"
     },
     {
       "id": "B15",
@@ -114,7 +114,7 @@
       "status": "PARTIAL",
       "implemented": "26 canonical migrations, 89 introspected Prisma models, 90-table isolated restore/TLS verify-full and privilege negatives",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-OFFLINE-TRUST-001"
+      "reference": "F01-OFFLINE-HTTPS-001"
     },
     {
       "id": "B17",
@@ -507,22 +507,42 @@
         "id": "B14-TERMINAL-TRUST",
         "criterion": "Scoped software proof, enrollment/revocation, immutable grant binding, reviewed exact recovery and direct runtime denial",
         "test": "HTTP revoked quote/budget recovery and Linux private credential test",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2"
+        "status": "CI_PASS",
+        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2",
+        "ci_run": 50868303907,
+        "ci_head": "89d60164add28e2942143265ee585f83ad33d4f2"
       },
       {
         "id": "B14-FIXED-QUOTE-REVIEW",
         "criterion": "Late exact quote pending review, independent admin approval and verified non-sale; historical unbound grandfathered reconciliation",
         "test": "HTTP expired fixed quote, reviewed late commit and verified abandonment",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2"
+        "status": "CI_PASS",
+        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2",
+        "ci_run": 50868303907,
+        "ci_head": "89d60164add28e2942143265ee585f83ad33d4f2"
       },
       {
         "id": "B16-0026-RESTORE",
         "criterion": "Additive migration, real 90-table isolated restore with ACL/sequence and TLS negatives",
         "test": "lab-1.log",
+        "status": "CI_PASS",
+        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2",
+        "ci_run": 50868303907,
+        "ci_head": "89d60164add28e2942143265ee585f83ad33d4f2"
+      },
+      {
+        "id": "B14-HTTPS-RECONCILIATION",
+        "criterion": "Actual HTTPS socket to isolated API with scoped credential file, untrusted CA/bad scope/no redirects, exact lost response replay and flexible budget settlement",
+        "test": "offline HTTPS transport validates TLS, fixed origin, credential scope and refuses redirects; authoritative preallocated offline checkout reconciles a real SQLite intent to PostgreSQL once; flexible offline budget consumes independent cash sales, retains exceptions, and requires verified return",
         "status": "LOCAL_PASS",
-        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2"
+        "candidate_sha": "27ee20111011fb044d355a65c97312e57b9c4ace"
+      },
+      {
+        "id": "B14-TERMINAL-ABRUPT-PROCESS",
+        "criterion": "Actual Linux child process SIGKILL after durable dispatch; reopen preserves uncertain intent/hash, quantity and close guard",
+        "test": "actual terminal process SIGKILL after durable dispatch preserves intent and stock across restart",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "27ee20111011fb044d355a65c97312e57b9c4ace"
       }
     ]
   }
