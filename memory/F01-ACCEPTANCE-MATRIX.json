@@ -154,9 +154,9 @@
     {
       "id": "B22",
       "status": "PARTIAL",
-      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277.",
-      "remaining": "Authenticate registry publication and signature/provenance; exact OCI runtime admission (Docker direct load incompatible); applicable vulnerability/native dependency/non-ELF provenance review and independent acceptance.",
-      "reference": "F01-OCI-REPRO-001"
+      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277. Historical exact OCI admitted by digest; current two independent no-cache OCI archives byte-identical, exact 12 layers admitted and actual 100 HTTP, startup, non-root read-only, TLS and PostgreSQL 92-table restore PASS. Exact OCI application and OS/native inventories; Trivy exact layout vulnerability and secret scan completed.",
+      "remaining": "B22: High/critical security findings require remediation, exact reproducible replacement OCI scan, native dependency/non-ELF provenance review and independent approval; authenticated external registry/signature/attestation not performed or authorized.",
+      "reference": "F01-B22-EXACT-OCI-001"
     },
     {
       "id": "B23",
@@ -639,23 +639,59 @@
         "id": "B18-BOUNDED-SEALED-SEGMENTS",
         "criterion": "Actual 4 MiB default bounded rotation, small explicit test threshold, exact hash/size/event-count marker, abrupt process death leaves unsealed file and originals preserved",
         "test": "observability-1.log",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b"
+        "status": "CI_PASS",
+        "candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+        "ci_run": 50898316609,
+        "ci_head": "3480d355f40942d6cd40b697fc04c1c4d001177b"
       },
       {
         "id": "B18-ACK-BOUND-ARCHIVE",
         "criterion": "Verified private immutable copy only with full sealed source and exact destination ACK; reject unsealed, altered source/archive, missing or wrong destination ACK; no deletion",
         "test": "relay-1.log",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b"
+        "status": "CI_PASS",
+        "candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+        "ci_run": 50898316609,
+        "ci_head": "3480d355f40942d6cd40b697fc04c1c4d001177b"
       },
       {
         "id": "B18-ACTUAL-ARCHIVE-RESTORE",
         "criterion": "Actual running API PostgreSQL incident spool archived after mTLS ACK, restored into fresh collector from copies alone and replayed with no duplicates or alert changes",
         "test": "runtime-1.log",
+        "status": "CI_PASS",
+        "candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+        "ci_run": 50898316609,
+        "ci_head": "3480d355f40942d6cd40b697fc04c1c4d001177b"
+      },
+      {
+        "id": "B22-OCI-EXACT-ADMISSION",
+        "criterion": "Historic and current exact manifest/config/compressed blobs/diff IDs/RepoDigest, read-only lab loopback registry",
+        "test": "historical/current-admission.json; unit.log",
         "status": "LOCAL_PASS",
-        "candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b"
+        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6"
+      },
+      {
+        "id": "B22-CURRENT-REPRODUCIBILITY",
+        "criterion": "Two independent no-cache pinned builds equal entire archive and 12 layers",
+        "test": "archives.sha256; current-2-verified.json",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6"
+      },
+      {
+        "id": "B22-OCI-RUNTIME-CERTIFICATION",
+        "criterion": "Exact OCI runtime image, 100 authenticated/API tests, 92 tables, actual archive lab restore",
+        "test": "lab.log; runtime.log",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6"
       }
-    ]
+    ],
+    "security_blocker": {
+      "id": "B22-EXACT-SECURITY-SCAN",
+      "execution": "PASS_SCAN_COMPLETED",
+      "status": "FAIL",
+      "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+      "critical": 52,
+      "high": 1397,
+      "report_sha256": "449d8eeafa61d81bb7e287e465ef07d204334ba98ddc58ff3b2a903f0c35a6b6"
+    }
   }
 }

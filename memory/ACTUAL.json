@@ -7,14 +7,15 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-B18-VERIFIED-ARCHIVE-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-B22-EXACT-OCI-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
-    "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
+    "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open.",
+    "B22 exact image vulnerability scan: 52 critical and 1397 high package/advisory findings; no release until remediation and rescan."
   ],
-  "next_action": "Verify official CI exact current B18 archive successor; B18 external alert/retention/offsite/operational acceptance requires owner authorization and real destinations. Continue independent B22 exact OCI runtime admission and provenance; no registry publication or paid resources without authorization. B18: approved offsite deployment, actual human/provider notification recipient and authentic receipt, retention period and total storage/capacity policy (no purge authorized), OS supervision and independent operational acceptance. Local immutable archival copy and restoration do not establish independent physical failure domain; broader DB/worker/provider trace coverage and persistent trace-log transport remain. B19: physical/site loss resilience and authorized comparable SLO/RPO/RTO; no production/cloud claim. B14: physical device and separately authorized witnessed stock/accounting exception compensation. B22: exact OCI runtime admission, authenticated registry/signature/provenance and vulnerability/native provenance review; B05 physical acceptance and D02–D07. No main merge, production or F02.",
+  "next_action": "Verify correction CI 50916564561. Next B22: minimize pinned runtime base and remove unnecessary build tools, preserve ABI/Prisma/TLS and full application behavior; remediate and rescan exact successor with fresh verified database, no waived findings. B22: High/critical security findings require remediation, exact reproducible replacement OCI scan, native dependency/non-ELF provenance review and independent approval; authenticated external registry/signature/attestation not performed or authorized. B18: real external notification acknowledgement, authorized offsite independent storage, retention/capacity, OS supervision, broader trace coverage and operational review. B19: physical/site loss and owner-approved SLO/RPO/RTO. B14/B05 physical acceptance; D02–D07. No main merge, production or F02.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -243,6 +244,10 @@
       "ci_run": 50898316609,
       "ci_status": "in_progress",
       "ci_conclusion": null
+    },
+    {
+      "checkpoint": "F01-B22-EXACT-OCI-001",
+      "purpose": "Exact OCI admission, reproducibility, real runtime and vulnerability gate. Security NO_GO; prior B18 CI verified."
     }
   ],
   "delegated_slices": {
