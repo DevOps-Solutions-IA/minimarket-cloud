@@ -154,9 +154,9 @@
     {
       "id": "B22",
       "status": "PARTIAL",
-      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277. Historical exact OCI admitted by digest; current two independent no-cache OCI archives byte-identical, exact 12 layers admitted and actual 100 HTTP, startup, non-root read-only, TLS and PostgreSQL 92-table restore PASS. Exact OCI application and OS/native inventories; Trivy exact layout vulnerability and secret scan completed.",
+      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277. Historical exact OCI admitted by digest; current two independent no-cache OCI archives byte-identical, exact 12 layers admitted and actual 100 HTTP, startup, non-root read-only, TLS and PostgreSQL 92-table restore PASS. Exact OCI application and OS/native inventories; Trivy exact layout vulnerability and secret scan completed. Corrected official CI 5/5; independently built official exact OCI verified with eight inventory artifact checksums. Same Node 22.23.3 minimized Debian runtime option experimentally identified; application candidate not yet built.",
       "remaining": "B22: High/critical security findings require remediation, exact reproducible replacement OCI scan, native dependency/non-ELF provenance review and independent approval; authenticated external registry/signature/attestation not performed or authorized.",
-      "reference": "F01-B22-EXACT-OCI-001"
+      "reference": "F01-B22-EXACT-CI-001"
     },
     {
       "id": "B23",
@@ -666,8 +666,11 @@
         "id": "B22-OCI-EXACT-ADMISSION",
         "criterion": "Historic and current exact manifest/config/compressed blobs/diff IDs/RepoDigest, read-only lab loopback registry",
         "test": "historical/current-admission.json; unit.log",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6"
+        "status": "CI_PASS",
+        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+        "ci_run": 50916564561,
+        "ci_head": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+        "ci_separate_oci_manifest": "sha256:dfa957182db02325064ccbf2ab324b74dfcbf53708c41173db7eadf79dd78df6"
       },
       {
         "id": "B22-CURRENT-REPRODUCIBILITY",
@@ -680,8 +683,11 @@
         "id": "B22-OCI-RUNTIME-CERTIFICATION",
         "criterion": "Exact OCI runtime image, 100 authenticated/API tests, 92 tables, actual archive lab restore",
         "test": "lab.log; runtime.log",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6"
+        "status": "CI_PASS",
+        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+        "ci_run": 50916564561,
+        "ci_head": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+        "ci_separate_oci_manifest": "sha256:dfa957182db02325064ccbf2ab324b74dfcbf53708c41173db7eadf79dd78df6"
       }
     ],
     "security_blocker": {
