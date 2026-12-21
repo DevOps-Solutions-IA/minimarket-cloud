@@ -129,7 +129,7 @@ jobs:
       - name: Authenticated HTTP, isolated runtime and PostgreSQL recovery
         run: |
           mkdir -m 700 "$RUNNER_TEMP/b18-spool"
-          B18_INCIDENT_SPOOL_DIR="$RUNNER_TEMP/b18-spool" python3 apps/api/tests/lab.py --recovery --container-image "$MINIMARKET_OCI_REF"
+          B18_INCIDENT_SPOOL_DIR="$RUNNER_TEMP/b18-spool" npx --yes pnpm@10.16.0 exec python3 apps/api/tests/lab.py --recovery --container-image "$MINIMARKET_OCI_REF"
           python3 services/observability-collector/verify_runtime.py --spool "$RUNNER_TEMP/b18-spool"
       - name: Bounded observability regression
         run: node --test apps/api/tests/observability.test.mjs
