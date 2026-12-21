@@ -466,21 +466,22 @@ model lot_allocation {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model offline_budget {
-  tenant_id                 String                      @db.Uuid
-  store_id                  String                      @db.Uuid
-  id                        String                      @db.Uuid
-  shift_id                  String                      @db.Uuid
-  terminal_id               String                      @db.Uuid
-  cashier_id                String                      @db.Uuid
-  issued_at                 DateTime                    @db.Timestamptz(6)
-  expires_at                DateTime                    @db.Timestamptz(6)
-  grant_snapshot            Json
-  staff_store               staff_store                 @relation(fields: [tenant_id, store_id, cashier_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  cash_shift                cash_shift                  @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
-  register                  register                    @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
-  offline_budget_generation offline_budget_generation[]
-  offline_budget_intent     offline_budget_intent[]
-  offline_budget_return     offline_budget_return?
+  tenant_id                       String                           @db.Uuid
+  store_id                        String                           @db.Uuid
+  id                              String                           @db.Uuid
+  shift_id                        String                           @db.Uuid
+  terminal_id                     String                           @db.Uuid
+  cashier_id                      String                           @db.Uuid
+  issued_at                       DateTime                         @db.Timestamptz(6)
+  expires_at                      DateTime                         @db.Timestamptz(6)
+  grant_snapshot                  Json
+  staff_store                     staff_store                      @relation(fields: [tenant_id, store_id, cashier_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift                      cash_shift                       @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  register                        register                         @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_budget_generation       offline_budget_generation[]
+  offline_budget_intent           offline_budget_intent[]
+  offline_budget_return           offline_budget_return?
+  offline_terminal_budget_binding offline_terminal_budget_binding?
 
   @@id([tenant_id, store_id, id])
 }
@@ -574,6 +575,39 @@ model offline_budget_review {
   @@id([tenant_id, store_id, request_id, action])
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_quote_exception {
+  tenant_id            String                 @db.Uuid
+  store_id             String                 @db.Uuid
+  request_id           String                 @db.Uuid
+  payload              String
+  payload_hash         String
+  total_minor          BigInt
+  received_minor       BigInt
+  change_minor         BigInt
+  reason               String
+  created_at           DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_sale_lease   offline_sale_lease     @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_quote_review offline_quote_review[]
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_quote_review {
+  tenant_id               String                  @db.Uuid
+  store_id                String                  @db.Uuid
+  request_id              String                  @db.Uuid
+  actor_id                String                  @db.Uuid
+  action                  String
+  reason                  String
+  created_at              DateTime                @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store             staff_store             @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_quote_exception offline_quote_exception @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id, action])
+}
+
 model offline_reserve_batch {
   tenant_id   String      @db.Uuid
   store_id    String      @db.Uuid
@@ -593,20 +627,22 @@ model offline_reserve_batch {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model offline_sale_lease {
-  tenant_id               String                   @db.Uuid
-  store_id                String                   @db.Uuid
-  request_id              String                   @db.Uuid
-  terminal_id             String                   @db.Uuid
-  shift_id                String                   @db.Uuid
-  cashier_id              String                   @db.Uuid
-  issued_at               DateTime                 @db.Timestamptz(6)
-  expires_at              DateTime                 @db.Timestamptz(6)
-  quote                   Json
-  staff_store             staff_store              @relation(fields: [tenant_id, store_id, cashier_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
-  suspended_cart          suspended_cart           @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
-  cash_shift              cash_shift               @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
-  register                register                 @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
-  offline_sale_resolution offline_sale_resolution?
+  tenant_id                      String                          @db.Uuid
+  store_id                       String                          @db.Uuid
+  request_id                     String                          @db.Uuid
+  terminal_id                    String                          @db.Uuid
+  shift_id                       String                          @db.Uuid
+  cashier_id                     String                          @db.Uuid
+  issued_at                      DateTime                        @db.Timestamptz(6)
+  expires_at                     DateTime                        @db.Timestamptz(6)
+  quote                          Json
+  offline_quote_exception        offline_quote_exception?
+  staff_store                    staff_store                     @relation(fields: [tenant_id, store_id, cashier_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  suspended_cart                 suspended_cart                  @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift                     cash_shift                      @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  register                       register                        @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_sale_resolution        offline_sale_resolution?
+  offline_terminal_quote_binding offline_terminal_quote_binding?
 
   @@id([tenant_id, store_id, request_id])
 }
@@ -626,6 +662,80 @@ model offline_sale_resolution {
   offline_sale_lease offline_sale_lease @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([tenant_id, store_id, request_id])
+}
+
+model offline_terminal_budget_binding {
+  tenant_id                   String                      @db.Uuid
+  store_id                    String                      @db.Uuid
+  budget_id                   String                      @db.Uuid
+  credential_id               String                      @db.Uuid
+  offline_budget              offline_budget              @relation(fields: [tenant_id, store_id, budget_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction, map: "offline_terminal_budget_bindi_tenant_id_store_id_budget_id_fkey")
+  offline_terminal_credential offline_terminal_credential @relation(fields: [tenant_id, store_id, credential_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction, map: "offline_terminal_budget_bindi_tenant_id_store_id_credentia_fkey")
+
+  @@id([tenant_id, store_id, budget_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_terminal_credential {
+  tenant_id                       String                            @db.Uuid
+  store_id                        String                            @db.Uuid
+  id                              String                            @db.Uuid
+  terminal_id                     String                            @db.Uuid
+  credential_hash                 String                            @unique
+  actor_id                        String                            @db.Uuid
+  reason                          String
+  created_at                      DateTime                          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_terminal_budget_binding offline_terminal_budget_binding[]
+  staff_store                     staff_store                       @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  register                        register                          @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_terminal_quote_binding  offline_terminal_quote_binding[]
+  offline_terminal_recovery       offline_terminal_recovery[]
+  offline_terminal_revocation     offline_terminal_revocation?
+
+  @@id([tenant_id, store_id, id])
+  @@index([tenant_id, store_id, terminal_id], map: "offline_terminal_register")
+}
+
+model offline_terminal_quote_binding {
+  tenant_id                   String                      @db.Uuid
+  store_id                    String                      @db.Uuid
+  request_id                  String                      @db.Uuid
+  credential_id               String                      @db.Uuid
+  offline_terminal_credential offline_terminal_credential @relation(fields: [tenant_id, store_id, credential_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction, map: "offline_terminal_quote_bindin_tenant_id_store_id_credentia_fkey")
+  offline_sale_lease          offline_sale_lease          @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction, map: "offline_terminal_quote_bindin_tenant_id_store_id_request_i_fkey")
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_terminal_recovery {
+  tenant_id                   String                      @db.Uuid
+  store_id                    String                      @db.Uuid
+  kind                        String
+  request_id                  String                      @db.Uuid
+  credential_id               String                      @db.Uuid
+  payload_hash                String
+  actor_id                    String                      @db.Uuid
+  reason                      String
+  created_at                  DateTime                    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store                 staff_store                 @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_terminal_credential offline_terminal_credential @relation(fields: [tenant_id, store_id, credential_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, kind, request_id, credential_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_terminal_revocation {
+  tenant_id                   String                      @db.Uuid
+  store_id                    String                      @db.Uuid
+  credential_id               String                      @db.Uuid
+  actor_id                    String                      @db.Uuid
+  reason                      String
+  created_at                  DateTime                    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store                 staff_store                 @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_terminal_credential offline_terminal_credential @relation(fields: [tenant_id, store_id, credential_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, credential_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -918,16 +1028,17 @@ model purchase_receipt {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model register {
-  tenant_id             String                  @db.Uuid
-  store_id              String                  @db.Uuid
-  id                    String                  @db.Uuid
-  name                  String
-  active                Boolean                 @default(true)
-  cash_shift            cash_shift[]
-  offline_budget        offline_budget[]
-  offline_reserve_batch offline_reserve_batch[]
-  offline_sale_lease    offline_sale_lease[]
-  store                 store                   @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenant_id                   String                        @db.Uuid
+  store_id                    String                        @db.Uuid
+  id                          String                        @db.Uuid
+  name                        String
+  active                      Boolean                       @default(true)
+  cash_shift                  cash_shift[]
+  offline_budget              offline_budget[]
+  offline_reserve_batch       offline_reserve_batch[]
+  offline_sale_lease          offline_sale_lease[]
+  offline_terminal_credential offline_terminal_credential[]
+  store                       store                         @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([tenant_id, store_id, id])
 }
@@ -1133,9 +1244,13 @@ model staff_store {
   offline_budget                                                                                     offline_budget[]
   offline_budget_return                                                                              offline_budget_return[]
   offline_budget_review                                                                              offline_budget_review[]
+  offline_quote_review                                                                               offline_quote_review[]
   offline_reserve_batch                                                                              offline_reserve_batch[]
   offline_sale_lease                                                                                 offline_sale_lease[]
   offline_sale_resolution                                                                            offline_sale_resolution[]
+  offline_terminal_credential                                                                        offline_terminal_credential[]
+  offline_terminal_recovery                                                                          offline_terminal_recovery[]
+  offline_terminal_revocation                                                                        offline_terminal_revocation[]
   operating_expense                                                                                  operating_expense[]
   operating_expense_reversal                                                                         operating_expense_reversal[]
   purchase_cancellation                                                                              purchase_cancellation[]

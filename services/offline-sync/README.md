@@ -36,3 +36,5 @@ node --test services/offline-sync/sync.test.mjs
 
 ### Flexible budget reconciliation
 The injected authenticated transport must route a payload containing budgetId to /v1/offline/budget/reconcile. An exact bound PENDING_REVIEW response keeps the intent uncertain and replayable after administrative review; NO_PHYSICAL_SALE quarantines it for explicit local reconciliation, never acknowledges a sale. The existing exact authoritative ACK checks remain mandatory. No network credentials or production transport are supplied here.
+
+Fixed quotes now also return scope-bound PENDING_REVIEW and NO_PHYSICAL_SALE dispositions. The coordinator leaves the former replayable and quarantines the latter for explicit local reconciliation. The transport must obtain the register proof separately from the local credential helper; no proof is stored in a canonical intent or sync journal. Revoked or replacement-terminal intents remain pending until matching administrative recovery and commercial validation. See ADR-0025.

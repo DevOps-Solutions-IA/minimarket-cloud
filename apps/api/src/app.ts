@@ -92,14 +92,20 @@ class ApiController {
   @Get("analytics/alerts/history") alertHistory(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.alertHistory(bearer(value),q);}
   @Get("analytics/replenishment") replenishment(@Headers("authorization") value:unknown,@Query() q:unknown){return this.retail.replenishment(bearer(value),q);}
   @Post("analytics/replenishment/policy") @HttpCode(200) replenishmentPolicy(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.replenishmentPolicy(bearer(value),q);}
-  @Post("offline/reserve-batch") @HttpCode(200) offlineReserveBatch(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineReserveBatch(bearer(value),q);}
-  @Post("offline/reserve") @HttpCode(200) offlineReserve(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineReserve(bearer(value),q);}
-  @Post("offline/reconcile") @HttpCode(200) offlineReconcile(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineReconcile(bearer(value),q);}
-  @Post("offline/budget/reserve") @HttpCode(200) offlineBudgetReserve(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetReserve(bearer(value),q);}
-  @Post("offline/budget/reconcile") @HttpCode(200) offlineBudgetReconcile(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetReconcile(bearer(value),q);}
+  @Post("offline/reserve-batch") @HttpCode(200) offlineReserveBatch(@Headers("authorization") value:unknown,@Headers("x-terminal-proof") proof:unknown,@Body() q:unknown){return this.retail.offlineReserveBatch(bearer(value),q,proof);}
+  @Post("offline/reserve") @HttpCode(200) offlineReserve(@Headers("authorization") value:unknown,@Headers("x-terminal-proof") proof:unknown,@Body() q:unknown){return this.retail.offlineReserve(bearer(value),q,proof);}
+  @Post("offline/reconcile") @HttpCode(200) offlineReconcile(@Headers("authorization") value:unknown,@Headers("x-terminal-proof") proof:unknown,@Body() q:unknown){return this.retail.offlineReconcile(bearer(value),q,proof);}
+  @Post("offline/budget/reserve") @HttpCode(200) offlineBudgetReserve(@Headers("authorization") value:unknown,@Headers("x-terminal-proof") proof:unknown,@Body() q:unknown){return this.retail.offlineBudgetReserve(bearer(value),q,proof);}
+  @Post("offline/budget/reconcile") @HttpCode(200) offlineBudgetReconcile(@Headers("authorization") value:unknown,@Headers("x-terminal-proof") proof:unknown,@Body() q:unknown){return this.retail.offlineBudgetReconcile(bearer(value),q,proof);}
   @Post("offline/budget/review") @HttpCode(200) offlineBudgetReview(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetReview(bearer(value),q);}
   @Post("offline/budget/status") @HttpCode(200) offlineBudgetStatus(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetStatus(bearer(value),q);}
   @Post("offline/budget/return") @HttpCode(200) offlineBudgetReturn(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineBudgetReturn(bearer(value),q);}
+  @Post("offline/quote/review") @HttpCode(200) offlineQuoteReview(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineQuoteReview(bearer(value),q);}
+  @Post("offline/quote/status") @HttpCode(200) offlineQuoteStatus(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineQuoteStatus(bearer(value),q);}
+  @Post("offline/terminal/enroll") @HttpCode(200) offlineTerminalEnroll(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineTerminalEnroll(bearer(value),q);}
+  @Post("offline/terminal/revoke") @HttpCode(200) offlineTerminalRevoke(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineTerminalRevoke(bearer(value),q);}
+  @Post("offline/terminal/status") @HttpCode(200) offlineTerminalStatus(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineTerminalStatus(bearer(value),q);}
+  @Post("offline/terminal/recover") @HttpCode(200) offlineTerminalRecover(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineTerminalRecover(bearer(value),q);}
   @Post("offline/abandon") @HttpCode(200) offlineAbandon(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineAbandon(bearer(value),q);}
   @Post("cash/movements") @HttpCode(200) movement(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.movement(bearer(value),q);}
 }

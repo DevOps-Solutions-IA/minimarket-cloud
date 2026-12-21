@@ -34,13 +34,13 @@ GRANT EXECUTE ON FUNCTION retail.api_closure_report(text,text,uuid) TO retail_ap
 
 GRANT EXECUTE ON FUNCTION retail.api_delivery_target(text,uuid,bigint,text,boolean) TO retail_api_runtime;
 
-GRANT EXECUTE ON FUNCTION retail.api_offline_reserve(text,uuid,uuid,uuid,jsonb,integer),retail.api_offline_reconcile(text,text,text,bigint,bigint,bigint),retail.api_offline_abandon(text,uuid,text,boolean) TO retail_api_runtime;
+GRANT EXECUTE ON FUNCTION retail.api_offline_abandon(text,uuid,text,boolean) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.api_discount_authorize(text,uuid,uuid,jsonb,text),retail.api_sale_receipt(text,uuid),retail.api_weight_label(text,text),retail.api_operating_result(text,date,date) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.api_operational_status(text) TO retail_api_runtime;
 
-GRANT EXECUTE ON FUNCTION retail.api_offline_reserve_batch(text,uuid,uuid,uuid,jsonb,integer) TO retail_api_runtime;
 
 GRANT EXECUTE ON FUNCTION retail.record_worker_incident(uuid,uuid,text,text,text,integer) TO retail_api_runtime;
-GRANT EXECUTE ON FUNCTION retail.api_offline_budget_reserve(text,uuid,uuid,uuid,jsonb,integer),retail.api_offline_budget_reconcile(text,uuid,text,text,bigint,bigint,bigint),retail.api_offline_budget_review(text,uuid,text,text,boolean),retail.api_offline_budget_return(text,uuid,text,boolean),retail.api_offline_budget_status(text,uuid,uuid) TO retail_api_runtime;
+GRANT EXECUTE ON FUNCTION retail.api_offline_budget_review(text,uuid,text,text,boolean),retail.api_offline_budget_return(text,uuid,text,boolean),retail.api_offline_budget_status(text,uuid,uuid) TO retail_api_runtime;
+GRANT EXECUTE ON FUNCTION retail.api_offline_reserve_trusted(text,uuid,uuid,uuid,jsonb,integer,text),retail.api_offline_reserve_batch_trusted(text,uuid,uuid,uuid,jsonb,integer,text),retail.api_offline_budget_reserve_trusted(text,uuid,uuid,uuid,jsonb,integer,text),retail.api_offline_reconcile_trusted(text,text,text,bigint,bigint,bigint,text),retail.api_offline_budget_reconcile_trusted(text,uuid,text,text,bigint,bigint,bigint,text),retail.api_offline_quote_review(text,uuid,text,text,boolean),retail.api_offline_quote_status(text,uuid),retail.api_offline_terminal_enroll(text,uuid,uuid,text,text),retail.api_offline_terminal_revoke(text,uuid,text),retail.api_offline_terminal_status(text,uuid),retail.api_offline_terminal_recover(text,text,uuid,uuid,text,text,boolean) TO retail_api_runtime;

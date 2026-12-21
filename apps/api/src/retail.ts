@@ -1,7 +1,13 @@
-import {Injectable,InternalServerErrorException} from "@nestjs/common";
+import {Injectable,InternalServerErrorException,ForbiddenException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,offlineBudgetReserveSchema,offlineBudgetReconcileSchema,offlineBudgetReviewSchema,offlineBudgetReturnSchema,offlineBudgetStatusQuery,discountAuthorizationSchema,receiptQuery,weightLabelQuery} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,offlineBudgetReserveSchema,offlineBudgetReconcileSchema,offlineBudgetReviewSchema,offlineBudgetReturnSchema,offlineBudgetStatusQuery,offlineQuoteStatusQuery,terminalEnrollSchema,terminalRevokeSchema,terminalStatusQuery,terminalRecoverSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery} from "./contracts.js";
+// Never persist or send the proof itself to the database. Separate its hash domain from login tokens.
+function terminalProofHash(proof:unknown):string|null{
+  if(proof===undefined||proof===null)return null;
+  if(typeof proof!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(proof))throw new ForbiddenException({code:"FORBIDDEN"});
+  return tokenHash("minimarket-terminal-v1:"+proof);
+}
 @Injectable()
 export class RetailService {
   constructor(private readonly db:Database){}
@@ -146,25 +152,25 @@ export class RetailService {
     const row=await this.one(Prisma.sql`SELECT retail.api_replenishment_policy(${tokenHash(token)},${q.requestId}::uuid,${q.productId}::uuid,${BigInt(q.expectedVersion)}::bigint,${q.leadDays}::integer,${q.safetyDays}::integer,${q.shelfDays}::integer) AS result`);
     return row.result;
   }
-  async offlineReserveBatch(token:string,raw:unknown){
+  async offlineReserveBatch(token:string,raw:unknown,proof:unknown){
     const q=parse(offlineBatchSchema,raw);
-    return (await this.one(Prisma.sql`SELECT retail.api_offline_reserve_batch(${tokenHash(token)},${q.batchId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.intents)}::jsonb,${q.ttlSeconds}::integer) AS result`)).result;
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_reserve_batch_trusted(${tokenHash(token)},${q.batchId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.intents)}::jsonb,${q.ttlSeconds}::integer,${terminalProofHash(proof)}) AS result`)).result;
   }
-  async offlineReserve(token:string,raw:unknown){
+  async offlineReserve(token:string,raw:unknown,proof:unknown){
     const q=parse(offlineReserveSchema,raw);
-    const row=await this.one(Prisma.sql`SELECT retail.api_offline_reserve(${tokenHash(token)},${q.requestId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.lines)}::jsonb,${q.ttlSeconds}::integer) AS result`);return row.result;
+    const row=await this.one(Prisma.sql`SELECT retail.api_offline_reserve_trusted(${tokenHash(token)},${q.requestId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.lines)}::jsonb,${q.ttlSeconds}::integer,${terminalProofHash(proof)}) AS result`);return row.result;
   }
-  async offlineReconcile(token:string,raw:unknown){
+  async offlineReconcile(token:string,raw:unknown,proof:unknown){
     const q=parse(offlineReconcileSchema,raw);
-    const row=await this.one(Prisma.sql`SELECT retail.api_offline_reconcile(${tokenHash(token)},${q.canonicalPayload},${q.payloadHash},${BigInt(q.totalMinor)}::bigint,${BigInt(q.receivedMinor)}::bigint,${BigInt(q.changeMinor)}::bigint) AS result`);return row.result;
+    const row=await this.one(Prisma.sql`SELECT retail.api_offline_reconcile_trusted(${tokenHash(token)},${q.canonicalPayload},${q.payloadHash},${BigInt(q.totalMinor)}::bigint,${BigInt(q.receivedMinor)}::bigint,${BigInt(q.changeMinor)}::bigint,${terminalProofHash(proof)}) AS result`);return row.result;
   }
-  async offlineBudgetReserve(token:string,raw:unknown){
+  async offlineBudgetReserve(token:string,raw:unknown,proof:unknown){
     const q=parse(offlineBudgetReserveSchema,raw);
-    return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_reserve(${tokenHash(token)},${q.budgetId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.lines)}::jsonb,${q.ttlSeconds}::integer) AS result`)).result;
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_reserve_trusted(${tokenHash(token)},${q.budgetId}::uuid,${q.shiftId}::uuid,${q.terminalId}::uuid,${JSON.stringify(q.lines)}::jsonb,${q.ttlSeconds}::integer,${terminalProofHash(proof)}) AS result`)).result;
   }
-  async offlineBudgetReconcile(token:string,raw:unknown){
+  async offlineBudgetReconcile(token:string,raw:unknown,proof:unknown){
     const q=parse(offlineBudgetReconcileSchema,raw);
-    return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_reconcile(${tokenHash(token)},${q.budgetId}::uuid,${q.canonicalPayload},${q.payloadHash},${BigInt(q.totalMinor)}::bigint,${BigInt(q.receivedMinor)}::bigint,${BigInt(q.changeMinor)}::bigint) AS result`)).result;
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_reconcile_trusted(${tokenHash(token)},${q.budgetId}::uuid,${q.canonicalPayload},${q.payloadHash},${BigInt(q.totalMinor)}::bigint,${BigInt(q.receivedMinor)}::bigint,${BigInt(q.changeMinor)}::bigint,${terminalProofHash(proof)}) AS result`)).result;
   }
   async offlineBudgetReview(token:string,raw:unknown){
     const q=parse(offlineBudgetReviewSchema,raw);
@@ -177,6 +183,30 @@ export class RetailService {
   async offlineBudgetReturn(token:string,raw:unknown){
     const q=parse(offlineBudgetReturnSchema,raw);
     return (await this.one(Prisma.sql`SELECT retail.api_offline_budget_return(${tokenHash(token)},${q.budgetId}::uuid,${q.reason},${q.verifiedQueueEmpty}) AS result`)).result;
+  }
+  async offlineQuoteReview(token:string,raw:unknown){
+    const q=parse(offlineBudgetReviewSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_quote_review(${tokenHash(token)},${q.requestId}::uuid,${q.action},${q.reason},${q.verifiedEvidence}) AS result`)).result;
+  }
+  async offlineQuoteStatus(token:string,raw:unknown){
+    const q=parse(offlineQuoteStatusQuery,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_quote_status(${tokenHash(token)},${q.requestId}::uuid) AS result`)).result;
+  }
+  async offlineTerminalEnroll(token:string,raw:unknown){
+    const q=parse(terminalEnrollSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_terminal_enroll(${tokenHash(token)},${q.enrollmentId}::uuid,${q.terminalId}::uuid,${q.credentialHash},${q.reason}) AS result`)).result;
+  }
+  async offlineTerminalRevoke(token:string,raw:unknown){
+    const q=parse(terminalRevokeSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_terminal_revoke(${tokenHash(token)},${q.enrollmentId}::uuid,${q.reason}) AS result`)).result;
+  }
+  async offlineTerminalStatus(token:string,raw:unknown){
+    const q=parse(terminalStatusQuery,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_terminal_status(${tokenHash(token)},${q.terminalId}::uuid) AS result`)).result;
+  }
+  async offlineTerminalRecover(token:string,raw:unknown){
+    const q=parse(terminalRecoverSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_terminal_recover(${tokenHash(token)},${q.kind},${q.requestId}::uuid,${q.enrollmentId}::uuid,${q.payloadHash},${q.reason},${q.verifiedEvidence}) AS result`)).result;
   }
   async offlineAbandon(token:string,raw:unknown){
     const q=parse(offlineAbandonSchema,raw);

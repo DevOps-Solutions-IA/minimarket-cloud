@@ -131,6 +131,15 @@ export const offlineBudgetReturnSchema=z.strictObject({budgetId:id,reason:label(
 export const offlineBudgetReturnedSchema=z.object({budgetId:id,status:z.literal("RETURNED")});
 export const offlineBudgetStatusQuery=z.strictObject({budgetId:id,after:id.optional()});
 export const offlineBudgetStatusResult=z.object({budgetId:id,state:z.enum(["ACTIVE","EXPIRED","RETURNED"]),remaining:z.array(baseCheckoutLine),pendingCount:integer,intents:z.array(z.object({requestId:id,payloadHash:z.string(),totalMinor:integer,receivedMinor:integer,changeMinor:integer,resolution:z.enum(["COMMIT","NO_PHYSICAL_SALE","PENDING_REVIEW"]),exceptionReason:z.string().nullable(),review:z.enum(["APPROVE_LATE","NO_PHYSICAL_SALE"]).nullable()})),nextAfter:id.nullable()});
+export const offlineQuoteStatusQuery=z.strictObject({requestId:id});
+export const offlineQuoteStatusResult=z.object({requestId:id,state:z.enum(["HELD","EXPIRED","PENDING_REVIEW","COMMIT","ABANDONED"]),payloadHash:z.string().nullable(),exceptionReason:z.string().nullable(),review:z.enum(["APPROVE_LATE","NO_PHYSICAL_SALE"]).nullable()});
+export const terminalEnrollSchema=z.strictObject({enrollmentId:id,terminalId:id,credentialHash:z.string().regex(/^[a-f0-9]{64}$/),reason:label(500)});
+export const terminalRevokeSchema=z.strictObject({enrollmentId:id,reason:label(500)});
+export const terminalEnrollmentResult=z.object({enrollmentId:id,terminalId:id,status:z.enum(["ACTIVE","REVOKED"])});
+export const terminalStatusQuery=z.strictObject({terminalId:id});
+export const terminalStatusResult=z.object({terminalId:id,activeEnrollmentId:id.nullable()});
+export const terminalRecoverSchema=z.strictObject({kind:z.enum(["QUOTE","BUDGET"]),requestId:id,enrollmentId:id,payloadHash:z.string().regex(/^[a-f0-9]{64}$/),reason:label(500),verifiedEvidence:z.literal(true)});
+export const terminalRecoverResult=z.object({requestId:id,enrollmentId:id,status:z.literal("AUTHORIZED")});
 export function parse<T>(schema:z.ZodType<T>,value:unknown):T {
   const r=schema.safeParse(value);if(!r.success)throw new BadRequestException({code:"INVALID_INPUT"});return r.data;
 }
@@ -156,6 +165,12 @@ export function openApi(){
       "200":{description:"Successful operation",...(result?{content:{"application/json":{schema:jsonSchema(result)}}}:{})},
       "400":error("Invalid request"),"401":error("Invalid credentials or session"),"403":error("Forbidden"),"409":error("Commercial conflict"),"413":error("Payload too large"),"429":error("Rate limit"),"500":error("Internal error"),"503":error("Unavailable")
     }};
+    const reserve=["offlineReserve","offlineReserveBatch","offlineBudgetReserve"].includes(operationId);
+    const reconcile=["offlineReconcile","offlineBudgetReconcile"].includes(operationId);
+    if(reserve||reconcile){
+      operation.parameters=[{name:"x-terminal-proof",in:"header",required:reserve,schema:{type:"string",pattern:"^[A-Za-z0-9_-]{43}$"}}];
+      operation.security=reserve?[{bearerAuth:[],terminalProof:[]}]:[{bearerAuth:[],terminalProof:[]},{bearerAuth:[]}];
+    }
     if(body)operation.requestBody={required:true,content:{"application/json":{schema:jsonSchema(body)}}};
     if(operationId==="catalog"||operationId==="staffList")operation.parameters=[{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     if(operationId==="saleReceipt"||operationId==="saleReceiptPDF")operation.parameters=[{name:"saleId",in:"query",required:true,schema:jsonSchema(id)}];
@@ -216,12 +231,18 @@ export function openApi(){
   add("/v1/ready","get","ready",false,undefined,z.object({status:z.literal("ready")}));
   add("/v1/offline/reserve-batch","post","offlineReserveBatch",true,offlineBatchSchema,offlineBatchResult);
   add("/v1/offline/reserve","post","offlineReserve",true,offlineReserveSchema,offlineLeaseSchema);
-  add("/v1/offline/reconcile","post","offlineReconcile",true,offlineReconcileSchema,offlineReceiptSchema);
+  add("/v1/offline/reconcile","post","offlineReconcile",true,offlineReconcileSchema,offlineBudgetOutcomeSchema);
   add("/v1/offline/budget/reserve","post","offlineBudgetReserve",true,offlineBudgetReserveSchema,offlineBudgetGrantSchema);
   add("/v1/offline/budget/reconcile","post","offlineBudgetReconcile",true,offlineBudgetReconcileSchema,offlineBudgetOutcomeSchema);
   add("/v1/offline/budget/review","post","offlineBudgetReview",true,offlineBudgetReviewSchema,offlineBudgetReviewResultSchema);
   add("/v1/offline/budget/status","post","offlineBudgetStatus",true,offlineBudgetStatusQuery,offlineBudgetStatusResult);
   add("/v1/offline/budget/return","post","offlineBudgetReturn",true,offlineBudgetReturnSchema,offlineBudgetReturnedSchema);
+  add("/v1/offline/quote/review","post","offlineQuoteReview",true,offlineBudgetReviewSchema,offlineBudgetReviewResultSchema);
+  add("/v1/offline/quote/status","post","offlineQuoteStatus",true,offlineQuoteStatusQuery,offlineQuoteStatusResult);
+  add("/v1/offline/terminal/enroll","post","offlineTerminalEnroll",true,terminalEnrollSchema,terminalEnrollmentResult);
+  add("/v1/offline/terminal/revoke","post","offlineTerminalRevoke",true,terminalRevokeSchema,terminalEnrollmentResult);
+  add("/v1/offline/terminal/status","post","offlineTerminalStatus",true,terminalStatusQuery,terminalStatusResult);
+  add("/v1/offline/terminal/recover","post","offlineTerminalRecover",true,terminalRecoverSchema,terminalRecoverResult);
   add("/v1/offline/abandon","post","offlineAbandon",true,offlineAbandonSchema,offlineAbandonedSchema);
   add("/v1/sales/discount-authorize","post","discountAuthorize",true,discountAuthorizationSchema,discountAuthorizationResult);
   add("/v1/sales/receipt-pdf","get","saleReceiptPDF",true);
@@ -229,5 +250,5 @@ export function openApi(){
   add("/v1/catalog/weight-label","get","weightLabel",true,undefined,weightLabelResult);
   add("/v1/finance/operating-result","get","operatingResult",true,undefined,operatingResultSchema);
   add("/v1/health","get","health",false,undefined,z.object({status:z.literal("ok")}));
-  return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"}}}};
+  return {openapi:"3.1.0",info:{title:"Minimarket Cloud API",version:"0.1.0",description:"F01 laboratory API; not production-certified."},paths,components:{securitySchemes:{bearerAuth:{type:"http",scheme:"bearer"},terminalProof:{type:"apiKey",in:"header",name:"x-terminal-proof"}}}};
 }

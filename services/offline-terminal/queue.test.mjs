@@ -1145,3 +1145,27 @@ test("flexible grants bind multiple products to one shift and budget across dura
   }finally{queue.close();}
  });
 });
+
+test("terminal credential material stays in private non-overwritable storage and is scope-bound",async()=>{
+ const {createTerminalEnrollment,terminalProofHeader}=await import("./terminal-credential.mjs");
+ const {chmodSync,statSync,symlinkSync}=await import("node:fs");
+ const {createHash}=await import("node:crypto");
+ withTempDb((dbPath,dir)=>{
+  chmodSync(dir,0o700);
+  const path=join(dir,"terminal-credential.json"),enrollment=createTerminalEnrollment(path,IDENTITY.terminalId);
+  assert.deepEqual(Object.keys(enrollment).sort(),["credentialHash","enrollmentId","terminalId"]);
+  assert.equal(statSync(path).mode&0o777,0o600);
+  const proof=terminalProofHeader(path,enrollment)["x-terminal-proof"];
+  assert.match(proof,/^[A-Za-z0-9_-]{43}$/);
+  assert.equal(enrollment.credentialHash,createHash("sha256").update("minimarket-terminal-v1:"+proof,"ascii").digest("hex"));
+  assert.throws(()=>createTerminalEnrollment(path,IDENTITY.terminalId),/EEXIST/);
+  assert.throws(()=>terminalProofHeader(path,{...enrollment,enrollmentId:randomUUID()}),/TERMINAL_SCOPE_INVALID/);
+  const link=join(dir,"link.json");symlinkSync(path,link);
+  assert.throws(()=>terminalProofHeader(link,enrollment),/ELOOP/);
+  chmodSync(path,0o644);
+  assert.throws(()=>terminalProofHeader(path,enrollment),/TERMINAL_PRIVATE_FILE_REQUIRED/);
+  chmodSync(path,0o600);chmodSync(dir,0o755);
+  assert.throws(()=>terminalProofHeader(path,enrollment),/TERMINAL_PRIVATE_DIRECTORY_REQUIRED/);
+  chmodSync(dir,0o700);
+ });
+});
