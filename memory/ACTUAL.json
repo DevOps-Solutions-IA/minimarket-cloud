@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-OFFLINE-BUDGET-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-OFFLINE-TRUST-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "B14 trusted device registration/revocation, fixed-quote late adjudication and completed-sale compensation without inventing inventory/cash; B18 deployed durable transport, distributed propagation and authorized alert delivery; B22 exact candidate runtime admission, authentic registry signature/provenance and applicable scan; B05 physical count/unknown-cost exception; external D02–D07 and protected review. F02 blocked.",
+  "next_action": "B14 physical acceptance and completed-sale compensation pending explicit historical-price policy and verified physical stock/cash for expired lots/over-budget; continue independently authorized B18 durable local transport and distributed propagation, then B22/B05; external D02–D07 and protected review. F02 blocked.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -194,6 +194,14 @@
       "functional_candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7",
       "ci_run": 50451309329,
       "ci_status": "in_progress"
+    },
+    {
+      "checkpoint": "F01-OFFLINE-TRUST-001",
+      "purpose": "Scoped software terminal trust, immutable revocation/recovery, fixed late quote review; real isolated PostgreSQL restoration",
+      "functional_candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2",
+      "ci_run": 50868303907,
+      "ci_status": "in_progress",
+      "ci_conclusion": null
     }
   ],
   "delegated_slices": {

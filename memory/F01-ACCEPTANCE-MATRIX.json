@@ -98,9 +98,9 @@
     {
       "id": "B14",
       "status": "PARTIAL",
-      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement; centrally reserved flexible product budget with immutable generations, SQLite grant scope/price binding, exact HTTP consumption and pending review, late verified cash replay, administrative non-sale disposition, paginated status and verified return/close guard.",
-      "remaining": "Trusted physical terminal enrollment/revocation and real transport/power-loss acceptance; historical fixed-quote late adjudication and actual completed-sale compensation for stale price, expired lots or over-budget discrepancies; independent acceptance.",
-      "reference": "F01-OFFLINE-BUDGET-001"
+      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement; centrally reserved flexible product budget with immutable generations, SQLite grant scope/price binding, exact HTTP consumption and pending review, late verified cash replay, administrative non-sale disposition, paginated status and verified return/close guard.; software terminal credential enrollment, scoped proof, immutable quote/budget binding, revocation and independently reviewed recovery; fixed quote pending review, admin approved exact late settlement or verified non-sale; private Linux credential file.",
+      "remaining": "B14 actual physical custody, hardware-backed identity if required, transport and power-loss acceptance; no operational terminal enrolled (D02/D06). B14 changed-price completed-sale accounting policy requires owner decision; actual expired-lot and over-budget physical discrepancy require independently verified stock and accounting correction. Existing checks continue to block posting. Independent acceptance.",
+      "reference": "F01-OFFLINE-TRUST-001"
     },
     {
       "id": "B15",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "25 canonical migrations, 82 introspected Prisma models, 83-table isolated restore/TLS verify-full and privilege negatives",
+      "implemented": "26 canonical migrations, 89 introspected Prisma models, 90-table isolated restore/TLS verify-full and privilege negatives",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-OFFLINE-BUDGET-001"
+      "reference": "F01-OFFLINE-TRUST-001"
     },
     {
       "id": "B17",
@@ -489,15 +489,40 @@
       {
         "id": "B14-FLEXIBLE-CENTRAL-BUDGET",
         "criterion": "Central flexible multi-product budget, immutable generation and scope-bound SQLite grant, replay, over-budget pending, exact late admin-approved sale, verified return and cash closure",
-        "status": "LOCAL_PASS",
+        "status": "CI_PASS",
         "test": "flexible offline budget consumes independent cash sales, retains exceptions, and requires verified return; flexible grants bind multiple products to one shift and budget across durable restart",
-        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
+        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7",
+        "ci_run": 50451309329,
+        "ci_head": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
       },
       {
         "id": "B16-0025-RESTORE",
         "criterion": "Additive actual PostgreSQL migration, 83 table fingerprints with ACL/sequence and TLS isolation",
+        "status": "CI_PASS",
+        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7",
+        "ci_run": 50451309329,
+        "ci_head": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
+      },
+      {
+        "id": "B14-TERMINAL-TRUST",
+        "criterion": "Scoped software proof, enrollment/revocation, immutable grant binding, reviewed exact recovery and direct runtime denial",
+        "test": "HTTP revoked quote/budget recovery and Linux private credential test",
         "status": "LOCAL_PASS",
-        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
+        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2"
+      },
+      {
+        "id": "B14-FIXED-QUOTE-REVIEW",
+        "criterion": "Late exact quote pending review, independent admin approval and verified non-sale; historical unbound grandfathered reconciliation",
+        "test": "HTTP expired fixed quote, reviewed late commit and verified abandonment",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2"
+      },
+      {
+        "id": "B16-0026-RESTORE",
+        "criterion": "Additive migration, real 90-table isolated restore with ACL/sequence and TLS negatives",
+        "test": "lab-1.log",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2"
       }
     ]
   }
