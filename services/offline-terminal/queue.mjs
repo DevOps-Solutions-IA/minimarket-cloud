@@ -358,6 +358,7 @@ CREATE TABLE IF NOT EXISTS checkout_intents (
 
 CREATE INDEX IF NOT EXISTS idx_checkout_intents_shift_status
   ON checkout_intents (shift_id, status, quarantined, reconciled_at_ms);
+CREATE INDEX IF NOT EXISTS idx_checkout_intents_retry ON checkout_intents (status,quarantined,updated_at_ms,seq);
 
 CREATE TRIGGER IF NOT EXISTS trg_checkout_intents_no_delete
 BEFORE DELETE ON checkout_intents
@@ -1441,6 +1442,50 @@ export class OfflineTerminalQueue {
       );
 
       return this.#loadIntentByRequestId(requestId);
+    });
+  }
+
+
+  /**
+   * Atomically select a due intent and persist its dispatch before any network I/O.
+   * Existing attempt_count and updated_at_ms are the durable retry clock, including
+   * journals created before this method existed. No claims expire by deleting data.
+   */
+  claimDueReplay({shiftId,nowMs,baseDelayMs,maxDelayMs}={}) {
+    const now=parseTimestampMs(nowMs);
+    const base=parsePositiveInt64(baseDelayMs,"baseDelayMs");
+    const cap=parsePositiveInt64(maxDelayMs,"maxDelayMs");
+    if(base<1000n||cap<base||cap>300000n)throw new OfflineQueueError("INVALID_RETRY_POLICY");
+    const scope=shiftId===undefined?null:parseUuid(shiftId,"shiftId");
+    return this.#withImmediateTx(()=>{
+      // Saturate before shifting: integer arithmetic, no unbounded exponent.
+      const row=this.#db.prepare(`SELECT request_id FROM checkout_intents
+        WHERE status IN ('pending','uncertain') AND quarantined=0
+        AND (? IS NULL OR shift_id=?)
+        AND updated_at_ms <= ? - CASE WHEN status='pending' THEN 0
+          ELSE min(?,? * (1 << min(max(attempt_count-1,0),18))) END
+        ORDER BY updated_at_ms ASC,seq ASC LIMIT 1`).get(scope,scope,now,cap,base);
+      return row?this.prepareReplay(row.request_id,{reason:"automatic_retry_dispatch",nowMs:now}):null;
+    });
+  }
+
+  /** Record a bounded uncertainty reason without modifying immutable intent or stock.
+   * A stale transport result from an earlier attempt cannot overwrite a newer one.
+   */
+  recordRetryUncertainty(requestIdInput,{attemptCount,reason,nowMs}={}) {
+    const requestId=parseUuid(requestIdInput,"requestId");
+    const attempt=parsePositiveInt64(attemptCount,"attemptCount");
+    const why=parseBoundedText(reason,MAX_CODE_LENGTH,"reason");
+    if(!/^[A-Za-z0-9_.:-]{1,100}$/.test(why))throw new OfflineQueueError("INVALID_INPUT");
+    const now=parseTimestampMs(nowMs);
+    return this.#withImmediateTx(()=>{
+      const existing=this.#loadIntentByRequestId(requestId);
+      if(!existing)throw new OfflineQueueError("INTENT_NOT_FOUND");
+      if(existing.status!==INTENT_STATUS.UNCERTAIN||existing.attemptCount!==attempt)return false;
+      const updated=now>=existing.updatedAtMs?now:existing.updatedAtMs;
+      this.#db.prepare("UPDATE checkout_intents SET last_error_reason=?,updated_at_ms=? WHERE request_id=?").run(why,updated,requestId);
+      this.#recordEvent(existing.intentId,requestId,existing.status,existing.status,"RETRY_UNCERTAIN",{attemptCount:attempt.toString(),reason:why},updated);
+      return true;
     });
   }
 

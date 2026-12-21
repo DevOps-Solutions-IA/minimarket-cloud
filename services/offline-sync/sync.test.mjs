@@ -268,3 +268,80 @@ test("one in-flight operation bound and no replay after timeout while transport 
     q.close();
   });
 });
+
+test("automatic retries are fair, persist review reasons and backoff through reopen",async()=>{
+ await withTempDb(async dbPath=>{
+  let q=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:1000n}),clock=1000n,approve=false;
+  const first=seedAndEnqueue(q,{nowMs:clock}),second=seedAndEnqueue(q,{nowMs:clock}),seen=[];
+  const transport=async payload=>{
+   seen.push([payload.requestId,payload.payloadHash]);
+   if(payload.requestId===first.requestId&&!approve)return {...makeAckReceipt(payload),outcome:"PENDING_REVIEW",reason:"STALE_PRICE"};
+   return makeAckReceipt(payload);
+  };
+  const configured=()=>new OfflineSyncCoordinator({queue:q,transport,timeoutMs:100,nowMs:()=>clock});
+  const opts={shiftId:SHIFT_ID,baseDelayMs:2000,maxDelayMs:4000};
+  try{
+   let c=configured();
+   assert.equal((await c.syncDue(opts)).reason,"STALE_PRICE");
+   assert.equal(q.getIntent(first.requestId).lastErrorReason,"STALE_PRICE");
+   assert.equal((await c.syncDue(opts)).requestId,second.requestId);
+   assert.equal(q.getIntent(second.requestId).status,INTENT_STATUS.ACKNOWLEDGED);
+   assert.equal(await c.syncDue(opts),null);
+   q.close();q=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:clock});c=configured();
+   clock=2999n;assert.equal(await c.syncDue(opts),null);
+   clock=3000n;assert.equal((await c.syncDue(opts)).reason,"STALE_PRICE");
+   assert.equal(q.getIntent(first.requestId).attemptCount,2n);
+   clock=6999n;assert.equal(await c.syncDue(opts),null);
+   approve=true;clock=7000n;assert.equal((await c.syncDue(opts)).outcome,SYNC_OUTCOME.ACKNOWLEDGED);
+   assert.equal(q.getIntent(first.requestId).attemptCount,3n);
+   assert.deepEqual(seen.filter(x=>x[0]===first.requestId).map(x=>x[1]),Array(3).fill(first.payloadHash));
+   assert.equal(q.getIntentEvents(first.requestId).filter(e=>e.eventType==="RETRY_UNCERTAIN").length,2);
+   assert.equal(await c.syncDue(opts),null);
+  }finally{q.close();}
+ });
+});
+test("two automatic coordinators atomically claim one due intent; stale results and clock rollback do not alter it",async()=>{
+ await withTempDb(async dbPath=>{
+  let clock=1000n;
+  const q1=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:clock}),q2=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:clock});
+  const intent=seedAndEnqueue(q1,{nowMs:clock});
+  let release,entered;
+  const gate=new Promise(resolve=>release=resolve),started=new Promise(resolve=>entered=resolve);
+  const opts={baseDelayMs:3000,maxDelayMs:3000};
+  const c1=new OfflineSyncCoordinator({queue:q1,timeoutMs:1000,nowMs:()=>clock,transport:async()=>{entered();await gate;throw new Error("disconnected");}});
+  const c2=new OfflineSyncCoordinator({queue:q2,timeoutMs:1000,nowMs:()=>clock,transport:async p=>makeAckReceipt(p)});
+  try{
+   const inFlight=c1.syncDue(opts);await started;
+   assert.equal(await c2.syncDue(opts),null);
+   clock=1n;assert.equal(await c2.syncDue(opts),null);
+   clock=1000n;release();assert.equal((await inFlight).outcome,SYNC_OUTCOME.UNCERTAIN);
+   clock=4000n;assert.equal((await c2.syncDue(opts)).outcome,SYNC_OUTCOME.ACKNOWLEDGED);
+   assert.equal(q1.recordRetryUncertainty(intent.requestId,{attemptCount:1n,reason:"stale",nowMs:clock}),false);
+   assert.equal(q1.getIntent(intent.requestId).lastErrorReason,null);
+   assert.equal(q1.getProductBudget(PRODUCT_A,clock).activeRemainingQty,4n);
+   await assert.rejects(c2.syncDue({baseDelayMs:1000,maxDelayMs:1000}),/INVALID_RETRY_POLICY/);
+  }finally{release();q1.close();q2.close();}
+ });
+});
+test("unattended loop reattempts automatically and stops on abort; quarantined work never dispatches",async()=>{
+ const {runOfflineRetryLoop}=await import("./retry-loop.mjs");
+ await withTempDb(async dbPath=>{
+  let clock=1000n,attempts=0;
+  const queue=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:clock});
+  const intent=seedAndEnqueue(queue,{nowMs:clock}),quarantine=seedAndEnqueue(queue,{nowMs:clock});
+  queue.quarantineConflict(quarantine.requestId,{errorCode:"REJECTED",reason:"fixture",nowMs:clock});
+  const abort=new AbortController();
+  const c=new OfflineSyncCoordinator({queue,nowMs:()=>clock,timeoutMs:100,transport:async p=>{
+   attempts++;assert.equal(p.requestId,intent.requestId);
+   if(attempts===1){setTimeout(()=>{clock=4000n;},50);throw new Error("offline");}
+   abort.abort();return makeAckReceipt(p);
+  }});
+  try{
+   const result=await runOfflineRetryLoop({coordinator:c,signal:AbortSignal.any([abort.signal,AbortSignal.timeout(3000)]),baseDelayMs:2000,maxDelayMs:2000,pollMs:100,maxAttemptsPerCycle:1});
+   assert.deepEqual(result,{attempted:2,acknowledged:1,uncertain:1,conflict:0});
+   assert.equal(queue.getIntent(intent.requestId).status,INTENT_STATUS.ACKNOWLEDGED);
+   assert.equal(queue.getIntent(quarantine.requestId).status,INTENT_STATUS.CONFLICT);
+   assert.equal(queue.getIntent(quarantine.requestId).attemptCount,0n);
+  }finally{queue.close();}
+ });
+});

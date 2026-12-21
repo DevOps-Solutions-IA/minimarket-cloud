@@ -487,13 +487,14 @@ model offline_budget {
 }
 
 model offline_budget_exception {
-  tenant_id             String                  @db.Uuid
-  store_id              String                  @db.Uuid
-  request_id            String                  @db.Uuid
-  reason                String
-  created_at            DateTime                @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  offline_budget_intent offline_budget_intent   @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
-  offline_budget_review offline_budget_review[]
+  tenant_id                     String                          @db.Uuid
+  store_id                      String                          @db.Uuid
+  request_id                    String                          @db.Uuid
+  reason                        String
+  created_at                    DateTime                        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget_intent         offline_budget_intent           @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_budget_review         offline_budget_review[]
+  offline_exception_observation offline_exception_observation[]
 
   @@id([tenant_id, store_id, request_id])
 }
@@ -576,19 +577,37 @@ model offline_budget_review {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_exception_observation {
+  tenant_id                String                    @db.Uuid
+  store_id                 String                    @db.Uuid
+  kind                     String
+  request_id               String                    @db.Uuid
+  quote_request_id         String?                   @db.Uuid
+  budget_request_id        String?                   @db.Uuid
+  payload_hash             String
+  reason                   String
+  observed_at              DateTime                  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget_exception offline_budget_exception? @relation(fields: [tenant_id, store_id, budget_request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_quote_exception  offline_quote_exception?  @relation(fields: [tenant_id, store_id, quote_request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, kind, request_id, reason])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model offline_quote_exception {
-  tenant_id            String                 @db.Uuid
-  store_id             String                 @db.Uuid
-  request_id           String                 @db.Uuid
-  payload              String
-  payload_hash         String
-  total_minor          BigInt
-  received_minor       BigInt
-  change_minor         BigInt
-  reason               String
-  created_at           DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  offline_sale_lease   offline_sale_lease     @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
-  offline_quote_review offline_quote_review[]
+  tenant_id                     String                          @db.Uuid
+  store_id                      String                          @db.Uuid
+  request_id                    String                          @db.Uuid
+  payload                       String
+  payload_hash                  String
+  total_minor                   BigInt
+  received_minor                BigInt
+  change_minor                  BigInt
+  reason                        String
+  created_at                    DateTime                        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_exception_observation offline_exception_observation[]
+  offline_sale_lease            offline_sale_lease              @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_quote_review          offline_quote_review[]
 
   @@id([tenant_id, store_id, request_id])
 }

@@ -133,6 +133,8 @@ export const offlineBudgetStatusQuery=z.strictObject({budgetId:id,after:id.optio
 export const offlineBudgetStatusResult=z.object({budgetId:id,state:z.enum(["ACTIVE","EXPIRED","RETURNED"]),remaining:z.array(baseCheckoutLine),pendingCount:integer,intents:z.array(z.object({requestId:id,payloadHash:z.string(),totalMinor:integer,receivedMinor:integer,changeMinor:integer,resolution:z.enum(["COMMIT","NO_PHYSICAL_SALE","PENDING_REVIEW"]),exceptionReason:z.string().nullable(),review:z.enum(["APPROVE_LATE","NO_PHYSICAL_SALE"]).nullable()})),nextAfter:id.nullable()});
 export const offlineQuoteStatusQuery=z.strictObject({requestId:id});
 export const offlineQuoteStatusResult=z.object({requestId:id,state:z.enum(["HELD","EXPIRED","PENDING_REVIEW","COMMIT","ABANDONED"]),payloadHash:z.string().nullable(),exceptionReason:z.string().nullable(),review:z.enum(["APPROVE_LATE","NO_PHYSICAL_SALE"]).nullable()});
+export const offlineExceptionCaseSchema=z.strictObject({kind:z.enum(["QUOTE","BUDGET"]),requestId:id});
+export const offlineExceptionCaseResult=z.object({kind:z.enum(["QUOTE","BUDGET"]),requestId:id,payloadHash:z.string(),firstReason:z.string(),state:z.enum(["PENDING_REVIEW","COMMIT","ABANDONED","NO_PHYSICAL_SALE"]),shiftId:id,terminalId:id,cashierId:id,reportedTotalMinor:integer,reportedReceivedMinor:integer,reportedChangeMinor:integer,observations:z.array(z.object({reason:z.string(),observedAt:z.string()})),physicalEvidenceVerified:z.literal(false)});
 export const terminalEnrollSchema=z.strictObject({enrollmentId:id,terminalId:id,credentialHash:z.string().regex(/^[a-f0-9]{64}$/),reason:label(500)});
 export const terminalRevokeSchema=z.strictObject({enrollmentId:id,reason:label(500)});
 export const terminalEnrollmentResult=z.object({enrollmentId:id,terminalId:id,status:z.enum(["ACTIVE","REVOKED"])});
@@ -239,6 +241,7 @@ export function openApi(){
   add("/v1/offline/budget/return","post","offlineBudgetReturn",true,offlineBudgetReturnSchema,offlineBudgetReturnedSchema);
   add("/v1/offline/quote/review","post","offlineQuoteReview",true,offlineBudgetReviewSchema,offlineBudgetReviewResultSchema);
   add("/v1/offline/quote/status","post","offlineQuoteStatus",true,offlineQuoteStatusQuery,offlineQuoteStatusResult);
+  add("/v1/offline/exception/case","post","offlineExceptionCase",true,offlineExceptionCaseSchema,offlineExceptionCaseResult);
   add("/v1/offline/terminal/enroll","post","offlineTerminalEnroll",true,terminalEnrollSchema,terminalEnrollmentResult);
   add("/v1/offline/terminal/revoke","post","offlineTerminalRevoke",true,terminalRevokeSchema,terminalEnrollmentResult);
   add("/v1/offline/terminal/status","post","offlineTerminalStatus",true,terminalStatusQuery,terminalStatusResult);

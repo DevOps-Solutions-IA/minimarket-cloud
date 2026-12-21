@@ -125,7 +125,7 @@ function buildTransportPayload(intent) {
 }
 
 /**
- * Partial offline sync coordinator (no network/HTTP).
+ * Offline sync coordinator; injected authenticated transport and durable replay.
  * Coordinates replay of queued offline intents against an injected trusted transport.
  */
 export class OfflineSyncCoordinator {
@@ -187,31 +187,37 @@ export class OfflineSyncCoordinator {
         nowMs: this.#nowMs(),
       });
 
-      const payload = buildTransportPayload(prepared);
-      const { settled, timedOut, value } = await this.#invokeTransportWithTimeout(payload);
-
-      if (timedOut) {
-        return {
-          requestId: prepared.requestId,
-          outcome: SYNC_OUTCOME.UNCERTAIN,
-          status: INTENT_STATUS.UNCERTAIN,
-          reason: "transport_timeout",
-        };
-      }
-
-      if (!settled) {
-        return {
-          requestId: prepared.requestId,
-          outcome: SYNC_OUTCOME.UNCERTAIN,
-          status: INTENT_STATUS.UNCERTAIN,
-          reason: "transport_error",
-        };
-      }
-
-      return this.#applyReceipt(prepared, value);
+      return await this.#dispatchPrepared(prepared);
     } finally {
       this.#inFlight = false;
     }
+  }
+
+  /**
+   * A durable, atomic due claim shared by all automatic coordinators on one journal.
+   * The delay is longer than the transport timeout, and grows after each attempt.
+   */
+  async syncDue({shiftId,baseDelayMs=15000,maxDelayMs=300000}={}) {
+    if(!Number.isSafeInteger(baseDelayMs)||!Number.isSafeInteger(maxDelayMs)||
+       baseDelayMs<Math.max(1000,this.#timeoutMs+1000)||maxDelayMs<baseDelayMs||maxDelayMs>300000)
+      throw new OfflineSyncError("INVALID_RETRY_POLICY");
+    this.#acquireLock();
+    try{
+      const prepared=this.#queue.claimDueReplay({shiftId,nowMs:this.#nowMs(),baseDelayMs:BigInt(baseDelayMs),maxDelayMs:BigInt(maxDelayMs)});
+      return prepared?await this.#dispatchPrepared(prepared,true):null;
+    }finally{this.#inFlight=false;}
+  }
+
+  async #dispatchPrepared(prepared,automatic=false){
+    const payload=buildTransportPayload(prepared);
+    const {settled,timedOut,value}=await this.#invokeTransportWithTimeout(payload);
+    let outcome;
+    if(timedOut||!settled){
+      outcome={requestId:prepared.requestId,outcome:SYNC_OUTCOME.UNCERTAIN,status:INTENT_STATUS.UNCERTAIN,reason:timedOut?"transport_timeout":"transport_error"};
+    }else outcome=this.#applyReceipt(prepared,value);
+    if(automatic&&outcome.outcome===SYNC_OUTCOME.UNCERTAIN)
+      this.#queue.recordRetryUncertainty(prepared.requestId,{attemptCount:prepared.attemptCount,reason:outcome.reason,nowMs:this.#nowMs()});
+    return outcome;
   }
 
   async syncNext(shiftId = undefined) {
