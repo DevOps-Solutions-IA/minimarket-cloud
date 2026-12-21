@@ -3,6 +3,8 @@ from pathlib import Path
 from collector import collect, connect
 from relay import relay_once, relay_status, secure_context, send
 from lab_tls import credentials
+from archive import archive_segment
+from relay import digest
 
 ROOT=Path(__file__).resolve().parent
 def event(state="FAILED"):
@@ -98,6 +100,34 @@ class RelayTests(unittest.TestCase):
         self.stop();self.start()
         self.assertEqual(self.run_relay(),2)
         self.assertEqual(self.rows(self.remote,"SELECT count(*) FROM inbound_events"),[(2,)])
+    def test_archive_only_closed_collected_exact_remote_acked_segment_no_deletion(self):
+        spool=self.sender/"spool";out=self.sender/"archive";spool.mkdir(mode=0o700);out.mkdir(mode=0o700)
+        seg="worker-"+str(uuid.uuid4())+".jsonl";path=spool/seg
+        new=event();raw=json.dumps(new).encode()+b"\n";path.write_bytes(raw);path.chmod(0o600)
+        seal=spool/(seg+".seal.json")
+        self.start();origin=f"https://127.0.0.1:{self.port}"
+        args=(spool,seg,out,self.local,origin,self.ca,self.p/"client.pem","site-a")
+        with self.assertRaises(FileNotFoundError):archive_segment(*args)
+        seal.write_text(json.dumps({"version":1,"segment":seg,"bytes":len(raw),"events":1,"sha256":digest(raw)}));seal.chmod(0o600)
+        with self.assertRaises(ValueError):archive_segment(*args)
+        db=connect(self.local)
+        try:collect(db,path.stem,path,strict=True)
+        finally:db.close()
+        with self.assertRaises(ValueError):archive_segment(*args)
+        self.assertEqual(self.run_relay(),3)
+        archived=archive_segment(*args);self.assertEqual(archived["status"],"ARCHIVED")
+        self.assertFalse(archived["deletion_authorized"]);self.assertEqual(archive_segment(*args)["status"],"ALREADY_ARCHIVED")
+        copy=out/path.stem/seg;self.assertEqual(copy.read_bytes(),raw)
+        self.assertEqual(path.read_bytes(),raw);self.assertTrue(seal.is_file())
+        self.assertEqual(self.rows(self.local,"SELECT count(*) FROM events"),[(3,)])
+        wrong=(spool,seg,out,self.local,origin,self.ca,self.p/"other.pem","site-a")
+        with self.assertRaises(ValueError):archive_segment(*wrong)
+        path.write_bytes(raw+b"x")
+        with self.assertRaises(ValueError):archive_segment(*args)
+        self.assertEqual(copy.read_bytes(),raw)
+        path.write_bytes(raw)
+        copy.write_bytes(b"tampered")
+        with self.assertRaises(ValueError):archive_segment(*args)
     def test_conflicting_ID_and_extra_fields_refused(self):
         self.start();self.assertEqual(self.run_relay(),2)
         ctx=secure_context(self.ca,self.p/"client.pem",self.p/"client.key")

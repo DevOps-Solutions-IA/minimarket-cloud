@@ -49,6 +49,7 @@ test("incident buffer overflow explicitly disclosed; one flush in flight",async(
  const a=m.flush(),b=m.flush();assert.equal(a,b);release();await a;assert.equal(m.snapshot().pending,0);
 });
 
+import {randomUUID,createHash} from "node:crypto";
 import {traceContext} from "../../../dist/api/trace-context.js";
 import {IncidentSpool} from "../../../dist/api/incident-spool.js";
 import {mkdtempSync,rmSync,readdirSync,readFileSync,chmodSync,symlinkSync} from "node:fs";
@@ -72,7 +73,7 @@ test("actual worker incident is fsynced before SIGKILL and recovered by independ
  try{
   await Promise.race([once(child.stdout,"data").then(([v])=>assert.match(String(v),/ready/)),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error("child failed to start")),5000);})]);clearTimeout(timeout);
   child.kill("SIGKILL");assert.deepEqual(await closed,[null,"SIGKILL"]);
-  const file=readdirSync(root).find(f=>f.endsWith(".jsonl"));assert.ok(file);
+  const file=readdirSync(root).find(f=>f.endsWith(".jsonl"));assert.ok(file);assert.equal(readdirSync(root).filter(f=>f.endsWith(".seal.json")).length,0);
   assert.doesNotMatch(readFileSync(join(root,file),"utf8"),/secret/);
   const args=["services/observability-collector/collector.py","--source-id",file,"--source",join(root,file),"--db",join(root,"collector.sqlite")];
   assert.equal(JSON.parse(execFileSync("python3",args)).accepted,1);
@@ -91,4 +92,25 @@ test("spool requires private real directory and reports unavailable without hidi
   worker.observe("cart_expiry",false,2,{code:"P1001"});await worker.flush();
   assert.ok(events.some(e=>e.event==="worker_incident_spool_unavailable"));assert.equal(writes.length,1);
  }finally{rmSync(link,{force:true});rmSync(root,{recursive:true,force:true});}
+});
+
+test("bounded worker spool rotates and seals exact closed segments without deleting files",()=>{
+ const root=mkdtempSync(join(tmpdir(),"minimarket-b18-rotation-"));
+ try{
+  assert.throws(()=>new IncidentSpool(root,0),/LIMIT_INVALID/);
+  const spool=new IncidentSpool(root,1024),ids=[];
+  for(let i=0;i<18;i++){
+   const id=randomUUID();ids.push(id);spool.append({id,instanceId:randomUUID(),worker:"cart_expiry",state:"FAILED",category:"LOCK_TIMEOUT",durationMs:i});
+  }
+  spool.close();spool.close();
+  const files=readdirSync(root).filter(f=>f.endsWith(".jsonl"));
+  assert.ok(files.length>1);const seen=[];
+  for(const f of files){
+   const raw=readFileSync(join(root,f)),seal=JSON.parse(readFileSync(join(root,f+".seal.json"),"utf8"));
+   const lines=raw.toString("utf8").trimEnd().split("\n").map(JSON.parse);
+   assert.ok(raw.length<=1024);assert.deepEqual(seal,{version:1,segment:f,bytes:raw.length,events:lines.length,sha256:createHash("sha256").update(raw).digest("hex")});
+   seen.push(...lines.map(e=>e.id));
+  }
+  assert.deepEqual(seen.sort(),ids.sort());assert.equal(readdirSync(root).length,files.length*2);
+ }finally{rmSync(root,{recursive:true,force:true});}
 });
