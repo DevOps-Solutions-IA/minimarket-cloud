@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-OFFLINE-HISTORICAL-PRICE-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-B18-DURABLE-TRANSPORT-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Continue independent B18 technical residuals; B14 retains physical operational acceptance and separately authorized actual discrepancy compensation. B18 durable deployed transport through API/DB/site outage, distributed trace propagation, authorized actual alert delivery/retention; then B22/B05 and D02–D07. Independent review; no main merge, production or F02.",
+  "next_action": "Verify B18 official CI; continue independent B18 retention/notification and broader tracing only as authorized; do not claim external delivery. B18: authorized independent off-site staging and live alert destination, genuine notification/receipt, retention and archival/capacity/rotation policy, OS supervision and operational acceptance. Local receiver STORED is not a human/provider notification; broader DB/worker/provider trace coverage and validated persistent trace-log transport remain pending. B18/B19: complete physical/site loss resilience, independent failure domain, measured authorized SLO/RPO/RTO; laboratory single host cannot certify these. B14: physical target terminal and independently evidenced separately authorized stock/accounting corrections; no scope expansion to expired or excess-budget sale. B22/B05 and external D02–D07 remain; independent review, no main merge, production or F02.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -227,6 +227,14 @@
       "ci_status": "in_progress",
       "ci_conclusion": null,
       "owner_decision": "Owner expressly authorized historical reserved exact-price settlement only for evidenced completed physical cash sale with independent administrator; excludes expired lots, excess budget and production."
+    },
+    {
+      "checkpoint": "F01-B18-DURABLE-TRANSPORT-001",
+      "purpose": "Persistent independently authenticated incident transport, exact ACK, actual worker failure recovery and terminal/API trace",
+      "functional_candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf",
+      "ci_run": 50896726836,
+      "ci_status": "in_progress",
+      "ci_conclusion": null
     }
   ],
   "delegated_slices": {

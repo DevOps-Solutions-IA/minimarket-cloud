@@ -126,9 +126,9 @@
     {
       "id": "B18",
       "status": "PARTIAL",
-      "implemented": "Prior durable PostgreSQL worker incident journal, actual lock fault/recovery; independent local SQLite collector with atomic cursor, stable IDs, sanitized facts, pending alert outbox, producer kill/restart tests and actual lab worker event replay",
-      "remaining": "Durable deployed transport through complete API/DB/site outage, distributed trace propagation, authorized actual alert delivery and retention, independent operational acceptance",
-      "reference": "F01-RESIDUAL-INTEGRATION-001"
+      "implemented": "Prior durable PostgreSQL worker incident journal, actual lock fault/recovery; independent local SQLite collector with atomic cursor, stable IDs, sanitized facts, pending alert outbox, producer kill/restart tests and actual lab worker event replay; opt-in fsynced private per-process worker spool, dedicated collector watch with isolated malformed sources, real authenticated mTLS relay and exact ACK journal, persistent failure attempts/status, actual separate receiver process loss after commit and replay; strict terminal HTTPS-to-API parent/child trace and collector, actual PostgreSQL lock/recovery spool through mTLS with 3 stored events and 2 pending alerts.",
+      "remaining": "B18: authorized independent off-site staging and live alert destination, genuine notification/receipt, retention and archival/capacity/rotation policy, OS supervision and operational acceptance. Local receiver STORED is not a human/provider notification; broader DB/worker/provider trace coverage and validated persistent trace-log transport remain pending. B18/B19: complete physical/site loss resilience, independent failure domain, measured authorized SLO/RPO/RTO; laboratory single host cannot certify these.",
+      "reference": "F01-B18-DURABLE-TRANSPORT-001"
     },
     {
       "id": "B19",
@@ -576,22 +576,56 @@
         "id": "B14-HISTORICAL-PRICE-APPROVAL",
         "criterion": "Independent administrator exact evidence hash, verified cash and original reserved price; fixed and flexible sale settlement, concurrent replay and preservation of current catalog and remainder",
         "test": "HTTP actual PostgreSQL historical price reconciliation",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc"
+        "status": "CI_PASS",
+        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+        "ci_run": 50873767290,
+        "ci_head": "46afcd1d0130d031211438a4cb012f463b94febc"
       },
       {
         "id": "B14-HISTORICAL-CAP-LOT-GUARD",
         "criterion": "Wrong role/digest/cash/evidence, direct checkout, contradictory non-sale, excess budget and expiry after approval fail closed; controlled isolated PostgreSQL expiry injection, not physical expiry",
         "test": "HTTP historical price negative paths and lot/cap/shift invariants",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc"
+        "status": "CI_PASS",
+        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+        "ci_run": 50873767290,
+        "ci_head": "46afcd1d0130d031211438a4cb012f463b94febc"
       },
       {
         "id": "B16-0028-RESTORE",
         "criterion": "Additive migration, 92-table actual restore with ACL/sequence and TLS negatives",
         "test": "lab-2.log",
+        "status": "CI_PASS",
+        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+        "ci_run": 50873767290,
+        "ci_head": "46afcd1d0130d031211438a4cb012f463b94febc"
+      },
+      {
+        "id": "B18-PRODUCER-SPOOL",
+        "criterion": "Actual fsync then Linux SIGKILL, dedicated scan, permission denial, malformed source isolation and explicit degraded spool signal",
+        "test": "observability-2.log; collector-2.log",
         "status": "LOCAL_PASS",
-        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc"
+        "candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf"
+      },
+      {
+        "id": "B18-MTLS-RELAY",
+        "criterion": "Actual independent mTLS receiver dies after commit before ACK; exact replay, persistent failure journal, no duplicates, wrong certificate/hostname/source/digest and conflict denied",
+        "test": "relay-6.log",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf"
+      },
+      {
+        "id": "B18-DISTRIBUTED-TRACE",
+        "criterion": "Actual terminal HTTPS to API child span with sanitized collector, malformed/zero parent rejection and historical compatibility",
+        "test": "lab-2.log; observability-2.log; collector-2.log",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf"
+      },
+      {
+        "id": "B18-ACTUAL-INCIDENT-RELAY",
+        "criterion": "Actual PostgreSQL worker lock timeout/recovery from configured API spool to independent authenticated inbox; 3 events stored and 2 pending alerts, no external notification",
+        "test": "runtime-relay-2.log",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf"
       }
     ]
   }
