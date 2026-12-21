@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-OFFLINE-HTTPS-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-OFFLINE-RETRY-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "B14 residual: owner historical-price policy, actual expired-lot/over-budget evidence-backed commercial compensation, unattended retry scheduling, physical target terminal and authorized deployment acceptance. Keep commercial blocks intact; progress independent authorized B18, B22 and B05 without claiming B14 closed. External D02–D07 and protected review. F02 blocked.",
+  "next_action": "Implement authorized exact historical price reconciliation; preserve lot/cap blocks. Target physical device enrollment/custody, actual power interruption, deployed authorized transport and OS worker supervision; independently verified actual stock/cash compensation for expired lots and over-budget discrepancies. B18/B22/B05 and external D02–D07; independent review, no main merge or production/F02.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -210,6 +210,14 @@
       "ci_run": 50869504661,
       "ci_status": "in_progress",
       "ci_conclusion": null
+    },
+    {
+      "checkpoint": "F01-OFFLINE-RETRY-001",
+      "purpose": "Durable automatic retry and immutable scoped exception observations",
+      "functional_candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+      "ci_run": 50871976538,
+      "ci_status": "in_progress",
+      "owner_decision": "Owner expressly authorized historical reserved exact-price settlement only for evidenced completed physical cash sale with independent administrator; excludes expired lots, excess budget and production."
     }
   ],
   "delegated_slices": {
