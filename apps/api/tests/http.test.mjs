@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import {readFileSync,mkdtempSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {createServer as createHttpsServer} from "node:https";
+import {execFileSync} from "node:child_process";
+import {createTerminalEnrollment,terminalProofHeader} from "../../../services/offline-terminal/terminal-credential.mjs";
+import {createOfflineHttpsTransport} from "../../../services/offline-sync/https-transport.mjs";
 import {OfflineTerminalQueue} from "../../../services/offline-terminal/queue.mjs";
 import {OfflineSyncCoordinator} from "../../../services/offline-sync/sync.mjs";
 import {createRetailClient} from "../../../packages/api-client/src/client.ts";
@@ -19,7 +23,8 @@ const owner=new PrismaClient({datasources:{db:{url:process.env.FIXTURE_OWNER_URL
 const runtime=new PrismaClient();
 const verifier=new PrismaClient({datasources:{db:{url:process.env.FIXTURE_VERIFIER_URL}}});
 const delivery=new PrismaClient({datasources:{db:{url:process.env.FIXTURE_DELIVERY_URL}}});
-let app,url,cashier,admin,shift,checkout,close,terminalSecret,terminalEnrollment;
+let app,url,cashier,admin,shift,checkout,close,terminalSecret,terminalEnrollment,terminalFile,terminalDir,tlsDir,tlsServer,tlsOrigin,tlsCA;
+let tlsCalls=0,tlsDropNext=false,tlsRedirectNext=false;
 const base={tenantId:ids.tenant,storeId:ids.store,username:"fixture-cashier",password};
 async function http(path,{method="GET",token,body,terminalProof}={}){
  const headers={};if(token)headers.authorization="Bearer "+token;
@@ -34,7 +39,11 @@ const terminalCredentialHash=proof=>createHash("sha256").update("minimarket-term
 const ok=(r)=>{assert.equal(r.status,200,JSON.stringify(r.body));return r.body;};
 const error=(r,status,code)=>{assert.equal(r.status,status,JSON.stringify(r.body));assert.equal(r.body.code,code);};
 before(async()=>{app=await createApi();await app.listen(0,"127.0.0.1");url=await app.getUrl();});
-after(async()=>{await app?.close();await runtime.$disconnect();await verifier.$disconnect();await delivery.$disconnect();await owner.$disconnect();});
+after(async()=>{
+ if(tlsServer){tlsServer.closeAllConnections();await new Promise(resolve=>tlsServer.close(resolve));}
+ if(tlsDir)rmSync(tlsDir,{recursive:true,force:true});
+ if(terminalDir)rmSync(terminalDir,{recursive:true,force:true});
+ await app?.close();await runtime.$disconnect();await verifier.$disconnect();await delivery.$disconnect();await owner.$disconnect();});
 test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
  const key=readMfaKey(process.env.MFA_ENCRYPTION_KEY);
  assert.equal(totp(Buffer.from("12345678901234567890"),1n),"287082");
@@ -948,8 +957,10 @@ test("readiness reaches PostgreSQL and request correlation is server-generated",
  assert.equal(raw.headers.get("cache-control"),"no-store");
 });
 test("trusted terminal enrollment is scoped, role-gated and does not disclose secrets",async()=>{
- terminalSecret=randomBytes(32).toString("base64url");terminalEnrollment=randomUUID();
- const enroll={enrollmentId:terminalEnrollment,terminalId:ids.register,credentialHash:terminalCredentialHash(terminalSecret),reason:"Fixture administrator verified device fingerprint"};
+ terminalDir=mkdtempSync(join(tmpdir(),"minimarket-terminal-credential-"));terminalFile=join(terminalDir,"credential.json");
+ const metadata=createTerminalEnrollment(terminalFile,ids.register);
+ terminalEnrollment=metadata.enrollmentId;terminalSecret=terminalProofHeader(terminalFile,metadata)["x-terminal-proof"];
+ const enroll={...metadata,reason:"Fixture administrator verified device fingerprint"};
  error(await post("/v1/offline/terminal/enroll",enroll,cashier),403,"FORBIDDEN");
  error(await post("/v1/offline/terminal/enroll",{...enroll,terminalId:randomUUID()},admin),403,"FORBIDDEN");
  const r=ok(await post("/v1/offline/terminal/enroll",enroll,admin));
@@ -962,6 +973,40 @@ test("trusted terminal enrollment is scoped, role-gated and does not disclose se
  await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.offline_terminal_credential`),/permission denied/);
  await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.offline_terminal_credential WHERE id=${terminalEnrollment}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
 });
+test("offline HTTPS transport validates TLS, fixed origin, credential scope and refuses redirects",async()=>{
+ tlsDir=mkdtempSync(join(tmpdir(),"minimarket-offline-tls-"));
+ const key=join(tlsDir,"key.pem"),cert=join(tlsDir,"cert.pem");
+ execFileSync("openssl",["req","-x509","-newkey","rsa:2048","-nodes","-days","1","-subj","/CN=minimarket-offline-lab","-addext","subjectAltName=IP:127.0.0.1","-keyout",key,"-out",cert],{stdio:"ignore"});
+ tlsCA=readFileSync(cert);
+ // Laboratory-only TLS termination; forward only the two authorized paths to the real isolated API.
+ tlsServer=createHttpsServer({key:readFileSync(key),cert:tlsCA,minVersion:"TLSv1.2"},async(req,res)=>{
+  try{
+   tlsCalls++;
+   if(tlsRedirectNext){tlsRedirectNext=false;res.writeHead(307,{location:"https://127.0.0.1:1/forbidden"});res.end();return;}
+   if(req.method!=="POST"||!["/v1/offline/reconcile","/v1/offline/budget/reconcile"].includes(req.url)){res.writeHead(404).end();return;}
+   const chunks=[];let length=0;
+   for await(const chunk of req){length+=chunk.length;if(length>262144){res.destroy();return;}chunks.push(chunk);}
+   const forward=await fetch(url+req.url,{method:"POST",headers:{authorization:req.headers.authorization,"x-terminal-proof":req.headers["x-terminal-proof"],"content-type":"application/json"},body:Buffer.concat(chunks)});
+   const data=Buffer.from(await forward.arrayBuffer());
+   if(tlsDropNext){tlsDropNext=false;res.destroy();return;}
+   res.writeHead(forward.status,{"content-type":"application/json"});res.end(data);
+  }catch{res.destroy();}
+ });
+ await new Promise(resolve=>tlsServer.listen(0,"127.0.0.1",resolve));tlsOrigin="https://127.0.0.1:"+tlsServer.address().port;
+ const options={origin:tlsOrigin,terminalId:ids.register,enrollmentId:terminalEnrollment,credentialPath:terminalFile,getAccessToken:()=>cashier,ca:tlsCA};
+ const transport=createOfflineHttpsTransport(options),payload={terminalId:ids.register,canonicalPayload:"{}",payloadHash:"0".repeat(64),totalMinor:"0",receivedMinor:"0",changeMinor:"0"};
+ const signal=()=>({signal:AbortSignal.timeout(3000)}),start=tlsCalls;
+ for(const origin of ["http://127.0.0.1","https://user:pass@example.invalid","https://example.invalid/path","https://example.invalid/?x=1"])
+  assert.throws(()=>createOfflineHttpsTransport({...options,origin}),/OFFLINE_ORIGIN_INVALID/);
+ await assert.rejects(transport({...payload,terminalId:randomUUID()},signal()),/OFFLINE_TRANSPORT_SCOPE_INVALID/);
+ await assert.rejects(createOfflineHttpsTransport({...options,getAccessToken:()=>"invalid"})(payload,signal()),/OFFLINE_SESSION_UNAVAILABLE/);
+ await assert.rejects(createOfflineHttpsTransport({...options,enrollmentId:randomUUID()})(payload,signal()),/TERMINAL_SCOPE_INVALID/);
+ await assert.rejects(createOfflineHttpsTransport({...options,ca:undefined})(payload,signal()),/OFFLINE_TRANSPORT_REQUEST_FAILED/);
+ assert.equal(tlsCalls,start);
+ tlsRedirectNext=true;await assert.rejects(transport(payload,signal()),/OFFLINE_TRANSPORT_HTTP_REJECTED/);assert.equal(tlsCalls,start+1);
+ await assert.rejects(transport(payload,signal()),/OFFLINE_TRANSPORT_HTTP_REJECTED/);assert.equal(tlsCalls,start+2);
+});
+const terminalTransport=()=>createOfflineHttpsTransport({origin:tlsOrigin,terminalId:ids.register,enrollmentId:terminalEnrollment,credentialPath:terminalFile,getAccessToken:()=>cashier,ca:tlsCA});
 test("authoritative preallocated offline checkout reconciles a real SQLite intent to PostgreSQL once",async()=>{
  const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
  const requestId=randomUUID(),body={requestId,shiftId:sh,terminalId:ids.register,ttlSeconds:300,lines:[{product_id:supplyProduct,quantity:"10",price_version:"3"}]};
@@ -988,13 +1033,13 @@ test("authoritative preallocated offline checkout reconciles a real SQLite inten
   error(await post("/v1/offline/reconcile",{...request,payloadHash:"0".repeat(64)},cashier),400,"INVALID_OFFLINE_INTENT");
   error(await post("/v1/offline/reconcile",request,admin),403,"FORBIDDEN");
   error(await http("/v1/offline/reconcile",{method:"POST",body:request,token:cashier}),403,"FORBIDDEN");
-  let calls=0;
-  const sync=new OfflineSyncCoordinator({queue,transport:async q=>{
-   calls++;const receipt=ok(await post("/v1/offline/reconcile",{canonicalPayload:q.canonicalPayload,payloadHash:q.payloadHash,totalMinor:q.totalMinor,receivedMinor:q.receivedMinor,changeMinor:q.changeMinor},cashier));
-   if(calls===1)throw new Error("synthetic lost response after server commit");return receipt;
-  }});
+  const calls=tlsCalls;tlsDropNext=true;
+  const sync=new OfflineSyncCoordinator({queue,transport:terminalTransport()});
   assert.equal((await sync.syncNext(sh)).outcome,"UNCERTAIN");
-  const ack=await sync.syncNext(sh);assert.equal(ack.outcome,"ACKNOWLEDGED");assert.equal(calls,2);
+  assert.equal(tlsDropNext,false);
+  const [committed]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale WHERE request_id=${requestId}::uuid`);
+  assert.equal(committed.n,1n);
+  const ack=await sync.syncNext(sh);assert.equal(ack.outcome,"ACKNOWLEDGED");assert.equal(tlsCalls-calls,2);
   const receipts=await Promise.all(Array.from({length:3},()=>post("/v1/offline/reconcile",request,cashier)));
   receipts.forEach(x=>assert.equal(ok(x).saleId,ack.saleId));
   assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)-10n);
@@ -1449,7 +1494,7 @@ test("flexible offline budget consumes independent cash sales, retains exception
  const request=intent=>({budgetId:intent.budgetId,canonicalPayload:intent.canonicalPayload,payloadHash:intent.payloadHash,totalMinor:intent.totalMinor.toString(),receivedMinor:intent.receivedMinor.toString(),changeMinor:intent.changeMinor.toString()});
  const localFirst=enqueue(10),localSecond=enqueue(20),first=request(localFirst);
  assert.throws(()=>enqueue(11),/Insufficient active preallocated/);
- const coordinator=new OfflineSyncCoordinator({queue,transport:async q=>ok(await sync({budgetId:q.budgetId,canonicalPayload:q.canonicalPayload,payloadHash:q.payloadHash,totalMinor:q.totalMinor,receivedMinor:q.receivedMinor,changeMinor:q.changeMinor}))});
+ const coordinator=new OfflineSyncCoordinator({queue,transport:terminalTransport()});
  error(await sync({...first,payloadHash:"0".repeat(64)}),400,"INVALID_OFFLINE_INTENT");
  error(await post("/v1/offline/budget/reconcile",first,admin),403,"FORBIDDEN");
  const receipts=await Promise.all([sync(first),sync(first)]);receipts.forEach(ok);assert.deepEqual(receipts[0].body,receipts[1].body);assert.equal(receipts[0].body.outcome,"ACKNOWLEDGED");assert.equal((await coordinator.syncIntent(localFirst.requestId)).outcome,"ACKNOWLEDGED");

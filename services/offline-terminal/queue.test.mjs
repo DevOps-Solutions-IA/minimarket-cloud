@@ -1169,3 +1169,37 @@ test("terminal credential material stays in private non-overwritable storage and
   chmodSync(dir,0o700);
  });
 });
+
+test("actual terminal process SIGKILL after durable dispatch preserves intent and stock across restart",async()=>{
+ await withTempDbAsync(async(dbPath)=>{
+  const {spawn}=await import("node:child_process");
+  const req=randomUUID(),q=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:1000n});
+  seedProduct(q,{allocatedQty:10n,nowMs:1000n});q.close();
+  const context={dbPath,identity:IDENTITY,shiftId:SHIFT_ID,cashierId:CASHIER_ID,requestId:req,productId:PRODUCT_A};
+  const script=[
+   "import {OfflineTerminalQueue} from "+JSON.stringify(QUEUE_MODULE_URL)+";",
+   "const c=JSON.parse(process.argv[1]),q=OfflineTerminalQueue.open(c.dbPath,c.identity);",
+   "const i=q.enqueueCashCheckout({shiftId:c.shiftId,cashierId:c.cashierId,requestId:c.requestId,receivedMinor:5000n,lines:[{productId:c.productId,quantity:2n,priceVersion:1n}],nowMs:1100n});",
+   "q.prepareReplay(c.requestId,{nowMs:1200n});process.send({hash:i.payloadHash});setInterval(()=>{},1000);"
+  ].join("\n");
+  const child=spawn(process.execPath,["--input-type=module","-e",script,JSON.stringify(context)],{stdio:["ignore","ignore","ignore","ipc"]});
+  let sent;
+  try{
+   const exit=new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{child.kill("SIGKILL");reject(new Error("child process timed out"));},5000);
+    child.on("message",msg=>{sent=msg;child.kill("SIGKILL");});
+    child.once("error",err=>{clearTimeout(timer);reject(err);});
+    child.once("exit",(code,signal)=>{clearTimeout(timer);resolve({code,signal});});
+   });
+   assert.deepEqual(await exit,{code:null,signal:"SIGKILL"});assert.match(sent?.hash,/^[a-f0-9]{64}$/);
+   const reopened=OfflineTerminalQueue.open(dbPath,{...IDENTITY,nowMs:1300n});
+   try{
+    const intent=reopened.getIntent(req);assert.equal(intent.status,INTENT_STATUS.UNCERTAIN);assert.equal(intent.payloadHash,sent.hash);
+    assert.equal(reopened.getProductBudget(PRODUCT_A,1300n).activeRemainingQty,8n);
+    assertQueueError(()=>reopened.closeShift({shiftId:SHIFT_ID,closeRequestId:randomUUID(),nowMs:1300n}),"UNRESOLVED_OFFLINE_INTENTS");
+    const replay=reopened.prepareReplay(req,{nowMs:1400n});assert.equal(replay.payloadHash,sent.hash);
+    assert.equal(reopened.getProductBudget(PRODUCT_A,1400n).activeRemainingQty,8n);
+   }finally{reopened.close();}
+  }finally{if(child.exitCode===null&&child.signalCode===null)child.kill("SIGKILL");}
+ });
+});
