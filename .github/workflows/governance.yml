@@ -95,7 +95,7 @@ jobs:
   api-integration:
     name: api-integration
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -108,6 +108,7 @@ jobs:
       - name: Verify and admit the exact pinned OCI API image
         run: |
           python3 tools/supply-chain/test_oci_admission.py
+          bash tools/supply-chain/verify_runtime_base.sh "$RUNNER_TEMP/minimarket-runtime-base"
           docker buildx create --name minimarket-ci-oci --driver docker-container --driver-opt image=moby/buildkit@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea
           docker buildx build --builder minimarket-ci-oci --platform linux/amd64 --pull=false --build-arg SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" --provenance=false --sbom=false --output "type=oci,dest=$RUNNER_TEMP/minimarket-api.oci.tar,rewrite-timestamp=true" -f infra/api/Dockerfile .
           python3 tools/supply-chain/oci_admission.py admit "$RUNNER_TEMP/minimarket-api.oci.tar" --output "$RUNNER_TEMP/oci-admission.json"
@@ -119,7 +120,8 @@ jobs:
           python3 tools/supply-chain/test_os_native.py
           bash tools/supply-chain/capture-os-native.sh "$MINIMARKET_OCI_REF" "$RUNNER_TEMP/minimarket-sbom/os-native"
           cp "$RUNNER_TEMP/oci-admission.json" "$RUNNER_TEMP/minimarket-sbom/oci-admission.json"
-          (cd "$RUNNER_TEMP/minimarket-sbom" && sha256sum oci-admission.json >> SHA256SUMS && sha256sum -c SHA256SUMS)
+          cp "$RUNNER_TEMP/minimarket-runtime-base/summary.json" "$RUNNER_TEMP/minimarket-sbom/runtime-base-signature.json"
+          (cd "$RUNNER_TEMP/minimarket-sbom" && sha256sum oci-admission.json runtime-base-signature.json >> SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: application-sbom
@@ -145,3 +147,14 @@ jobs:
         run: npx --yes pnpm@10.16.0 check:sdk
       - name: Dependency advisory gate
         run: npx --yes pnpm@10.16.0 audit --audit-level high
+      - name: Exact OCI security gate (no high or critical or secrets)
+        run: |
+          python3 tools/supply-chain/test_security_gate.py
+          python3 tools/supply-chain/security_gate.py "$RUNNER_TEMP/minimarket-api.oci.tar" --admission "$RUNNER_TEMP/oci-admission.json" --cache "$RUNNER_TEMP/minimarket-trivy-cache" --output "$RUNNER_TEMP/minimarket-security" --update-db
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-oci-security-summary
+          path: ${{ runner.temp }}/minimarket-security/summary.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -108,8 +108,8 @@ console.log(JSON.stringify({password,cipher}));
             env.update(BENCHMARK_OUTPUT=str(output),BENCHMARK_STABLE=str(a.benchmark_stable),BENCHMARK_BURST=str(a.benchmark_burst))
             run(["node","tools/performance/run-benchmark.mjs"],env=env,timeout=a.benchmark_stable+a.benchmark_burst+240)
             return
-        run(["node","--test","apps/api/tests/http.test.mjs"],env=env,timeout=180)
         if a.container_image:verify_container(container,a.container_image,env)
+        run(["node","--test","apps/api/tests/http.test.mjs"],env=env,timeout=180)
         if a.recovery:verify_recovery(container,IMAGE)
     finally:
         subprocess.run(["docker","rm","-f",container],capture_output=True,timeout=30)
