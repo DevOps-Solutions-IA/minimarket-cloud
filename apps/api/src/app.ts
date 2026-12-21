@@ -103,6 +103,7 @@ class ApiController {
   @Post("offline/quote/review") @HttpCode(200) offlineQuoteReview(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineQuoteReview(bearer(value),q);}
   @Post("offline/quote/status") @HttpCode(200) offlineQuoteStatus(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineQuoteStatus(bearer(value),q);}
   @Post("offline/exception/case") @HttpCode(200) offlineExceptionCase(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineExceptionCase(bearer(value),q);}
+  @Post("offline/exception/historical-price") @HttpCode(200) offlineHistoricalPrice(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineHistoricalPrice(bearer(value),q);}
   @Post("offline/terminal/enroll") @HttpCode(200) offlineTerminalEnroll(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineTerminalEnroll(bearer(value),q);}
   @Post("offline/terminal/revoke") @HttpCode(200) offlineTerminalRevoke(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineTerminalRevoke(bearer(value),q);}
   @Post("offline/terminal/status") @HttpCode(200) offlineTerminalStatus(@Headers("authorization") value:unknown,@Body() q:unknown){return this.retail.offlineTerminalStatus(bearer(value),q);}

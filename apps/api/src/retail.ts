@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException,ForbiddenException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,offlineBudgetReserveSchema,offlineBudgetReconcileSchema,offlineBudgetReviewSchema,offlineBudgetReturnSchema,offlineBudgetStatusQuery,offlineQuoteStatusQuery,offlineExceptionCaseSchema,terminalEnrollSchema,terminalRevokeSchema,terminalStatusQuery,terminalRecoverSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,offlineBudgetReserveSchema,offlineBudgetReconcileSchema,offlineBudgetReviewSchema,offlineBudgetReturnSchema,offlineBudgetStatusQuery,offlineQuoteStatusQuery,offlineExceptionCaseSchema,offlineHistoricalPriceSchema,terminalEnrollSchema,terminalRevokeSchema,terminalStatusQuery,terminalRecoverSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery} from "./contracts.js";
 // Never persist or send the proof itself to the database. Separate its hash domain from login tokens.
 function terminalProofHash(proof:unknown):string|null{
   if(proof===undefined||proof===null)return null;
@@ -195,6 +195,10 @@ export class RetailService {
   async offlineExceptionCase(token:string,raw:unknown){
     const q=parse(offlineExceptionCaseSchema,raw);
     return (await this.one(Prisma.sql`SELECT retail.api_offline_exception_case(${tokenHash(token)},${q.kind},${q.requestId}::uuid) AS result`)).result;
+  }
+  async offlineHistoricalPrice(token:string,raw:unknown){
+    const q=parse(offlineHistoricalPriceSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_offline_historical_price_approve(${tokenHash(token)},${q.kind},${q.requestId}::uuid,${q.payloadHash},${q.evidenceSha256},${BigInt(q.verifiedNetCashMinor)}::bigint,${q.reason},${q.verifiedPhysicalSale}) AS result`)).result;
   }
   async offlineTerminalEnroll(token:string,raw:unknown){
     const q=parse(terminalEnrollSchema,raw);

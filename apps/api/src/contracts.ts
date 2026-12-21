@@ -135,6 +135,8 @@ export const offlineQuoteStatusQuery=z.strictObject({requestId:id});
 export const offlineQuoteStatusResult=z.object({requestId:id,state:z.enum(["HELD","EXPIRED","PENDING_REVIEW","COMMIT","ABANDONED"]),payloadHash:z.string().nullable(),exceptionReason:z.string().nullable(),review:z.enum(["APPROVE_LATE","NO_PHYSICAL_SALE"]).nullable()});
 export const offlineExceptionCaseSchema=z.strictObject({kind:z.enum(["QUOTE","BUDGET"]),requestId:id});
 export const offlineExceptionCaseResult=z.object({kind:z.enum(["QUOTE","BUDGET"]),requestId:id,payloadHash:z.string(),firstReason:z.string(),state:z.enum(["PENDING_REVIEW","COMMIT","ABANDONED","NO_PHYSICAL_SALE"]),shiftId:id,terminalId:id,cashierId:id,reportedTotalMinor:integer,reportedReceivedMinor:integer,reportedChangeMinor:integer,observations:z.array(z.object({reason:z.string(),observedAt:z.string()})),physicalEvidenceVerified:z.literal(false)});
+export const offlineHistoricalPriceSchema=z.strictObject({kind:z.enum(["QUOTE","BUDGET"]),requestId:id,payloadHash:z.string().regex(/^[a-f0-9]{64}$/),evidenceSha256:z.string().regex(/^[a-f0-9]{64}$/),verifiedNetCashMinor:integer,reason:label(500),verifiedPhysicalSale:z.literal(true)});
+export const offlineHistoricalPriceResult=z.object({kind:z.enum(["QUOTE","BUDGET"]),requestId:id,status:z.literal("AUTHORIZED"),evidenceSha256:z.string()});
 export const terminalEnrollSchema=z.strictObject({enrollmentId:id,terminalId:id,credentialHash:z.string().regex(/^[a-f0-9]{64}$/),reason:label(500)});
 export const terminalRevokeSchema=z.strictObject({enrollmentId:id,reason:label(500)});
 export const terminalEnrollmentResult=z.object({enrollmentId:id,terminalId:id,status:z.enum(["ACTIVE","REVOKED"])});
@@ -242,6 +244,7 @@ export function openApi(){
   add("/v1/offline/quote/review","post","offlineQuoteReview",true,offlineBudgetReviewSchema,offlineBudgetReviewResultSchema);
   add("/v1/offline/quote/status","post","offlineQuoteStatus",true,offlineQuoteStatusQuery,offlineQuoteStatusResult);
   add("/v1/offline/exception/case","post","offlineExceptionCase",true,offlineExceptionCaseSchema,offlineExceptionCaseResult);
+  add("/v1/offline/exception/historical-price","post","offlineHistoricalPrice",true,offlineHistoricalPriceSchema,offlineHistoricalPriceResult);
   add("/v1/offline/terminal/enroll","post","offlineTerminalEnroll",true,terminalEnrollSchema,terminalEnrollmentResult);
   add("/v1/offline/terminal/revoke","post","offlineTerminalRevoke",true,terminalRevokeSchema,terminalEnrollmentResult);
   add("/v1/offline/terminal/status","post","offlineTerminalStatus",true,terminalStatusQuery,terminalStatusResult);

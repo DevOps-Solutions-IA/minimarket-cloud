@@ -57,7 +57,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,59);
+ assert.equal(Object.keys(doc.paths).length,60);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -1522,6 +1522,7 @@ test("flexible offline budget consumes independent cash sales, retains exception
  assert.equal(observed.payloadHash,over.payloadHash);assert.equal(observed.reportedTotalMinor,"186");
  assert.equal(observed.physicalEvidenceVerified,false);assert.deepEqual(observed.observations.map(x=>x.reason),["BUDGET_EXCEEDED"]);
  error(await post("/v1/offline/exception/case",{kind:"QUOTE",requestId:overResult.requestId},admin),403,"FORBIDDEN");
+ error(await post("/v1/offline/exception/historical-price",{...dossier,payloadHash:over.payloadHash,evidenceSha256:createHash("sha256").update("fixture-only evidence").digest("hex"),verifiedNetCashMinor:"186",reason:"Fixture over budget",verifiedPhysicalSale:true},admin),409,"OFFLINE_LEASE_UNAVAILABLE");
  const review={requestId:overResult.requestId,action:"NO_PHYSICAL_SALE",reason:"Fixture confirms test intent never physically sold",verifiedEvidence:true};
  error(await post("/v1/offline/budget/review",review,cashier),403,"FORBIDDEN");
  assert.equal(ok(await post("/v1/offline/budget/review",review,admin)).status,"NO_PHYSICAL_SALE");
@@ -1593,28 +1594,86 @@ test("revocation blocks fresh reservations and exact quote/budget recovery requi
  await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.offline_terminal_recovery`),/permission denied/);
  await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.offline_terminal_recovery WHERE request_id=${qr.requestId}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
 });
-test("actual catalog price change leaves both exact quote and budget pending with isolated commercial case dossier",async()=>{
+test("historical price settlement requires exact independent physical evidence; budget remainder and catalog are preserved",async()=>{
  const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
  const before=await report(),base={shiftId:sh,terminalId:ids.register,ttlSeconds:300,lines:[{product_id:supplyProduct,quantity:"10",price_version:"3"}]};
  const q=ok(await post("/v1/offline/reserve",{...base,requestId:randomUUID()},cashier));
- const b=ok(await post("/v1/offline/budget/reserve",{...base,budgetId:randomUUID()},cashier));
+ const b=ok(await post("/v1/offline/budget/reserve",{...base,budgetId:randomUUID(),lines:[{product_id:supplyProduct,quantity:"20",price_version:"3"}]},cashier));
  const make=(grant,budgetId)=>{const canonicalPayload=JSON.stringify({tenantId:grant.tenantId,storeId:grant.storeId,terminalId:grant.terminalId,shiftId:grant.shiftId,cashierId:grant.cashierId,requestId:grant.requestId??randomUUID(),...(budgetId?{budgetId}:{}),tenderMethod:"CASH",receivedMinor:"60",lines:[{productId:supplyProduct,quantity:"10",priceVersion:"3"}]});return {...(budgetId?{budgetId}:{}),canonicalPayload,payloadHash:createHash("sha256").update(canonicalPayload).digest("hex"),totalMinor:"60",receivedMinor:"60",changeMinor:"0"};};
- const quote=make(q),budget=make(b,b.budgetId);
+ const quote=make(q),budget=make(b,b.budgetId),remaining=make(b,b.budgetId);
  assert.equal(ok(await supply(cmd("price",{productId:supplyProduct,priceMinor:"7000",expectedVersion:"3"}))).version,"4");
- for(const [kind,request,path] of [["QUOTE",quote,"/v1/offline/reconcile"],["BUDGET",budget,"/v1/offline/budget/reconcile"]]){
+ const authorize=async(kind,request,path)=>{
   const pending=ok(await post(path,request,cashier));assert.equal(pending.reason,"STALE_PRICE");
-  const review={requestId:pending.requestId,action:"APPROVE_LATE",reason:"Fixture attests intent only, not changed-price authority",verifiedEvidence:true};
+  const review={requestId:pending.requestId,action:"APPROVE_LATE",reason:"Fixture attests intent, not changed-price authority",verifiedEvidence:true};
   assert.equal(ok(await post(kind==="QUOTE"?"/v1/offline/quote/review":"/v1/offline/budget/review",review,admin)).status,"APPROVE_LATE");
   assert.equal(ok(await post(path,request,cashier)).reason,"STALE_PRICE");
   const dossier=ok(await post("/v1/offline/exception/case",{kind,requestId:pending.requestId},admin));
   assert.equal(dossier.state,"PENDING_REVIEW");assert.equal(dossier.payloadHash,request.payloadHash);assert.equal(dossier.reportedTotalMinor,"60");
-  assert.deepEqual(dossier.observations.map(x=>x.reason),["STALE_PRICE"]);
+  assert.deepEqual(dossier.observations.map(x=>x.reason),["STALE_PRICE"]);assert.equal(dossier.physicalEvidenceVerified,false);
   const [sale]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale WHERE request_id=${pending.requestId}::uuid`);assert.equal(sale.n,0n);
- }
- assert.equal((await report()).quantity,before.quantity);assert.equal(BigInt((await report()).sellable),BigInt(before.sellable)-20n);
- error(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10000"},cashier),409,"SHIFT_HAS_HELD_CARTS");
+  const approval={kind,requestId:pending.requestId,payloadHash:request.payloadHash,evidenceSha256:createHash("sha256").update("synthetic fixture receipt and count "+pending.requestId).digest("hex"),verifiedNetCashMinor:"60",reason:"Fixture independent administrator verified original receipt and net cash",verifiedPhysicalSale:true};
+  const route="/v1/offline/exception/historical-price";
+  error(await post(route,approval,cashier),403,"FORBIDDEN");
+  error(await post(route,{...approval,payloadHash:"0".repeat(64)},admin),403,"FORBIDDEN");
+  error(await post(route,{...approval,verifiedNetCashMinor:"61"},admin),409,"OFFLINE_LEASE_UNAVAILABLE");
+  error(await post(route,{...approval,verifiedPhysicalSale:false},admin),400,"INVALID_INPUT");
+  const auth=ok(await post(route,approval,admin));assert.equal(auth.status,"AUTHORIZED");assert.deepEqual(ok(await post(route,approval,admin)),auth);
+  error(await post(route,{...approval,evidenceSha256:"0".repeat(64)},admin),409,"IDEMPOTENCY_CONFLICT");
+  error(await post(kind==="QUOTE"?"/v1/offline/quote/review":"/v1/offline/budget/review",{requestId:pending.requestId,action:"NO_PHYSICAL_SALE",reason:"Contradicts prior completed-sale attestation",verifiedEvidence:true},admin),409,"OFFLINE_LEASE_UNAVAILABLE");
+  // The ordinary checkout must not gain authority merely because an approval exists.
+  error(await post("/v1/cash/checkout",{shiftId:sh,requestId:pending.requestId,receivedMinor:"60",lines:base.lines},cashier),409,"OFFLINE_LEASE_REQUIRED");
+  const results=await Promise.all([post(path,request,cashier),post(path,request,cashier)]);results.forEach(ok);
+  assert.equal(results[0].body.outcome,"ACKNOWLEDGED");assert.deepEqual(results[0].body,results[1].body);
+  assert.equal(results[0].body.totalMinor,"60");
+  const [line]=await owner.$queryRaw(Prisma.sql`SELECT sl.price_version,sl.unit_price_minor,sl.line_total_minor FROM retail.sale_line sl JOIN retail.sale s ON (s.tenant_id,s.store_id,s.id)=(sl.tenant_id,sl.store_id,sl.sale_id) WHERE s.request_id=${pending.requestId}::uuid`);
+  assert.deepEqual(line,{price_version:3n,unit_price_minor:6000n,line_total_minor:60n});
+  return pending.requestId;
+ };
+ await authorize("QUOTE",quote,"/v1/offline/reconcile");
+ await authorize("BUDGET",budget,"/v1/offline/budget/reconcile");
+ assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)-20n);
+ assert.equal(BigInt((await report()).sellable),BigInt(before.sellable)-30n);
+ const status=ok(await post("/v1/offline/budget/status",{budgetId:b.budgetId},admin));assert.equal(status.remaining[0].quantity,"10");
+ error(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10120"},cashier),409,"SHIFT_HAS_HELD_CARTS");
+ await authorize("BUDGET",remaining,"/v1/offline/budget/reconcile"); // separate approval for each actual sale.
+ assert.equal(ok(await post("/v1/offline/budget/status",{budgetId:b.budgetId},admin)).remaining.length,0);
+ assert.equal(ok(await post("/v1/offline/budget/return",{budgetId:b.budgetId,reason:"Fixture confirmed exhausted grant",verifiedQueueEmpty:true},admin)).status,"RETURNED");
+ assert.equal(BigInt((await report()).quantity),BigInt(before.quantity)-30n);
+ assert.equal(ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10180"},cashier)).difference_minor,"0");
+ const [price]=await owner.$queryRaw(Prisma.sql`SELECT version FROM retail.current_price WHERE product_id=${supplyProduct}::uuid`);assert.equal(price.version,4n);
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.offline_historical_price_approval`),/permission denied/);
  await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.offline_exception_observation`),/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.offline_historical_price_approval WHERE request_id=${q.requestId}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
  await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.offline_exception_observation WHERE request_id=${q.requestId}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+});
+test("historical price authority never bypasses expiry of an allocated lot in isolated fault injection",async()=>{
+ const product=ok(await supply(cmd("product",{sku:"OFFLINE-EXPIRY-FIXTURE",name:"Expiry fixture",unit:"EACH",categoryId:category}))).id;
+ ok(await supply(cmd("track",{productId:product,minimum:"1",maximum:"100"})));
+ ok(await supply(cmd("price",{productId:product,priceMinor:"100",expectedVersion:"0"})));
+ const order=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:product,quantity:"10",unitCostMinor:"33"}]}))).id;
+ const lot=ok(await supply(cmd("receive",{orderId:order,productId:product,quantity:"10",batch:"offline-expiry-lot",expiresOn:future(30)}))).id;
+ const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const base={shiftId:sh,terminalId:ids.register,ttlSeconds:300,lines:[{product_id:product,quantity:"1",price_version:"1"}]};
+ const q=ok(await post("/v1/offline/reserve",{...base,requestId:randomUUID()},cashier)),b=ok(await post("/v1/offline/budget/reserve",{...base,budgetId:randomUUID()},cashier));
+ const make=(g,budgetId)=>{const canonicalPayload=JSON.stringify({tenantId:g.tenantId,storeId:g.storeId,terminalId:g.terminalId,shiftId:sh,cashierId:g.cashierId,requestId:g.requestId??randomUUID(),...(budgetId?{budgetId}:{}),tenderMethod:"CASH",receivedMinor:"100",lines:[{productId:product,quantity:"1",priceVersion:"1"}]});return {...(budgetId?{budgetId}:{}),canonicalPayload,payloadHash:createHash("sha256").update(canonicalPayload).digest("hex"),totalMinor:"100",receivedMinor:"100",changeMinor:"0"};};
+ ok(await supply(cmd("price",{productId:product,priceMinor:"200",expectedVersion:"1"})));
+ const cases=[["QUOTE",make(q),"/v1/offline/reconcile"],["BUDGET",make(b,b.budgetId),"/v1/offline/budget/reconcile"]];
+ const pending=[];
+ for(const [kind,body,path] of cases){
+  const p=ok(await post(path,body,cashier));assert.equal(p.reason,"STALE_PRICE");
+  const auth={kind,requestId:p.requestId,payloadHash:p.payloadHash,evidenceSha256:createHash("sha256").update("synthetic expiry fixture "+p.requestId).digest("hex"),verifiedNetCashMinor:"100",reason:"Laboratory physical receipt attestation fixture",verifiedPhysicalSale:true};
+  assert.equal(ok(await post("/v1/offline/exception/historical-price",auth,admin)).status,"AUTHORIZED");pending.push(p);
+ }
+ // Owner-only isolated database fault injection, not a product API or physical elapsed-time claim.
+ assert.equal(await owner.$executeRaw(Prisma.sql`UPDATE retail.stock_lot SET expires_on=(clock_timestamp() AT TIME ZONE 'America/Bogota')::date-1 WHERE tenant_id=${ids.tenant}::uuid AND store_id=${ids.store}::uuid AND id=${lot}::uuid`),1);
+ for(let n=0;n<cases.length;n++){
+  const [kind,body,path]=cases[n],p=ok(await post(path,body,cashier));assert.equal(p.outcome,"PENDING_REVIEW");assert.equal(p.reason,kind+"_LOT_EXPIRED");
+  const d=ok(await post("/v1/offline/exception/case",{kind,requestId:p.requestId},admin));assert.equal(d.state,"PENDING_REVIEW");assert.deepEqual(d.observations.map(x=>x.reason),["STALE_PRICE",kind+"_LOT_EXPIRED"]);
+  const [sale]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale WHERE request_id=${p.requestId}::uuid`);assert.equal(sale.n,0n);
+ }
+ assert.equal((await report(product)).quantity,"10");
+ const [balance]=await owner.$queryRaw(Prisma.sql`SELECT remaining,reserved FROM retail.stock_lot WHERE id=${lot}::uuid`);assert.deepEqual(balance,{remaining:10n,reserved:2n});
+ error(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10000"},cashier),409,"SHIFT_HAS_HELD_CARTS");
 });
 test("worker incident journal records exact replay and recovery; raw runtime access denied",async()=>{
  const id=randomUUID(),instance=randomUUID();

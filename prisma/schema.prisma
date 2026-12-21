@@ -487,14 +487,15 @@ model offline_budget {
 }
 
 model offline_budget_exception {
-  tenant_id                     String                          @db.Uuid
-  store_id                      String                          @db.Uuid
-  request_id                    String                          @db.Uuid
-  reason                        String
-  created_at                    DateTime                        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  offline_budget_intent         offline_budget_intent           @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
-  offline_budget_review         offline_budget_review[]
-  offline_exception_observation offline_exception_observation[]
+  tenant_id                         String                              @db.Uuid
+  store_id                          String                              @db.Uuid
+  request_id                        String                              @db.Uuid
+  reason                            String
+  created_at                        DateTime                            @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget_intent             offline_budget_intent               @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_budget_review             offline_budget_review[]
+  offline_exception_observation     offline_exception_observation[]
+  offline_historical_price_approval offline_historical_price_approval[]
 
   @@id([tenant_id, store_id, request_id])
 }
@@ -594,20 +595,42 @@ model offline_exception_observation {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_historical_price_approval {
+  tenant_id                String                    @db.Uuid
+  store_id                 String                    @db.Uuid
+  kind                     String
+  request_id               String                    @db.Uuid
+  quote_request_id         String?                   @db.Uuid
+  budget_request_id        String?                   @db.Uuid
+  payload_hash             String
+  evidence_sha256          String
+  verified_net_cash_minor  BigInt
+  actor_id                 String                    @db.Uuid
+  reason                   String
+  created_at               DateTime                  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget_exception offline_budget_exception? @relation(fields: [tenant_id, store_id, budget_request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction, map: "offline_historical_price_appr_tenant_id_store_id_budget_re_fkey")
+  offline_quote_exception  offline_quote_exception?  @relation(fields: [tenant_id, store_id, quote_request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction, map: "offline_historical_price_appr_tenant_id_store_id_quote_req_fkey")
+  staff_store              staff_store               @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction, map: "offline_historical_price_appro_tenant_id_store_id_actor_id_fkey")
+
+  @@id([tenant_id, store_id, kind, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model offline_quote_exception {
-  tenant_id                     String                          @db.Uuid
-  store_id                      String                          @db.Uuid
-  request_id                    String                          @db.Uuid
-  payload                       String
-  payload_hash                  String
-  total_minor                   BigInt
-  received_minor                BigInt
-  change_minor                  BigInt
-  reason                        String
-  created_at                    DateTime                        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  offline_exception_observation offline_exception_observation[]
-  offline_sale_lease            offline_sale_lease              @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
-  offline_quote_review          offline_quote_review[]
+  tenant_id                         String                              @db.Uuid
+  store_id                          String                              @db.Uuid
+  request_id                        String                              @db.Uuid
+  payload                           String
+  payload_hash                      String
+  total_minor                       BigInt
+  received_minor                    BigInt
+  change_minor                      BigInt
+  reason                            String
+  created_at                        DateTime                            @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_exception_observation     offline_exception_observation[]
+  offline_historical_price_approval offline_historical_price_approval[]
+  offline_sale_lease                offline_sale_lease                  @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_quote_review              offline_quote_review[]
 
   @@id([tenant_id, store_id, request_id])
 }
@@ -1244,17 +1267,17 @@ model staff_admin_event {
 }
 
 model staff_store {
-  tenant_id                                                                                          String                            @db.Uuid
-  store_id                                                                                           String                            @db.Uuid
-  staff_id                                                                                           String                            @db.Uuid
-  active                                                                                             Boolean                           @default(true)
+  tenant_id                                                                                          String                              @db.Uuid
+  store_id                                                                                           String                              @db.Uuid
+  staff_id                                                                                           String                              @db.Uuid
+  active                                                                                             Boolean                             @default(true)
   admin_command                                                                                      admin_command[]
   auth_session                                                                                       auth_session[]
   cart_command                                                                                       cart_command[]
   cart_stock_event                                                                                   cart_stock_event[]
   cash_movement                                                                                      cash_movement[]
-  cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store                                     cash_shift[]                      @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
-  cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store                               cash_shift[]                      @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
+  cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store                                     cash_shift[]                        @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
+  cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store                               cash_shift[]                        @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
   daily_reconciliation                                                                               daily_reconciliation[]
   document_delivery_target                                                                           document_delivery_target[]
   inventory_count                                                                                    inventory_count[]
@@ -1263,6 +1286,7 @@ model staff_store {
   offline_budget                                                                                     offline_budget[]
   offline_budget_return                                                                              offline_budget_return[]
   offline_budget_review                                                                              offline_budget_review[]
+  offline_historical_price_approval                                                                  offline_historical_price_approval[]
   offline_quote_review                                                                               offline_quote_review[]
   offline_reserve_batch                                                                              offline_reserve_batch[]
   offline_sale_lease                                                                                 offline_sale_lease[]
@@ -1280,14 +1304,14 @@ model staff_store {
   purchase_receipt                                                                                   purchase_receipt[]
   replenishment_policy                                                                               replenishment_policy[]
   sale                                                                                               sale[]
-  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store   sale_discount_authorization[]     @relation("sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store")
-  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store sale_discount_authorization[]     @relation("sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store")
+  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store   sale_discount_authorization[]       @relation("sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store")
+  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store sale_discount_authorization[]       @relation("sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store")
   sale_refund                                                                                        sale_refund[]
-  staff                                                                                              staff                             @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
-  store                                                                                              store                             @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff                                                                                              staff                               @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  store                                                                                              store                               @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
   stock_movement                                                                                     stock_movement[]
-  stock_transfer_stock_transfer_tenant_id_source_store_id_actor_idTostaff_store                      stock_transfer[]                  @relation("stock_transfer_tenant_id_source_store_id_actor_idTostaff_store")
-  stock_transfer_stock_transfer_tenant_id_target_store_id_actor_idTostaff_store                      stock_transfer[]                  @relation("stock_transfer_tenant_id_target_store_id_actor_idTostaff_store")
+  stock_transfer_stock_transfer_tenant_id_source_store_id_actor_idTostaff_store                      stock_transfer[]                    @relation("stock_transfer_tenant_id_source_store_id_actor_idTostaff_store")
+  stock_transfer_stock_transfer_tenant_id_target_store_id_actor_idTostaff_store                      stock_transfer[]                    @relation("stock_transfer_tenant_id_target_store_id_actor_idTostaff_store")
   supplier_credit_offset                                                                             supplier_credit_offset[]
   supplier_credit_recovery                                                                           supplier_credit_recovery[]
   supplier_payment                                                                                   supplier_payment[]
