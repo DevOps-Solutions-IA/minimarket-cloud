@@ -7,14 +7,14 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-OFFLINE-RETRY-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-OFFLINE-HISTORICAL-PRICE-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open."
   ],
-  "next_action": "Implement authorized exact historical price reconciliation; preserve lot/cap blocks. Target physical device enrollment/custody, actual power interruption, deployed authorized transport and OS worker supervision; independently verified actual stock/cash compensation for expired lots and over-budget discrepancies. B18/B22/B05 and external D02–D07; independent review, no main merge or production/F02.",
+  "next_action": "Continue independent B18 technical residuals; B14 retains physical operational acceptance and separately authorized actual discrepancy compensation. B18 durable deployed transport through API/DB/site outage, distributed trace propagation, authorized actual alert delivery/retention; then B22/B05 and D02–D07. Independent review; no main merge, production or F02.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -217,6 +217,15 @@
       "functional_candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
       "ci_run": 50871976538,
       "ci_status": "in_progress",
+      "owner_decision": "Owner expressly authorized historical reserved exact-price settlement only for evidenced completed physical cash sale with independent administrator; excludes expired lots, excess budget and production."
+    },
+    {
+      "checkpoint": "F01-OFFLINE-HISTORICAL-PRICE-001",
+      "purpose": "Exact owner-authorized historical cash price and fail-closed cap/expiry/contradictory non-sale guards",
+      "functional_candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+      "ci_run": 50873767290,
+      "ci_status": "in_progress",
+      "ci_conclusion": null,
       "owner_decision": "Owner expressly authorized historical reserved exact-price settlement only for evidenced completed physical cash sale with independent administrator; excludes expired lots, excess budget and production."
     }
   ],

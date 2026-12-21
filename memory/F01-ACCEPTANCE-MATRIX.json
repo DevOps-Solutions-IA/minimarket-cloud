@@ -98,9 +98,9 @@
     {
       "id": "B14",
       "status": "PARTIAL",
-      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement; centrally reserved flexible product budget with immutable generations, SQLite grant scope/price binding, exact HTTP consumption and pending review, late verified cash replay, administrative non-sale disposition, paginated status and verified return/close guard.; software terminal credential enrollment, scoped proof, immutable quote/budget binding, revocation and independently reviewed recovery; fixed quote pending review, admin approved exact late settlement or verified non-sale; private Linux credential file.; direct fixed-origin HTTPS reconciliation with scope-bound private credential, TLS failure/redirect rejection and actual socket loss after PostgreSQL commit; exact retry without duplicate; real terminal process SIGKILL after dispatch with preserved SQLite intent and budget.; automatic bounded persistent backoff, atomic due claims, fair progression, per-attempt reasons, immutable server exception observation and administrative case dossier; actual catalog price change fails closed in both routes.",
-      "remaining": "Implement and test exact owner-authorized historical price settlement; preserve current catalog, no over-budget or expired lot override. Target physical device enrollment/custody, actual power interruption, deployed authorized transport and OS worker supervision; independently verified actual stock/cash compensation for expired lots and over-budget discrepancies.",
-      "reference": "F01-OFFLINE-RETRY-001"
+      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement; centrally reserved flexible product budget with immutable generations, SQLite grant scope/price binding, exact HTTP consumption and pending review, late verified cash replay, administrative non-sale disposition, paginated status and verified return/close guard.; software terminal credential enrollment, scoped proof, immutable quote/budget binding, revocation and independently reviewed recovery; fixed quote pending review, admin approved exact late settlement or verified non-sale; private Linux credential file.; direct fixed-origin HTTPS reconciliation with scope-bound private credential, TLS failure/redirect rejection and actual socket loss after PostgreSQL commit; exact retry without duplicate; real terminal process SIGKILL after dispatch with preserved SQLite intent and budget.; automatic bounded persistent backoff, atomic due claims, fair progression, per-attempt reasons, immutable server exception observation and administrative case dossier; actual catalog price change fails closed in both routes. Exact immutable historical reserved-price cash settlement for evidenced completed physical sale with independent administrator, original immutable request/hash and price version, current catalog preserved; quote and flexible budget residual rehold; deny over-budget, expired lots and contradictory non-sale; real PostgreSQL tests and controlled database expiry fault injection.",
+      "remaining": "Physical target device enrollment/custody, power interruption, deployed authorized HTTPS and supervised OS worker; independent real operational acceptance. Actual physical completed-sale discrepancies involving expired lots or excess budget require separately authorized evidenced stock/accounting compensation; do not register an invalid sale, release reservation or fabricate evidence.",
+      "reference": "F01-OFFLINE-HISTORICAL-PRICE-001"
     },
     {
       "id": "B15",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "27 canonical migrations, 90 introspected Prisma models, 91-table isolated restore/TLS verify-full and privilege negatives",
+      "implemented": "28 canonical migrations, 91 introspected Prisma models, 92-table isolated restore/TLS verify-full and privilege negatives",
       "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-OFFLINE-RETRY-001"
+      "reference": "F01-OFFLINE-HISTORICAL-PRICE-001"
     },
     {
       "id": "B17",
@@ -551,20 +551,47 @@
       {
         "id": "B14-AUTOMATIC-RETRY",
         "criterion": "Durable fair exponential retry, SQLite atomic due claim, reopen, stale result suppression, quarantine exclusion and unattended actual HTTPS replay",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788"
+        "status": "CI_PASS",
+        "candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+        "ci_run": 50871976538,
+        "ci_head": "d8aeb2897e8589f353236876281030dd8b7c5788"
       },
       {
         "id": "B14-EXCEPTION-OBSERVATIONS",
         "criterion": "Immutable scoped distinct failure observations and admin case, actual stale price and overbudget block without ledger mutation",
-        "status": "LOCAL_PASS",
-        "candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788"
+        "status": "CI_PASS",
+        "candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+        "ci_run": 50871976538,
+        "ci_head": "d8aeb2897e8589f353236876281030dd8b7c5788"
       },
       {
         "id": "B16-0027-RESTORE",
         "criterion": "Additive 91-table actual restore with ACL/sequence and TLS negatives",
+        "status": "CI_PASS",
+        "candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+        "ci_run": 50871976538,
+        "ci_head": "d8aeb2897e8589f353236876281030dd8b7c5788"
+      },
+      {
+        "id": "B14-HISTORICAL-PRICE-APPROVAL",
+        "criterion": "Independent administrator exact evidence hash, verified cash and original reserved price; fixed and flexible sale settlement, concurrent replay and preservation of current catalog and remainder",
+        "test": "HTTP actual PostgreSQL historical price reconciliation",
         "status": "LOCAL_PASS",
-        "candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788"
+        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc"
+      },
+      {
+        "id": "B14-HISTORICAL-CAP-LOT-GUARD",
+        "criterion": "Wrong role/digest/cash/evidence, direct checkout, contradictory non-sale, excess budget and expiry after approval fail closed; controlled isolated PostgreSQL expiry injection, not physical expiry",
+        "test": "HTTP historical price negative paths and lot/cap/shift invariants",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc"
+      },
+      {
+        "id": "B16-0028-RESTORE",
+        "criterion": "Additive migration, 92-table actual restore with ACL/sequence and TLS negatives",
+        "test": "lab-2.log",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc"
       }
     ]
   }

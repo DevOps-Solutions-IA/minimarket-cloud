@@ -1,0 +1,198 @@
+{
+  "id": "F01-OFFLINE-HISTORICAL-PRICE-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-OFFLINE-RETRY-001.json",
+  "parent_sha": "71a30ccbd953238d7eb81933fc5ebd28811b6411",
+  "functional_candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+  "evidence": "evidence/f01-offline-historical-price/TESTS.json",
+  "evidence_sha256": "d8dc4a3edde340ccf26eb8d9111f7f5c80a60efde5e363874ec9685ac087f34c",
+  "local_results": {
+    "api": 99,
+    "postgres": 42,
+    "governance": 48,
+    "offline": 21,
+    "executed": 210,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "application_sbom": 4,
+      "observability": 5,
+      "collector": 4,
+      "os_native": 3,
+      "source": "Prior accepted exact-tree evidence for unaffected source; not newly executed or candidate image admission"
+    },
+    "total": 304,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "migrations": 28,
+    "prisma_models": 91,
+    "openapi_operations": 60
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 92,
+    "elapsed_seconds": 16.86,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "7afec243e38ddd14135a73c4d754cdfc108db0401c656fa331c824caefcc533b",
+    "manifest_sha256": "0383bbd43c080cb5a7c866d533d14fd486556562bf42354c874abaae1a4a6ef0"
+  },
+  "ci": {
+    "run": 50873767290,
+    "head_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+    "status": "in_progress",
+    "conclusion": null,
+    "jobs": [
+      {
+        "name": "governance",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": ""
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50873767290"
+  },
+  "prior_ci": [
+    {
+      "run": 50869504661,
+      "head_sha": "27ee20111011fb044d355a65c97312e57b9c4ace",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50869504661"
+    },
+    {
+      "run": 50869695991,
+      "head_sha": "5d4d248b5f15607904aaf58b4a635bb871276c91",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50869695991"
+    },
+    {
+      "run": 50871976538,
+      "head_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        },
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50871976538"
+    },
+    {
+      "run": 50872118948,
+      "head_sha": "71a30ccbd953238d7eb81933fc5ebd28811b6411",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50872118948"
+    }
+  ],
+  "owner_decision": "Owner expressly authorized historical reserved exact-price settlement only for evidenced completed physical cash sale with independent administrator; excludes expired lots, excess budget and production.",
+  "pending": [
+    "Physical target device enrollment/custody, power interruption, deployed authorized HTTPS and supervised OS worker; independent real operational acceptance.",
+    "Actual physical completed-sale discrepancies involving expired lots or excess budget require separately authorized evidenced stock/accounting compensation; do not register an invalid sale, release reservation or fabricate evidence.",
+    "B18 durable deployed transport through API/DB/site outage, distributed trace propagation, authorized actual alert delivery/retention; then B22/B05 and D02–D07. Independent review; no main merge, production or F02."
+  ]
+}
