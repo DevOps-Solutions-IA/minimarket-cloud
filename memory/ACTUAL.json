@@ -7,15 +7,15 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-B22-RUNTIME-REDUCTION-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-B22-MINIMAL-SUPPLY-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open.",
-    "B22 exact image vulnerability scan: 52 critical and 1397 high package/advisory findings; no release until remediation and rescan."
+    "B22 technical OCI security PASS; exact application signature/registry visibility authorization and independently authenticated provenance and acceptance pending."
   ],
-  "next_action": "Neither reduced image passes security gate; Debian 12 has one critical and 29 high, Debian 13 zero critical and 58 high. Debian 13 full runtime, both exact independent reproducibility builds, source-to-release binding and CI not performed. Next evaluate supported minimal runtime without apt/dpkg execution tools, util-linux, unneeded shell/packages or global package managers; retain truthful package metadata, content pins, Node ABI, Prisma, TLS and full behavior. Remediate all fixable high/critical, review unfixed and scan with independent approval. No suppression or release. External registry/signature/provenance and B18/B19/physical acceptance remain pending. B22: create reduced pinned runtime candidate preserving actual Node 22.23.3, add content-verified exact TLS/CA packages or reproducible supported equivalent, eliminate unnecessary build toolchain/global package managers as feasible, certify exact image by two builds/full runtime/scan; no security exceptions or registry publication. B22: High/critical security findings require remediation, exact reproducible replacement OCI scan, native dependency/non-ELF provenance review and independent approval; authenticated external registry/signature/attestation not performed or authorized. B18: real external notification acknowledgement, authorized offsite independent storage, retention/capacity, OS supervision, broader trace coverage and operational review. B19: physical/site loss and owner-approved SLO/RPO/RTO. B14/B05 physical acceptance; D02–D07. No main merge, production or F02.",
+  "next_action": "B22: cryptographically sign the exact application OCI and publish/verify registry digest plus authenticated provenance with real authorized identity; GHCR authorization/visibility not confirmed. Upstream base signature is verified, unsigned local provenance is not this gate. No release or production. B22: independent review and acceptance of evidence, medium/low findings (29/12 with no fix indicated by scanner), optional unused musl binary and limits of static ELF/non-ELF analysis. B18/B19 external notification/retention/offsite physical resilience, agreed SLO/RPO/RTO and independent operational acceptance; B14/B05 physical acceptance and open D02–D07. F02 remains locked. Maintain exact source/tree/manifest identity; no merge main, production deployment or F02.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -256,6 +256,10 @@
     {
       "checkpoint": "F01-B22-RUNTIME-REDUCTION-001",
       "purpose": "Reduced runtime prototypes comparison exact OCI, scanner and Debian12 actual runtime; both security FAIL."
+    },
+    {
+      "checkpoint": "F01-B22-MINIMAL-SUPPLY-001",
+      "purpose": "Certified technical exact minimal OCI, reproducibility and security gate; upstream signature verified and unsigned local provenance bound, application signing and independence pending."
     }
   ],
   "delegated_slices": {
