@@ -61,7 +61,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,63);
+ assert.equal(Object.keys(doc.paths).length,68);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -1578,6 +1578,198 @@ test("commercial chain reconciles purchase, refund, waste, blind cash and record
  for(const [key,value] of Object.entries(expected))assert.equal(delta(key),value,key);
  assert.equal(delta("unknownCostLines"),0n);
  const [allocated]=await owner.$queryRaw(Prisma.sql`SELECT coalesce(sum(la.quantity),0)::bigint AS n FROM retail.lot_allocation la JOIN retail.sale_line sl ON sl.tenant_id=la.tenant_id AND sl.store_id=la.store_id AND sl.stock_request_id=la.request_id WHERE sl.sale_id=${checkout.id}::uuid AND la.lot_id=${lot}::uuid`);assert.equal(allocated.n,3n);
+});
+test("B03/B07 scoped approved online promotions reconcile exact direct and suspended tenders, replay and offline isolation",async()=>{
+ const product=ok(await supply(cmd("product",{sku:"PROMO-"+randomUUID(),name:"Synthetic promotion product",unit:"EACH",categoryId:category}))).id;
+ ok(await supply(cmd("track",{productId:product,minimum:"1",maximum:"1000"})));
+ ok(await supply(cmd("price",{productId:product,priceMinor:"101",expectedVersion:"0"})));
+ const order=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:product,quantity:"100",unitCostMinor:"33"}]}))).id;
+ const lot=ok(await supply(cmd("receive",{orderId:order,productId:product,quantity:"100",batch:"PROMO-FIXTURE",expiresOn:null}))).id;
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const finance=async()=>ok(await http("/v1/finance/period?from="+day+"&to="+day,{token:admin}));
+ const initial=await finance(),sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const lines=(qty,version="1")=>[{product_id:product,quantity:String(qty),price_version:version}];
+ const quote=(qty,token=cashier,shiftId=sh)=>post("/v1/cash/promotion-quote",{shiftId,lines:lines(qty)},token);
+ const create=(q,token=admin)=>post("/v1/catalog/promotions/create",q,token);
+ const revoke=(q,token=admin)=>post("/v1/catalog/promotions/revoke",q,token);
+ const evidence=(id,token=cashier)=>http("/v1/sales/promotion-evidence?saleId="+id,{token});
+ const rule=(priority,discountBps,minimumQuantity="1",extra={})=>({id:randomUUID(),productId:product,priority,discountBps,minimumQuantity,startsAt:new Date(Date.now()-60000).toISOString(),endsAt:new Date(Date.now()+600000).toISOString(),reason:"Synthetic authorized promotion",...extra});
+ const offlineRequest=randomUUID();
+ const lease=ok(await post("/v1/offline/reserve",{requestId:offlineRequest,shiftId:sh,terminalId:ids.register,ttlSeconds:300,lines:lines(3)},cashier));
+ assert.equal(lease.totalMinor,"303");
+ const low=rule(10,1000),high=rule(20,2500,"2");
+ error(await create(low,cashier),403,"FORBIDDEN");
+ error(await create({...low,productId:ids.other_product}),409,"PRICE_UNAVAILABLE");
+ error(await create({...low,startsAt:low.endsAt}),400,"INVALID_PROMOTION");
+ const approved=ok(await create(low));assert.deepEqual(ok(await create(low)),approved);
+ error(await create({...low,discountBps:1001}),409,"IDEMPOTENCY_CONFLICT");
+ const otherHigh={...high,id:randomUUID()};
+ const race=await Promise.all([create(high),create(otherHigh)]);assert.equal(race.filter(x=>x.status===200).length,1);
+ error(race.find(x=>x.status!==200),409,"PROMOTION_PRIORITY_CONFLICT");
+ const winner=race[0].status===200?high:otherHigh;
+ const futureRule=rule(50,9000,"1",{startsAt:new Date(Date.now()+120000).toISOString(),endsAt:new Date(Date.now()+240000).toISOString()});ok(await create(futureRule));
+ const path="/v1/catalog/promotions?productId="+product;
+ error(await http(path,{token:cashier}),403,"FORBIDDEN");
+ const rules=ok(await http(path,{token:admin}));assert.equal(rules.length,3);assert.equal(rules.find(x=>x.id===winner.id).adminId,ids.admin);
+ const page=ok(await http(path+"&limit=1",{token:admin}));assert.equal(page.length,1);assert.equal(ok(await http(path+"&after="+page[0].id,{token:admin})).length,2);
+ assert.deepEqual(ok(await http("/v1/catalog/promotions?productId="+ids.other_product,{token:admin})),[]);
+ const before=await report(product),q=ok(await quote(3));
+ assert.equal(q.basis,"ADVISORY_ONLINE");assert.equal(q.reserved,false);assert.equal(q.totalMinor,"227");
+ assert.deepEqual(q.lines[0],{productId:product,quantity:"3",priceVersion:"1",grossMinor:"303",discountMinor:"76",totalMinor:"227",promotionId:winner.id});
+ assert.equal(ok(await quote(1)).totalMinor,"91");
+ assert.deepEqual(await report(product),before);
+ error(await post("/v1/cash/promotion-quote",{shiftId:sh,lines:lines(3,"2")},cashier),409,"STALE_PRICE");
+ error(await post("/v1/cash/promotion-quote",{shiftId:sh,lines:[{...lines(3)[0],product_id:ids.other_product}]},cashier),409,"PRICE_UNAVAILABLE");
+ error(await post("/v1/cash/promotion-quote",{shiftId:sh,lines:[...lines(3),...lines(3)]},cashier),400,"DUPLICATE_CHECKOUT_PRODUCT");
+ error(await quote(3,admin),403,"FORBIDDEN");
+ // Same tenant, different branch with identical product and price; actual branch session and shift.
+ const branch=randomUUID(),reg=randomUUID();
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.store VALUES(${ids.tenant}::uuid,${branch}::uuid,'Promotion isolation fixture')`);
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.staff_store(tenant_id,store_id,staff_id) VALUES(${ids.tenant}::uuid,${branch}::uuid,${ids.cashier}::uuid)`);
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.register(tenant_id,store_id,id,name) VALUES(${ids.tenant}::uuid,${branch}::uuid,${reg}::uuid,'Promotion isolation register')`);
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.product_price(tenant_id,store_id,product_id,version,price_minor) VALUES(${ids.tenant}::uuid,${branch}::uuid,${product}::uuid,1,101)`);
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.current_price VALUES(${ids.tenant}::uuid,${branch}::uuid,${product}::uuid,1)`);
+ const branchToken=ok(await post("/v1/auth/login",{...base,storeId:branch})).accessToken;
+ const branchShift=ok(await post("/v1/cash/open",{registerId:reg,requestId:randomUUID(),openingMinor:"0"},branchToken)).id;
+ const isolated=ok(await quote(3,branchToken,branchShift));assert.equal(isolated.totalMinor,"303");assert.equal(isolated.lines[0].promotionId,null);assert.notEqual(isolated.quoteHash,q.quoteHash);
+ ok(await post("/v1/cash/close",{shiftId:branchShift,requestId:randomUUID(),countedMinor:"0"},branchToken));
+ const direct={shiftId:sh,requestId:randomUUID(),receivedMinor:"227",lines:lines(3),promotionQuote:q.quoteHash};
+ error(await post("/v1/cash/checkout",{...direct,promotionQuote:isolated.quoteHash},cashier),409,"STALE_PROMOTION_QUOTE");
+ error(await post("/v1/cash/checkout",{...direct,receivedMinor:"226"},cashier),400,"INSUFFICIENT_CASH");
+ assert.deepEqual(await report(product),before);
+ const rr=await Promise.all(Array.from({length:8},()=>post("/v1/cash/checkout",direct,cashier)));rr.forEach(ok);const first=rr[0].body;assert.ok(rr.every(x=>x.body.id===first.id));assert.equal(first.total_minor,"227");
+ const ev=ok(await evidence(first.id));assert.equal(ev.mode,"AUTOMATIC");assert.equal(ev.quoteHash,q.quoteHash);assert.deepEqual(ev.lines,q.lines);
+ error(await evidence(first.id,branchToken),403,"FORBIDDEN");
+ error(await post("/v1/cash/checkout",{...direct,promotionQuote:undefined},cashier),409,"IDEMPOTENCY_CONFLICT");
+ const receipt=ok(await http("/v1/sales/receipt?saleId="+first.id,{token:cashier}));assert.equal(receipt.lines[0].grossMinor,"303");assert.equal(receipt.lines[0].discountMinor,"76");assert.equal(receipt.totalMinor,"227");
+ const [app]=await owner.$queryRaw(Prisma.sql`SELECT promotion_id,discount_minor FROM retail.online_promotion_application WHERE sale_id=${first.id}::uuid`);assert.equal(app.promotion_id,winner.id);assert.equal(app.discount_minor,76n);
+ // Split tenders: independently confirmed payment, exact rollback and no duplicate consumption.
+ const q2=ok(await quote(2));assert.equal(q2.totalMinor,"151");
+ const directMixed={shiftId:sh,requestId:randomUUID(),receivedMinor:"51",lines:lines(2),promotionQuote:q2.quoteHash,paymentIds:[randomUUID()]};
+ const mixBefore=await report(product);
+ error(await post("/v1/cash/checkout-mixed",directMixed,cashier),409,"PAYMENT_NOT_CONFIRMED");
+ const pay=proof(directMixed.requestId,"TRANSFER","100",sh);await record(pay);directMixed.paymentIds=[pay.id];
+ error(await post("/v1/cash/checkout-mixed",{...directMixed,receivedMinor:"50"},cashier),400,"INSUFFICIENT_CASH");assert.deepEqual(await report(product),mixBefore);
+ const mixed=ok(await post("/v1/cash/checkout-mixed",directMixed,cashier));assert.equal(mixed.totalMinor,"151");assert.equal(mixed.cashMinor,"51");assert.equal(mixed.noncashMinor,"100");
+ assert.deepEqual(ok(await post("/v1/cash/checkout-mixed",directMixed,cashier)),mixed);
+ const held=ok(await cart(cmd("hold",{shiftId:sh,ttlSeconds:300,lines:lines(2)}))).id;
+ const hc=cmd("checkout",{shiftId:sh,cartId:held,receivedMinor:"151",promotionQuote:q2.quoteHash});
+ const heldBefore=await report(product);
+ error(await cart({...hc,receivedMinor:"150"}),400,"INSUFFICIENT_CASH");assert.deepEqual(await report(product),heldBefore);
+ const hcR=await Promise.all([cart(hc),cart(hc)]);hcR.forEach(ok);const c=hcR[0].body;assert.deepEqual(hcR[1].body,c);assert.equal(c.totalMinor,"151");
+ const hmix=ok(await cart(cmd("hold",{shiftId:sh,ttlSeconds:300,lines:lines(3)}))).id;
+ const cm=cmd("checkout-mixed",{shiftId:sh,cartId:hmix,receivedMinor:"27",paymentIds:[randomUUID()],promotionQuote:q.quoteHash});
+ const beforeMixedCart=await report(product);
+ error(await cart(cm),409,"PAYMENT_NOT_CONFIRMED");assert.deepEqual(await report(product),beforeMixedCart);
+ const cp=proof(cm.requestId,"CARD","200",sh);await record(cp);cm.paymentIds=[cp.id];
+ assert.equal(ok(await cart(cm)).totalMinor,"227");assert.equal(ok(await cart(cm)).cashMinor,"27");
+ // Exact manual authorization excludes all automatic offers.
+ const manual={shiftId:sh,requestId:randomUUID(),receivedMinor:"192",lines:[{...lines(2)[0],discount_minor:"10"}]};
+ error(await post("/v1/cash/checkout",manual,cashier),409,"DISCOUNT_AUTHORIZATION_REQUIRED");
+ ok(await post("/v1/sales/discount-authorize",{shiftId:sh,requestId:manual.requestId,lines:manual.lines,reason:"Synthetic manual discount"},admin));
+ error(await post("/v1/cash/checkout",{...manual,lines:lines(2)},cashier),409,"DISCOUNT_AUTHORIZATION_REQUIRED");
+ const man=ok(await post("/v1/cash/checkout",manual,cashier));assert.equal(man.total_minor,"192");assert.equal(ok(await evidence(man.id)).mode,"MANUAL");assert.equal(ok(await evidence(man.id)).lines[0].promotionId,null);
+ // Fixed offline quote made before promotion still charges gross; actual terminal SQLite intent.
+ const dir=mkdtempSync(join(tmpdir(),"minimarket-promotion-offline-")),queue=OfflineTerminalQueue.open(join(dir,"terminal.sqlite"),{tenantId:lease.tenantId,storeId:lease.storeId,terminalId:lease.terminalId,nowMs:BigInt(lease.issuedAtMs)});
+ try{
+  for(const a of lease.allocations){
+   queue.upsertCatalogPrice({productId:a.productId,priceVersion:BigInt(a.priceVersion),baseUnit:a.baseUnit,priceMinor:BigInt(a.priceMinor),effectiveAtMs:BigInt(lease.issuedAtMs),nowMs:BigInt(lease.issuedAtMs)});
+   queue.grantStockAllocation({allocationId:a.allocationId,productId:a.productId,allocatedQty:BigInt(a.quantity),expiresAtMs:BigInt(lease.expiresAtMs),nowMs:BigInt(lease.issuedAtMs)});
+  }
+  error(await post("/v1/cash/checkout",{shiftId:sh,requestId:offlineRequest,lines:lines(3),receivedMinor:"303",promotionQuote:q.quoteHash},cashier),409,"OFFLINE_LEASE_REQUIRED");
+  const intent=queue.enqueueCashCheckout({storeId:lease.storeId,shiftId:sh,cashierId:lease.cashierId,requestId:offlineRequest,receivedMinor:303n,lines:[{productId:product,quantity:3n,priceVersion:1n}],nowMs:BigInt(lease.issuedAtMs)});
+  const req={canonicalPayload:intent.canonicalPayload,payloadHash:intent.payloadHash,totalMinor:"303",receivedMinor:"303",changeMinor:"0"};
+  const coordinator=new OfflineSyncCoordinator({queue,transport:terminalTransport()});
+  const settled=ok(await post("/v1/offline/reconcile",req,cashier));
+  assert.equal(settled.totalMinor,"303");assert.equal(ok(await evidence(settled.saleId)).mode,"NO_ONLINE_PRICING_EVIDENCE");assert.deepEqual(ok(await post("/v1/offline/reconcile",req,cashier)),settled);
+  assert.equal((await coordinator.syncIntent(intent.requestId)).outcome,"ACKNOWLEDGED");assert.equal(queue.getIntent(intent.requestId).status,"acknowledged");
+  const budgetId=randomUUID(),grant=ok(await post("/v1/offline/budget/reserve",{budgetId,shiftId:sh,terminalId:ids.register,ttlSeconds:300,lines:lines(2)},cashier));
+  queue.importBudgetGrant(grant,BigInt(grant.issuedAtMs));
+  const local=queue.enqueueCashCheckout({budgetId,shiftId:sh,cashierId:grant.cashierId,requestId:randomUUID(),receivedMinor:202n,lines:[{productId:product,quantity:2n,priceVersion:1n}],nowMs:BigInt(grant.issuedAtMs)});
+  assert.equal(local.totalMinor,202n);
+  const req2={budgetId,canonicalPayload:local.canonicalPayload,payloadHash:local.payloadHash,totalMinor:"202",receivedMinor:"202",changeMinor:"0"};
+  const s=ok(await post("/v1/offline/budget/reconcile",req2,cashier));assert.equal(s.outcome,"ACKNOWLEDGED");assert.equal(ok(await evidence(s.saleId)).mode,"NO_ONLINE_PRICING_EVIDENCE");
+  assert.equal((await coordinator.syncIntent(local.requestId)).outcome,"ACKNOWLEDGED");assert.equal(queue.getIntent(local.requestId).status,"acknowledged");
+  ok(await post("/v1/offline/budget/return",{budgetId,reason:"Synthetic verified empty terminal",verifiedQueueEmpty:true},admin));
+ }finally{queue.close();rmSync(dir,{recursive:true,force:true});}
+ // Revocation invalidates a quote for a NEW checkout, preserves committed amount on replay.
+ const rv={id:winner.id,requestId:randomUUID(),reason:"Synthetic administrative revocation"};
+ error(await revoke(rv,cashier),403,"FORBIDDEN");const revoked=ok(await revoke(rv));assert.deepEqual(ok(await revoke(rv)),revoked);
+ error(await revoke({...rv,reason:"changed"}),409,"IDEMPOTENCY_CONFLICT");
+ assert.equal(ok(await quote(3)).totalMinor,"273");
+ error(await post("/v1/cash/checkout",{...direct,requestId:randomUUID(),receivedMinor:"303"},cashier),409,"STALE_PROMOTION_QUOTE");
+ assert.deepEqual(ok(await post("/v1/cash/checkout",direct,cashier)),first);assert.deepEqual(ok(await evidence(first.id)),ev);
+ // Real short validity interval and exact half-up cents; replay survives expiry.
+ const exp=rule(90,5000,"1",{endsAt:new Date(Date.now()+3500).toISOString()});ok(await create(exp));
+ const e=ok(await quote(1));assert.equal(e.totalMinor,"50");
+ const x={shiftId:sh,requestId:randomUUID(),receivedMinor:"50",lines:lines(1),promotionQuote:e.quoteHash};
+ const expiredLater=ok(await post("/v1/cash/checkout",x,cashier));
+ await new Promise(r=>setTimeout(r,Math.max(0,Date.parse(exp.endsAt)-Date.now())+150));
+ assert.equal(ok(await quote(1)).totalMinor,"91");
+ assert.deepEqual(ok(await post("/v1/cash/checkout",x,cashier)),expiredLater);
+ error(await post("/v1/cash/checkout",{...x,requestId:randomUUID(),receivedMinor:"101"},cashier),409,"STALE_PROMOTION_QUOTE");
+ error(await create(rule(100,1000,"1",{startsAt:new Date(Date.now()-60000).toISOString(),endsAt:new Date(Date.now()-1000).toISOString()})),400,"INVALID_PROMOTION");
+ // Compatible clients that do not send a quote still receive automatic server pricing.
+ const auto=ok(await post("/v1/cash/checkout",{shiftId:sh,requestId:randomUUID(),receivedMinor:"101",lines:lines(1)},cashier));assert.equal(auto.total_minor,"91");assert.equal(auto.change_minor,"10");assert.equal(ok(await evidence(auto.id)).lines[0].promotionId,low.id);
+ error(await post("/v1/cash/checkout",{...direct,requestId:randomUUID(),lines:lines(3,"2")},cashier),409,"STALE_PRICE");
+ const refund=ok(await reconcile(cmd("refund",{saleId:first.id,productId:product,lotId:lot,shiftId:sh,quantity:"1",resellable:true,reason:"Synthetic promotion refund"})));assert.equal(refund.refundMinor,"76");assert.equal(refund.costMinor,"33");
+ assert.deepEqual(ok(await http("/v1/sales/receipt?saleId="+first.id,{token:cashier})),receipt);
+ const final=await finance(),delta=k=>BigInt(final[k])-BigInt(initial[k]);
+ assert.equal(delta("grossSalesMinor"),1594n);assert.equal(delta("refundMinor"),76n);assert.equal(delta("netSalesMinor"),1518n);assert.equal(delta("knownCostMinor"),594n);
+ const closing=ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"11218"},cashier));assert.equal(closing.difference_minor,"0");
+ const audited=ok(await http("/v1/supply/stock-audit?productId="+product,{token:admin}));assert.equal(audited.status,"RECONCILED");assert.equal(audited.physicalQuantity,"82");assert.equal(audited.actualValueMinor,"2706");
+ assert.equal(ok(await http(path,{token:admin})).find(x=>x.id===winner.id).revokedAt,revoked.revokedAt);
+ await assert.rejects(runtime.$queryRaw`SELECT * FROM retail.online_promotion`,/permission denied/);
+ await assert.rejects(runtime.$queryRaw`SELECT * FROM retail.online_promotion_application`,/permission denied/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`UPDATE retail.online_promotion SET discount_bps=1 WHERE id=${winner.id}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.online_sale_pricing WHERE sale_id=${first.id}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
+ ok(await post("/v1/auth/logout",undefined,branchToken));
+});
+test("B03/B04/B07 weighted promotion, mixed product eligibility, manual sale exclusion and full discount remain exact",async()=>{
+ async function product(unit,price,qty,cost){
+  const p=ok(await supply(cmd("product",{sku:"PROMO-EDGE-"+randomUUID(),name:"Synthetic edge promotion",unit,categoryId:category}))).id;
+  ok(await supply(cmd("track",{productId:p,minimum:"1",maximum:"100000"})));
+  ok(await supply(cmd("price",{productId:p,priceMinor:price,expectedVersion:"0"})));
+  const order=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:p,quantity:qty,unitCostMinor:cost}]}))).id;
+  ok(await supply(cmd("receive",{orderId:order,productId:p,quantity:qty,batch:"edge-"+randomUUID(),expiresOn:null})));return p;
+ }
+ const gram=await product("GRAM","3333","5000","1000"),each=await product("EACH","101","10","33");
+ const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
+ const date=new Date(),start=new Date(date.getTime()-60000).toISOString(),end=new Date(date.getTime()+600000).toISOString();
+ const promo=(productId,bps,min,priority)=>({id:randomUUID(),productId,priority,minimumQuantity:min,discountBps:bps,startsAt:start,endsAt:end,reason:"Synthetic precision edge"});
+ const gp=promo(gram,1250,"1000",10),ep=promo(each,10000,"1",10);
+ for(const p of [gp,ep])ok(await post("/v1/catalog/promotions/create",p,admin));
+ const lines=[{product_id:gram,quantity:"1250",price_version:"1"},{product_id:each,quantity:"1",price_version:"1"}];
+ const quote=async(l=lines)=>ok(await post("/v1/cash/promotion-quote",{shiftId:sh,lines:l},cashier));
+ const q=await quote();assert.equal(q.totalMinor,"3645");
+ const g=q.lines.find(x=>x.productId===gram),e=q.lines.find(x=>x.productId===each);
+ assert.deepEqual(g,{productId:gram,quantity:"1250",priceVersion:"1",grossMinor:"4166",discountMinor:"521",totalMinor:"3645",promotionId:gp.id});
+ assert.equal(e.grossMinor,"101");assert.equal(e.discountMinor,"101");assert.equal(e.totalMinor,"0");assert.equal(e.promotionId,ep.id);
+ const low=await quote([{...lines[0],quantity:"999"}]);assert.equal(low.lines[0].promotionId,null);assert.equal(low.totalMinor,"3330");
+ const revOrder=await quote([...lines].reverse());assert.equal(q.quoteHash,revOrder.quoteHash);
+ const checkout={shiftId:sh,requestId:randomUUID(),receivedMinor:"3645",lines,promotionQuote:q.quoteHash};
+ const s=ok(await post("/v1/cash/checkout",checkout,cashier));assert.equal(s.total_minor,"3645");
+ const receipt=ok(await http("/v1/sales/receipt?saleId="+s.id,{token:cashier}));assert.equal(receipt.lines.find(x=>x.productId===each).discountMinor,"101");
+ // New catalog version invalidates the old quote, original sale stays replayable.
+ assert.equal(ok(await supply(cmd("price",{productId:gram,priceMinor:"4000",expectedVersion:"1"}))).version,"2");
+ error(await post("/v1/cash/checkout",{...checkout,requestId:randomUUID()},cashier),409,"STALE_PRICE");
+ assert.deepEqual(ok(await post("/v1/cash/checkout",checkout,cashier)),s);
+ const newLines=[{...lines[0],price_version:"2"},lines[1]];
+ const newQuote=await quote(newLines);assert.equal(newQuote.totalMinor,"4375");
+ error(await post("/v1/cash/checkout",{...checkout,requestId:randomUUID(),lines:newLines,receivedMinor:"5000"},cashier),409,"STALE_PROMOTION_QUOTE");
+ // Manual discount on one line must suppress automatic price reductions even on another product.
+ const manual={shiftId:sh,requestId:randomUUID(),receivedMinor:"5001",lines:[{...newLines[0],discount_minor:"100"},newLines[1]]};
+ ok(await post("/v1/sales/discount-authorize",{shiftId:sh,requestId:manual.requestId,lines:manual.lines,reason:"Synthetic multi-product manual approval"},admin));
+ const ms=ok(await post("/v1/cash/checkout",manual,cashier));assert.equal(ms.total_minor,"5001");
+ const ev=ok(await http("/v1/sales/promotion-evidence?saleId="+ms.id,{token:cashier}));assert.equal(ev.mode,"MANUAL");assert.equal(ev.lines.find(x=>x.productId===each).totalMinor,"101");assert.ok(ev.lines.every(x=>x.promotionId===null));
+ // Entirely free online sale still commits one stock movement and a zero cash amount.
+ const q0=await quote([lines[1]]);const free={shiftId:sh,requestId:randomUUID(),receivedMinor:"0",lines:[lines[1]],promotionQuote:q0.quoteHash};
+ const z=ok(await post("/v1/cash/checkout",free,cashier));assert.equal(z.total_minor,"0");assert.equal(z.change_minor,"0");
+ assert.deepEqual(ok(await post("/v1/cash/checkout",free,cashier)),z);
+ const [cashrow]=await owner.$queryRaw(Prisma.sql`SELECT amount_minor FROM retail.cash_movement WHERE sale_id=${z.id}::uuid`);assert.equal(cashrow.amount_minor,0n);
+ assert.equal((await report(gram)).quantity,"2500");assert.equal((await report(each)).quantity,"7");
+ assert.equal(ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"18646"},cashier)).difference_minor,"0");
+ await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT retail.checkout_tenders_controlled(${ids.tenant}::uuid,${ids.store}::uuid,${sh}::uuid,${ids.cashier}::uuid,${free.requestId}::uuid,${JSON.stringify(free.lines)}::jsonb,0::bigint,'[]'::jsonb,false,NULL::text)`),/permission denied/);
 });
 test("operational status is scoped and reports durable delivery failures without recipient data",async()=>{
  const path="/v1/operations/status";error(await http(path,{token:cashier}),403,"FORBIDDEN");

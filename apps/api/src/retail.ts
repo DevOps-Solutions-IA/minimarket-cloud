@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException,ForbiddenException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,offlineBudgetReserveSchema,offlineBudgetReconcileSchema,offlineBudgetReviewSchema,offlineBudgetReturnSchema,offlineBudgetStatusQuery,offlineQuoteStatusQuery,offlineExceptionCaseSchema,offlineHistoricalPriceSchema,terminalEnrollSchema,terminalRevokeSchema,terminalStatusQuery,terminalRecoverSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery,catalogImportRowSchema,catalogPreviewSchema,catalogPreviewRowsSchema,weightQuoteSchema} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,offlineBudgetReserveSchema,offlineBudgetReconcileSchema,offlineBudgetReviewSchema,offlineBudgetReturnSchema,offlineBudgetStatusQuery,offlineQuoteStatusQuery,offlineExceptionCaseSchema,offlineHistoricalPriceSchema,terminalEnrollSchema,terminalRevokeSchema,terminalStatusQuery,terminalRecoverSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery,catalogImportRowSchema,catalogPreviewSchema,catalogPreviewRowsSchema,weightQuoteSchema,promotionCreateSchema,promotionRevokeSchema,promotionListQuery,promotionQuoteSchema} from "./contracts.js";
 // Never persist or send the proof itself to the database. Separate its hash domain from login tokens.
 function terminalProofHash(proof:unknown):string|null{
   if(proof===undefined||proof===null)return null;
@@ -22,7 +22,7 @@ export class RetailService {
   }
   checkout(token:string,raw:unknown){
     const q=parse(checkoutSchema,raw);
-    return this.one(Prisma.sql`SELECT * FROM retail.api_checkout(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${JSON.stringify(q.lines)}::jsonb,${BigInt(q.receivedMinor)}::bigint)`);
+    return this.one(Prisma.sql`SELECT * FROM retail.api_checkout_online(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${JSON.stringify(q.lines)}::jsonb,${BigInt(q.receivedMinor)}::bigint,${q.promotionQuote??null}::text)`);
   }
   close(token:string,raw:unknown){
     const q=parse(closeSchema,raw);
@@ -45,6 +45,26 @@ export class RetailService {
     if(dbRows.length!==valid.length||new Set(dbRows.map(r=>r.rowNumber)).size!==valid.length||!valid.every(r=>dbRows.some(d=>d.rowNumber===r.rowNumber)))throw new InternalServerErrorException({code:"UNEXPECTED_RESULT"});
     const rows=catalogPreviewRowsSchema.parse([...dbRows,...checked.filter(r=>!r.parsed.success).map(r=>({rowNumber:r.rowNumber,errors:["INVALID_ROW"]}))].sort((a,b)=>a.rowNumber-b.rowNumber));
     return {canImport:rows.every(r=>r.errors.length===0),basis:"ADVISORY_SNAPSHOT",rows};
+  }
+  async promotionCreate(token:string,raw:unknown){
+    const q=parse(promotionCreateSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_promotion_create(${tokenHash(token)},${q.id}::uuid,${q.productId}::uuid,${q.priority}::integer,${BigInt(q.minimumQuantity)}::bigint,${q.discountBps}::integer,${q.startsAt}::timestamptz,${q.endsAt}::timestamptz,${q.reason}) AS result`)).result;
+  }
+  async promotionRevoke(token:string,raw:unknown){
+    const q=parse(promotionRevokeSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_promotion_revoke(${tokenHash(token)},${q.id}::uuid,${q.requestId}::uuid,${q.reason}) AS result`)).result;
+  }
+  async promotionList(token:string,raw:unknown){
+    const q=parse(promotionListQuery,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_promotion_list(${tokenHash(token)},${q.productId}::uuid,${q.after??null}::uuid,${Number(q.limit??"50")}::integer) AS result`)).result;
+  }
+  async promotionQuote(token:string,raw:unknown){
+    const q=parse(promotionQuoteSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_promotion_quote(${tokenHash(token)},${q.shiftId}::uuid,${JSON.stringify(q.lines)}::jsonb) AS result`)).result;
+  }
+  async promotionEvidence(token:string,raw:unknown){
+    const q=parse(receiptQuery,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_sale_promotion_evidence(${tokenHash(token)},${q.saleId}::uuid) AS result`)).result;
   }
   async weightQuote(token:string,raw:unknown){
     const q=parse(weightQuoteSchema,raw);
@@ -113,7 +133,7 @@ export class RetailService {
   }
   async mixedCheckout(token:string,raw:unknown){
     const q=parse(mixedCheckoutSchema,raw);
-    const row=await this.one(Prisma.sql`SELECT retail.api_checkout_mixed(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${JSON.stringify(q.lines)}::jsonb,${BigInt(q.receivedMinor)}::bigint,${JSON.stringify([...q.paymentIds].sort())}::jsonb) AS result`);
+    const row=await this.one(Prisma.sql`SELECT retail.api_checkout_mixed_online(${tokenHash(token)},${q.shiftId}::uuid,${q.requestId}::uuid,${JSON.stringify(q.lines)}::jsonb,${BigInt(q.receivedMinor)}::bigint,${JSON.stringify([...q.paymentIds].sort())}::jsonb,${q.promotionQuote??null}::text) AS result`);
     return row.result;
   }
   async paymentDaily(token:string,raw:unknown){

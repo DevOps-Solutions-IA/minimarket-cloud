@@ -7,7 +7,8 @@ export const loginSchema=z.strictObject({tenantId:id,storeId:id,username:z.strin
 export const catalogSchema=z.strictObject({after:id.optional(),limit:z.string().regex(/^(?:[1-9]|[1-9][0-9]|100)$/).optional()});
 export const openSchema=z.strictObject({registerId:id,requestId:id,openingMinor:integer});
 const baseCheckoutLine=z.strictObject({product_id:id,quantity:positive,price_version:positive});
-export const checkoutSchema=z.strictObject({shiftId:id,requestId:id,receivedMinor:integer,lines:z.array(baseCheckoutLine.extend({discount_minor:positive.optional()})).min(1).max(100)});
+const promotionQuoteHash=z.string().regex(/^[a-f0-9]{64}$/);
+export const checkoutSchema=z.strictObject({shiftId:id,requestId:id,receivedMinor:integer,promotionQuote:promotionQuoteHash.optional(),lines:z.array(baseCheckoutLine.extend({discount_minor:positive.optional()})).min(1).max(100)});
 export const closeSchema=z.strictObject({shiftId:id,requestId:id,countedMinor:integer});
 export const movementSchema=z.strictObject({shiftId:id,requestId:id,kind:z.enum(["ENTRY","WITHDRAWAL","EXPENSE"]),amountMinor:positive,reason:z.string().trim().min(1).max(500)});
 const label=(max:number)=>z.string().trim().min(1).max(max);
@@ -19,6 +20,17 @@ export const catalogPreviewRowsSchema=z.array(z.strictObject({rowNumber:z.number
 export const catalogPreviewResultSchema=z.object({canImport:z.boolean(),basis:z.literal("ADVISORY_SNAPSHOT"),rows:catalogPreviewRowsSchema});
 export const weightQuoteSchema=z.strictObject({productId:id,priceVersion:positive,grossGrams:integer,tareGrams:integer,resolutionGrams:positive,stable:z.boolean()});
 export const weightQuoteResultSchema=z.object({productId:id,quantity:positive,priceVersion:positive,priceMinor:integer,totalMinor:integer,basis:z.literal("UNVERIFIED_SCALE_READING"),reserved:z.literal(false)});
+// Promotion pricing is authoritative in SQL, durations are explicit UTC instants.
+export const promotionCreateSchema=z.strictObject({id,productId:id,priority:z.number().int().min(1).max(1000000),minimumQuantity:positive,discountBps:z.number().int().min(1).max(10000),startsAt:z.iso.datetime({offset:true}),endsAt:z.iso.datetime({offset:true}),reason:label(500)});
+export const promotionCreateResultSchema=z.object({id,approvedAt:z.string()});
+export const promotionRevokeSchema=z.strictObject({id,requestId:id,reason:label(500)});
+export const promotionRevokeResultSchema=z.object({id,revokedAt:z.string()});
+export const promotionListQuery=z.strictObject({productId:id,after:id.optional(),limit:z.string().regex(/^(?:[1-9]|[1-9][0-9]|100)$/).optional()});
+export const promotionListResultSchema=z.array(z.object({id,productId:id,priority:z.number().int(),minimumQuantity:positive,discountBps:z.number().int(),startsAt:z.string(),endsAt:z.string(),adminId:id,reason:z.string(),approvedAt:z.string(),revokedAt:z.string().nullable(),revokedBy:id.nullable(),revocationReason:z.string().nullable()}));
+const promotionPricedLine=z.object({productId:id,quantity:positive,priceVersion:positive,grossMinor:integer,discountMinor:integer,totalMinor:integer,promotionId:id.nullable()});
+export const promotionQuoteSchema=z.strictObject({shiftId:id,lines:z.array(baseCheckoutLine).min(1).max(100)});
+export const promotionQuoteResultSchema=z.object({basis:z.literal("ADVISORY_ONLINE"),reserved:z.literal(false),quoteHash:promotionQuoteHash,lines:z.array(promotionPricedLine),totalMinor:integer,selectedAt:z.string()});
+export const promotionEvidenceSchema=z.union([z.object({saleId:id,mode:z.literal("NO_ONLINE_PRICING_EVIDENCE")}),z.object({saleId:id,mode:z.enum(["AUTOMATIC","MANUAL"]),selectedAt:z.string(),quoteHash:promotionQuoteHash,expectedQuote:promotionQuoteHash.nullable(),lines:z.array(promotionPricedLine)})]);
 const signedDecimal=z.string().regex(/^-?(?:0|[1-9][0-9]*)$/);
 export const stockAuditResultSchema=z.object({
  productId:id,basis:z.literal("LEDGER_SNAPSHOT"),physicalQuantity:integer,reservedQuantity:integer,stockVersion:integer,movementCount:integer,
@@ -83,8 +95,8 @@ const cartDiscounts=z.array(z.strictObject({product_id:id,discount_minor:positiv
 export const cartSchema=z.discriminatedUnion("action",[
  z.strictObject({...cartBase,action:z.literal("hold"),ttlSeconds:z.number().int().min(30).max(1800),lines:z.array(baseCheckoutLine).min(1).max(50)}),
  z.strictObject({...cartBase,action:z.literal("release"),cartId:id}),
- z.strictObject({...cartBase,action:z.literal("checkout"),cartId:id,receivedMinor:integer,discounts:cartDiscounts}),
- z.strictObject({...cartBase,action:z.literal("checkout-mixed"),cartId:id,receivedMinor:integer,discounts:cartDiscounts,paymentIds:z.array(id).min(1).max(10)})
+ z.strictObject({...cartBase,action:z.literal("checkout"),cartId:id,receivedMinor:integer,promotionQuote:promotionQuoteHash.optional(),discounts:cartDiscounts}),
+ z.strictObject({...cartBase,action:z.literal("checkout-mixed"),cartId:id,receivedMinor:integer,promotionQuote:promotionQuoteHash.optional(),discounts:cartDiscounts,paymentIds:z.array(id).min(1).max(10)})
 ]);
 export const cartListSchema=z.strictObject({shiftId:id});
 export const cartResultSchema=z.object({id,status:z.enum(["HELD","RELEASED","EXPIRED","SOLD"]),expiresAt:z.string().optional(),saleId:id.optional(),totalMinor:integer.optional(),changeMinor:integer.optional(),cashMinor:integer.optional(),noncashMinor:integer.optional()});
@@ -192,7 +204,8 @@ export function openApi(){
     }
     if(body)operation.requestBody={required:true,content:{"application/json":{schema:jsonSchema(body)}}};
     if(operationId==="catalog"||operationId==="staffList")operation.parameters=[{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
-    if(operationId==="saleReceipt"||operationId==="saleReceiptPDF")operation.parameters=[{name:"saleId",in:"query",required:true,schema:jsonSchema(id)}];
+    if(operationId==="saleReceipt"||operationId==="saleReceiptPDF"||operationId==="promotionEvidence")operation.parameters=[{name:"saleId",in:"query",required:true,schema:jsonSchema(id)}];
+    if(operationId==="promotionList")operation.parameters=[{name:"productId",in:"query",required:true,schema:jsonSchema(id)},{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     if(operationId==="weightLabel")operation.parameters=[{name:"code",in:"query",required:true,schema:jsonSchema(weightLabelQuery.shape.code)}];
     if(operationId==="supplyReport"||operationId==="stockAudit")operation.parameters=[{name:"productId",in:"query",required:true,schema:jsonSchema(id)}];
     if(operationId==="purchaseReport"||operationId==="liability")operation.parameters=[{name:"orderId",in:"query",required:true,schema:jsonSchema(id)}];
@@ -224,6 +237,11 @@ export function openApi(){
   add("/v1/supply/commands","post","supplyCommand",true,supplySchema,supplyResultSchema);
   add("/v1/supply/report","get","supplyReport",true,undefined,supplySnapshotSchema);
   add("/v1/catalog/import-preview","post","catalogImportPreview",true,catalogPreviewSchema,catalogPreviewResultSchema);
+  add("/v1/catalog/promotions","get","promotionList",true,undefined,promotionListResultSchema);
+  add("/v1/catalog/promotions/create","post","promotionCreate",true,promotionCreateSchema,promotionCreateResultSchema);
+  add("/v1/catalog/promotions/revoke","post","promotionRevoke",true,promotionRevokeSchema,promotionRevokeResultSchema);
+  add("/v1/cash/promotion-quote","post","promotionQuote",true,promotionQuoteSchema,promotionQuoteResultSchema);
+  add("/v1/sales/promotion-evidence","get","promotionEvidence",true,undefined,promotionEvidenceSchema);
   add("/v1/catalog/weight-quote","post","weightQuote",true,weightQuoteSchema,weightQuoteResultSchema);
   add("/v1/supply/stock-audit","get","stockAudit",true,undefined,stockAuditResultSchema);
   add("/v1/supply/purchase","get","purchaseReport",true,undefined,purchaseSnapshotSchema);

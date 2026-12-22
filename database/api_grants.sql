@@ -52,3 +52,6 @@ GRANT EXECUTE ON FUNCTION retail.auth_rate_admit(text,text,text) TO retail_api_r
 
 -- P02: scoped read-only commercial controls, no raw ledger access.
 GRANT EXECUTE ON FUNCTION retail.api_catalog_import_preview(text,jsonb),retail.api_weight_quote(text,uuid,bigint,bigint,bigint,bigint,boolean),retail.api_stock_audit(text,uuid) TO retail_api_runtime;
+
+-- B03/B07 online promotions; internal rule selector, raw ledger and controlled checkout remain private.
+GRANT EXECUTE ON FUNCTION retail.api_promotion_create(text,uuid,uuid,integer,bigint,integer,timestamptz,timestamptz,text),retail.api_promotion_revoke(text,uuid,uuid,text),retail.api_promotion_list(text,uuid,uuid,integer),retail.api_promotion_quote(text,uuid,jsonb),retail.api_sale_promotion_evidence(text,uuid),retail.api_checkout_online(text,uuid,uuid,jsonb,bigint,text),retail.api_checkout_mixed_online(text,uuid,uuid,jsonb,bigint,jsonb,text) TO retail_api_runtime;
