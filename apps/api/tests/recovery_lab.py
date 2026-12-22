@@ -1,6 +1,10 @@
 """Disposable PostgreSQL restore and TLS acceptance; no production endpoints or credentials."""
-import hashlib, os, re, secrets, subprocess, tempfile, time, uuid
+import hashlib, io, os, re, secrets, subprocess, sys, tempfile, time, uuid
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "recovery"))
+from backup_bundle import seal, recover
+from lab_keys import setup, close
 
 SCHEMAS="'retail','retail_migration'"
 
@@ -58,6 +62,28 @@ def verify_recovery(source,image):
     backup=call(["docker","exec",source,"pg_dump","--format=custom","--no-password","-U","postgres","-d","minimarket_api"]).stdout
     assert backup.startswith(b"PGDMP") and len(backup)>1000
     print("PASS logical backup SHA256",hashlib.sha256(backup).hexdigest(),flush=True)
+    # Separate disposable signing and recovery keyrings; no operational key is generated.
+    with tempfile.TemporaryDirectory(prefix="mm-b19-restore-") as folder:
+        p = Path(folder)
+        sender, receiver, signer, recipient = setup(p)
+        try:
+            sealed_started = time.monotonic()
+            bundle = seal(io.BytesIO(backup), p, sender, signer, recipient, "minimarket-lab")
+            cipher_sha = hashlib.sha256((bundle / "dump.gpg").read_bytes()).hexdigest()
+            manifest_sha = hashlib.sha256((bundle / "manifest.json").read_bytes()).hexdigest()
+            sig_sha = hashlib.sha256((bundle / "manifest.sig").read_bytes()).hexdigest()
+            del backup
+            recovered_path = p / "recovered.dump"
+            manifest = recover(bundle, recovered_path, receiver, signer, recipient, "minimarket-lab")
+            backup = recovered_path.read_bytes()
+            assert hashlib.sha256(backup).hexdigest() == manifest["plaintext"]["sha256"]
+            print("PASS B19 authenticated encrypted dump recovered with separate lab keys",
+                  "ciphertext_sha256="+cipher_sha, "manifest_sha256="+manifest_sha,
+                  "signature_sha256="+sig_sha, "bytes="+str(len(backup)),
+                  "elapsed_seconds="+str(round(time.monotonic()-sealed_started,2)), flush=True)
+        finally:
+            close(sender, receiver)
+    # The actual restore below uses only authenticated, successfully decrypted dump bytes.
     dest="minimarket-restore-"+uuid.uuid4().hex[:12]
     admin_pass=secrets.token_hex(24); runtime_pass=secrets.token_hex(24); verifier_pass=secrets.token_hex(24)
     call(["docker","run","--rm","-d","--name",dest,"--label","project=minimarket-cloud","--network","none","--memory","768m","--cpus","2","--pids-limit","128","-e","POSTGRES_PASSWORD="+admin_pass,"-e","POSTGRES_DB=minimarket_api",image])

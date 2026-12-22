@@ -128,6 +128,8 @@ jobs:
           path: ${{ runner.temp }}/minimarket-sbom/
           if-no-files-found: error
           retention-days: 30
+      - name: Authenticated encrypted backup envelope regression
+        run: python3 tools/recovery/test_backup_bundle.py
       - name: Authenticated HTTP, isolated runtime and PostgreSQL recovery
         run: |
           mkdir -m 700 "$RUNNER_TEMP/b18-spool"
