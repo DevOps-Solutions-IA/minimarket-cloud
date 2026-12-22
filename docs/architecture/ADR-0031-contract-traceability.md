@@ -1,0 +1,9 @@
+# ADR-0031 — Executed HTTP and commercial-event traceability
+
+The versioned OpenAPI snapshot is authoritative for declared business HTTP operations; the runtime OpenAPI generator and generated SDK must remain byte-equivalent to the snapshot. The separate operation-contract inventory maps every declared operation to its primary F01 contract; B01 and B20 are cross-cutting. Do not mistake mapping for implementation or acceptance. Discovery GET /v1/openapi.json serves the contract itself and is tested separately.
+
+The integration suite records only the exact declared operation IDs, methods and observed response status counts from actual loopback fetch calls, not credential, payload, query, host or token data. The gate requires real successful HTTP responses for each operation and real unauthorized denial for each protected operation, including an explicit authenticated-route boundary audit. A coverage report alone does not certify the individual business invariants: retain the complete suite and its exit status.
+
+The two SQL commercial outbox event types have versioned strict payload schemas and actual aggregate binding checks. Validate all emitted rows in the disposable integration database, prove both types occurred, and reject unknown versions, extra fields and inconsistent aggregate references. This covers SQL producer contracts, not external WhatsApp or payment-provider delivery. Any addition to the public operation or event inventory must update its contract and pass its actual integration tests; no silent weakening of status, authorization or event shape.
+
+Review compatibility by unchanged OpenAPI/SDK snapshot, actual migrations, clean schema validation and unchanged business tests. Prisma partial index / SQL constraint limitations are documented in ADR-0030; SQL remains authoritative. Independent acceptance, physical devices, external fiscal/payment/WhatsApp and staging obligations retain their respective B contract status.

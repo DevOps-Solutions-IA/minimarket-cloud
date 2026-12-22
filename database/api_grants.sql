@@ -46,3 +46,6 @@ GRANT EXECUTE ON FUNCTION retail.api_offline_budget_review(text,uuid,text,text,b
 GRANT EXECUTE ON FUNCTION retail.api_offline_reserve_trusted(text,uuid,uuid,uuid,jsonb,integer,text),retail.api_offline_reserve_batch_trusted(text,uuid,uuid,uuid,jsonb,integer,text),retail.api_offline_budget_reserve_trusted(text,uuid,uuid,uuid,jsonb,integer,text),retail.api_offline_reconcile_trusted(text,text,text,bigint,bigint,bigint,text),retail.api_offline_budget_reconcile_trusted(text,uuid,text,text,bigint,bigint,bigint,text),retail.api_offline_quote_review(text,uuid,text,text,boolean),retail.api_offline_quote_status(text,uuid),retail.api_offline_terminal_enroll(text,uuid,uuid,text,text),retail.api_offline_terminal_revoke(text,uuid,text),retail.api_offline_terminal_status(text,uuid),retail.api_offline_terminal_recover(text,text,uuid,uuid,text,text,boolean) TO retail_api_runtime;
 GRANT EXECUTE ON FUNCTION retail.api_offline_exception_case(text,text,uuid) TO retail_api_runtime;
 GRANT EXECUTE ON FUNCTION retail.api_offline_historical_price_approve(text,text,uuid,text,text,bigint,text,boolean) TO retail_api_runtime;
+
+-- B02: admission only; no raw bucket reads, writes, time or limit override.
+GRANT EXECUTE ON FUNCTION retail.auth_rate_admit(text,text,text) TO retail_api_runtime;

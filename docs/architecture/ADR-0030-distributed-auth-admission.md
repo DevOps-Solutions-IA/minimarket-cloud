@@ -1,0 +1,21 @@
+# ADR-0030 — Durable distributed authentication admission
+
+Status: implemented in F01 laboratory, subject to exact-candidate tests and independent acceptance.
+
+## Problem and boundary
+
+Per-process in-memory counters were lost on recreation and could be multiplied across replicas. Login and account recovery must use the same authoritative budget independent of store selection. Preserve 8 attempts per tenant/username and 30 per socket peer over a 60-second window, and the existing four in-flight password/recovery operations per process. Do not permit forwarded-header spoofing or expose account existence. No new external service or cost is necessary for the present laboratory.
+
+## Decision
+
+Migration 0029 creates a permanent guard row and exactly 4096 reusable transient slots, with indexed typed HMAC digests. A single short guarded PostgreSQL transaction, using database time, consumes an IP slot then an account slot; rejected accounts still consume admitted IP attempts. A saturated pool rejects new keys without evicting active state. Only an empty or expired slot may be reused; it is not an immutable business or security-audit ledger. No historical evidence, financial data or previous migration is removed. No SQL deletion, unbounded updates, admission clock parameter at the public function or hash computation inside the guard transaction.
+
+Only the trusted API role can call auth_rate_admit; deny direct access to the table and private helper. The API uses a domain-separated HMAC key derived from its existing shared MFA root; canonical socket addresses collapse mapped IPv4, and tenant UUIDs are lowercased. No raw account, IP or credential is persisted in the bucket or emitted in logs. The guard binds the key commitment on first use; a replica with a different key fails closed instead of creating its own budget. Auth/login and recovery/complete share limits; both valid and invalid credential attempts are charged, not malformed input. Expiration is fixed from the first admitted attempt, not extended by denial. Existing session revocation, MFA and commercial permissions remain unchanged.
+
+The database transaction sets local lock and statement timeouts and a bounded Prisma transaction duration; no in-memory fallback on key mismatch, saturation, or database failure. Per-process concurrency remains limited. The Express trust-proxy setting is explicitly false. Production ALB/trusted ingress client identity, coordinated MFA root/key rotation, independent credential custody, admission availability under hostile loads, capacity tuning and operational monitoring remain D04/D06 security gates. A single guard row trades throughput for exact bounded allocation; measure contention, never assume cloud load capacity or expose a public bypass. The limiter is not a DDoS edge control. A successful request does not reset the counters.
+
+## Acceptance
+
+Use PostgreSQL 16 from the existing pinned image; additive migration and introspection; two independently constructed HTTP app instances and recreation, shared login/recovery and cross-store quota, distinct tenant/account, spoofed forwarded headers, actual contention timeout, mismatched key, direct access denied, concurrent distinct database sessions, saturated pool and controlled expired-slot reuse. Owner-only time fault injection is confined to the disposable test database; no operational reset command or control is added. Preserve source/target recovery fingerprints, existing regression suite, API contract and SDK. Review index/lock telemetry with the integrated B21 benchmark before formal acceptance. The canonical SQL model remains authoritative, including partial indexes and constraints not fully expressed by Prisma.
+
+The actual forced introspection also exposed existing Prisma 6.19.3 relation-cardinality incompatibility (P1012): it inferred an optional one-to-one inverse for current_price from the narrower SQL primary key but its own generator required an exact unique declaration for all FK columns. Preserve the existing conservative array inverse and SQL-authoritative three-column primary key; do not add a redundant unique constraint or weaken the business relation. The laboratory introspection normalizes only this exact known output and validates the complete generated schema. Original failing log is retained.

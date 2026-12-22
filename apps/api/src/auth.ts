@@ -1,5 +1,6 @@
 import {Injectable,ServiceUnavailableException,HttpException,UnauthorizedException,ForbiddenException, BadRequestException} from "@nestjs/common";
-import {randomBytes} from "node:crypto";
+import {createHmac,randomBytes} from "node:crypto";
+import {isIP,SocketAddress} from "node:net";
 import {Database,Prisma} from "./db.js";
 import {hashPassword,verifyPassword,tokenHash,newToken,readMfaKey,decryptMfa,matchTotp,encryptMfa} from "./credentials.js";
 import {loginSchema,parse,staffManageSchema,catalogSchema,recoveryCompleteSchema} from "./contracts.js";
@@ -7,21 +8,35 @@ type Role="ADMIN"|"CASHIER";
 type Credential={staff_id:string;role:Role;password_hash:string;mfa_ciphertext:string|null;version:bigint};
 type Identity={tenant_id:string;store_id:string;staff_id:string;role:Role};
 const denied=()=>new UnauthorizedException({code:"AUTH_DENIED"});
-// Bounded local throttle and hashing concurrency. Distributed durable rate limiting remains B02/B20.
+// Socket peer only: no untrusted X-Forwarded-For. Collapse IPv4-mapped IPv6.
+export function canonicalAuthPeer(ip:string):string {
+  const family=isIP(ip);
+  if(!family||ip.includes("%"))throw new ServiceUnavailableException({code:"LOGIN_BUSY"});
+  const address=new SocketAddress({address:ip,family:family===4?"ipv4":"ipv6"}).address;
+  const mapped=address.startsWith("::ffff:")?address.slice(7):"";
+  return isIP(mapped)===4?mapped:address;
+}
 class LoginThrottle {
-  private readonly buckets=new Map<string,{until:number;count:number}>();
   private active=0;
-  check(ip:string,account:string){
-    const now=Date.now();
-    for(const [k,v] of this.buckets)if(v.until<=now)this.buckets.delete(k);
-    for(const [key,limit] of [["ip:"+ip,30],["account:"+account,8]] as const){
-      const current=this.buckets.get(key);
-      if(!current&&this.buckets.size>=4096)throw new HttpException({code:"LOGIN_RATE_LIMIT"},429);
-      if(current&&current.count>=limit)throw new HttpException({code:"LOGIN_RATE_LIMIT"},429);
-      if(current)current.count++;else this.buckets.set(key,{until:now+60000,count:1});
-    }
+  private readonly key:Buffer;
+  private readonly keyId:string;
+  constructor(private readonly db:Database,rootKey:Buffer){
+    // Domain-separated derived key, shared across replicas using the same existing MFA root.
+    this.key=createHmac("sha256",rootKey).update("minimarket-auth-rate-key-v1","ascii").digest();
+    this.keyId=this.digest("commitment","");
+  }
+  private digest(kind:string,value:string){return createHmac("sha256",this.key).update(kind+"\0"+value,"utf8").digest("hex");}
+  async check(ip:string,tenantId:string,username:string){
     if(this.active>=4)throw new ServiceUnavailableException({code:"LOGIN_BUSY"});
     this.active++;
+    try{
+      const peer=this.digest("ip",canonicalAuthPeer(ip));
+      const account=this.digest("account",tenantId.toLowerCase()+":"+username);
+      let allowed:boolean;
+      try{allowed=await this.db.admitAuthentication(this.keyId,peer,account);}
+      catch{throw new ServiceUnavailableException({code:"DATABASE_UNAVAILABLE"});}
+      if(!allowed)throw new HttpException({code:"LOGIN_RATE_LIMIT"},429);
+    }catch(error){this.active--;throw error;}
     return ()=>{this.active--;};
   }
 }
@@ -29,11 +44,11 @@ class LoginThrottle {
 export class AuthService {
   private readonly key=readMfaKey(process.env.MFA_ENCRYPTION_KEY);
   private readonly dummy=hashPassword(randomBytes(32).toString("hex"));
-  private readonly throttle=new LoginThrottle();
-  constructor(private readonly db:Database){}
+  private readonly throttle:LoginThrottle;
+  constructor(private readonly db:Database){this.throttle=new LoginThrottle(db,this.key);}
   async login(raw:unknown,ip:string){
     const x=parse(loginSchema,raw);
-    const release=this.throttle.check(ip,x.tenantId+":"+x.username);
+    const release=await this.throttle.check(ip,x.tenantId,x.username);
     try {
       const [c]=await this.db.query<Credential>(Prisma.sql`SELECT staff_id,role::text AS role,password_hash,mfa_ciphertext,version FROM retail.auth_lookup(${x.tenantId}::uuid,${x.storeId}::uuid,${x.username})`);
       let good=false;
@@ -87,7 +102,7 @@ export class AuthService {
   }
   async completeRecovery(raw:unknown,ip:string){
     const q=parse(recoveryCompleteSchema,raw);
-    const release=this.throttle.check(ip,q.tenantId+":"+q.username);
+    const release=await this.throttle.check(ip,q.tenantId,q.username);
     try{
       const digest=tokenHash(q.recoveryCode);
       const [target]=await this.db.query<{id:string|null}>(Prisma.sql`SELECT retail.api_recovery_target(${q.tenantId}::uuid,${q.storeId}::uuid,${q.username},${digest}) AS id`);

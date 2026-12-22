@@ -16,6 +16,10 @@ import {PDFDocument,PDFArray,PDFRawStream,decodePDFRawStream} from "pdf-lib";
 import {PrismaClient,Prisma} from "@prisma/client";
 import {DocumentDispatcher} from "../../../dist/api/document-dispatch.js";
 import {createApi} from "../../../dist/api/app.js";
+import {canonicalAuthPeer} from "../../../dist/api/auth.js";
+import {observeDeclaredHttp,declaredOperations,sealCoverage} from "../../../tools/contracts/http-coverage.mjs";
+import {validateOutboxEvent,outboxSchemas} from "../../../tools/contracts/outbox-contract.mjs";
+const stopCoverage=observeDeclaredHttp();
 import {totp,matchTotp,encryptMfa,decryptMfa,readMfaKey,hashPassword,tokenHash} from "../../../dist/api/credentials.js";
 const ids=JSON.parse(process.env.FIXTURE_IDS);
 const password=process.env.FIXTURE_PASSWORD;
@@ -44,7 +48,7 @@ after(async()=>{
  if(tlsServer){tlsServer.closeAllConnections();await new Promise(resolve=>tlsServer.close(resolve));}
  if(tlsDir)rmSync(tlsDir,{recursive:true,force:true});
  if(terminalDir)rmSync(terminalDir,{recursive:true,force:true});
- await app?.close();await runtime.$disconnect();await verifier.$disconnect();await delivery.$disconnect();await owner.$disconnect();});
+ await app?.close();await runtime.$disconnect();await verifier.$disconnect();await delivery.$disconnect();await owner.$disconnect();stopCoverage();});
 test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
  const key=readMfaKey(process.env.MFA_ENCRYPTION_KEY);
  assert.equal(totp(Buffer.from("12345678901234567890"),1n),"287082");
@@ -1102,6 +1106,11 @@ test("expired exact quotes preserve evidence, permit verified late sale, and req
  error(await post("/v1/offline/quote/review",cancelReview,cashier),403,"FORBIDDEN");
  const resolved=ok(await post("/v1/offline/quote/review",cancelReview,admin));assert.equal(resolved.status,"NO_PHYSICAL_SALE");
  assert.deepEqual(ok(await post("/v1/offline/quote/review",cancelReview,admin)),resolved);
+ const beforeReplay=await report();
+ assert.deepEqual(ok(await post("/v1/offline/abandon",cancel,admin)),{requestId:req,status:"ABANDONED"});
+ error(await post("/v1/offline/abandon",{...cancel,reason:"Mismatched evidence"},admin),409,"OFFLINE_LEASE_UNAVAILABLE");
+ error(await post("/v1/offline/abandon",cancel,cashier),403,"FORBIDDEN");
+ const afterReplay=await report();assert.equal(afterReplay.quantity,beforeReplay.quantity);assert.equal(afterReplay.sellable,beforeReplay.sellable);
  assert.equal(ok(await http("/v1/offline/reconcile",{method:"POST",body:legacyBody,token:cashier})).outcome,"NO_PHYSICAL_SALE");
  assert.equal(BigInt((await report()).sellable),BigInt(before.sellable)-10n);assert.equal((await report()).quantity,before.quantity);
  const approval={requestId:lateId,action:"APPROVE_LATE",reason:"Fixture matches completed receipt and cash",verifiedEvidence:true};
@@ -1747,17 +1756,106 @@ test("expired administrator token cannot read or mutate",async()=>{
  error(await http("/v1/auth/me",{token:admin}),401,"SESSION_INVALID");
  error(await post("/v1/cash/movements",{shiftId:shift,requestId:randomUUID(),kind:"ENTRY",amountMinor:"1",reason:"Fixture"},admin),401,"SESSION_INVALID");
 });
-test("bounded account login throttle",async()=>{
- // Fresh HTTP application isolates the account limit from the shared IP budget
- // consumed by the preceding integration tests; production limits are unchanged.
- const separate=await createApi();
+// Only owner-controlled fault injection in this disposable test database. No production
+// time override, reset endpoint or rate-limit relaxation is introduced.
+async function expireRateFixture(){
+ await owner.$executeRaw`UPDATE retail.auth_rate_bucket SET expires_at=clock_timestamp()-interval '1 second' WHERE slot>0 AND expires_at IS NOT NULL`;
+}
+const rateRecovery=(username,tenantId=ids.tenant)=>({
+ tenantId,storeId:ids.store,username,recoveryCode:randomBytes(32).toString("base64url"),
+ password:"Fixture-Strong-Password-2026!",mfaSecretHex:secret.toString("hex"),mfaCode:"000000"
+});
+async function rateRequest(origin,path,body,forwarded){
+ const r=await fetch(origin+path,{method:"POST",headers:{"content-type":"application/json",...(forwarded?{"x-forwarded-for":forwarded}:{})},body:JSON.stringify(body)});
+ return {status:r.status,body:await r.json()};
+}
+test("rate peer canonicalization collapses IPv4-mapped and equivalent IPv6 spellings",()=>{
+ assert.equal(canonicalAuthPeer("::ffff:127.0.0.1"),canonicalAuthPeer("127.0.0.1"));
+ assert.equal(canonicalAuthPeer("0:0:0:0:0:ffff:7f00:1"),"127.0.0.1");
+ assert.equal(canonicalAuthPeer("2001:0db8:0:0:0:0:0:1"),canonicalAuthPeer("2001:db8::1"));
+ assert.throws(()=>canonicalAuthPeer("not-an-ip"));
+});
+test("distributed account throttle across separate API instances, recovery, store and process recreation",async()=>{
+ await expireRateFixture();
+ const username="fixture-limit";
+ const b={...base,username,password:"incorrect-password"};
+ let separate=await createApi();
  try{
   await separate.listen(0,"127.0.0.1");
-  const endpoint=(await separate.getUrl())+"/v1/auth/login";
-  const b={...base,username:"fixture-limit",password:"incorrect-password"};
-  const attempt=async body=>{const r=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});return {status:r.status,body:await r.json()};};
-  for(let i=0;i<8;i++)error(await attempt(b),401,"AUTH_DENIED");
-  error(await attempt(b),429,"LOGIN_RATE_LIMIT");
-  error(await attempt({...b,username:"fixture-other-limit"}),401,"AUTH_DENIED");
+  let endpoint=await separate.getUrl();
+  for(let i=0;i<4;i++){
+   const results=await Promise.all([
+     rateRequest(url,"/v1/auth/login",{...b,storeId:i%2?ids.other_store:ids.store}),
+     rateRequest(endpoint,"/v1/auth/recovery/complete",rateRecovery(username))
+   ]);
+   for(const r of results)error(r,401,"AUTH_DENIED");
+  }
+  error(await rateRequest(endpoint,"/v1/auth/login",b,"203.0.113.100"),429,"LOGIN_RATE_LIMIT");
+  await separate.close();
+  separate=await createApi();await separate.listen(0,"127.0.0.1");endpoint=await separate.getUrl();
+  error(await rateRequest(endpoint,"/v1/auth/recovery/complete",rateRecovery(username)),429,"LOGIN_RATE_LIMIT");
+  const activePeers=await owner.$queryRaw`SELECT attempts FROM retail.auth_rate_bucket WHERE kind='IP' AND expires_at>clock_timestamp()`;
+  assert.deepEqual(activePeers,[{attempts:10}]);
+  error(await rateRequest(endpoint,"/v1/auth/login",{...b,tenantId:ids.other_tenant}),401,"AUTH_DENIED");
+  error(await rateRequest(endpoint,"/v1/auth/login",{...b,username:"fixture-other-limit"}),401,"AUTH_DENIED");
+  await expireRateFixture();
+  error(await rateRequest(endpoint,"/v1/auth/login",b),401,"AUTH_DENIED");
  }finally{await separate.close();}
+});
+test("distributed IP budget includes denied accounts and ignores forged forwarding headers",async()=>{
+ await expireRateFixture();
+ const other=await createApi();await other.listen(0,"127.0.0.1");
+ try{
+  const endpoint=await other.getUrl();
+  // Distinct accounts, actual HTTP to two instances with the same socket peer.
+  for(let i=0;i<30;i++)error(await rateRequest(i%2?endpoint:url,"/v1/auth/recovery/complete",rateRecovery("fixture-ip-"+i),"203.0.113."+i),401,"AUTH_DENIED");
+  error(await rateRequest(endpoint,"/v1/auth/recovery/complete",rateRecovery("fixture-ip-new"),"198.51.100.47"),429,"LOGIN_RATE_LIMIT");
+  error(await rateRequest(url,"/v1/auth/login",{...base,username:"fixture-ip-new"},"198.51.100.48"),429,"LOGIN_RATE_LIMIT");
+ }finally{await other.close();}
+});
+test("rate guard fails closed during database contention and a mismatched replica key",async()=>{
+ await expireRateFixture();
+ const b={...base,username:"fixture-guard",password:"incorrect-password"};
+ await owner.$transaction(async tx=>{
+  await tx.$queryRaw`SELECT slot FROM retail.auth_rate_bucket WHERE slot=0 FOR UPDATE`;
+  const start=performance.now();
+  error(await rateRequest(url,"/v1/auth/login",b),503,"DATABASE_UNAVAILABLE");
+  assert.ok(performance.now()-start<3500);
+ },{timeout:5000});
+ error(await rateRequest(url,"/v1/auth/login",b),401,"AUTH_DENIED");
+ const old=process.env.MFA_ENCRYPTION_KEY;
+ let replica;
+ try{
+  process.env.MFA_ENCRYPTION_KEY=randomBytes(32).toString("hex");
+  replica=await createApi();
+ }finally{process.env.MFA_ENCRYPTION_KEY=old;}
+ try{
+  await replica.listen(0,"127.0.0.1");
+  error(await rateRequest(await replica.getUrl(),"/v1/auth/login",b),503,"DATABASE_UNAVAILABLE");
+ }finally{await replica.close();}
+ error(await rateRequest(url,"/v1/auth/login",b),401,"AUTH_DENIED");
+ await assert.rejects(runtime.$queryRaw`SELECT digest FROM retail.auth_rate_bucket`,/permission denied/);
+ await assert.rejects(runtime.$executeRaw`UPDATE retail.auth_rate_bucket SET attempts=0 WHERE slot>0`,/permission denied/);
+ await assert.rejects(runtime.$queryRaw`SELECT retail.auth_rate_take('IP',repeat('a',64),clock_timestamp())`,/permission denied/);
+});
+
+test("B01 every protected declared operation rejects missing credentials at actual HTTP boundary",async()=>{
+ for(const op of declaredOperations()){
+  if(!op.authenticated)continue;
+  const response=await http(op.path,{method:op.method,...(op.method==="POST"?{body:{}}:{})});
+  error(response,401,"SESSION_INVALID");
+ }
+});
+test("B01 actual commercial outbox events match versioned payload and aggregate contracts",async()=>{
+ const rows=await owner.$queryRaw`SELECT event_type,aggregate_id,payload FROM retail.outbox ORDER BY event_type,aggregate_id`;
+ assert.deepEqual([...new Set(rows.map(r=>r.event_type))].sort(),Object.keys(outboxSchemas).sort());
+ for(const row of rows)validateOutboxEvent(row);
+ const sample=rows[0];assert.ok(sample);
+ assert.throws(()=>validateOutboxEvent({...sample,event_type:"unknown.v9"}),/UNDECLARED_OUTBOX_EVENT/);
+ assert.throws(()=>validateOutboxEvent({...sample,aggregate_id:randomUUID()}),/OUTBOX_AGGREGATE_MISMATCH/);
+ assert.throws(()=>validateOutboxEvent({...sample,payload:{...sample.payload,unexpected:true}}));
+ console.log("PASS versioned actual outbox events",JSON.stringify(Object.fromEntries(Object.keys(outboxSchemas).map(t=>[t,rows.filter(r=>r.event_type===t).length]))));
+});
+test("B01 observed HTTP coverage for every versioned API operation",()=>{
+ sealCoverage(process.env.B01_HTTP_COVERAGE_PATH);
 });

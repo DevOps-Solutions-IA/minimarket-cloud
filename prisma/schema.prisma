@@ -35,6 +35,15 @@ model admin_command {
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model auth_rate_bucket {
+  slot       Int       @id
+  kind       String?
+  digest     String?
+  expires_at DateTime? @db.Timestamptz(6)
+  attempts   Int       @default(0)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model auth_session {
   token_hash         String      @id
   tenant_id          String      @db.Uuid

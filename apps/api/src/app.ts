@@ -117,6 +117,7 @@ class ApiModule {}
 export async function createApi(){
   const app=await NestFactory.create<NestExpressApplication>(ApiModule,{logger:false,bodyParser:false,abortOnError:false});
   app.getHttpAdapter().getInstance().disable("x-powered-by");
+  app.getHttpAdapter().getInstance().set("trust proxy",false);
   const metrics=app.get(Database).metrics;
   app.use((req:IncomingMessage,res:ServerResponse,next:()=>void)=>{
     const id=randomUUID(),start=process.hrtime.bigint(),trace=traceContext(req.headers.traceparent);

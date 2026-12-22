@@ -64,7 +64,7 @@ SELECT retail.apply_stock_movement('{t}','{s}','{pr}','{uid()}','{ad}','RECEIVE'
         old=sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")
         assert old==sale+"|3333|9000|0",old
         migrate();migrate()
-        assert sql("SELECT count(*) FROM retail_migration.applied;")=="28"
+        assert sql("SELECT count(*) FROM retail_migration.applied;")=="29"
         assert sql(f"SELECT s.id,s.total_minor,b.on_hand,c.difference_minor FROM retail.sale s JOIN retail.stock_balance b USING(tenant_id,store_id) JOIN retail.cash_shift c ON c.tenant_id=s.tenant_id AND c.store_id=s.store_id AND c.id=s.shift_id WHERE s.id='{sale}';")==old
         # Reject checksum drift without modifying the actual migration history.
         original=sql("SELECT sha256 FROM retail_migration.applied WHERE name='0001_stock_core.sql';")
@@ -88,7 +88,22 @@ SELECT retail.apply_stock_movement('{t}','{s}','{pr}','{uid()}','{ad}','RECEIVE'
         if a.introspect:
             e=dict(env);e["DATABASE_URL"]=env["FIXTURE_OWNER_URL"]
             run(["pnpm","exec","prisma","db","pull","--force","--schema","prisma/schema.prisma"],env=e)
-            print("PASS Prisma schema introspected from actual PostgreSQL; run normal lab next",flush=True);return
+            # Prisma 6.19.3 introspects current_price as optional 1:1 because its
+            # three-column PK implies uniqueness of the four-column FK. But its
+            # client generator rejects 1:1 without an exact four-column unique
+            # declaration (P1012). Preserve prior valid conservative client
+            # cardinality; PostgreSQL PK/FK guarantees remain authoritative.
+            schema=ROOT/"prisma/schema.prisma"
+            text=schema.read_text()
+            optional="  current_price current_price?\n"
+            many="  current_price current_price[]\n"
+            assert text.count(optional)+text.count(many)==1,"Unexpected current_price introspection shape"
+            if optional in text:text=text.replace(optional,many)
+            header="// SQL migrations are authoritative; never use db push or Prisma migrate.\n"
+            if not text.startswith(header):text=header+text
+            schema.write_text(text)
+            run(["pnpm","exec","prisma","validate","--schema","prisma/schema.prisma"],env=e)
+            print("PASS Prisma schema introspected and client-compatible from actual PostgreSQL; run normal lab next",flush=True);return
         run(["pnpm","prisma:generate"],env=env)
         run(["pnpm","build:api"],env=env)
         fixture_code="""

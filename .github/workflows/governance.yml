@@ -133,8 +133,16 @@ jobs:
       - name: Authenticated HTTP, isolated runtime and PostgreSQL recovery
         run: |
           mkdir -m 700 "$RUNNER_TEMP/b18-spool"
-          B18_INCIDENT_SPOOL_DIR="$RUNNER_TEMP/b18-spool" npx --yes pnpm@10.16.0 exec python3 apps/api/tests/lab.py --recovery --container-image "$MINIMARKET_OCI_REF"
+          B01_HTTP_COVERAGE_PATH="$RUNNER_TEMP/b01-http-coverage.json" B18_INCIDENT_SPOOL_DIR="$RUNNER_TEMP/b18-spool" npx --yes pnpm@10.16.0 exec python3 apps/api/tests/lab.py --recovery --container-image "$MINIMARKET_OCI_REF"
           python3 services/observability-collector/verify_runtime.py --spool "$RUNNER_TEMP/b18-spool"
+      - name: Verify versioned commercial outbox contract
+        run: node tools/contracts/outbox-contract.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b01-http-coverage
+          path: ${{ runner.temp }}/b01-http-coverage.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Bounded observability regression
         run: node --test apps/api/tests/observability.test.mjs
       - name: Independent durable collector regression

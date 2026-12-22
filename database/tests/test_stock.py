@@ -58,6 +58,40 @@ GRANT EXECUTE ON FUNCTION retail.checkout_cash(uuid,uuid,uuid,uuid,uuid,jsonb,bi
         return self.sql(f"SELECT on_hand,reserved,version FROM retail.stock_balance WHERE tenant_id='{self.tenant}' AND store_id='{self.store}' AND product_id='{self.product}';")
     def ledger_count(self):
         return int(self.sql(f"SELECT count(*) FROM retail.stock_movement WHERE tenant_id='{self.tenant}' AND store_id='{self.store}' AND product_id='{self.product}';"))
+    def test_auth_rate_atomic_concurrent_limit_and_private_boundary(self):
+        # Separate actual PostgreSQL sessions, one shared account and unique peers.
+        import hashlib
+        digest=lambda x: hashlib.sha256(x.encode()).hexdigest()
+        key=digest("lab-deployment-key"); account=digest("concurrent-lab-account")
+        commands=[f"SELECT retail.auth_rate_admit('{key}','{digest('peer-'+str(i))}','{account}');" for i in range(12)]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            results=list(pool.map(self.invoke,commands))
+        self.assertTrue(all(x.returncode==0 for x in results))
+        self.assertEqual(sum(x.stdout.strip()=="t" for x in results),8)
+        self.assertEqual(sum(x.stdout.strip()=="f" for x in results),4)
+        self.assertEqual(self.sql(f"SELECT attempts FROM retail.auth_rate_bucket WHERE kind='ACCOUNT' AND digest='{account}';"),"8")
+        self.denied(f"SELECT retail.auth_rate_admit('{digest('wrong-key')}','{digest('peer-x')}','{account}');","AUTH_RATE_KEY_MISMATCH")
+        self.denied(f"SET ROLE fixture_ungranted; SELECT retail.auth_rate_admit('{key}','{digest('peer-x')}','{account}');","permission denied")
+        self.denied("SET ROLE fixture_runtime; SELECT * FROM retail.auth_rate_bucket;","permission denied")
+    def test_auth_rate_capacity_preserves_active_and_reuses_expired_slots(self):
+        # Inject a saturated synthetic pool in a transaction; all test changes roll back.
+        import hashlib
+        key=hashlib.sha256(b"lab-deployment-key").hexdigest()
+        q=f"""
+BEGIN;
+UPDATE retail.auth_rate_bucket SET digest='{key}' WHERE slot=0;
+UPDATE retail.auth_rate_bucket SET kind=NULL,digest=NULL,expires_at=NULL,attempts=0 WHERE slot>0;
+UPDATE retail.auth_rate_bucket SET kind='IP',digest=lpad(to_hex(slot),64,'0'),expires_at=clock_timestamp()+interval '10 minutes',attempts=1 WHERE slot>0;
+SELECT retail.auth_rate_admit('{key}',repeat('a',64),repeat('b',64));
+SELECT count(*) FROM retail.auth_rate_bucket;
+SELECT count(*) FROM retail.auth_rate_bucket WHERE slot>0 AND attempts=1;
+UPDATE retail.auth_rate_bucket SET expires_at=clock_timestamp()-interval '1 second' WHERE slot IN (1,2);
+SELECT retail.auth_rate_admit('{key}',repeat('a',64),repeat('b',64));
+SELECT count(*) FROM retail.auth_rate_bucket WHERE slot>0;
+SELECT count(*) FROM retail.auth_rate_bucket WHERE slot IN (1,2) AND digest IN (repeat('a',64),repeat('b',64)) AND attempts=1;
+ROLLBACK;
+"""
+        self.assertEqual(self.sql(q).splitlines(),["f","4097","4096","t","4096","2"])
     def test_receipt_and_weighted_sale(self):
         self.assertEqual(self.movement("RECEIVE",10000),"10000|0|1")
         self.assertEqual(self.movement("SELL",1250,actor=self.cashier),"8750|0|2")

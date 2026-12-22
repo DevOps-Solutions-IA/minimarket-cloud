@@ -84,6 +84,15 @@ export class Database implements OnModuleInit,OnModuleDestroy {
       return row?.ok===1;
     }catch{return false;}
   }
+  async admitAuthentication(keyId:string,ip:string,account:string):Promise<boolean>{
+    return this.client.$transaction(async tx=>{
+      await tx.$executeRaw`SET LOCAL lock_timeout = '750ms'`;
+      await tx.$executeRaw`SET LOCAL statement_timeout = '1500ms'`;
+      const [row]=await tx.$queryRaw<{allowed:boolean}[]>(Prisma.sql`SELECT retail.auth_rate_admit(${keyId},${ip},${account}) AS allowed`);
+      if(typeof row?.allowed!=="boolean")throw new Error("AUTH_RATE_INVALID_RESULT");
+      return row.allowed;
+    },{timeout:2000,maxWait:1000});
+  }
   serializable<T>(sql:Prisma.Sql):Promise<T[]> {return this.client.$transaction(tx=>tx.$queryRaw<T[]>(sql),{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:10000});}
   query<T>(sql:Prisma.Sql):Promise<T[]> {return this.client.$queryRaw<T[]>(sql);}
 }
