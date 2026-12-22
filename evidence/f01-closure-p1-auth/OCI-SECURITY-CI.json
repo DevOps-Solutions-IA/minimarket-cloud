@@ -1,0 +1,61 @@
+{
+  "manifest": "sha256:891e0d71eb94068ea64e02921f08901fbebec626a2b1524f86cbb47531be2a3d",
+  "config": "sha256:138b761842af37a468fe29ac47e40e7b303775e3f1fcecb16536206ea7753c01",
+  "archive_sha256": "sha256:b7be0d978053e5428a0bd69a925263627b5d9966a0c2638ac076b3f989b62864",
+  "scanner": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+  "scanner_config": "sha256:1105aaf5e7223aac9caeb251ff2ad4eb09d9f4d97ba4e5afde52e0f017f848aa",
+  "db": {
+    "Version": 2,
+    "NextUpdate": "2026-12-23T07:12:42.902601946Z",
+    "UpdatedAt": "2026-12-22T07:12:42.902602096Z",
+    "DownloadedAt": "2026-12-22T12:44:32.373403341Z"
+  },
+  "db_sha256": "5244259f66d4e10452110c89e5d5a3f97f5ef34bc06fb1e9b751035f5ee882e0",
+  "db_metadata_sha256": "9369da3d7242e0dd2f9c58e187b9145c10662264d54afa80902ebba60ead8f85",
+  "report_sha256": "f78e1126a59fceb34cc110b7b6752ff987e9437fd20becde9f9d6f294ac4eb84",
+  "scope": "Exact OCI offline vuln/secret scan, no ignored findings; includes installed OS and Node scanner package records. No claim of absence of all risk.",
+  "counts": {
+    "CRITICAL": 0,
+    "HIGH": 1,
+    "MEDIUM": 28,
+    "LOW": 12,
+    "UNKNOWN": 0
+  },
+  "fix_available": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "MEDIUM": 0,
+    "LOW": 0,
+    "UNKNOWN": 0
+  },
+  "secrets_detected": 0,
+  "scopes": [
+    {
+      "class": "os-pkgs",
+      "type": "debian",
+      "packages": 14,
+      "severity": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "MEDIUM": 28,
+        "LOW": 12,
+        "UNKNOWN": 0
+      },
+      "secret_findings": 0
+    },
+    {
+      "class": "lang-pkgs",
+      "type": "node-pkg",
+      "packages": 148,
+      "severity": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "secret_findings": 0
+    }
+  ],
+  "decision": "FAIL"
+}

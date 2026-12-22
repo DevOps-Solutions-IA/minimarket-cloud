@@ -1,0 +1,138 @@
+{
+  "id": "F01-CLOSURE-P01-AUTH-CONTRACTS-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-B19-ENCRYPTED-BACKUP-001.json",
+  "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4",
+  "evidence": "evidence/f01-closure-p1-auth/TESTS.json",
+  "evidence_sha256": "106243ff66508ffd48c2d2a0a5ad1bdbbb82687a5feb6309939356adb4e9b516",
+  "local_results": {
+    "http": 106,
+    "postgres": 44,
+    "governance": 48,
+    "http_exact_image_suite": 106,
+    "isolated_restored_tables": 93,
+    "migrations": 29,
+    "prisma_models": 92,
+    "coverage": {
+      "declared": 60,
+      "observed": 60,
+      "positive": 60,
+      "authenticated": 56,
+      "authenticatedDenied": 56,
+      "missingPositive": [],
+      "missingAuthentication": []
+    },
+    "actual_outbox_types": 2,
+    "runtime_collector": {
+      "result": "PASS_ACTUAL_LAB",
+      "producer_files": 5,
+      "collected": 2,
+      "remote_stored": 2,
+      "pending_alerts": 1,
+      "archived_segments": 5,
+      "archived_events": 2,
+      "restored_events": 2,
+      "remote_duplicates": 0,
+      "source_deletion": "NOT_EXECUTED",
+      "external_notification": "NOT_EXECUTED"
+    },
+    "source_delta_secret_findings": 0,
+    "history_scan_raw_findings": 95,
+    "history_scan_technical_triage": {
+      "source_hash_exact": 76,
+      "private_log_hash_exact": 15,
+      "source_hash_declared_only": 0,
+      "historical_api_correlation_uuid": 1,
+      "source_hash_reconstructed_from_preserved_patch": 3
+    }
+  },
+  "official_ci": {
+    "run": 51059909283,
+    "head_sha": "a466152dc40909065ff6df572c57cc02468e5ae4",
+    "conclusion": "failure",
+    "jobs_pass": 4,
+    "jobs_fail": 1,
+    "failed_step": "Exact OCI security gate (no high or critical or secrets)",
+    "http_coverage": {
+      "declared": 60,
+      "observed": 60,
+      "positive": 60,
+      "authenticated": 56,
+      "authenticatedDenied": 56,
+      "missingPositive": [],
+      "missingAuthentication": []
+    },
+    "artifact_checksums_verified": 9,
+    "oci_manifest": "sha256:891e0d71eb94068ea64e02921f08901fbebec626a2b1524f86cbb47531be2a3d",
+    "oci_config": "sha256:138b761842af37a468fe29ac47e40e7b303775e3f1fcecb16536206ea7753c01",
+    "security_counts": {
+      "CRITICAL": 0,
+      "HIGH": 1,
+      "MEDIUM": 28,
+      "LOW": 12,
+      "UNKNOWN": 0
+    },
+    "artifact_sha256": {
+      "application-sbom/SHA256SUMS": "8901d7a189c65270557110b1e2d31e0a78f1850f82526b7aa135bee84dd915da",
+      "application-sbom/application-repeat.cdx.json": "983888dec95460037363568442faeaf50665503ebb21e3a12a04a3c7966c6f5d",
+      "application-sbom/application.cdx.json": "983888dec95460037363568442faeaf50665503ebb21e3a12a04a3c7966c6f5d",
+      "application-sbom/layers.json": "2ba269a228330c3246dd3eb2757887c14b35711e94040f4a72c0ecaa4d23224a",
+      "application-sbom/oci-admission.json": "73d9ec647caa4619af76711f73d735af896b215596c24ed543df53fa8309f3af",
+      "application-sbom/os-native/SHA256SUMS": "6b866356a3881af3ad9747135f81928eb30dcc69cf15204b02f06325f3f8969f",
+      "application-sbom/os-native/os-native-repeat.cdx.json": "1204f1f3775401f11636ee70cd817e5f8258c174c19b8232827fe05aef297e05",
+      "application-sbom/os-native/os-native.cdx.json": "1204f1f3775401f11636ee70cd817e5f8258c174c19b8232827fe05aef297e05",
+      "application-sbom/os-native/summary.json": "c4e6876daa169b187cff8966e605299bcb6c8f0dcfc8270f233b659f3a433ded",
+      "application-sbom/provenance.json": "4beea236e42b75548442539b84395df2e4123121f49a7a6762e822b109470b65",
+      "application-sbom/runtime-base-signature.json": "9746e2af095e81c44448cd3bc53a2a61c7567979e9bf8625c216e3471bc5b785",
+      "b01-http-coverage/b01-http-coverage.json": "97ecd3d6c20e7dfb803c6cae2faf16c7d9d4996fe9a8f5b36a91062f5cd63f54",
+      "exact-oci-security-summary/summary.json": "478233ae0fd46ffa97b1f536b784b6a8c5eea4b9828e4042b5f257231d976d68"
+    },
+    "note": "Official PR merge build and local branch build have distinct OCI manifest digests; do not substitute."
+  },
+  "exact_oci": {
+    "reproducible_archives": 2,
+    "archive_sha256": "sha256:f7c98283f1eab534691352cbd913b90c5f68a672dff6c49fc7d1c828bf183453",
+    "manifest": "sha256:d46a6a97f47e2f86ede0c1461fa9e6b8ba023a6f1cb521fdf46106ba14b74b76",
+    "config": "sha256:1672d67751100ac1d3fecf58d027f51c136c6e8f64818ad3a80977f44cde0b5d",
+    "layers": 26,
+    "security": {
+      "CRITICAL": 0,
+      "HIGH": 1,
+      "MEDIUM": 28,
+      "LOW": 12,
+      "UNKNOWN": 0
+    },
+    "secrets_detected": 0,
+    "gate": "FAIL",
+    "runtime": "PASS"
+  },
+  "security_blocker": {
+    "id": "CVE-2026-146838",
+    "package": "libc6",
+    "version": "2.41-12+deb13u6",
+    "severity": "HIGH",
+    "fix_available_in_scanner": false,
+    "debian_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+    "stable_debian13_fix": "not available as of 2026-12-22; Debian tracker lists Trixie vulnerable",
+    "decision": "NO_GO_NO_WAIVER"
+  },
+  "registry_authorization": {
+    "owner_authorization": "2026-12-22: Sí, solo GHCR privado sin costes",
+    "scope": "Sanitized exact application image and signature, private only, no costs, no production",
+    "billing_reference": "https://docs.github.com/en/billing/concepts/product-billing/github-packages",
+    "visibility_reference": "https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility",
+    "permission_check": "403: read:packages scope required to list organization packages; private-package inventory unverified",
+    "registry_mutation": "NOT_EXECUTED",
+    "app_signature": "NOT_EXECUTED",
+    "reason": "Security gate FAIL; no confirmed existing private package or authorized signing custody; no private upload until exact PASS and authenticated verification"
+  },
+  "pending": [
+    "B01/B02 independent compatibility and lifecycle acceptance, trusted ingress, key custody, capacity",
+    "B20 full pinned ASVS assessment and broader SAST, independent security review, cloud security acceptance",
+    "B22 stable libc6 remediation, repeat exact local and official OCI gate; verified private GHCR access, signed digest, authenticated provenance, independent acceptance",
+    "P02-P05 remaining commercial/operational contracts and D02-D07"
+  ],
+  "next_prompt": "prompts/F01-CLOSURE-NEXT.md"
+}

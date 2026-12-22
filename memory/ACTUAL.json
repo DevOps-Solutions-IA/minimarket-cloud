@@ -7,15 +7,15 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-B19-ENCRYPTED-BACKUP-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-CLOSURE-P01-AUTH-CONTRACTS-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open.",
-    "B22 technical OCI security PASS; exact application signature/registry visibility authorization and independently authenticated provenance and acceptance pending."
+    "B22 exact local and official OCI security FAIL: CVE-2026-146838 HIGH libc6 stable, no fix; GHCR private/no-cost authorized but package listing 403 and signature/provenance/independent acceptance pending."
   ],
-  "next_action": "B19 local authenticated encrypted PostgreSQL backup restore PASS (92 tables); operational capture/schedule, approved retention, physical/offsite encrypted storage, key custody, accepted RPO/RTO/PITR and independent acceptance remain. B22 exact application signature, authenticated provenance and registry authorization remain unconfirmed. Advance independent B18/B19 operational controls and D02–D07 when authorized; do not publish externally, merge main, deploy or open F02.",
+  "next_action": "Read prompts/F01-CLOSURE-NEXT.md. Keep P01 NO_GO; continue P02 independent closure work, preserve CI 51059909283 and all previous evidence; no main, F02 or production.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -267,6 +267,15 @@
       "functional_candidate_sha": "57cf2e4346a3c21031453a4dd08e1ebd335667e5",
       "previous_official_ci": 50962823282,
       "successor_ci_status": "pending"
+    },
+    {
+      "checkpoint": "F01-CLOSURE-P01-AUTH-CONTRACTS-001",
+      "purpose": "Distributed auth and complete executed HTTP contract traceability; two reproducible OCI archives, historical secret-scan triage and newly reopened exact security gate",
+      "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4",
+      "ci_run": 51059909283,
+      "ci_status": "completed",
+      "ci_conclusion": "failure",
+      "owner_decision": "2026-12-22: Sí, solo GHCR privado sin costes"
     }
   ],
   "delegated_slices": {

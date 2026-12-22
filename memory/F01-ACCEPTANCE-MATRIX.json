@@ -7,16 +7,16 @@
     {
       "id": "B01",
       "status": "PARTIAL",
-      "implemented": "HTTP, OpenAPI SDK, ADR and transaction model",
-      "remaining": "Complete requirement-test/event coverage and compatibility review",
-      "reference": "F01-DIRECT-API-001"
+      "implemented": "HTTP, OpenAPI SDK, ADR and transaction model; 60/60 declared HTTP operations executed successfully, 56/56 authenticated routes reject absent token, both versioned strict SQL outbox event payloads and aggregate bindings verified; current OpenAPI/SDK drift checks passed in official CI",
+      "remaining": "Requirement-level compatibility and independent contract review; external provider/business acceptance remains scoped to its B contract.",
+      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
     },
     {
       "id": "B02",
       "status": "PARTIAL",
-      "implemented": "Scoped roles, MFA, recovery and revocation",
-      "remaining": "Distributed limits, operational key custody and full lifecycle acceptance",
-      "reference": "F01-DIRECT-OPERATIONAL-002"
+      "implemented": "Scoped roles, MFA, recovery and revocation; Actual bounded PostgreSQL distributed 8/account and 30/peer per minute across separate API replicas and restart; recovery shares gate, forwarded header ignored, raw bucket denied and DB contention/key mismatch fail closed.",
+      "remaining": "Operational key custody and rotation, trusted deployment ingress peer identity, capacity/load and full lifecycle independent acceptance.",
+      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
     },
     {
       "id": "B03",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "28 canonical migrations, 91 introspected Prisma models, 92-table isolated restore/TLS verify-full and privilege negatives",
-      "remaining": "Operational database acceptance and measured index/load review",
-      "reference": "F01-OFFLINE-HISTORICAL-PRICE-001"
+      "implemented": "28 canonical migrations, 91 introspected Prisma models, 92-table isolated restore/TLS verify-full and privilege negatives; 29 additive migrations, 92 Prisma models, 93-table authenticated encrypted isolated restore with TLS/SCRAM and ACL/sequence fingerprints.",
+      "remaining": "Operational database acceptance and measured index/load review.",
+      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
     },
     {
       "id": "B17",
@@ -140,9 +140,9 @@
     {
       "id": "B20",
       "status": "PARTIAL",
-      "implemented": "Scoped roles, TLS/SCRAM, negative controls, restricted containers and private infrastructure/IAM blueprint",
-      "remaining": "Independent security review, actual AWS IAM/TLS/secret custody, ASVS and distributed security acceptance",
-      "reference": "F01-DIRECT-INTEGRATION-001"
+      "implemented": "Scoped roles, TLS/SCRAM, negative controls, restricted containers and private infrastructure/IAM blueprint; Chapter-level ASVS 5.0 threat register, real distributed auth and Gitleaks delta zero; historical 95 findings independently unaccepted technical triage: 94 verified hashes (including 3 recovered from preserved patch), 1 correlation UUID.",
+      "remaining": "Requirement-level ASVS assessment, broader SAST, independently reviewed secret-scan triage, actual AWS IAM/TLS/secret custody and key lifecycle/security acceptance.",
+      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
     },
     {
       "id": "B21",
@@ -154,9 +154,9 @@
     {
       "id": "B22",
       "status": "PARTIAL",
-      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277. Historical exact OCI admitted by digest; current two independent no-cache OCI archives byte-identical, exact 12 layers admitted and actual 100 HTTP, startup, non-root read-only, TLS and PostgreSQL 92-table restore PASS. Exact OCI application and OS/native inventories; Trivy exact layout vulnerability and secret scan completed. Corrected official CI 5/5; independently built official exact OCI verified with eight inventory artifact checksums. Same Node 22.23.3 minimized Debian runtime option experimentally identified; application candidate not yet built. Two isolated reduction prototypes built, admitted and scanned with same DB: Debian 12 91 packages, 1 critical/29 high, actual API 100/100 and 92-table recovery; Debian 13 81 packages, 0 critical/58 high, runtime not yet tested. Neither implemented as official Dockerfile or approved. New official Distroless successor 88f4af9: same Node22.24.0 build/runtime, upstream base signature verified, 2/2 exact independent local OCI builds byte-identical, actual OCI admission, 144 application components/235 edges, 14 Debian packages/290 ELF paths. Exact current scanner 0 critical, 0 high, 0 secrets, 29 medium/12 low; historical artifact rejects same fresh DB (52 critical/1399 high). Official CI 5/5, exact separate official OCI scan PASS, 9 artifact checksums and source tree parity. Actual OCI authenticated scoped catalog and logout; in-process 100 API, 92-table actual restore, incident archive/replay. Static native review 369 resolved edges and one unused musl binding verified not loaded; all outside-app regular files/link targets match signed base. Unsigned local provenance prepared and hash-bound.; latest previous evidence-only CI 50962823282 5/5, verified 9 hashes, separate exact official OCI security 0 critical/high/secrets, 29 medium/12 low.",
-      "remaining": "B22: cryptographically sign the exact application OCI and publish/verify registry digest plus authenticated provenance with real authorized identity; GHCR authorization/visibility not confirmed. Upstream base signature is verified, unsigned local provenance is not this gate. No release or production. B22: independent review and acceptance of evidence, medium/low findings (29/12 with no fix indicated by scanner), optional unused musl binary and limits of static ELF/non-ELF analysis. B18/B19 external notification/retention/offsite physical resilience, agreed SLO/RPO/RTO and independent operational acceptance; B14/B05 physical acceptance and open D02–D07. F02 remains locked.",
-      "reference": "F01-B22-MINIMAL-SUPPLY-001"
+      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277. Historical exact OCI admitted by digest; current two independent no-cache OCI archives byte-identical, exact 12 layers admitted and actual 100 HTTP, startup, non-root read-only, TLS and PostgreSQL 92-table restore PASS. Exact OCI application and OS/native inventories; Trivy exact layout vulnerability and secret scan completed. Corrected official CI 5/5; independently built official exact OCI verified with eight inventory artifact checksums. Same Node 22.23.3 minimized Debian runtime option experimentally identified; application candidate not yet built. Two isolated reduction prototypes built, admitted and scanned with same DB: Debian 12 91 packages, 1 critical/29 high, actual API 100/100 and 92-table recovery; Debian 13 81 packages, 0 critical/58 high, runtime not yet tested. Neither implemented as official Dockerfile or approved. New official Distroless successor 88f4af9: same Node22.24.0 build/runtime, upstream base signature verified, 2/2 exact independent local OCI builds byte-identical, actual OCI admission, 144 application components/235 edges, 14 Debian packages/290 ELF paths. Exact current scanner 0 critical, 0 high, 0 secrets, 29 medium/12 low; historical artifact rejects same fresh DB (52 critical/1399 high). Official CI 5/5, exact separate official OCI scan PASS, 9 artifact checksums and source tree parity. Actual OCI authenticated scoped catalog and logout; in-process 100 API, 92-table actual restore, incident archive/replay. Static native review 369 resolved edges and one unused musl binding verified not loaded; all outside-app regular files/link targets match signed base. Unsigned local provenance prepared and hash-bound.; latest previous evidence-only CI 50962823282 5/5, verified 9 hashes, separate exact official OCI security 0 critical/high/secrets, 29 medium/12 low.; Two independent no-cache exact local archives byte-identical, 26 layers, exact local OCI HTTP and restoration PASS; official PR runtime, SBOM and checksums PASS; local and official current Trivy database detects one HIGH libc6 CVE-2026-146838, no stable fix. Private GHCR no-cost owner authorization recorded.",
+      "remaining": "Security gate reopened: CVE-2026-146838 in stable libc6, no fix in current database; monitor signed stable upstream, rebuild and require exact 0 HIGH/CRITICAL/secrets. Read:packages 403 blocks verification, private-only scope and least privilege, no publication or signing until security PASS; independently authenticated provenance, key custody and acceptance.",
+      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
     },
     {
       "id": "B23",
@@ -206,6 +206,10 @@
     "F01-DIRECT-REPLENISHMENT-001.json": {
       "evidence": "evidence/f01-direct-replenishment/TESTS.json",
       "sha256": "4dbd9c1b9e362d3efd568db61d4afb7c8186f22952bfd1b124b3bcec564af64f"
+    },
+    "F01-CLOSURE-P01-AUTH-CONTRACTS-001.json": {
+      "evidence": "evidence/f01-closure-p1-auth/TESTS.json",
+      "sha256": "106243ff66508ffd48c2d2a0a5ad1bdbbb82687a5feb6309939356adb4e9b516"
     }
   },
   "progress": {
@@ -756,27 +760,65 @@
         "candidate_sha": "585aa3619259aed2eb6ab4d3fd42f6a8d1a91928",
         "ci_run": 50962823282,
         "ci_separate_oci_manifest": "sha256:aa0e50306cad143b147bdab5f4614def77d51152b6876d2c431b762be4207a8c"
+      },
+      {
+        "id": "B01-HTTP-TRACEABILITY",
+        "criterion": "60/60 actual positive HTTP, 56/56 absent-token denials, actual strict outbox aggregate event contracts",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "ci_run": 51059909283,
+        "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4"
+      },
+      {
+        "id": "B02-DISTRIBUTED-ADMISSION",
+        "criterion": "PostgreSQL and HTTP cross-replica shared login/recovery limiter, saturation, concurrent guards, canonical peer, denied raw access and fail-closed lock/key mismatch",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "ci_run": 51059909283,
+        "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4"
+      },
+      {
+        "id": "B16-RESTORE-0029",
+        "criterion": "93-table authenticated encrypted independent restore, TLS, SCRAM and ACL/sequence checks",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "ci_run": 51059909283,
+        "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4"
       }
     ],
     "security_blocker": {
-      "id": "B22-EXACT-SECURITY-SCAN",
-      "status": "RESOLVED_TECHNICALLY_CI_PASS",
-      "previous_failure_preserved": {
+      "id": "CVE-2026-146838",
+      "status": "REOPENED_NO_GO",
+      "previous_result": {
         "id": "B22-EXACT-SECURITY-SCAN",
-        "execution": "PASS_SCAN_COMPLETED",
-        "status": "FAIL",
-        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
-        "critical": 52,
-        "high": 1397,
-        "report_sha256": "449d8eeafa61d81bb7e287e465ef07d204334ba98ddc58ff3b2a903f0c35a6b6"
+        "status": "RESOLVED_TECHNICALLY_CI_PASS",
+        "previous_failure_preserved": {
+          "id": "B22-EXACT-SECURITY-SCAN",
+          "execution": "PASS_SCAN_COMPLETED",
+          "status": "FAIL",
+          "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+          "critical": 52,
+          "high": 1397,
+          "report_sha256": "449d8eeafa61d81bb7e287e465ef07d204334ba98ddc58ff3b2a903f0c35a6b6"
+        },
+        "candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+        "current_critical": 0,
+        "current_high": 0,
+        "secrets": 0,
+        "report_sha256": "ba2fd6352fa6781659a695343137d8e59598cd58a218de8a687bca196bddbf1f",
+        "ci_run": 50923378734,
+        "signed_application_and_independent_acceptance": "PENDING"
       },
-      "candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
-      "current_critical": 0,
-      "current_high": 0,
-      "secrets": 0,
-      "report_sha256": "ba2fd6352fa6781659a695343137d8e59598cd58a218de8a687bca196bddbf1f",
-      "ci_run": 50923378734,
-      "signed_application_and_independent_acceptance": "PENDING"
+      "candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4",
+      "ci_run": 51059909283,
+      "package": "libc6",
+      "version": "2.41-12+deb13u6",
+      "severity": "HIGH",
+      "fix_available_in_scanner": false,
+      "debian_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+      "stable_debian13_fix": "not available as of 2026-12-22; Debian tracker lists Trixie vulnerable",
+      "decision": "NO_GO_NO_WAIVER",
+      "local_manifest": "sha256:d46a6a97f47e2f86ede0c1461fa9e6b8ba023a6f1cb521fdf46106ba14b74b76",
+      "official_manifest": "sha256:891e0d71eb94068ea64e02921f08901fbebec626a2b1524f86cbb47531be2a3d",
+      "local_security_report_sha256": "c9707591a3bdc2233d6a1a9c330047545ac7f9708eb2bb2fa5ed72f16d76a091",
+      "official_security_report_sha256": "f78e1126a59fceb34cc110b7b6752ff987e9437fd20becde9f9d6f294ac4eb84"
     }
   }
 }

@@ -40,5 +40,15 @@
       "status": "OPEN",
       "decision": "Proveedor financiero, cuenta y destinos autorizados, credenciales de prueba, confirmaciones/reintegros auténticos, conciliación de liquidación y aceptación operativa. Laboratorio sintético no acredita proveedor real."
     }
-  ]
+  ],
+  "registry_private_authorization": {
+    "owner_authorization": "2026-12-22: Sí, solo GHCR privado sin costes",
+    "scope": "Sanitized exact application image and signature, private only, no costs, no production",
+    "billing_reference": "https://docs.github.com/en/billing/concepts/product-billing/github-packages",
+    "visibility_reference": "https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility",
+    "permission_check": "403: read:packages scope required to list organization packages; private-package inventory unverified",
+    "registry_mutation": "NOT_EXECUTED",
+    "app_signature": "NOT_EXECUTED",
+    "reason": "Security gate FAIL; no confirmed existing private package or authorized signing custody; no private upload until exact PASS and authenticated verification"
+  }
 }

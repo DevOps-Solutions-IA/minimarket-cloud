@@ -48,7 +48,12 @@
         "D06",
         "GHCR-PRIVATE"
       ],
-      "status": "IN_PROGRESS"
+      "status": "TECHNICAL_PROGRESS_BLOCKED",
+      "residual": [
+        "B01 independent compatibility",
+        "B02/B20 operational key custody, full ASVS/SAST and independent acceptance, trusted ingress and capacity",
+        "B22 CVE-2026-146838 stable correction, read:packages 403, private visibility and exact application signing only after security PASS"
+      ]
     },
     {
       "id": "P02",
@@ -96,7 +101,7 @@
         "D06",
         "D07"
       ],
-      "status": "PENDING"
+      "status": "READY_INDEPENDENT_SCOPE"
     },
     {
       "id": "P03",
@@ -227,5 +232,7 @@
       "B23"
     ],
     "condition": "Todos los contratos CLOSED_PASS conforme a los criterios canónicos, D02-D07 resueltas con evidencia, CI exacta y artefactos verificados, revisión técnica independiente y aceptación formal. F02 solo tras F01 CLOSED_PASS en main por autorización y protección de rama; no integrar main en estos paquetes."
-  }
+  },
+  "current_checkpoint": "F01-CLOSURE-P01-AUTH-CONTRACTS-001",
+  "next_action": "Execute P02 outstanding independent technical obligations while P01 stays open; package closure requires all gates; no skip or false PASS."
 }

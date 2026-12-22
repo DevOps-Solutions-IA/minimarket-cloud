@@ -1,0 +1,15 @@
+{
+  "raw_scanner_exit": 1,
+  "raw_findings": 95,
+  "classification": {
+    "source_hash_exact": 76,
+    "private_log_hash_exact": 15,
+    "source_hash_declared_only": 0,
+    "historical_api_correlation_uuid": 1,
+    "source_hash_reconstructed_from_preserved_patch": 3
+  },
+  "unresolved_verification": [],
+  "independent_review": "PENDING",
+  "raw_reports_retained_private": true,
+  "no_exclusions": true
+}
