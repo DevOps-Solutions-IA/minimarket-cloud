@@ -7,15 +7,16 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-CLOSURE-P01-AUTH-CONTRACTS-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-CLOSURE-P02-COMMERCIAL-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open.",
-    "B22 exact local and official OCI security FAIL: CVE-2026-146838 HIGH libc6 stable, no fix; GHCR private/no-cost authorized but package listing 403 and signature/provenance/independent acceptance pending."
+    "B22 exact local and official OCI security FAIL: CVE-2026-146838 HIGH libc6 stable, no fix; GHCR private/no-cost authorized but package listing 403 and signature/provenance/independent acceptance pending.",
+    "P02 B03/B07 approved promotion rule not implemented; actual technical and external acceptance remains open."
   ],
-  "next_action": "Read prompts/F01-CLOSURE-NEXT.md. Keep P01 NO_GO; continue P02 independent closure work, preserve CI 51059909283 and all previous evidence; no main, F02 or production.",
+  "next_action": "Read prompts/F01-CLOSURE-NEXT.md; complete P02 promotion and remaining independent obligations, reconcile CI 51066088483 and preserve P01 NO_GO.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -276,6 +277,15 @@
       "ci_status": "completed",
       "ci_conclusion": "failure",
       "owner_decision": "2026-12-22: Sí, solo GHCR privado sin costes"
+    },
+    {
+      "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+      "previous": "F01-CLOSURE-P01-AUTH-CONTRACTS-001",
+      "purpose": "Local commercial integrity controls and 110 HTTP regression; owner authorized automatic scoped online promotions, still pending",
+      "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+      "ci_run": 51066088483,
+      "ci_status": "in_progress",
+      "owner_decision": "Sí, con esa regla exacta"
     }
   ],
   "delegated_slices": {

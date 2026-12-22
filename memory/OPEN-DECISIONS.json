@@ -50,5 +50,12 @@
     "registry_mutation": "NOT_EXECUTED",
     "app_signature": "NOT_EXECUTED",
     "reason": "Security gate FAIL; no confirmed existing private package or authorized signing custody; no private upload until exact PASS and authenticated verification"
+  },
+  "promotion_owner_authorization": {
+    "date": "2026-12-22",
+    "owner_answer": "Sí, con esa regla exacta",
+    "authorized_rule": "Automatic online sales promotions scoped by branch and effective period, explicit priority, no stacking, and administrator authorization. Offline sales preserve reserved terms and receive no new promotions.",
+    "implementation": "PENDING_NOT_IMPLEMENTED",
+    "scope": "B03/B07 only; no offline expansion, no production, no fiscal assumption"
   }
 }

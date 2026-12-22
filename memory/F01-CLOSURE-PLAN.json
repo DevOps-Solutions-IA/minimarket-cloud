@@ -101,7 +101,24 @@
         "D06",
         "D07"
       ],
-      "status": "READY_INDEPENDENT_SCOPE"
+      "status": "TECHNICAL_PROGRESS_PROMOTION_PENDING",
+      "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+      "residual": [
+        "B03: Implement and prove authorized automatic online promotion rule (B03/B07); applicable tax classification (D03) and independent contract acceptance. Import preview is advisory, not commit.",
+        "B04: Physical scale/scanner/printer acceptance, external label format confirmation (D02), independent acceptance. Net-gram quote does not authenticate sensor readings.",
+        "B05: Unknown/unattested opening costs intentionally stay unvalued; physical count and handover, in-transit if required, independent acceptance (D02/D06). Audit does not invent historical costs or repair divergences.",
+        "B06: Authentic external credit agreements and settlement, invoice/fiscal scope (D03/D07), independent acceptance.",
+        "B07: Implement and prove authorized automatic online promotion in direct and suspended checkout, no accumulation, preserve reserved offline terms; physical printer and fiscal/payment provider acceptance (D02/D03/D07), independent review. Existing offline discount scope is not expanded.",
+        "B08: External payment confirmation and offline close acceptance (D02/D07), independent acceptance.",
+        "B09: External record completeness and settlement, full applicable accrual/fiscal scope (D03/D07), independent acceptance."
+      ],
+      "promotion_owner_authorization": {
+        "date": "2026-12-22",
+        "owner_answer": "Sí, con esa regla exacta",
+        "authorized_rule": "Automatic online sales promotions scoped by branch and effective period, explicit priority, no stacking, and administrator authorization. Offline sales preserve reserved terms and receive no new promotions.",
+        "implementation": "PENDING_NOT_IMPLEMENTED",
+        "scope": "B03/B07 only; no offline expansion, no production, no fiscal assumption"
+      }
     },
     {
       "id": "P03",
@@ -233,6 +250,6 @@
     ],
     "condition": "Todos los contratos CLOSED_PASS conforme a los criterios canónicos, D02-D07 resueltas con evidencia, CI exacta y artefactos verificados, revisión técnica independiente y aceptación formal. F02 solo tras F01 CLOSED_PASS en main por autorización y protección de rama; no integrar main en estos paquetes."
   },
-  "current_checkpoint": "F01-CLOSURE-P01-AUTH-CONTRACTS-001",
-  "next_action": "Execute P02 outstanding independent technical obligations while P01 stays open; package closure requires all gates; no skip or false PASS."
+  "current_checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+  "next_action": "P02 only: implement and verify owner-authorized promotional mechanics and inspect remaining independent B03–B09 obligations; P01 remains NO_GO. Do not advance to P03 until technical P02 residuals resolved or validly classified as external."
 }

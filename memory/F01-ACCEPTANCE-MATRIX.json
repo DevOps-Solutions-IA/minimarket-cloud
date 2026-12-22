@@ -7,9 +7,9 @@
     {
       "id": "B01",
       "status": "PARTIAL",
-      "implemented": "HTTP, OpenAPI SDK, ADR and transaction model; 60/60 declared HTTP operations executed successfully, 56/56 authenticated routes reject absent token, both versioned strict SQL outbox event payloads and aggregate bindings verified; current OpenAPI/SDK drift checks passed in official CI",
+      "implemented": "HTTP, OpenAPI SDK, ADR and transaction model; 60/60 declared HTTP operations executed successfully, 56/56 authenticated routes reject absent token, both versioned strict SQL outbox event payloads and aggregate bindings verified; current OpenAPI/SDK drift checks passed in official CI Successor local observed coverage 63/63 successful operations and 59/59 protected denials; CI successor pending.",
       "remaining": "Requirement-level compatibility and independent contract review; external provider/business acceptance remains scoped to its B contract.",
-      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
+      "reference": "F01-CLOSURE-P02-COMMERCIAL-001"
     },
     {
       "id": "B02",
@@ -21,51 +21,51 @@
     {
       "id": "B03",
       "status": "PARTIAL",
-      "implemented": "SKU/category/codes/price versions and atomic create-only import with price and tracked zero stock, scoped authorization, duplicate rollback and replay",
-      "remaining": "Applicable tax classification (D03) and final contract acceptance",
-      "reference": "F01-COMMERCIAL-COMPLETION-001"
+      "implemented": "SKU/category/codes/price versions and atomic create-only import with price and tracked zero stock, scoped authorization, duplicate rollback and replay Local bounded CSV/XLSX decoder with hash-pinned isolated dependencies; real decoded files through scoped row-level preview and atomic import, exact prices, malformed/conflicting rows and concurrent commit regression.",
+      "remaining": "Implement and prove authorized automatic online promotion rule (B03/B07); applicable tax classification (D03) and independent contract acceptance. Import preview is advisory, not commit.",
+      "reference": "F01-CLOSURE-P02-COMMERCIAL-001"
     },
     {
       "id": "B04",
       "status": "PARTIAL",
-      "implemented": "Exact receipt conversions, immutable versioned supplier factors and scoped configurable internal variable-weight label resolver with check digit and current price",
-      "remaining": "Physical scale/scanner/printer acceptance, external label format confirmation and independent contract acceptance",
-      "reference": "F01-COMMERCIAL-CONTRACTS-001"
+      "implemented": "Exact receipt conversions, immutable versioned supplier factors and scoped configurable internal variable-weight label resolver with check digit and current price Scoped read-only net gram scale quote, stable/tare/resolution/price version checks and server exact half-up amount; no stock mutation or asserted hardware identity.",
+      "remaining": "Physical scale/scanner/printer acceptance, external label format confirmation (D02), independent acceptance. Net-gram quote does not authenticate sensor readings.",
+      "reference": "F01-CLOSURE-P02-COMMERCIAL-001"
     },
     {
       "id": "B05",
       "status": "PARTIAL",
-      "implemented": "Immutable movements, valuation, counts/reservations, homogeneous and mixed evidence-backed opening (2–100 lots), exact quantities and item costs/expiry/source, concurrent/replay/FEFO/authorization validation; confirmed lot transfer conserves provenance and value",
-      "remaining": "Unknown/unattested opening costs intentionally stay unvalued; physical count and handover, in-transit if required, independent acceptance",
-      "reference": "F01-RESIDUAL-INTEGRATION-001"
+      "implemented": "Immutable movements, valuation, counts/reservations, homogeneous and mixed evidence-backed opening (2–100 lots), exact quantities and item costs/expiry/source, concurrent/replay/FEFO/authorization validation; confirmed lot transfer conserves provenance and value Scoped stock audit cross-checks movement/reservation/lot/provenance/valuation chains, explicit mixed/single opening and unknown history; detects isolated missing valuation, checks transfer and restoration.",
+      "remaining": "Unknown/unattested opening costs intentionally stay unvalued; physical count and handover, in-transit if required, independent acceptance (D02/D06). Audit does not invent historical costs or repair divergences.",
+      "reference": "F01-CLOSURE-P02-COMMERCIAL-001"
     },
     {
       "id": "B06",
       "status": "PARTIAL",
-      "implemented": "Orders, receipt, payable, payment, cancellation, lot returns, recoverable, recorded recovery and bounded same-supplier credit offsets, immutable original terms; immutable versioned credit terms amendments",
-      "remaining": "Authentic external credit agreements and settlement, invoice/fiscal scope and independent acceptance",
-      "reference": "F01-CREDIT-TERMS-001"
+      "implemented": "Orders, receipt, payable, payment, cancellation, lot returns, recoverable, recorded recovery and bounded same-supplier credit offsets, immutable original terms; immutable versioned credit terms amendments Real HTTP integrated partial receipt, exact outstanding quantities, payment/receipt replay and downstream inventory/cash reconciliation.",
+      "remaining": "Authentic external credit agreements and settlement, invoice/fiscal scope (D03/D07), independent acceptance.",
+      "reference": "F01-CLOSURE-P02-COMMERCIAL-001"
     },
     {
       "id": "B07",
       "status": "PARTIAL",
-      "implemented": "Atomic online sales and returns, approved direct/suspended discounts, original receipt PDF and historical immutable-ledger reconstruction; focal discounted mixed suspended checkout PASS",
-      "remaining": "Offline discount authorization if required, physical printer, fiscal/payment provider acceptance and independent review",
-      "reference": "F01-CREDIT-TERMS-001"
+      "implemented": "Atomic online sales and returns, approved direct/suspended discounts, original receipt PDF and historical immutable-ledger reconstruction; focal discounted mixed suspended checkout PASS 100 actual identical checkout HTTP replay requests in ten-request batches, single sale invariant; purchase-to-refund/cash/finance cross-contract test.",
+      "remaining": "Implement and prove authorized automatic online promotion in direct and suspended checkout, no accumulation, preserve reserved offline terms; physical printer and fiscal/payment provider acceptance (D02/D03/D07), independent review. Existing offline discount scope is not expanded.",
+      "reference": "F01-CLOSURE-P02-COMMERCIAL-001"
     },
     {
       "id": "B08",
       "status": "PARTIAL",
-      "implemented": "Shift and daily close, cash ledger and payment separation",
-      "remaining": "External payment confirmation and offline close acceptance",
-      "reference": "F01-DIRECT-TENDERS-001"
+      "implemented": "Shift and daily close, cash ledger and payment separation Real blind cash close after purchase settlement, sale/refund, waste and expense; exact cash and independent recorded finance reconciliation.",
+      "remaining": "External payment confirmation and offline close acceptance (D02/D07), independent acceptance.",
+      "reference": "F01-CLOSURE-P02-COMMERCIAL-001"
     },
     {
       "id": "B09",
       "status": "PARTIAL",
-      "implemented": "Historical cost, daily revisions, external expense journal and immutable reversals; supplier recoveries and offsets separate from cash; recorded operating result",
-      "remaining": "External record completeness and settlement, full applicable accrual/fiscal scope, independent acceptance",
-      "reference": "F01-COMMERCIAL-RECONCILIATION-001"
+      "implemented": "Historical cost, daily revisions, external expense journal and immutable reversals; supplier recoveries and offsets separate from cash; recorded operating result Integrated recorded finance reconciles purchase/payment/refund/waste/expense and blind close without double counting; not full statutory accounting.",
+      "remaining": "External record completeness and settlement, full applicable accrual/fiscal scope (D03/D07), independent acceptance.",
+      "reference": "F01-CLOSURE-P02-COMMERCIAL-001"
     },
     {
       "id": "B10",
@@ -112,9 +112,9 @@
     {
       "id": "B16",
       "status": "PARTIAL",
-      "implemented": "28 canonical migrations, 91 introspected Prisma models, 92-table isolated restore/TLS verify-full and privilege negatives; 29 additive migrations, 92 Prisma models, 93-table authenticated encrypted isolated restore with TLS/SCRAM and ACL/sequence fingerprints.",
+      "implemented": "28 canonical migrations, 91 introspected Prisma models, 92-table isolated restore/TLS verify-full and privilege negatives; 29 additive migrations, 92 Prisma models, 93-table authenticated encrypted isolated restore with TLS/SCRAM and ACL/sequence fingerprints. Migration 0030 additive only, 92 introspected Prisma models, 93-table authenticated encrypted isolated restore with ACL/sequence fingerprints and TLS/SCRAM.",
       "remaining": "Operational database acceptance and measured index/load review.",
-      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
+      "reference": "F01-CLOSURE-P02-COMMERCIAL-001"
     },
     {
       "id": "B17",
@@ -210,6 +210,10 @@
     "F01-CLOSURE-P01-AUTH-CONTRACTS-001.json": {
       "evidence": "evidence/f01-closure-p1-auth/TESTS.json",
       "sha256": "106243ff66508ffd48c2d2a0a5ad1bdbbb82687a5feb6309939356adb4e9b516"
+    },
+    "F01-CLOSURE-P02-COMMERCIAL-001.json": {
+      "evidence": "evidence/f01-closure-p02/TESTS.json",
+      "sha256": "bfe2c4139f0f911a00fd1a87ecefdfb68bccaca41acf4a07cbc37a99a5fe3918"
     }
   },
   "progress": {
@@ -781,6 +785,55 @@
         "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
         "ci_run": 51059909283,
         "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4"
+      },
+      {
+        "id": "B03-FILE-PREVIEW",
+        "criterion": "Bounded actual CSV/XLSX decoder, exact text and scoped advisory preview, atomic import integration and conflicts",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001"
+      },
+      {
+        "id": "B04-SCALE-QUOTE",
+        "criterion": "Exact server net grams and price/version with negative cases; no stock change or hardware claim",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001"
+      },
+      {
+        "id": "B05-STOCK-AUDIT",
+        "criterion": "Ledger/lot/reserved/valuation chain read and isolated divergence; opening/transfer provenance",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001"
+      },
+      {
+        "id": "B06-B09-INTEGRATED-CHAIN",
+        "criterion": "Actual purchase receipt/payment/sale/refund/waste/expense and exact blind cash/recorded finance chain",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001"
+      },
+      {
+        "id": "B07-100-REPLAY",
+        "criterion": "100 actual HTTP checkout replays, single sale",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001"
+      },
+      {
+        "id": "B01-HTTP-63",
+        "criterion": "63 successful versioned operations, 59 protected absent credentials denied",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001"
+      },
+      {
+        "id": "B16-RESTORE-0030",
+        "criterion": "93-table authenticated encrypted isolated restoration and fingerprints",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001"
       }
     ],
     "security_blocker": {
