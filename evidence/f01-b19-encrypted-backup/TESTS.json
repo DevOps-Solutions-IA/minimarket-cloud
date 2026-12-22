@@ -1,0 +1,123 @@
+{
+  "checkpoint": "F01-B19-ENCRYPTED-BACKUP-001",
+  "recorded_at_utc": "2026-12-22T04:19:30.682802+00:00",
+  "candidate": "57cf2e4346a3c21031453a4dd08e1ebd335667e5",
+  "candidate_tree": "d08d2195a151969dee01e76e9198fd10c8aa30e0",
+  "environment": "Owner-authorized Kali/WSL2 laboratory via Remote Desktop Commander; disposable synthetic PostgreSQL and ephemeral separate lab-only GnuPG identities; no production.",
+  "local": {
+    "executed": 159,
+    "http_in_process": 100,
+    "envelope_real_gpg": 11,
+    "governance": 48,
+    "failures": 0,
+    "commands": [
+      "python3 tools/recovery/test_backup_bundle.py",
+      "python3 apps/api/tests/lab.py --recovery --container-image <previous admitted OCI by digest>",
+      "python3 -m unittest discover -s tests -v",
+      "python3 scripts/verify_governance.py",
+      "git diff --check"
+    ],
+    "logs_sha256": {
+      "envelope-1.log": "1731b01c5ac8aa20b4c49431be140429f9556c2abf2ffb9e0bdeda0cfc81d93c",
+      "lab-1.log": "d9a5b3c9ba3bf3ec39679d51bb11096eb28602ba5e5e28ae87915bf47f207534",
+      "governance-1.log": "28355c49623c3a1def4dcbf4d146ceadc1149103febcbbd32f18f6164c05d2d9"
+    },
+    "private_dir": "/home/wundah/.local/state/minimarket-cloud/f01-b19-encrypted-backup",
+    "runtime_source_candidate": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+    "runtime_manifest": "sha256:82639b28bacd822202969d25426732a910b9e9bd3de6833138b714dd74507e1f",
+    "runtime_config": "sha256:73ecb8b8b5f4684c2eec7b7d076ec1a0af0406b5c7dfab21851d28728f6251f8",
+    "runtime_black_box": "PASS previously admitted exact OCI, API source/migrations/runtime inputs unchanged; new 100 in-process HTTP not all inside OCI.",
+    "backup": {
+      "ciphertext_sha256": "69348124776416b50474f48cef84e37eba3e4ace69134f93b771c706484e5114",
+      "manifest_sha256": "362d09df1417e0a6304dafdb66a0c11648430fb3de1333e10659757f7cf75c0a",
+      "signature_sha256": "198d8bbe786766df3fc787eadbf1d0a4059b1e6d012dc790fb439ba72cadc67d",
+      "bytes": 797026,
+      "seal_recover_seconds": 0.07,
+      "dump_sha256": "f1ca8a1dc3ea474c6204a720a10ec7d622d02692bf9e6cc3b93abc3f7ce1ee62",
+      "restore_manifest_sha256": "2379a94d914be10c4cb8a567b5cbab653037c2fb03e336f80d907595b99da285",
+      "restored_tables": 92,
+      "restore_acl_and_ddl_sequence_fingerprints": "PASS",
+      "tls": "TLS 1.3 verify-full SCRAM channel binding",
+      "tls_privilege_negatives": 6,
+      "lab_backup_restore_tls_seconds": 18.39,
+      "key_scope": "separate ephemeral lab keyrings; sender has recovery public key only; lab bundle/keys disposed after actual restore, raw evidence log retained; not operational backup or key custody",
+      "source_deletion": "NOT_EXECUTED"
+    }
+  },
+  "prior_official_ci": {
+    "run": 50962823282,
+    "head": "585aa3619259aed2eb6ab4d3fd42f6a8d1a91928",
+    "merge_commit": "d5d83528ec2520992ad5fe8f45ea3feca7ea680e",
+    "tree": "c81e22246c1f8ced8c25930c7d34314cfe42ab9b",
+    "conclusion": "success",
+    "jobs_pass": 5,
+    "artifact_checksums_verified": 9,
+    "security": {
+      "manifest": "sha256:aa0e50306cad143b147bdab5f4614def77d51152b6876d2c431b762be4207a8c",
+      "config": "sha256:f83597a46e54fc912c945ee501f626d28a61dd60552437b77233dedfbea1084f",
+      "archive_sha256": "sha256:3918c9da9c2017692fb135ebc81b5e49732c1788861eec3de1540b604b82836c",
+      "scanner": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+      "scanner_config": "sha256:1105aaf5e7223aac9caeb251ff2ad4eb09d9f4d97ba4e5afde52e0f017f848aa",
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-12-23T01:12:17.000658396Z",
+        "UpdatedAt": "2026-12-22T01:12:17.000658676Z",
+        "DownloadedAt": "2026-12-22T03:28:35.246150227Z"
+      },
+      "db_sha256": "0a165e405616ddc7074c3c226955f0d956c02fe1034d0b7c92de1543ea2430bb",
+      "db_metadata_sha256": "7d2915572afabbf4945ef8b649791f35e9d643480a046945e6eb9f73bee10fad",
+      "report_sha256": "4d3e57f5b3ca4271bf93598f8a3a83c4b86a27c2501a5a8fe91e4fbad319ca44",
+      "scope": "Exact OCI offline vuln/secret scan, no ignored findings; includes installed OS and Node scanner package records. No claim of absence of all risk.",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 29,
+        "LOW": 12,
+        "UNKNOWN": 0
+      },
+      "fix_available": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "secrets_detected": 0,
+      "scopes": [
+        {
+          "class": "os-pkgs",
+          "type": "debian",
+          "packages": 14,
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 29,
+            "LOW": 12,
+            "UNKNOWN": 0
+          },
+          "secret_findings": 0
+        },
+        {
+          "class": "lang-pkgs",
+          "type": "node-pkg",
+          "packages": 148,
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "UNKNOWN": 0
+          },
+          "secret_findings": 0
+        }
+      ],
+      "decision": "PASS"
+    },
+    "scope": "Separate official artifact of previous checkpoint; not signed and not same OCI as local; successor CI pending."
+  },
+  "pending": [
+    "B19: approved operational source/backup role and GnuPG key custody, encrypted disk/offsite failure domain, capacity, schedule/retention and actual recovery against agreed RPO/RTO/PITR policy, independent acceptance. CLI requires prior successful custom dump (no unattended capture or scheduler).",
+    "B22: exact application OCI signature, authenticated provenance and GHCR authorization/visibility still unconfirmed; no external publication.",
+    "B18: external receipt, independent failure domain and retention; D02-D07 operational decisions."
+  ]
+}

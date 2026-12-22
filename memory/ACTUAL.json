@@ -7,7 +7,7 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-B22-MINIMAL-SUPPLY-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-B19-ENCRYPTED-BACKUP-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
@@ -15,7 +15,7 @@
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open.",
     "B22 technical OCI security PASS; exact application signature/registry visibility authorization and independently authenticated provenance and acceptance pending."
   ],
-  "next_action": "B22: cryptographically sign the exact application OCI and publish/verify registry digest plus authenticated provenance with real authorized identity; GHCR authorization/visibility not confirmed. Upstream base signature is verified, unsigned local provenance is not this gate. No release or production. B22: independent review and acceptance of evidence, medium/low findings (29/12 with no fix indicated by scanner), optional unused musl binary and limits of static ELF/non-ELF analysis. B18/B19 external notification/retention/offsite physical resilience, agreed SLO/RPO/RTO and independent operational acceptance; B14/B05 physical acceptance and open D02–D07. F02 remains locked. Maintain exact source/tree/manifest identity; no merge main, production deployment or F02.",
+  "next_action": "B19 local authenticated encrypted PostgreSQL backup restore PASS (92 tables); operational capture/schedule, approved retention, physical/offsite encrypted storage, key custody, accepted RPO/RTO/PITR and independent acceptance remain. B22 exact application signature, authenticated provenance and registry authorization remain unconfirmed. Advance independent B18/B19 operational controls and D02–D07 when authorized; do not publish externally, merge main, deploy or open F02.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -260,6 +260,13 @@
     {
       "checkpoint": "F01-B22-MINIMAL-SUPPLY-001",
       "purpose": "Certified technical exact minimal OCI, reproducibility and security gate; upstream signature verified and unsigned local provenance bound, application signing and independence pending."
+    },
+    {
+      "checkpoint": "F01-B19-ENCRYPTED-BACKUP-001",
+      "purpose": "Real GnuPG signed encrypted bundle, exact local recovery and negative regression with separate lab keyrings; prior latest official CI 5/5; no operational backup or registry authorization.",
+      "functional_candidate_sha": "57cf2e4346a3c21031453a4dd08e1ebd335667e5",
+      "previous_official_ci": 50962823282,
+      "successor_ci_status": "pending"
     }
   ],
   "delegated_slices": {

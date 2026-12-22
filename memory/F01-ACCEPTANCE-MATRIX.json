@@ -133,9 +133,9 @@
     {
       "id": "B19",
       "status": "PARTIAL",
-      "implemented": "74-table isolated restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint",
-      "remaining": "Approved encrypted backup storage, schedule/retention, actual restore and accepted RPO/RTO",
-      "reference": "F01-WORKER-INCIDENTS-001"
+      "implemented": "74-table isolated restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint; signed AES-256 OpenPGP encrypted backup envelope with pinned independent lab signing/recovery keys, signed manifest and dual hash/size verification, private no-overwrite output, 11 real GnuPG regression tests; actual 92-table PostgreSQL restore from authenticated decrypted current dump, ACL/DDL/sequence and TLS/SCRAM negatives PASS.",
+      "remaining": "B19: approved operational source/backup role and GnuPG key custody, encrypted disk/offsite failure domain, capacity, schedule/retention and actual recovery against agreed RPO/RTO/PITR policy, independent acceptance. CLI requires prior successful custom dump (no unattended capture or scheduler).",
+      "reference": "F01-B19-ENCRYPTED-BACKUP-001"
     },
     {
       "id": "B20",
@@ -154,7 +154,7 @@
     {
       "id": "B22",
       "status": "PARTIAL",
-      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277. Historical exact OCI admitted by digest; current two independent no-cache OCI archives byte-identical, exact 12 layers admitted and actual 100 HTTP, startup, non-root read-only, TLS and PostgreSQL 92-table restore PASS. Exact OCI application and OS/native inventories; Trivy exact layout vulnerability and secret scan completed. Corrected official CI 5/5; independently built official exact OCI verified with eight inventory artifact checksums. Same Node 22.23.3 minimized Debian runtime option experimentally identified; application candidate not yet built. Two isolated reduction prototypes built, admitted and scanned with same DB: Debian 12 91 packages, 1 critical/29 high, actual API 100/100 and 92-table recovery; Debian 13 81 packages, 0 critical/58 high, runtime not yet tested. Neither implemented as official Dockerfile or approved. New official Distroless successor 88f4af9: same Node22.24.0 build/runtime, upstream base signature verified, 2/2 exact independent local OCI builds byte-identical, actual OCI admission, 144 application components/235 edges, 14 Debian packages/290 ELF paths. Exact current scanner 0 critical, 0 high, 0 secrets, 29 medium/12 low; historical artifact rejects same fresh DB (52 critical/1399 high). Official CI 5/5, exact separate official OCI scan PASS, 9 artifact checksums and source tree parity. Actual OCI authenticated scoped catalog and logout; in-process 100 API, 92-table actual restore, incident archive/replay. Static native review 369 resolved edges and one unused musl binding verified not loaded; all outside-app regular files/link targets match signed base. Unsigned local provenance prepared and hash-bound.",
+      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277. Historical exact OCI admitted by digest; current two independent no-cache OCI archives byte-identical, exact 12 layers admitted and actual 100 HTTP, startup, non-root read-only, TLS and PostgreSQL 92-table restore PASS. Exact OCI application and OS/native inventories; Trivy exact layout vulnerability and secret scan completed. Corrected official CI 5/5; independently built official exact OCI verified with eight inventory artifact checksums. Same Node 22.23.3 minimized Debian runtime option experimentally identified; application candidate not yet built. Two isolated reduction prototypes built, admitted and scanned with same DB: Debian 12 91 packages, 1 critical/29 high, actual API 100/100 and 92-table recovery; Debian 13 81 packages, 0 critical/58 high, runtime not yet tested. Neither implemented as official Dockerfile or approved. New official Distroless successor 88f4af9: same Node22.24.0 build/runtime, upstream base signature verified, 2/2 exact independent local OCI builds byte-identical, actual OCI admission, 144 application components/235 edges, 14 Debian packages/290 ELF paths. Exact current scanner 0 critical, 0 high, 0 secrets, 29 medium/12 low; historical artifact rejects same fresh DB (52 critical/1399 high). Official CI 5/5, exact separate official OCI scan PASS, 9 artifact checksums and source tree parity. Actual OCI authenticated scoped catalog and logout; in-process 100 API, 92-table actual restore, incident archive/replay. Static native review 369 resolved edges and one unused musl binding verified not loaded; all outside-app regular files/link targets match signed base. Unsigned local provenance prepared and hash-bound.; latest previous evidence-only CI 50962823282 5/5, verified 9 hashes, separate exact official OCI security 0 critical/high/secrets, 29 medium/12 low.",
       "remaining": "B22: cryptographically sign the exact application OCI and publish/verify registry digest plus authenticated provenance with real authorized identity; GHCR authorization/visibility not confirmed. Upstream base signature is verified, unsigned local provenance is not this gate. No release or production. B22: independent review and acceptance of evidence, medium/low findings (29/12 with no fix indicated by scanner), optional unused musl binary and limits of static ELF/non-ELF analysis. B18/B19 external notification/retention/offsite physical resilience, agreed SLO/RPO/RTO and independent operational acceptance; B14/B05 physical acceptance and open D02–D07. F02 remains locked.",
       "reference": "F01-B22-MINIMAL-SUPPLY-001"
     },
@@ -732,6 +732,30 @@
         "test": "final-native-review summary and actual-native.json",
         "status": "LOCAL_PASS",
         "candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4"
+      },
+      {
+        "id": "B19-AUTHENTICATED-ENCRYPTED-ENVELOPE",
+        "criterion": "Actual GnuPG separate signer/recovery keyrings, exact pinned fingerprint, signed ciphertext/plaintext SHA256 and size, tamper/unauthorized key/replay boundary and no overwrite; eleven tests, synthetic envelope-only bytes",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "57cf2e4346a3c21031453a4dd08e1ebd335667e5",
+        "test": "tools/recovery/test_backup_bundle.py",
+        "evidence": "evidence/f01-b19-encrypted-backup/TESTS.json"
+      },
+      {
+        "id": "B19-ACTUAL-ENCRYPTED-RESTORE",
+        "criterion": "Actual PostgreSQL custom dump, authenticated decrypt and 92-table network-none restore with DDL/ACL/sequence hashes and TLS/SCRAM negatives; 100 in-process HTTP regressions",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "57cf2e4346a3c21031453a4dd08e1ebd335667e5",
+        "test": "apps/api/tests/recovery_lab.py",
+        "evidence": "evidence/f01-b19-encrypted-backup/TESTS.json"
+      },
+      {
+        "id": "B22-LATEST-SEALED-EVIDENCE-CI",
+        "criterion": "Previous evidence commit actual official separate OCI and exact vulnerability gate; 9 artifact hashes verified, no high/critical/secrets",
+        "status": "CI_PASS",
+        "candidate_sha": "585aa3619259aed2eb6ab4d3fd42f6a8d1a91928",
+        "ci_run": 50962823282,
+        "ci_separate_oci_manifest": "sha256:aa0e50306cad143b147bdab5f4614def77d51152b6876d2c431b762be4207a8c"
       }
     ],
     "security_blocker": {
