@@ -12,13 +12,28 @@ export const closeSchema=z.strictObject({shiftId:id,requestId:id,countedMinor:in
 export const movementSchema=z.strictObject({shiftId:id,requestId:id,kind:z.enum(["ENTRY","WITHDRAWAL","EXPENSE"]),amountMinor:positive,reason:z.string().trim().min(1).max(500)});
 const label=(max:number)=>z.string().trim().min(1).max(max);
 const commandBase={requestId:id};
+export const catalogImportRowSchema=z.strictObject({productId:id,categoryId:id,sku:label(100),name:label(200),unit:z.enum(["EACH","GRAM"]),priceMinor:integer,minimum:integer,maximum:integer,codes:z.array(z.strictObject({code:label(100),kind:z.enum(["EAN","PLU","ALTERNATE"])})).max(5)});
+export const catalogPreviewSchema=z.strictObject({rows:z.array(z.unknown()).min(1).max(50)});
+const importIssue=z.enum(["INVALID_ROW","THRESHOLD_ORDER","DUPLICATE_PRODUCT_ID","DUPLICATE_SKU","DUPLICATE_CODE","CATEGORY_UNAVAILABLE","PRODUCT_ID_EXISTS","SKU_EXISTS","CODE_EXISTS"]);
+export const catalogPreviewRowsSchema=z.array(z.strictObject({rowNumber:z.number().int().min(1).max(50),errors:z.array(importIssue)}));
+export const catalogPreviewResultSchema=z.object({canImport:z.boolean(),basis:z.literal("ADVISORY_SNAPSHOT"),rows:catalogPreviewRowsSchema});
+export const weightQuoteSchema=z.strictObject({productId:id,priceVersion:positive,grossGrams:integer,tareGrams:integer,resolutionGrams:positive,stable:z.boolean()});
+export const weightQuoteResultSchema=z.object({productId:id,quantity:positive,priceVersion:positive,priceMinor:integer,totalMinor:integer,basis:z.literal("UNVERIFIED_SCALE_READING"),reserved:z.literal(false)});
+const signedDecimal=z.string().regex(/^-?(?:0|[1-9][0-9]*)$/);
+export const stockAuditResultSchema=z.object({
+ productId:id,basis:z.literal("LEDGER_SNAPSHOT"),physicalQuantity:integer,reservedQuantity:integer,stockVersion:integer,movementCount:integer,
+ ledgerPhysical:signedDecimal,ledgerReserved:signedDecimal,physicalReconciled:z.boolean(),valuationKnown:z.boolean(),
+ lotQuantity:signedDecimal.nullable(),lotReserved:signedDecimal.nullable(),openingQuantity:signedDecimal.nullable(),openingCostMinor:signedDecimal.nullable(),
+ valuationQuantity:signedDecimal.nullable(),expectedValueMinor:signedDecimal.nullable(),actualValueMinor:integer.nullable(),
+ valuationReconciled:z.boolean().nullable(),status:z.enum(["RECONCILED","PHYSICAL_ONLY_UNVALUED","DIVERGED"])
+});
 export const supplySchema=z.discriminatedUnion("action",[
  z.strictObject({...commandBase,action:z.literal("weight-label-profile"),prefix:z.string().regex(/^2[0-9]$/)}),
  z.strictObject({...commandBase,action:z.literal("conversion-version"),supplierId:id,productId:id,sourceUnit:label(50),expectedVersion:integer,numerator:positive,denominator:positive}),
  z.strictObject({...commandBase,action:z.literal("receive-versioned"),orderId:id,productId:id,quantity:positive,sourceUnit:label(50),conversionVersion:positive,batch:label(100),expiresOn:z.iso.date().nullable()}),
  z.strictObject({...commandBase,action:z.literal("credit-terms-amend"),orderId:id,expectedVersion:positive,dueDate:z.iso.date(),reference:label(100),reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("credit-terms"),orderId:id,dueDate:z.iso.date(),reference:label(100)}),
- z.strictObject({...commandBase,action:z.literal("catalog-import"),rows:z.array(z.strictObject({productId:id,categoryId:id,sku:label(100),name:label(200),unit:z.enum(["EACH","GRAM"]),priceMinor:integer,minimum:integer,maximum:integer,codes:z.array(z.strictObject({code:label(100),kind:z.enum(["EAN","PLU","ALTERNATE"])})).max(5)})).min(1).max(50)}),
+ z.strictObject({...commandBase,action:z.literal("catalog-import"),rows:z.array(catalogImportRowSchema).min(1).max(50)}),
  z.strictObject({...commandBase,action:z.literal("cancel-pending-purchase"),orderId:id,reason:label(500)}),
  z.strictObject({...commandBase,action:z.literal("category"),name:label(100)}),
  z.strictObject({...commandBase,action:z.literal("supplier"),name:label(200)}),
@@ -179,7 +194,7 @@ export function openApi(){
     if(operationId==="catalog"||operationId==="staffList")operation.parameters=[{name:"after",in:"query",schema:jsonSchema(id)},{name:"limit",in:"query",schema:{type:"string",pattern:"^(?:[1-9]|[1-9][0-9]|100)$"}}];
     if(operationId==="saleReceipt"||operationId==="saleReceiptPDF")operation.parameters=[{name:"saleId",in:"query",required:true,schema:jsonSchema(id)}];
     if(operationId==="weightLabel")operation.parameters=[{name:"code",in:"query",required:true,schema:jsonSchema(weightLabelQuery.shape.code)}];
-    if(operationId==="supplyReport")operation.parameters=[{name:"productId",in:"query",required:true,schema:jsonSchema(id)}];
+    if(operationId==="supplyReport"||operationId==="stockAudit")operation.parameters=[{name:"productId",in:"query",required:true,schema:jsonSchema(id)}];
     if(operationId==="purchaseReport"||operationId==="liability")operation.parameters=[{name:"orderId",in:"query",required:true,schema:jsonSchema(id)}];
     if(operationId==="financePeriod"||operationId==="operatingResult"||operationId==="analytics")operation.parameters=["from","to"].map(name=>({name,in:"query",required:true,schema:jsonSchema(z.iso.date())}));
     if(operationId==="cartList")operation.parameters=[{name:"shiftId",in:"query",required:true,schema:jsonSchema(id)}];
@@ -208,6 +223,9 @@ export function openApi(){
   add("/v1/cash/movements","post","cashMovement",true,movementSchema,responseSchemas.movement);
   add("/v1/supply/commands","post","supplyCommand",true,supplySchema,supplyResultSchema);
   add("/v1/supply/report","get","supplyReport",true,undefined,supplySnapshotSchema);
+  add("/v1/catalog/import-preview","post","catalogImportPreview",true,catalogPreviewSchema,catalogPreviewResultSchema);
+  add("/v1/catalog/weight-quote","post","weightQuote",true,weightQuoteSchema,weightQuoteResultSchema);
+  add("/v1/supply/stock-audit","get","stockAudit",true,undefined,stockAuditResultSchema);
   add("/v1/supply/purchase","get","purchaseReport",true,undefined,purchaseSnapshotSchema);
   add("/v1/reconciliation/commands","post","reconcileCommand",true,reconcileSchema,reconcileResultSchema);
   add("/v1/reconciliation/liability","get","liability",true,undefined,liabilitySchema);

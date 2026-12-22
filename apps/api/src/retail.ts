@@ -1,7 +1,7 @@
 import {Injectable,InternalServerErrorException,ForbiddenException} from "@nestjs/common";
 import {Database,Prisma} from "./db.js";
 import {tokenHash} from "./credentials.js";
-import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,offlineBudgetReserveSchema,offlineBudgetReconcileSchema,offlineBudgetReviewSchema,offlineBudgetReturnSchema,offlineBudgetStatusQuery,offlineQuoteStatusQuery,offlineExceptionCaseSchema,offlineHistoricalPriceSchema,terminalEnrollSchema,terminalRevokeSchema,terminalStatusQuery,terminalRecoverSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery} from "./contracts.js";
+import {parse,catalogSchema,openSchema,checkoutSchema,closeSchema,movementSchema,supplySchema,supplyReportSchema,purchaseReportSchema,reconcileSchema,financePeriodSchema,cartSchema,cartListSchema,cashDailySchema,mixedCheckoutSchema,cancelSaleSchema,finalizeDaySchema,analyticsSchema,dayReconcileSchema,dayRevisionsSchema,cursorSchema,replenishmentSchema,replenishmentPolicySchema,offlineReserveSchema,offlineBatchSchema,offlineReconcileSchema,offlineAbandonSchema,offlineBudgetReserveSchema,offlineBudgetReconcileSchema,offlineBudgetReviewSchema,offlineBudgetReturnSchema,offlineBudgetStatusQuery,offlineQuoteStatusQuery,offlineExceptionCaseSchema,offlineHistoricalPriceSchema,terminalEnrollSchema,terminalRevokeSchema,terminalStatusQuery,terminalRecoverSchema,discountAuthorizationSchema,receiptQuery,weightLabelQuery,catalogImportRowSchema,catalogPreviewSchema,catalogPreviewRowsSchema,weightQuoteSchema} from "./contracts.js";
 // Never persist or send the proof itself to the database. Separate its hash domain from login tokens.
 function terminalProofHash(proof:unknown):string|null{
   if(proof===undefined||proof===null)return null;
@@ -35,6 +35,24 @@ export class RetailService {
     const {requestId,action,...input}=parse(supplySchema,raw);
     const row=await this.one(Prisma.sql`SELECT retail.api_supply_command(${tokenHash(token)},${requestId}::uuid,${action},${JSON.stringify(input)}::jsonb) AS result`);
     return row.result;
+  }
+  async catalogImportPreview(token:string,raw:unknown){
+    const q=parse(catalogPreviewSchema,raw);
+    const checked=q.rows.map((row,i)=>({rowNumber:i+1,parsed:catalogImportRowSchema.safeParse(row)}));
+    const valid=checked.flatMap(r=>r.parsed.success?[{rowNumber:r.rowNumber,...r.parsed.data}]:[]);
+    const result=await this.one(Prisma.sql`SELECT retail.api_catalog_import_preview(${tokenHash(token)},${JSON.stringify(valid)}::jsonb) AS result`);
+    const dbRows=catalogPreviewRowsSchema.parse(result.result);
+    if(dbRows.length!==valid.length||new Set(dbRows.map(r=>r.rowNumber)).size!==valid.length||!valid.every(r=>dbRows.some(d=>d.rowNumber===r.rowNumber)))throw new InternalServerErrorException({code:"UNEXPECTED_RESULT"});
+    const rows=catalogPreviewRowsSchema.parse([...dbRows,...checked.filter(r=>!r.parsed.success).map(r=>({rowNumber:r.rowNumber,errors:["INVALID_ROW"]}))].sort((a,b)=>a.rowNumber-b.rowNumber));
+    return {canImport:rows.every(r=>r.errors.length===0),basis:"ADVISORY_SNAPSHOT",rows};
+  }
+  async weightQuote(token:string,raw:unknown){
+    const q=parse(weightQuoteSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_weight_quote(${tokenHash(token)},${q.productId}::uuid,${BigInt(q.priceVersion)}::bigint,${BigInt(q.grossGrams)}::bigint,${BigInt(q.tareGrams)}::bigint,${BigInt(q.resolutionGrams)}::bigint,${q.stable}) AS result`)).result;
+  }
+  async stockAudit(token:string,raw:unknown){
+    const q=parse(supplyReportSchema,raw);
+    return (await this.one(Prisma.sql`SELECT retail.api_stock_audit(${tokenHash(token)},${q.productId}::uuid) AS result`)).result;
   }
   async purchaseReport(token:string,raw:unknown){
     const q=parse(purchaseReportSchema,raw);

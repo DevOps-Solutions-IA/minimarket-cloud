@@ -1367,6 +1367,7 @@ model stock_lot {
   stock_transfer   stock_transfer[]
 
   @@id([tenant_id, store_id, id])
+  @@index([tenant_id, store_id, product_id], map: "stock_lot_product_audit")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -1464,6 +1465,7 @@ model stock_valuation {
   stock_movement stock_movement @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([tenant_id, store_id, request_id])
+  @@index([tenant_id, store_id, product_id], map: "stock_valuation_product_audit")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.

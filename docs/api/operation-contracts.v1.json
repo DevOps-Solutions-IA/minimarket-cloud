@@ -11,6 +11,7 @@
     "cashDaily": "B08",
     "cashMovement": "B08",
     "catalog": "B03",
+    "catalogImportPreview": "B03",
     "checkoutCash": "B07",
     "closeShift": "B08",
     "closureReport": "B11",
@@ -59,8 +60,10 @@
     "saleReceiptPDF": "B11",
     "staffList": "B02",
     "staffManage": "B02",
+    "stockAudit": "B05",
     "supplyCommand": "B06",
     "supplyReport": "B06",
-    "weightLabel": "B04"
+    "weightLabel": "B04",
+    "weightQuote": "B04"
   }
 }

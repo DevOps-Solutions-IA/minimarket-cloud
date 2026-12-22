@@ -61,7 +61,7 @@ test("RFC TOTP known vector and encrypted MFA scope binding",()=>{
 test("API health, versioned OpenAPI, no cache",async()=>{
  const r=await http("/v1/health");assert.deepEqual(ok(r),{status:"ok"});assert.equal(r.headers.get("cache-control"),"no-store");
  const doc=ok(await http("/v1/openapi.json"));assert.equal(doc.openapi,"3.1.0");assert.deepEqual(doc,JSON.parse(readFileSync("docs/api/openapi.v1.json","utf8")));
- assert.equal(Object.keys(doc.paths).length,60);
+ assert.equal(Object.keys(doc.paths).length,63);
  assert.deepEqual(doc.paths["/v1/cash/checkout"].post.security,[{bearerAuth:[]}]);
  assert.deepEqual(doc.paths["/v1/auth/login"].post.security,[]);
 });
@@ -124,7 +124,9 @@ test("checkout rejects authority spoofing, foreign product, stale prices",async(
 });
 test("concurrent HTTP checkout replay creates one atomic sale",async()=>{
  checkout={shiftId:shift,requestId:randomUUID(),receivedMinor:"5000",lines:[{product_id:ids.product,quantity:"1250",price_version:"1"}]};
- const rows=(await Promise.all(Array.from({length:8},()=>post("/v1/cash/checkout",checkout,cashier)))).map(ok);
+ const rows=[];
+ for(let batch=0;batch<10;batch++)rows.push(...(await Promise.all(Array.from({length:10},()=>post("/v1/cash/checkout",checkout,cashier)))).map(ok));
+ assert.equal(rows.length,100);
  assert.ok(rows.every(x=>x.id===rows[0].id));assert.equal(rows[0].total_minor,"4166");assert.equal(rows[0].change_minor,"834");
  const [sale]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.sale WHERE request_id=${checkout.requestId}::uuid`);assert.equal(sale.n,1n);
  const products=ok(await http("/v1/catalog",{token:cashier}));assert.equal(products[0].available,"7750");
@@ -1136,6 +1138,50 @@ test("catalog import is atomic, scoped, priced, tracked and idempotent",async()=
  const [price]=await owner.$queryRaw(Prisma.sql`SELECT price_minor,version FROM retail.product_price WHERE product_id=${a.productId}::uuid`);
  assert.equal(price.price_minor,999n);assert.equal(price.version,1n);
 });
+test("catalog import advisory preview identifies row errors, tenant conflicts and concurrent commit",async()=>{
+ const row=(sku)=>({productId:randomUUID(),categoryId:category,sku,name:"Preview "+sku,unit:"EACH",priceMinor:"999",minimum:"2",maximum:"10",codes:[{code:"PRE-"+sku,kind:"ALTERNATE"}]});
+ const a=row("PREVIEW-A"),b=row("PREVIEW-B"),foreign=randomUUID();
+ await owner.$executeRaw(Prisma.sql`INSERT INTO retail.category VALUES(${ids.other_tenant}::uuid,${foreign}::uuid,'Foreign fixture category')`);
+ const preview=(rows,token=admin)=>post("/v1/catalog/import-preview",{rows},token);
+ error(await preview([a],cashier),403,"FORBIDDEN");
+ error(await preview([{}],cashier),403,"FORBIDDEN");
+ assert.deepEqual(ok(await preview([a,b])),{canImport:true,basis:"ADVISORY_SNAPSHOT",rows:[{rowNumber:1,errors:[]},{rowNumber:2,errors:[]}]});
+ const invalid=ok(await preview([a,{...a,categoryId:foreign,minimum:"11",maximum:"10"}, {...b,priceMinor:12},{...b,codes:[...b.codes,...b.codes]}]));
+ assert.equal(invalid.canImport,false);
+ assert.deepEqual(invalid.rows.map(r=>r.errors),[["DUPLICATE_PRODUCT_ID","DUPLICATE_SKU","DUPLICATE_CODE"],["THRESHOLD_ORDER","DUPLICATE_PRODUCT_ID","DUPLICATE_SKU","DUPLICATE_CODE","CATEGORY_UNAVAILABLE"],["INVALID_ROW"],["DUPLICATE_CODE"]]);
+ const [none]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.product WHERE tenant_id=${ids.tenant}::uuid AND id IN (${a.productId}::uuid,${b.productId}::uuid)`);assert.equal(none.n,0n);
+ // Advisory preview is not permission to commit against an older snapshot. Existing constraints win.
+ const x=cmd("catalog-import",{rows:[a]}),y=cmd("catalog-import",{rows:[{...a,productId:randomUUID()}]});
+ const rr=await Promise.all([supply(x),supply(y)]);assert.equal(rr.filter(r=>r.status===200).length,1);
+ error(rr.find(r=>r.status!==200),409,"RESOURCE_CONFLICT");
+ const winner=rr[0].status===200?x:y;const actual=winner.rows[0];
+ assert.deepEqual(ok(await preview([actual,b])).rows,[{rowNumber:1,errors:["PRODUCT_ID_EXISTS","SKU_EXISTS","CODE_EXISTS"]},{rowNumber:2,errors:[]}]);
+ assert.deepEqual(ok(await supply(winner)),rr.find(r=>r.status===200).body);
+ assert.equal((await report(actual.productId)).quantity,"0");
+ const [n]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.product WHERE tenant_id=${ids.tenant}::uuid AND sku=${a.sku}`);assert.equal(n.n,1n);
+ error(await preview([]),400,"INVALID_INPUT");
+ error(await preview(Array.from({length:51},()=>a)),400,"INVALID_INPUT");
+});
+test("actual CSV and XLSX local decoder feed the same authorized preview and one atomic import",async()=>{
+ const dir=mkdtempSync(join(tmpdir(),"minimarket-import-"));const python=process.env.B03_CATALOG_PYTHON??"python3";
+ const row=[randomUUID(),category,"FILE-"+randomUUID(),"Synthetic fruit, premium","GRAM","9007199254740993","0","1000",JSON.stringify([{code:"CODE-"+randomUUID(),kind:"ALTERNATE"}])];
+ try{
+  execFileSync(python,["-c",`import csv,json,sys
+from pathlib import Path
+from openpyxl import Workbook
+p=Path(sys.argv[1]); row=json.loads(sys.argv[2]); columns=["productId","categoryId","sku","name","unit","priceMinor","minimum","maximum","codes"]
+with (p/"test.csv").open("w",encoding="utf-8-sig",newline="") as f: csv.writer(f).writerows([columns,row])
+wb=Workbook(); ws=wb.active; ws.title="catalog"; ws.append(columns); ws.append(row); wb.save(p/"test.xlsx"); wb.close()`,dir,JSON.stringify(row)]);
+  const decode=(name)=>JSON.parse(execFileSync(python,["tools/catalog-import/parse_catalog.py",join(dir,name)],{encoding:"utf8"}));
+  const csv=decode("test.csv"),xlsx=decode("test.xlsx");assert.deepEqual(csv,xlsx);
+  assert.equal(csv.rows[0].priceMinor,row[5]);
+  const a=ok(await post("/v1/catalog/import-preview",csv,admin)),b=ok(await post("/v1/catalog/import-preview",xlsx,admin));assert.deepEqual(a,b);assert.equal(a.canImport,true);
+  const body=cmd("catalog-import",csv);const result=ok(await supply(body));assert.deepEqual(result.importedIds,[row[0]]);
+  assert.deepEqual(ok(await supply(body)),result);
+  const conflict=ok(await post("/v1/catalog/import-preview",xlsx,admin));assert.equal(conflict.canImport,false);assert.deepEqual(conflict.rows[0].errors,["PRODUCT_ID_EXISTS","SKU_EXISTS","CODE_EXISTS"]);
+  assert.equal((await report(row[0])).quantity,"0");
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
 test("purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",async()=>{
  const oid=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"1000",unitCostMinor:"1001"}]}))).id;
  ok(await supply(cmd("receive",{orderId:oid,productId:supplyProduct,quantity:"100",batch:"cancel-fixture",expiresOn:null})));
@@ -1274,6 +1320,20 @@ test("versioned supplier factors reject stale version and weight label resolves 
  const label=ok(await http(route+code,{token:cashier}));assert.equal(label.productId,supplyProduct);assert.equal(label.quantity,"250");assert.equal(label.totalMinor,"1500");
  error(await http(route+code12+((digit+1)%10),{token:cashier}),400,"INVALID_WEIGHT_LABEL");
 });
+test("scale quote uses exact net grams, current server price and leaves stock untouched",async()=>{
+ const before=await report(),cat=ok(await http("/v1/catalog",{token:cashier})).find(r=>r.id===supplyProduct);
+ const q={productId:supplyProduct,priceVersion:cat.price_version,grossGrams:"350",tareGrams:"100",resolutionGrams:"5",stable:true};
+ const quote=(body,token=cashier)=>post("/v1/catalog/weight-quote",body,token);
+ const result=ok(await quote(q));assert.deepEqual(result,{productId:supplyProduct,quantity:"250",priceVersion:cat.price_version,priceMinor:cat.price_minor,totalMinor:"1500",basis:"UNVERIFIED_SCALE_READING",reserved:false});
+ assert.deepEqual(ok(await quote(q,admin)),result);
+ for(const patch of [{stable:false},{grossGrams:"100"},{tareGrams:"355"},{grossGrams:"351"}])error(await quote({...q,...patch}),400,"INVALID_WEIGHT_READING");
+ error(await quote({...q,resolutionGrams:"0"}),400,"INVALID_INPUT");
+ error(await quote({...q,priceMinor:"1"}),400,"INVALID_INPUT");
+ error(await quote({...q,priceVersion:(BigInt(q.priceVersion)+1n).toString()}),409,"STALE_PRICE");
+ error(await quote({...q,productId:ids.other_product}),409,"PRICE_UNAVAILABLE");
+ const legacy=ok(await quote({...q,productId:ids.product,priceVersion:"1",grossGrams:"1300",tareGrams:"50"}));assert.equal(legacy.quantity,"1250");assert.equal(legacy.totalMinor,"4166");
+ const after=await report();assert.equal(after.stockVersion,before.stockVersion);assert.equal(after.quantity,before.quantity);assert.equal(after.valueMinor,before.valueMinor);
+});
 test("paid supplier return creates recoverable, never cash; credit terms and recorded recovery reconcile",async()=>{
  const oid=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:supplyProduct,quantity:"1000",unitCostMinor:"1000"}]}))).id;
  const terms=cmd("credit-terms",{orderId:oid,dueDate:"2099-12-31",reference:"fixture-credit-terms"});
@@ -1403,12 +1463,15 @@ test("supplier credit terms amendment is versioned immutable and does not change
 });
 test("legacy opening preserves ledger and historical unknown cost without fabricating purchases",async()=>{
  const before=await report(ids.product);assert.equal(before.valuationKnown,false);assert.ok(BigInt(before.quantity)>0n);
+ const auditPath="/v1/supply/stock-audit?productId="+ids.product;
+ const beforeAudit=ok(await http(auditPath,{token:admin}));assert.equal(beforeAudit.status,"PHYSICAL_ONLY_UNVALUED");assert.equal(beforeAudit.physicalReconciled,true);assert.equal(beforeAudit.valuationReconciled,null);assert.equal(beforeAudit.actualValueMinor,null);
  const q=cmd("legacy-opening",{productId:ids.product,quantity:before.quantity,costMinor:"12345",expectedVersion:before.stockVersion,minimum:"1",maximum:"100000",batch:"Verified opening lot fixture",expiresOn:null,reference:"opening-"+randomUUID(),reason:"Synthetic physical count and independent historical cost evidence"});
  error(await supply(q,cashier),403,"FORBIDDEN");error(await supply({...q,expectedVersion:(BigInt(before.stockVersion)+1n).toString()}),409,"LEGACY_OPENING_CONFLICT");
  const [old]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.purchase_order WHERE tenant_id=${ids.tenant}::uuid`);
  const rr=await Promise.all([supply(q),supply(q)]);rr.forEach(ok);assert.deepEqual(rr[0].body,rr[1].body);
  const after=await report(ids.product);assert.equal(after.quantity,before.quantity);assert.equal(after.stockVersion,before.stockVersion);assert.equal(after.valueMinor,"12345");assert.equal(after.sales.unknownCostLines,before.sales.unknownCostLines);assert.equal(after.sales.grossMarginMinor,null);
  assert.equal(after.lots[0].id,q.requestId);assert.equal((await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.purchase_order WHERE tenant_id=${ids.tenant}::uuid`))[0].n,old.n);
+ const reconstructed=ok(await http(auditPath,{token:admin}));assert.equal(reconstructed.status,"RECONCILED");assert.equal(reconstructed.openingCostMinor,"12345");assert.equal(reconstructed.expectedValueMinor,"12345");assert.equal(reconstructed.openingQuantity,before.quantity);
  error(await supply({...q,requestId:randomUUID()}),409,"LEGACY_OPENING_CONFLICT");
  await assert.rejects(owner.$executeRaw(Prisma.sql`DELETE FROM retail.legacy_stock_opening WHERE id=${q.requestId}::uuid`),/IMMUTABLE_COMMERCIAL_LEDGER/);
 });
@@ -1438,6 +1501,7 @@ test("mixed legacy opening is atomic, evidence-backed and preserves historical b
  await assert.rejects(runtime.$queryRaw(Prisma.sql`SELECT * FROM retail.legacy_opening_item`),/permission denied/);
  const waste=ok(await supply(cmd("waste",{productId:product,quantity:"1",reason:"FEFO validation"})));assert.ok(waste.id);
  const final=await report(product);assert.equal(final.quantity,"11");assert.equal(final.lots.find(l=>l.id===winner.lots[1].lotId).remaining,"6");
+ const audited=ok(await http("/v1/supply/stock-audit?productId="+product,{token:admin}));assert.equal(audited.status,"RECONCILED");assert.equal(audited.openingCostMinor,"405");assert.equal(audited.lotQuantity,"11");assert.equal(audited.expectedValueMinor,final.valueMinor);
 });
 test("same-tenant lot transfer conserves exact quantity cost and provenance under concurrent replay",async()=>{
  const product=ok(await supply(cmd("product",{sku:"TRANSFER-FIXTURE",name:"Transfer fixture",unit:"EACH",categoryId:category}))).id;
@@ -1457,6 +1521,8 @@ test("same-tenant lot transfer conserves exact quantity cost and provenance unde
  const before=await report(product);
  const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"10000"},cashier)).id;
  const held=ok(await cart(cmd("hold",{shiftId:sh,ttlSeconds:300,lines:[{product_id:product,quantity:"7",price_version:"1"}]}))).id;
+ const reservedAudit=ok(await http("/v1/supply/stock-audit?productId="+product,{token:admin}));
+ assert.equal(reservedAudit.reservedQuantity,"7");assert.equal(reservedAudit.lotReserved,"7");assert.equal(reservedAudit.status,"RECONCILED");
  error(await supply(q),409,"TRANSFER_EXCEEDS_AVAILABLE");ok(await cart(cmd("release",{shiftId:sh,cartId:held})));
  ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"10000"},cashier));
  const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -1469,6 +1535,49 @@ test("same-tenant lot transfer conserves exact quantity cost and provenance unde
  assert.equal(BigInt(after.valueMinor)+dst.value_minor,BigInt(before.valueMinor));assert.equal((await finance()).inventoryAdjustmentMinor,prior.inventoryAdjustmentMinor);
  error(await supply({...q,requestId:randomUUID(),reference:"too-much-"+randomUUID(),quantity:"7"}),409,"TRANSFER_EXCEEDS_AVAILABLE");
  const [ledger]=await owner.$queryRaw(Prisma.sql`SELECT count(*) AS n FROM retail.stock_reconciliation WHERE tenant_id=${ids.tenant}::uuid AND product_id=${product}::uuid AND NOT reconciled`);assert.equal(ledger.n,0n);
+ const auditPath="/v1/supply/stock-audit?productId="+product;
+ error(await http(auditPath,{token:cashier}),403,"FORBIDDEN");
+ error(await http("/v1/supply/stock-audit?productId="+ids.other_product,{token:admin}),400,"SUPPLY_PRODUCT_UNAVAILABLE");
+ const audited=ok(await http(auditPath,{token:admin}));assert.equal(audited.status,"RECONCILED");assert.equal(audited.ledgerPhysical,"6");assert.equal(audited.expectedValueMinor,"198");assert.equal(audited.lotReserved,"0");
+ // Controlled corruption in disposable fixture only. Audit must expose, never auto-correct.
+ await owner.$executeRaw(Prisma.sql`UPDATE retail.stock_value SET value_minor=value_minor+1 WHERE tenant_id=${ids.tenant}::uuid AND store_id=${ids.store}::uuid AND product_id=${product}::uuid`);
+ try{
+  const broken=ok(await http(auditPath,{token:admin}));assert.equal(broken.status,"DIVERGED");assert.equal(broken.physicalReconciled,true);assert.equal(broken.valuationReconciled,false);assert.equal(broken.actualValueMinor,"199");assert.equal(broken.expectedValueMinor,"198");
+  assert.equal((await report(product)).valueMinor,"199");
+ }finally{await owner.$executeRaw(Prisma.sql`UPDATE retail.stock_value SET value_minor=value_minor-1 WHERE tenant_id=${ids.tenant}::uuid AND store_id=${ids.store}::uuid AND product_id=${product}::uuid`);}
+ assert.equal(ok(await http(auditPath,{token:admin})).status,"RECONCILED");
+ await assert.rejects(runtime.$queryRaw`SELECT * FROM retail.stock_valuation`,/permission denied/);
+
+});
+test("commercial chain reconciles purchase, refund, waste, blind cash and recorded finance without double count",async()=>{
+ const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const finance=async()=>ok(await http("/v1/finance/period?from="+day+"&to="+day,{token:admin}));
+ const initial=await finance();
+ const product=ok(await supply(cmd("product",{sku:"P02-CHAIN-"+randomUUID(),name:"Synthetic complete chain",unit:"EACH",categoryId:category}))).id;
+ ok(await supply(cmd("track",{productId:product,minimum:"1",maximum:"100"})));
+ ok(await supply(cmd("price",{productId:product,priceMinor:"100",expectedVersion:"0"})));
+ const order=ok(await supply(cmd("order",{supplierId:supplier,lines:[{productId:product,quantity:"10",unitCostMinor:"33"}]}))).id;
+ const first=cmd("receive",{orderId:order,productId:product,quantity:"4",batch:"P02-A",expiresOn:future(5)});
+ const lot=ok(await supply(first)).id;assert.deepEqual(ok(await supply(first)),{id:lot,quantity:"4",costMinor:"132",remaining:"6"});
+ ok(await supply(cmd("receive",{orderId:order,productId:product,quantity:"6",batch:"P02-B",expiresOn:future(10)})));
+ assert.equal((await liability(order)).outstandingMinor,"330");
+ const payable=cmd("supplier-payment",{orderId:order,amountMinor:"100",reference:"P02-LAB-"+randomUUID()});
+ const paid=ok(await reconcile(payable));assert.deepEqual(ok(await reconcile(payable)),paid);assert.equal((await liability(order)).outstandingMinor,"230");
+ const sh=ok(await post("/v1/cash/open",{registerId:ids.register,requestId:randomUUID(),openingMinor:"1000"},cashier)).id;
+ const checkout=ok(await post("/v1/cash/checkout",{shiftId:sh,requestId:randomUUID(),receivedMinor:"500",lines:[{product_id:product,quantity:"3",price_version:"1"}]},cashier));assert.equal(checkout.total_minor,"300");assert.equal(checkout.change_minor,"200");
+ const refund=cmd("refund",{saleId:checkout.id,productId:product,lotId:lot,shiftId:sh,quantity:"1",resellable:true,reason:"Synthetic resellable refund"});
+ const returned=ok(await reconcile(refund));assert.equal(returned.refundMinor,"100");assert.equal(returned.costMinor,"33");assert.deepEqual(ok(await reconcile(refund)),returned);
+ const waste=cmd("waste",{productId:product,quantity:"1",reason:"Synthetic FEFO waste"});const wasted=ok(await supply(waste));assert.deepEqual(ok(await supply(waste)),wasted);
+ ok(await post("/v1/cash/movements",{shiftId:sh,requestId:randomUUID(),kind:"EXPENSE",amountMinor:"20",reason:"Synthetic register expense"},admin));
+ const beforeClose=ok(await http("/v1/catalog",{token:cashier}));assert.ok(beforeClose.some(x=>x.id===product));
+ const closing=ok(await post("/v1/cash/close",{shiftId:sh,requestId:randomUUID(),countedMinor:"1180"},cashier));
+ assert.equal(closing.expected_minor,"1180");assert.equal(closing.difference_minor,"0");
+ const audited=ok(await http("/v1/supply/stock-audit?productId="+product,{token:admin}));assert.equal(audited.status,"RECONCILED");assert.equal(audited.physicalQuantity,"7");assert.equal(audited.expectedValueMinor,"231");
+ const final=await finance();const delta=(field)=>BigInt(final[field])-BigInt(initial[field]);
+ const expected={grossSalesMinor:300n,refundMinor:100n,netSalesMinor:200n,knownCostMinor:66n,wasteCostMinor:33n,cashExpenseMinor:20n,receiptsMinor:330n,recordedSupplierPaymentsMinor:100n};
+ for(const [key,value] of Object.entries(expected))assert.equal(delta(key),value,key);
+ assert.equal(delta("unknownCostLines"),0n);
+ const [allocated]=await owner.$queryRaw(Prisma.sql`SELECT coalesce(sum(la.quantity),0)::bigint AS n FROM retail.lot_allocation la JOIN retail.sale_line sl ON sl.tenant_id=la.tenant_id AND sl.store_id=la.store_id AND sl.stock_request_id=la.request_id WHERE sl.sale_id=${checkout.id}::uuid AND la.lot_id=${lot}::uuid`);assert.equal(allocated.n,3n);
 });
 test("operational status is scoped and reports durable delivery failures without recipient data",async()=>{
  const path="/v1/operations/status";error(await http(path,{token:cashier}),403,"FORBIDDEN");

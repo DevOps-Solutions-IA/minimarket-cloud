@@ -49,3 +49,6 @@ GRANT EXECUTE ON FUNCTION retail.api_offline_historical_price_approve(text,text,
 
 -- B02: admission only; no raw bucket reads, writes, time or limit override.
 GRANT EXECUTE ON FUNCTION retail.auth_rate_admit(text,text,text) TO retail_api_runtime;
+
+-- P02: scoped read-only commercial controls, no raw ledger access.
+GRANT EXECUTE ON FUNCTION retail.api_catalog_import_preview(text,jsonb),retail.api_weight_quote(text,uuid,bigint,bigint,bigint,bigint,boolean),retail.api_stock_audit(text,uuid) TO retail_api_runtime;

@@ -130,6 +130,12 @@ jobs:
           retention-days: 30
       - name: Authenticated encrypted backup envelope regression
         run: python3 tools/recovery/test_backup_bundle.py
+      - name: B03 bounded local CSV and XLSX import decoder (pinned isolated Python)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/catalog-parser"
+          "$RUNNER_TEMP/catalog-parser/bin/python" -m pip install --only-binary=:all: --require-hashes -r tools/catalog-import/requirements.txt
+          "$RUNNER_TEMP/catalog-parser/bin/python" -m unittest discover -s tools/catalog-import -v
+          echo "B03_CATALOG_PYTHON=$RUNNER_TEMP/catalog-parser/bin/python" >> "$GITHUB_ENV"
       - name: Authenticated HTTP, isolated runtime and PostgreSQL recovery
         run: |
           mkdir -m 700 "$RUNNER_TEMP/b18-spool"
