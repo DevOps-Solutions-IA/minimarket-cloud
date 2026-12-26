@@ -7,16 +7,16 @@
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/F01-CLOSURE-P02-COMMERCIAL-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-CLOSURE-P02-PROMOTIONS-001.json",
   "candidate_sha": null,
   "blockers": [
     "Product acceptance criteria and external integration decisions pending",
     "Codex provider usage limit; entitlement restoration required before inference resumes.",
     "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open.",
     "B22 exact local and official OCI security FAIL: CVE-2026-146838 HIGH libc6 stable, no fix; GHCR private/no-cost authorized but package listing 403 and signature/provenance/independent acceptance pending.",
-    "P02 B03/B07 approved promotion rule not implemented; actual technical and external acceptance remains open."
+    "P02 technical controls implemented; D02/D03/D06/D07 external and independent acceptance, exact security and integrated performance gates remain open."
   ],
-  "next_action": "Read prompts/F01-CLOSURE-NEXT.md; complete P02 promotion and remaining independent obligations, reconcile CI 51066088483 and preserve P01 NO_GO.",
+  "next_action": "Read prompts/F01-CLOSURE-NEXT.md. Reconcile exact P02 successor CI and continue independent P03 B10–B15 only after functional CI passes; preserve NO_GO and F02 lock.",
   "history": [
     {
       "checkpoint": "BOOTSTRAP-002",
@@ -285,6 +285,16 @@
       "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
       "ci_run": 51066088483,
       "ci_status": "in_progress",
+      "owner_decision": "Sí, con esa regla exacta"
+    },
+    {
+      "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001",
+      "previous": "F01-CLOSURE-P02-COMMERCIAL-001",
+      "purpose": "Authorized online promotion mechanics complete in real isolated PostgreSQL/HTTP; previous CI both verified, new 112 HTTP, 97 tables; preserve external gates",
+      "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+      "ci_run": 51070235112,
+      "ci_status": "completed",
+      "ci_conclusion": "failure",
       "owner_decision": "Sí, con esa regla exacta"
     }
   ],

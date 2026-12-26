@@ -1,0 +1,635 @@
+{
+  "schema_version": 1,
+  "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001",
+  "phase": "F01",
+  "package": "P02",
+  "state": "TECHNICAL_PASS_EXTERNAL_GATES_OPEN",
+  "decision": "NO_GO",
+  "baseline_sha": "fe39aeab6218cd173eafd17e91f98181ff686cad",
+  "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+  "previous_evidence": {
+    "path": "evidence/f01-closure-p02/TESTS.json",
+    "sha256": "bfe2c4139f0f911a00fd1a87ecefdfb68bccaca41acf4a07cbc37a99a5fe3918",
+    "verified": true
+  },
+  "p01_evidence": {
+    "path": "evidence/f01-closure-p1-auth/TESTS.json",
+    "sha256": "106243ff66508ffd48c2d2a0a5ad1bdbbb82687a5feb6309939356adb4e9b516",
+    "verified": true
+  },
+  "local_results": {
+    "http": 112,
+    "postgres": 44,
+    "governance": 48,
+    "domain": 33,
+    "file_parser": 5,
+    "migrations": 31,
+    "prisma_models": 96,
+    "restored_tables": 97,
+    "coverage": {
+      "declared": 68,
+      "observed": 68,
+      "positive": 68,
+      "authenticated": 64,
+      "authenticatedDenied": 64,
+      "missingPositive": [],
+      "missingAuthentication": []
+    },
+    "identical_baseline_checkout_replays": 100,
+    "concurrent_promotion_checkout_replays": 8,
+    "delta_secret_findings": 0,
+    "contract_sdk": "PASS",
+    "outbox_contract": "PASS",
+    "promotion_invariants": {
+      "direct_cash_mixed_and_suspended_cash_mixed": "PASS",
+      "priority_equal_concurrent_conflict": "PASS",
+      "branch_tenant_scope_and_admin_auth": "PASS",
+      "revoke_expire_replay_and_stale_quote": "PASS",
+      "manual_no_stacking_entire_sale": "PASS",
+      "offline_fixed_and_budget_actual_sqlite_https": "PASS",
+      "exact_weight_and_zero_tender": "PASS",
+      "partial_refund_cash_finance_and_stock": "PASS"
+    },
+    "scope": "Actual local source API, real disposable PostgreSQL and isolated recovery; fixture business data and payment verifier, not external physical/fiscal/provider acceptance."
+  },
+  "local_log_integrity": {
+    "build-contract-1": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "ci-51066088483-download": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ci-51066551974-download": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ci-51070235112-download": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "contract": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344"
+    },
+    "diff": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "domain": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "8db4fd92ad1f218608845d3e78e6a6bfa07f638121580fd07239e3f36ab172e5"
+    },
+    "gitleaks-source": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "024d23c9876bd8f63e6a75a03f521e506bec96b3d9313a8b2c6c2043becd6fcb"
+    },
+    "governance-tests": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "54fc4ecef75c7fd2ee27fed93aa61e4cfa6ed8d1d70a03873caeee9835b1ca2e"
+    },
+    "governance": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5"
+    },
+    "introspect-1": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "3bfeb442332652eba45fdd459a7af629cb1d96b191cf73dbd4c037d471ad778c"
+    },
+    "introspect-2": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "05de134ab7c000547329e89351908cf742c24637e512334f7a7246b5b8b42914"
+    },
+    "lab-1": {
+      "exit_code": 1,
+      "exit_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "private_log_sha256": "2a7c1dd8f0acf676210420d4ac1c893a34c3f3a1fca55e5312d9ea7fda0f799b"
+    },
+    "lab-2": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "383f76d7035049b4f41e864b8268f093d1850153b462f89c1620992e3802da14"
+    },
+    "lab-3": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "e08ba647770d2ef3e5d858c4f634125cab75e0eb5e057bac80fc4932b573f6e1"
+    },
+    "outbox": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "a8ae12f368b85d5efc6e251ce8452b16d1f29851ac06d055155a9caec789bb9a"
+    },
+    "parser": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "2031a5e7291eb9dc31bfd13ba862a0f24127998757f93b616731acd388fca2e9"
+    },
+    "sdk": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+    },
+    "stock-1": {
+      "exit_code": 1,
+      "exit_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "private_log_sha256": "c25403ee2c4ace8f21004c043f8cbb09b76461e3991ea34d8968c5d6b051771c"
+    },
+    "stock-2": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "17ac7be665f2bc6bdeb796f2a1bbfd702c1be14b0d04365248410ef9b4e7ed0a"
+    },
+    "typecheck": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "e22c609e7443ecd72fe330a1f7f17cf7f90e99ec82ac0e7f5243d2d04846b40a"
+    }
+  },
+  "additional_private_files": {
+    "build-1.log": "b0d09aa46c1df7a01c0bbf10f0fbbaf67b5358486422e8cbb37a8987e32f7c27",
+    "contract-generate-1.log": "d9ae8f5032500e09b0ba6081f2268098bed6a0bdb8334b8098db0a882cafca82",
+    "http-coverage-1.json": "42da9e1669175aed4621ef1bba6e00ca8ff4a3395824138a4366b7664819a809",
+    "http-coverage-2.json": "4387bf1b958a43217866739a110e704ae286bc35461b97358dfe93b8ce055f5b",
+    "http-coverage-3.json": "6c6b10a225342e9686e0a80c23d0f242b17c468f875addd5ec5d1a1a6b8276a5",
+    "gitleaks-source.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "verified-previous-ci.json": "d0c80b3bb4886e65b652b1cdf4e5e8e48044bbb8020da9016034d0a3614c6b7e",
+    "current-ci.json": "86cd036e6b7621b89872a65299756c9a7960b82ca30ccbe6350257a09f541afb"
+  },
+  "preserved_failed_attempts": [
+    {
+      "attempt": "lab-1",
+      "result": "104/111 PASS, 7 failures",
+      "root_cause": "New fixture read expiresAtMs from allocation row instead of lease; BigInt(undefined). Later offline cases could not open shift due prior test abort and coverage gate identified unexecuted operations. Fixed lease field, actual queue acknowledgement before budget return, and strengthened assertions. No runtime weakening. Full lab-2 111/111 and lab-3 112/112."
+    },
+    {
+      "attempt": "stock-1",
+      "result": "43/44 PASS",
+      "root_cause": "New promotion-application FK prevented TRUNCATE before reaching original immutable-stock trigger. Retained FK denial; included referencing table to exercise original trigger and explicit application TRUNCATE rejection. Stock-2 44/44. No weakened invariant."
+    }
+  ],
+  "files": {
+    "HTTP-COVERAGE.json": "6c6b10a225342e9686e0a80c23d0f242b17c468f875addd5ec5d1a1a6b8276a5",
+    "PREVIOUS-CI.json": "d0c80b3bb4886e65b652b1cdf4e5e8e48044bbb8020da9016034d0a3614c6b7e"
+  },
+  "previous_ci_reconciled": {
+    "51066088483": {
+      "head_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs_pass": 4,
+      "jobs_fail": 1,
+      "failed_step": "Exact OCI security gate (no high or critical or secrets)",
+      "artifact_checksums_verified": 9,
+      "http_coverage": {
+        "declared": 63,
+        "observed": 63,
+        "positive": 63,
+        "authenticated": 59,
+        "authenticatedDenied": 59,
+        "missingPositive": [],
+        "missingAuthentication": []
+      },
+      "security_counts": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "MEDIUM": 28,
+        "LOW": 12,
+        "UNKNOWN": 0
+      },
+      "secrets_detected": 0,
+      "oci_manifest": "sha256:4709c38647752ce8881b94c37d6b6f87e7d4b13761a218974f5615eeff08b2e6",
+      "oci_config": "sha256:799e0c054d8628349866272d57828f3040ba5a0b650a10e42418c58285f4ed47",
+      "artifact_sha256": {
+        "application-sbom/SHA256SUMS": "361d2aaa2fed1fe261690be57047c692de9d8898b9b96ee1b7a9f2218f6dd300",
+        "application-sbom/application-repeat.cdx.json": "0c645b883c116c60ea348c2e3bda9012920669290009bce591d6232c69e88512",
+        "application-sbom/application.cdx.json": "0c645b883c116c60ea348c2e3bda9012920669290009bce591d6232c69e88512",
+        "application-sbom/layers.json": "cf59ede33cb0f47073c9447445a8a5c8e44f0a1bc07f062f2fdaca6c15c53a84",
+        "application-sbom/oci-admission.json": "6c8217d625e4bfec4bc72790fe49dc0430be7205e6b3d9ad13f9960a27a08c1a",
+        "application-sbom/os-native/SHA256SUMS": "867a31ea52c7834ed71018b2fb824e17fc80af36022e346866fe1f83a088c40d",
+        "application-sbom/os-native/os-native-repeat.cdx.json": "684ea9c21fc955f0c9af74b3afb9eff2f661cf2d2ccb129761bedd21f7a3869e",
+        "application-sbom/os-native/os-native.cdx.json": "684ea9c21fc955f0c9af74b3afb9eff2f661cf2d2ccb129761bedd21f7a3869e",
+        "application-sbom/os-native/summary.json": "141871d2c040ee1a9dba7be920f852ebf5cbc725d7a75ab13b2e8322e2dec76c",
+        "application-sbom/provenance.json": "9472a002f70c33ed1a51263e90c1915591178d1812deaeceb240739062c8b3ee",
+        "application-sbom/runtime-base-signature.json": "9746e2af095e81c44448cd3bc53a2a61c7567979e9bf8625c216e3471bc5b785",
+        "b01-http-coverage/b01-http-coverage.json": "1c3fe535bfdf0a6601dad46a0332f10366fed11343903905609241b1917a5de5",
+        "exact-oci-security-summary/summary.json": "3995883846c94587b53fba45dc0c39889a7d71d6a19c6210c3074a575b3d5014"
+      }
+    },
+    "51066551974": {
+      "head_sha": "fe39aeab6218cd173eafd17e91f98181ff686cad",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs_pass": 4,
+      "jobs_fail": 1,
+      "failed_step": "Exact OCI security gate (no high or critical or secrets)",
+      "artifact_checksums_verified": 9,
+      "http_coverage": {
+        "declared": 63,
+        "observed": 63,
+        "positive": 63,
+        "authenticated": 59,
+        "authenticatedDenied": 59,
+        "missingPositive": [],
+        "missingAuthentication": []
+      },
+      "security_counts": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "MEDIUM": 28,
+        "LOW": 12,
+        "UNKNOWN": 0
+      },
+      "secrets_detected": 0,
+      "oci_manifest": "sha256:3151b3006fc13730e46bda71f482e5584f73a35c8e3263bfbd6752a241023af3",
+      "oci_config": "sha256:8081db3c7da5c88c34642134da4acea1b20df4fce2b9779ebbbe8e84a95d14aa",
+      "artifact_sha256": {
+        "application-sbom/SHA256SUMS": "a1a5f10a9e55db6c800c7b0b56af73d8100b0de2777873f2c71f74ea993a97ee",
+        "application-sbom/application-repeat.cdx.json": "c4ee785b12145bb8ede1ada36ca970650a4f4105a798c4d53d98bfd97344f59d",
+        "application-sbom/application.cdx.json": "c4ee785b12145bb8ede1ada36ca970650a4f4105a798c4d53d98bfd97344f59d",
+        "application-sbom/layers.json": "1bd253388a89a71c48d243f814ffe13758c4befc8038f0c9ad308851917a7622",
+        "application-sbom/oci-admission.json": "1735c3827324b055a7df4a83a9612b97aead9062cfcc0379ef5acc7435c78d6d",
+        "application-sbom/os-native/SHA256SUMS": "b46b075b68bc7325731a0e0c1dbdfee47a55d83689fc362943505314a9998a43",
+        "application-sbom/os-native/os-native-repeat.cdx.json": "a342ef8440b00d5b7cd697a30f231f6824cc16049297073747310e94a722f530",
+        "application-sbom/os-native/os-native.cdx.json": "a342ef8440b00d5b7cd697a30f231f6824cc16049297073747310e94a722f530",
+        "application-sbom/os-native/summary.json": "9fa007d90491d117b4781f816a10e6b5f88d126fa85b7e43a311481a95bc357d",
+        "application-sbom/provenance.json": "1850b3d7c9c6566fa066b5ec0fc265d47d26b16f1f7e71f55086d1338e5bb5a0",
+        "application-sbom/runtime-base-signature.json": "9746e2af095e81c44448cd3bc53a2a61c7567979e9bf8625c216e3471bc5b785",
+        "b01-http-coverage/b01-http-coverage.json": "6585a92331c0d92a863088406fa4cecd39c608b57c47e1b5aaadc5aab94381b9",
+        "exact-oci-security-summary/summary.json": "777850129800b1afffb0788f123501e6bf686ece5a097717f5579869ab88a925"
+      }
+    }
+  },
+  "official_ci": {
+    "run": 51070235112,
+    "head_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+    "status": "completed",
+    "conclusion": "failure",
+    "functional_steps_pass": true,
+    "jobs_pass": 4,
+    "jobs_fail": 1,
+    "failed_step": "Exact OCI security gate (no high or critical or secrets)",
+    "http_coverage": {
+      "declared": 68,
+      "observed": 68,
+      "positive": 68,
+      "authenticated": 64,
+      "authenticatedDenied": 64,
+      "missingPositive": [],
+      "missingAuthentication": []
+    },
+    "artifact_checksums_verified": 9,
+    "security_counts": {
+      "CRITICAL": 0,
+      "HIGH": 1,
+      "MEDIUM": 28,
+      "LOW": 12,
+      "UNKNOWN": 0
+    },
+    "secrets_detected": 0,
+    "oci_manifest": "sha256:30acdaf38a26d90a2d0b7b1dc60396c182ca381aef0eca570e51a509d2fadf0e",
+    "oci_config": "sha256:334c60fd03f60bea30ddb8ee005f6fb738b39d30cee7d62021766f947adf0ddb",
+    "artifact_sha256": {
+      "application-sbom/SHA256SUMS": "bcb7da3ec5ebe4ba10c59e04bf3fd99b5d3eadd3c082bc381986257d9ba84ed9",
+      "application-sbom/application-repeat.cdx.json": "4cc243ff90ea64d3e9d567be29c16de865b37d43de057eb2be58aacdd93842d7",
+      "application-sbom/application.cdx.json": "4cc243ff90ea64d3e9d567be29c16de865b37d43de057eb2be58aacdd93842d7",
+      "application-sbom/layers.json": "a8e1a9bbf08b3adf41bd6a11c7106a0e86af146fc6b7d793d35df51781a8dd73",
+      "application-sbom/oci-admission.json": "688a87773fa305c409828291d0ecdce2aa06af1a2b7896fc73e5e6c991caf010",
+      "application-sbom/os-native/SHA256SUMS": "533baf2c5bf998b82bbcfb9a139da24b057d8729acbc43610f7224b4ced9ab68",
+      "application-sbom/os-native/os-native-repeat.cdx.json": "c630eeac7436f8184d9ed415a2bc4ebcfa2d6b7bdf9782f9da35a656f8629f6a",
+      "application-sbom/os-native/os-native.cdx.json": "c630eeac7436f8184d9ed415a2bc4ebcfa2d6b7bdf9782f9da35a656f8629f6a",
+      "application-sbom/os-native/summary.json": "9d86391a3dd8e5507c0b6555053fe7b797fb41b93aa410307e65436d2c167e8c",
+      "application-sbom/provenance.json": "ea273c7039b25c36aa1d2f51c21038290394c41adecb15eed5dd59d002952489",
+      "application-sbom/runtime-base-signature.json": "9746e2af095e81c44448cd3bc53a2a61c7567979e9bf8625c216e3471bc5b785",
+      "b01-http-coverage/b01-http-coverage.json": "dc2b3c752845c47114c197140a85a86c1e80fd60f81d9098dcf42432b838d5b7",
+      "exact-oci-security-summary/summary.json": "e831fac9ace9a5bfabe3833d1a7f387d19d580cd09f9c9f6da0c3de7ecae94dc"
+    },
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/51070235112",
+    "jobs": [
+      {
+        "name": "hardware-core",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install pinned Rust toolchain",
+            "conclusion": "success"
+          },
+          {
+            "name": "Rust format",
+            "conclusion": "success"
+          },
+          {
+            "name": "Rust static checks",
+            "conclusion": "success"
+          },
+          {
+            "name": "Hardware protocol kernel tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Hardware local service format",
+            "conclusion": "success"
+          },
+          {
+            "name": "Hardware local service static checks",
+            "conclusion": "success"
+          },
+          {
+            "name": "Hardware local service IPC and executable tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "api-integration",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reproducible install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify and admit the exact pinned OCI API image",
+            "conclusion": "success"
+          },
+          {
+            "name": "Application SBOM from built image and graph regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "conclusion": "success"
+          },
+          {
+            "name": "Authenticated encrypted backup envelope regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "B03 bounded local CSV and XLSX import decoder (pinned isolated Python)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Authenticated HTTP, isolated runtime and PostgreSQL recovery",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify versioned commercial outbox contract",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "conclusion": "success"
+          },
+          {
+            "name": "Bounded observability regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Independent durable collector regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Authenticated durable external laboratory relay and crash recovery",
+            "conclusion": "success"
+          },
+          {
+            "name": "Baileys document transport regression (no network)",
+            "conclusion": "success"
+          },
+          {
+            "name": "OpenAPI and SDK drift check",
+            "conclusion": "success"
+          },
+          {
+            "name": "SDK strict types",
+            "conclusion": "success"
+          },
+          {
+            "name": "Dependency advisory gate",
+            "conclusion": "success"
+          },
+          {
+            "name": "Exact OCI security gate (no high or critical or secrets)",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real PostgreSQL transactions and concurrency",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "domain",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reproducible dependency install",
+            "conclusion": "success"
+          },
+          {
+            "name": "Strict typecheck",
+            "conclusion": "success"
+          },
+          {
+            "name": "Exact domain tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Durable offline SQLite queue",
+            "conclusion": "success"
+          },
+          {
+            "name": "Offline synchronization coordinator",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "governance",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate governance baseline",
+            "conclusion": "success"
+          },
+          {
+            "name": "Negative and positive governance tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Performance evidence evaluator regression",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd",
+            "conclusion": "success"
+          },
+          {
+            "name": "AWS blueprint static and mocked admission checks",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check whitespace",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "promotion_authorization": {
+    "date": "2026-12-22",
+    "owner_answer": "Sí, con esa regla exacta",
+    "authorized_rule": "Automatic online sales promotions scoped by branch and effective period, explicit priority, no stacking, and administrator authorization. Offline sales preserve reserved terms and receive no new promotions.",
+    "implementation": "IMPLEMENTED_LOCAL_AND_CI_FUNCTIONAL_PASS",
+    "scope": "B03/B07 only; no offline expansion, no production, no fiscal assumption",
+    "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+    "design": "Immutable branch/product scoped percentage (basis points) and minimum base quantity, explicit higher priority, half-open validity, admin create/revoke, one promotion per line; any exact approved manual discount excludes automatic promotions for the entire sale. Server-authoritative optional quote hash; offline private route disabled for promotions.",
+    "verification": "Actual 112/112 HTTP (two full promotion scenarios), 44/44 PostgreSQL, 68/68 observed operations and 64/64 missing-session denials; 97-table isolated encrypted recovery. Independent acceptance still open."
+  },
+  "remaining_by_contract": {
+    "B03": "Applicable tax classification and provider/fiscal scope (D03), independent acceptance (D06). No real statutory classification assumed.",
+    "B04": "Physical scale/scanner/printer acceptance and external label format confirmation (D02/D06); net gram reading remains unverified hardware.",
+    "B05": "Unknown/unattested legacy opening costs intentionally stay unvalued; physical count/handover and in-transit only if owner requires (D02/D06); independent acceptance. No invented value.",
+    "B06": "Authentic credit agreements/settlement, invoice/fiscal scope D03/D07, independent acceptance D06.",
+    "B07": "Actual physical receipt printer, fiscal/payment provider D02/D03/D07, physical/offline operational acceptance and independent review D06. Offline discounts are not expanded; approved online promotion rule now implemented.",
+    "B08": "Authentic external payment confirmation and physical/offline close acceptance D02/D06/D07.",
+    "B09": "External record completeness/settlement and applicable accrual/fiscal scope D03/D07; independent acceptance D06."
+  },
+  "technical_residual_assessment": "Previously identified independent B03–B09 obligations now implemented; unverified fiscal, physical/provider and independent acceptance remain explicitly open. B21 integrated performance and P01 exact security are separate gates. No unsupported promotion types inferred.",
+  "security_blocker_retained": {
+    "id": "CVE-2026-146838",
+    "package": "libc6",
+    "version": "2.41-12+deb13u6",
+    "severity": "HIGH",
+    "fix_available_in_scanner": false,
+    "debian_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+    "stable_debian13_fix": "not available as of 2026-12-22; Debian tracker lists Trixie vulnerable",
+    "decision": "NO_GO_NO_WAIVER"
+  },
+  "decisions": {
+    "main": "UNCHANGED",
+    "F02": "BLOCKED",
+    "production": "NOT_EXECUTED",
+    "paid_resources": "NOT_AUTHORIZED_OR_CREATED",
+    "registry": "NOT_EXECUTED",
+    "independent_review": "PENDING"
+  }
+}

@@ -55,7 +55,10 @@
     "date": "2026-12-22",
     "owner_answer": "Sí, con esa regla exacta",
     "authorized_rule": "Automatic online sales promotions scoped by branch and effective period, explicit priority, no stacking, and administrator authorization. Offline sales preserve reserved terms and receive no new promotions.",
-    "implementation": "PENDING_NOT_IMPLEMENTED",
-    "scope": "B03/B07 only; no offline expansion, no production, no fiscal assumption"
+    "implementation": "IMPLEMENTED_LOCAL_AND_CI_FUNCTIONAL_PASS",
+    "scope": "B03/B07 only; no offline expansion, no production, no fiscal assumption",
+    "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+    "design": "Immutable branch/product scoped percentage (basis points) and minimum base quantity, explicit higher priority, half-open validity, admin create/revoke, one promotion per line; any exact approved manual discount excludes automatic promotions for the entire sale. Server-authoritative optional quote hash; offline private route disabled for promotions.",
+    "verification": "Actual 112/112 HTTP (two full promotion scenarios), 44/44 PostgreSQL, 68/68 observed operations and 64/64 missing-session denials; 97-table isolated encrypted recovery. Independent acceptance still open."
   }
 }
