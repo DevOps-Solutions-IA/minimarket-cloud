@@ -1,0 +1,43 @@
+{
+  "id": "F01-CREDIT-TERMS-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-COMMERCIAL-RECONCILIATION-001.json",
+  "parent_sha": "b4c77d753417569df81ddf0ce01b948a0243d486",
+  "evidence": "evidence/f01-credit-terms/TESTS.json",
+  "evidence_sha256": "ae9d59d29e2330b9816e8884dad7d67d571e678fe672b92bd0e4c0ba3968690a",
+  "local_results": {
+    "api": 86,
+    "postgres": 42,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Exact prior official CI 50127294685; unaffected components"
+    },
+    "total": 268,
+    "executed": 128,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 68,
+    "openapi_operations": 45
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 69,
+    "elapsed_seconds": 13.79,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "4df464601a6303710f31a8d6ef3411f5fccd99ff030bc2418b6d83b8ecce64f1",
+    "manifest_sha256": "13f2982b9128a1d8aa0c324079a67d3a0de658fdf7f9835dc8fb0c0cb265b06f"
+  },
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "4ef657356bbf177c57a99d37d54b246ad1ba0dc3066329142ffb13f9e363cda8",
+  "next_action": "Verify official CI and original B21 capture. Advance B05 inventory and B18/B22 independent contracts. F02 locked."
+}

@@ -1,0 +1,185 @@
+{
+  "id": "F01-COMMERCIAL-CONTRACTS-001",
+  "phase": "F01",
+  "parent_sha": "bada792ad8b8e5486b6f7e3f32153a9d35c089ff",
+  "recorded_at": "2026-12-17T18:19:40.433578+00:00",
+  "source_sha256": {
+    "README.md": "09464056eaad9ed9c026ebc5193974059b052c138a280c2e6a31adbcb0db8a64",
+    "apps/api/src/app.ts": "aec8d7f265e2043511584107fb41e62c2cf66378ec457619c4a4ae5336ed1a11",
+    "apps/api/src/contracts.ts": "c69868aabdf1fa2dacd60d46f9326664f5cbfdc9036302029986f41c90d0a735",
+    "apps/api/src/reports.ts": "0fde511a3a8035a2fa940f4bf946580d4493bab6515274e09b7885c3eea23747",
+    "apps/api/src/retail.ts": "a3083ff50092f29d96b8fabfd06b21da9b350ed3fe7b5edf4f647a554090926b",
+    "apps/api/tests/http.test.mjs": "1108110ce14fad0e5ed4385d3b41a5288989407e274a2fd42e71129e16a0016c",
+    "apps/api/tests/lab.py": "7794b63e06353156bd71b277ff69474cbf80ca9389dc883168b637601bea97fc",
+    "database/api_grants.sql": "e4f6e4ba2446e67b04de4ec294ef97a13fb72a5d8a7ed1d84ffe70abf992fcf7",
+    "database/migrations/0017_commercial_contracts.sql": "8fe9e29a2eaf50853aff249c491d9346f5acadeeca6b73421fcac643da5c84f8",
+    "database/tests/test_stock.py": "c18f552915d642e0200bde904f61308b7a072abe3cf6bfd03ab11b1fffc44fd4",
+    "docs/api/openapi.v1.json": "af35f9b28343a6391a8c19a8ea472ef6665b2fb6a1e8f58d4a8b128e09e1ea38",
+    "docs/architecture/ADR-0018-commercial-contracts.md": "c709e567e78901b6efa710c927f5921cd93a31257bc37429f41a57c60aa13bd2",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "e86e16d3d8af634ad32616610477735a21b9181a4ff7030318707ba5bffbefd5",
+    "packages/api-client/src/schema.ts": "14c90233e5117709605f1b83dcb1c66f72690ac2b3110449e045ad3222020fc4",
+    "prisma/schema.prisma": "1675486a28ae7cf0444aadec827b9ab36cb387ffd0f09791c4810d46c247ec53",
+    "tools/performance/README.md": "de4c3df2bcf1d1dbd370f49bc779cab5eef6971f345dce6b9f9d4b24dcd9bdca",
+    "tools/performance/run-benchmark.mjs": "316cf42bd65ffca0cdef4a9b5d0898a448218235789f3814ca0ba90119b4cd2b"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5",
+    "database/migrations/0011_closure_reports.sql": "aaca108e33bda497b32d515399ae9975350f8f328951b9a7b1877012fe84b134",
+    "database/migrations/0012_document_delivery.sql": "7a6c6f0e22ea2664fcf4c584f2e82900ec974461c049f8baf40601f2e2169166",
+    "database/migrations/0013_document_dispatch.sql": "6ce594b233ae732673ac82467b4508e97686b3cd5e138718692ac3f7c219be6c",
+    "database/migrations/0014_offline_preallocated_sale.sql": "8b0d9f8124b74095fc5630df29d4b4437be4c62a6a52595c560e025f16c187e6",
+    "database/migrations/0015_catalog_purchase_completion.sql": "774856790c79f67bb34672ea4d6e906cd14fb32ab7b9fa5cd6ae948686c44d50",
+    "database/migrations/0016_supplier_return_conversion.sql": "59c8cfdab23c71697ed822c7cea34acbff0a7ff256db604e1ac2a82c36c36d2b"
+  },
+  "private_log_sha256": {
+    "prisma-final.log": "7386e88e323cd519d8a232b8ce7ef81611a936580d82178c8ca9faf0ef6b717f",
+    "contract-final.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "benchmark-first.log": "6c34e5e0c614aec1fdb724a6d016fdba2f70f07de4996fceb3c1a679f365b8dd",
+    "lab-first.log": "4562268abd27a7eb87052cae42a49605064735d644ddb70d9151c4a6b23ecb73",
+    "lab-final.log": "55ec10e6b3714b593f853e306514e8f1ee891fc2150b65e5e8882d786f7f6290",
+    "postgres-complete.log": "98518f4e1453e259847a2e7f3144952b7eb8d839a65d9bc5e9ce602dc59697b3",
+    "benchmark-optimized.json": "cd83794f45ec7819fa6df589dee92f2ab1cbbcea313109ac721bb5cb2c4a5ea7",
+    "prisma.log": "a16a4d8f8217f298766b2e779aedd0ed4aa87f1ec6ce09bbc41d4f447334a0ab",
+    "benchmark-final.log": "c1c595be74710a6908195ba3f18f2ad75ac2eb87c5c6d16ab4ba48d4b7d0f7e7",
+    "postgres-final.log": "8d3bb69c090e7380e1c8e464144ef856471f5bfd8462d4680d94123469132433",
+    "sdk-final.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f",
+    "benchmark-optimized-evaluation.json": "52b316d28fe7168a5510e5857accf4d35a89f5e8acb950d4a0aa1195331141ad",
+    "postgres.log": "8e7225642535db5ba2eb71a4cb0c3090c1500d321bd7ea1850d3ed8169a7d575",
+    "generate-final.log": "7cf079e3d4222709c8af3e195e5326c66558c57ff6079391bad195a3288c7bbc",
+    "lab-complete.log": "e1237dc04e18339b313070dfcaa9ea1a2be19967c11ffcad91e787c2ab1f0e41",
+    "benchmark-optimized.log": "578503d4b964fc7cfc0ab9d997885bd465b713a1cc7e6f4232f921129915a345",
+    "generate.log": "7cf079e3d4222709c8af3e195e5326c66558c57ff6079391bad195a3288c7bbc",
+    "benchmark-evaluation.json": "3e44f13218bbfd2f1d6d94fd95077a0490fb89717fadb6a28d134e1c9dcedc65",
+    "benchmark-smoke.json": "9a99d961ad08456686980a2ab7102da9ff6f7d6cf62a435e88dba519681cfadd",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": 80,
+    "postgres": 42,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Exact prior official CI 50116990196; unaffected components"
+    },
+    "total": 262,
+    "executed": 122,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 65,
+    "openapi_operations": 45
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 66,
+    "elapsed_seconds": 13.14,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "fab1eaddb93144732283c1bca12dead13730c202fe7d3595cfbd0436459ba01f",
+    "manifest_sha256": "47098ea2dc450ce6d8da31cd677e229ec6882fcb2f479f1acdcf8e46131233bf"
+  },
+  "benchmark": {
+    "before": {
+      "metadata": {
+        "run_kind": "real_benchmark",
+        "skus": 10000,
+        "movements": 100000,
+        "concurrent_registers": 10,
+        "concurrent_readers": 20,
+        "stable_duration_seconds": 16.3360301,
+        "burst_duration_seconds": 5.562322487000001,
+        "total_requests": 1562,
+        "unexpected_errors": 0,
+        "lost_operations": 0,
+        "duplicate_operations": 0,
+        "negative_stock_events": 0
+      },
+      "sales": 530,
+      "metrics": {
+        "catalog": {
+          "count": 982,
+          "p50_ms": 271.81120699999883,
+          "p95_ms": 1184.2285660000016,
+          "p99_ms": 1308.4486350000006
+        },
+        "checkout": {
+          "count": 580,
+          "p50_ms": 210.1089919999995,
+          "p95_ms": 909.0760640000008,
+          "p99_ms": 1024.9528729999984
+        },
+        "unexpected_error_fraction": 0.0
+      },
+      "failures": [
+        "catalog_p95_exceeded: 1184.229 > 250.0",
+        "checkout_p95_exceeded: 909.076 > 800.0",
+        "stable_duration_seconds_below_minimum: 16.3360301 < 1800",
+        "burst_duration_seconds_below_minimum: 5.562322487000001 < 60"
+      ],
+      "status": "FAIL",
+      "raw_sha256": "9a99d961ad08456686980a2ab7102da9ff6f7d6cf62a435e88dba519681cfadd"
+    },
+    "after": {
+      "metadata": {
+        "run_kind": "real_benchmark",
+        "skus": 10000,
+        "movements": 100000,
+        "concurrent_registers": 10,
+        "concurrent_readers": 20,
+        "stable_duration_seconds": 15.088349652000002,
+        "burst_duration_seconds": 5.0221700170000005,
+        "total_requests": 10003,
+        "unexpected_errors": 0,
+        "lost_operations": 0,
+        "duplicate_operations": 0,
+        "negative_stock_events": 0
+      },
+      "sales": 3070,
+      "metrics": {
+        "catalog": {
+          "count": 6633,
+          "p50_ms": 14.304596000001766,
+          "p95_ms": 58.78445799999827,
+          "p99_ms": 62.51042400000006
+        },
+        "checkout": {
+          "count": 3370,
+          "p50_ms": 14.131162000001495,
+          "p95_ms": 59.703732000001764,
+          "p99_ms": 63.44346500000029
+        },
+        "unexpected_error_fraction": 0.0
+      },
+      "failures": [
+        "stable_duration_seconds_below_minimum: 15.088349652000002 < 1800",
+        "burst_duration_seconds_below_minimum: 5.0221700170000005 < 60"
+      ],
+      "status": "FAIL",
+      "raw_sha256": "cd83794f45ec7819fa6df589dee92f2ab1cbbcea313109ac721bb5cb2c4a5ea7"
+    },
+    "full_duration_completed": false,
+    "note": "First diagnostic overlapped historical PostgreSQL regression; optimized diagnostic did not. Not a controlled sole-cause comparison. Both retain original duration failures."
+  },
+  "original_failures": [
+    "Weight-label join ambiguity; corrected explicit joins; 79/80 then 80/80",
+    "New FK blocks truncate before historical trigger; both denial paths tested; 41/42 then 42/42",
+    "Benchmark seed returned unsupported composite; cast to text; first failure retained",
+    "Initial real short benchmark exceeded both latency targets; optimized catalog and measured again. Full duration gate remains."
+  ],
+  "contracts_closed": [],
+  "limitations": "External integrations, physical devices, fiscal and independent acceptance remain. Operating result recorded operations only. Antigravity not invoked to conserve quota; existing six delegations retained. F02 blocked."
+}

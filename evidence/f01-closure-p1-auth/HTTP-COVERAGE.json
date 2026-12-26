@@ -1,0 +1,753 @@
+{
+  "schema_version": 1,
+  "scope": "Observed real HTTP responses in disposable API tests; no business acceptance inferred from coverage alone.",
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/v1/auth/recovery/issue",
+      "operationId": "issueRecovery",
+      "contract": "B02",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/recovery/complete",
+      "operationId": "completeRecovery",
+      "contract": "B02",
+      "authenticated": false,
+      "statuses": {
+        "200": 1,
+        "401": 37,
+        "429": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/login",
+      "operationId": "login",
+      "contract": "B02",
+      "authenticated": false,
+      "statuses": {
+        "200": 9,
+        "400": 2,
+        "401": 19,
+        "429": 2,
+        "503": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/auth/me",
+      "operationId": "identity",
+      "contract": "B02",
+      "authenticated": true,
+      "statuses": {
+        "200": 4,
+        "401": 12
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/auth/logout",
+      "operationId": "logout",
+      "contract": "B02",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "401": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog",
+      "operationId": "catalog",
+      "contract": "B03",
+      "authenticated": true,
+      "statuses": {
+        "200": 5,
+        "400": 1,
+        "401": 3
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cash/open",
+      "operationId": "openShift",
+      "contract": "B08",
+      "authenticated": true,
+      "statuses": {
+        "200": 23,
+        "400": 1,
+        "401": 1,
+        "409": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cash/checkout",
+      "operationId": "checkoutCash",
+      "contract": "B07",
+      "authenticated": true,
+      "statuses": {
+        "200": 17,
+        "400": 2,
+        "401": 2,
+        "409": 13
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cash/close",
+      "operationId": "closeShift",
+      "contract": "B08",
+      "authenticated": true,
+      "statuses": {
+        "200": 23,
+        "401": 1,
+        "409": 8
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cash/movements",
+      "operationId": "cashMovement",
+      "contract": "B08",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "401": 2,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/supply/commands",
+      "operationId": "supplyCommand",
+      "contract": "B06",
+      "authenticated": true,
+      "statuses": {
+        "200": 96,
+        "400": 7,
+        "401": 1,
+        "403": 10,
+        "409": 26
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/supply/report",
+      "operationId": "supplyReport",
+      "contract": "B06",
+      "authenticated": true,
+      "statuses": {
+        "200": 115,
+        "400": 1,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/supply/purchase",
+      "operationId": "purchaseReport",
+      "contract": "B06",
+      "authenticated": true,
+      "statuses": {
+        "200": 10,
+        "401": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/reconciliation/commands",
+      "operationId": "reconcileCommand",
+      "contract": "B05",
+      "authenticated": true,
+      "statuses": {
+        "200": 39,
+        "400": 5,
+        "401": 1,
+        "403": 8,
+        "409": 30
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/reconciliation/liability",
+      "operationId": "liability",
+      "contract": "B06",
+      "authenticated": true,
+      "statuses": {
+        "200": 18,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/finance/period",
+      "operationId": "financePeriod",
+      "contract": "B09",
+      "authenticated": true,
+      "statuses": {
+        "200": 7,
+        "400": 1,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cart/commands",
+      "operationId": "cartCommand",
+      "contract": "B07",
+      "authenticated": true,
+      "statuses": {
+        "200": 28,
+        "400": 5,
+        "401": 1,
+        "403": 1,
+        "409": 12
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cart/held",
+      "operationId": "cartList",
+      "contract": "B07",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cash/daily",
+      "operationId": "cashDaily",
+      "contract": "B08",
+      "authenticated": true,
+      "statuses": {
+        "200": 3,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cash/checkout-mixed",
+      "operationId": "mixedCheckout",
+      "contract": "B07",
+      "authenticated": true,
+      "statuses": {
+        "200": 7,
+        "400": 3,
+        "401": 1,
+        "409": 8
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/payments/daily",
+      "operationId": "paymentDaily",
+      "contract": "B08",
+      "authenticated": true,
+      "statuses": {
+        "200": 5,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/sales/cancel",
+      "operationId": "cancelSale",
+      "contract": "B07",
+      "authenticated": true,
+      "statuses": {
+        "200": 5,
+        "401": 1,
+        "403": 1,
+        "409": 6
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cash/finalize-day",
+      "operationId": "finalizeDay",
+      "contract": "B08",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "401": 1,
+        "403": 1,
+        "409": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cash/finalized-day",
+      "operationId": "getFinalDay",
+      "contract": "B08",
+      "authenticated": true,
+      "statuses": {
+        "200": 3,
+        "401": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/staff/commands",
+      "operationId": "staffManage",
+      "contract": "B02",
+      "authenticated": true,
+      "statuses": {
+        "200": 6,
+        "400": 1,
+        "401": 1,
+        "403": 2,
+        "409": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/staff",
+      "operationId": "staffList",
+      "contract": "B02",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/analytics",
+      "operationId": "analytics",
+      "contract": "B10",
+      "authenticated": true,
+      "statuses": {
+        "200": 3,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cash/reconcile-day",
+      "operationId": "reconcileDay",
+      "contract": "B08",
+      "authenticated": true,
+      "statuses": {
+        "200": 3,
+        "401": 1,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/cash/day-revisions",
+      "operationId": "dayRevisions",
+      "contract": "B08",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "401": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/analytics/alerts/refresh",
+      "operationId": "alertRefresh",
+      "contract": "B10",
+      "authenticated": true,
+      "statuses": {
+        "200": 6,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/analytics/alerts/history",
+      "operationId": "alertHistory",
+      "contract": "B10",
+      "authenticated": true,
+      "statuses": {
+        "200": 72,
+        "401": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/analytics/replenishment",
+      "operationId": "replenishment",
+      "contract": "B10",
+      "authenticated": true,
+      "statuses": {
+        "200": 8,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/analytics/replenishment/policy",
+      "operationId": "replenishmentPolicy",
+      "contract": "B10",
+      "authenticated": true,
+      "statuses": {
+        "200": 4,
+        "400": 2,
+        "401": 1,
+        "403": 1,
+        "409": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/reports/closure",
+      "operationId": "closureReport",
+      "contract": "B11",
+      "authenticated": true,
+      "statuses": {
+        "200": 6,
+        "400": 1,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/reports/delivery-target",
+      "operationId": "deliveryTarget",
+      "contract": "B12",
+      "authenticated": true,
+      "statuses": {
+        "200": 3,
+        "401": 1,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/operations/status",
+      "operationId": "operationalStatus",
+      "contract": "B18",
+      "authenticated": true,
+      "statuses": {
+        "200": 1,
+        "401": 2,
+        "403": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/ready",
+      "operationId": "ready",
+      "contract": "B18",
+      "authenticated": false,
+      "statuses": {
+        "200": 3
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/reserve-batch",
+      "operationId": "offlineReserveBatch",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "400": 1,
+        "401": 1,
+        "409": 3
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/reserve",
+      "operationId": "offlineReserve",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 6,
+        "401": 1,
+        "403": 5
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/reconcile",
+      "operationId": "offlineReconcile",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 24,
+        "400": 3,
+        "401": 1,
+        "403": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/budget/reserve",
+      "operationId": "offlineBudgetReserve",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 5,
+        "401": 1,
+        "403": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/budget/reconcile",
+      "operationId": "offlineBudgetReconcile",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 25,
+        "400": 1,
+        "401": 1,
+        "403": 1,
+        "409": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/budget/review",
+      "operationId": "offlineBudgetReview",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 4,
+        "401": 1,
+        "403": 1,
+        "409": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/budget/status",
+      "operationId": "offlineBudgetStatus",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 4,
+        "401": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/budget/return",
+      "operationId": "offlineBudgetReturn",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 4,
+        "401": 1,
+        "409": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/quote/review",
+      "operationId": "offlineQuoteReview",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 5,
+        "401": 1,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/quote/status",
+      "operationId": "offlineQuoteStatus",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 1,
+        "401": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/exception/case",
+      "operationId": "offlineExceptionCase",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 8,
+        "401": 1,
+        "403": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/exception/historical-price",
+      "operationId": "offlineHistoricalPrice",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 8,
+        "400": 3,
+        "401": 1,
+        "403": 6,
+        "409": 7
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/terminal/enroll",
+      "operationId": "offlineTerminalEnroll",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 3,
+        "401": 1,
+        "403": 2,
+        "409": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/terminal/revoke",
+      "operationId": "offlineTerminalRevoke",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/terminal/status",
+      "operationId": "offlineTerminalStatus",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 2,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/terminal/recover",
+      "operationId": "offlineTerminalRecover",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 3,
+        "401": 1,
+        "403": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/offline/abandon",
+      "operationId": "offlineAbandon",
+      "contract": "B14",
+      "authenticated": true,
+      "statuses": {
+        "200": 1,
+        "401": 1,
+        "403": 2,
+        "409": 3
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/sales/discount-authorize",
+      "operationId": "discountAuthorize",
+      "contract": "B07",
+      "authenticated": true,
+      "statuses": {
+        "200": 4,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sales/receipt-pdf",
+      "operationId": "saleReceiptPDF",
+      "contract": "B11",
+      "authenticated": true,
+      "statuses": {
+        "200": 4,
+        "401": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sales/receipt",
+      "operationId": "saleReceipt",
+      "contract": "B07",
+      "authenticated": true,
+      "statuses": {
+        "200": 6,
+        "401": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/weight-label",
+      "operationId": "weightLabel",
+      "contract": "B04",
+      "authenticated": true,
+      "statuses": {
+        "200": 1,
+        "400": 2,
+        "401": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/finance/operating-result",
+      "operationId": "operatingResult",
+      "contract": "B09",
+      "authenticated": true,
+      "statuses": {
+        "200": 5,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/health",
+      "operationId": "health",
+      "contract": "B18",
+      "authenticated": false,
+      "statuses": {
+        "200": 2
+      }
+    }
+  ],
+  "summary": {
+    "declared": 60,
+    "observed": 60,
+    "positive": 60,
+    "authenticated": 56,
+    "authenticatedDenied": 56,
+    "missingPositive": [],
+    "missingAuthentication": []
+  }
+}

@@ -22,5 +22,155 @@ jobs:
         run: python3 scripts/verify_governance.py
       - name: Negative and positive governance tests
         run: python3 -m unittest discover -s tests -v
+      - name: Performance evidence evaluator regression
+        run: python3 -m unittest discover -s tools/performance -v
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: '1.14.5'
+          terraform_wrapper: false
+      - name: AWS blueprint static and mocked admission checks
+        env:
+          TF_IN_AUTOMATION: '1'
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          terraform -chdir=infra/aws fmt -check -recursive
+          terraform -chdir=infra/aws init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=infra/aws validate
+          terraform -chdir=infra/aws test -no-color
       - name: Check whitespace
         run: git diff --check HEAD
+  domain:
+    name: domain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.2'
+      - name: Reproducible dependency install
+        run: npx --yes pnpm@10.16.0 install --frozen-lockfile --ignore-scripts
+      - name: Strict typecheck
+        run: npx --yes pnpm@10.16.0 typecheck
+      - name: Exact domain tests
+        run: npx --yes pnpm@10.16.0 test:domain
+      - name: Durable offline SQLite queue
+        run: node --test services/offline-terminal/queue.test.mjs
+      - name: Offline synchronization coordinator
+        run: node --test services/offline-sync/sync.test.mjs
+  postgres-invariants:
+    name: postgres-invariants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Real PostgreSQL transactions and concurrency
+        run: python3 database/tests/test_stock.py
+  hardware-core:
+    name: hardware-core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.92.0 --profile minimal --component rustfmt --component clippy
+      - name: Rust format
+        run: cargo +1.92.0 fmt --manifest-path services/hardware-bridge/Cargo.toml --check
+      - name: Rust static checks
+        run: cargo +1.92.0 clippy --locked --offline --manifest-path services/hardware-bridge/Cargo.toml --all-targets -- -D warnings
+      - name: Hardware protocol kernel tests
+        run: cargo +1.92.0 test --locked --offline --manifest-path services/hardware-bridge/Cargo.toml
+      - name: Hardware local service format
+        run: cargo +1.92.0 fmt --manifest-path services/hardware-service/Cargo.toml --check
+      - name: Hardware local service static checks
+        run: cargo +1.92.0 clippy --locked --offline --manifest-path services/hardware-service/Cargo.toml --all-targets -- -D warnings
+      - name: Hardware local service IPC and executable tests
+        run: cargo +1.92.0 test --locked --offline --manifest-path services/hardware-service/Cargo.toml
+  api-integration:
+    name: api-integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.22.2'
+      - name: Reproducible install
+        run: npx --yes pnpm@10.16.0 install --frozen-lockfile --ignore-scripts
+      - name: Verify and admit the exact pinned OCI API image
+        run: |
+          python3 tools/supply-chain/test_oci_admission.py
+          bash tools/supply-chain/verify_runtime_base.sh "$RUNNER_TEMP/minimarket-runtime-base"
+          docker buildx create --name minimarket-ci-oci --driver docker-container --driver-opt image=moby/buildkit@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea
+          docker buildx build --builder minimarket-ci-oci --platform linux/amd64 --pull=false --build-arg SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" --provenance=false --sbom=false --output "type=oci,dest=$RUNNER_TEMP/minimarket-api.oci.tar,rewrite-timestamp=true" -f infra/api/Dockerfile .
+          python3 tools/supply-chain/oci_admission.py admit "$RUNNER_TEMP/minimarket-api.oci.tar" --output "$RUNNER_TEMP/oci-admission.json"
+          python3 -c 'import json,os;d=json.load(open(os.environ["RUNNER_TEMP"]+"/oci-admission.json"));open(os.environ["GITHUB_ENV"],"a").write("MINIMARKET_OCI_REF="+d["runtime_reference"]+"\n")'
+      - name: Application SBOM from built image and graph regression
+        run: |
+          node --test tools/supply-chain/sbom.test.mjs
+          bash tools/supply-chain/capture-image.sh "$MINIMARKET_OCI_REF" "$RUNNER_TEMP/minimarket-sbom"
+          python3 tools/supply-chain/test_os_native.py
+          bash tools/supply-chain/capture-os-native.sh "$MINIMARKET_OCI_REF" "$RUNNER_TEMP/minimarket-sbom/os-native"
+          cp "$RUNNER_TEMP/oci-admission.json" "$RUNNER_TEMP/minimarket-sbom/oci-admission.json"
+          cp "$RUNNER_TEMP/minimarket-runtime-base/summary.json" "$RUNNER_TEMP/minimarket-sbom/runtime-base-signature.json"
+          (cd "$RUNNER_TEMP/minimarket-sbom" && sha256sum oci-admission.json runtime-base-signature.json >> SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: application-sbom
+          path: ${{ runner.temp }}/minimarket-sbom/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Authenticated encrypted backup envelope regression
+        run: python3 tools/recovery/test_backup_bundle.py
+      - name: B03 bounded local CSV and XLSX import decoder (pinned isolated Python)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/catalog-parser"
+          "$RUNNER_TEMP/catalog-parser/bin/python" -m pip install --only-binary=:all: --require-hashes -r tools/catalog-import/requirements.txt
+          "$RUNNER_TEMP/catalog-parser/bin/python" -m unittest discover -s tools/catalog-import -v
+          echo "B03_CATALOG_PYTHON=$RUNNER_TEMP/catalog-parser/bin/python" >> "$GITHUB_ENV"
+      - name: Authenticated HTTP, isolated runtime and PostgreSQL recovery
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/b18-spool"
+          B01_HTTP_COVERAGE_PATH="$RUNNER_TEMP/b01-http-coverage.json" B18_INCIDENT_SPOOL_DIR="$RUNNER_TEMP/b18-spool" npx --yes pnpm@10.16.0 exec python3 apps/api/tests/lab.py --recovery --container-image "$MINIMARKET_OCI_REF"
+          python3 services/observability-collector/verify_runtime.py --spool "$RUNNER_TEMP/b18-spool"
+      - name: Verify versioned commercial outbox contract
+        run: node tools/contracts/outbox-contract.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b01-http-coverage
+          path: ${{ runner.temp }}/b01-http-coverage.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Bounded observability regression
+        run: node --test apps/api/tests/observability.test.mjs
+      - name: Independent durable collector regression
+        run: python3 services/observability-collector/test_collector.py
+      - name: Authenticated durable external laboratory relay and crash recovery
+        run: python3 services/observability-collector/test_relay.py
+      - name: Baileys document transport regression (no network)
+        run: node --test apps/api/tests/baileys-transport.test.mjs
+      - name: OpenAPI and SDK drift check
+        run: npx --yes pnpm@10.16.0 check:contract
+      - name: SDK strict types
+        run: npx --yes pnpm@10.16.0 check:sdk
+      - name: Dependency advisory gate
+        run: npx --yes pnpm@10.16.0 audit --audit-level high
+      - name: Exact OCI security gate (no high or critical or secrets)
+        run: |
+          python3 tools/supply-chain/test_security_gate.py
+          python3 tools/supply-chain/security_gate.py "$RUNNER_TEMP/minimarket-api.oci.tar" --admission "$RUNNER_TEMP/oci-admission.json" --cache "$RUNNER_TEMP/minimarket-trivy-cache" --output "$RUNNER_TEMP/minimarket-security" --update-db
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-oci-security-summary
+          path: ${{ runner.temp }}/minimarket-security/summary.json
+          if-no-files-found: warn
+          retention-days: 30

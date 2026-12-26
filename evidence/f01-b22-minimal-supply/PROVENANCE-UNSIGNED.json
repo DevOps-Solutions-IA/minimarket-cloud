@@ -1,0 +1,123 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "minimarket-cloud/api:local-lab-oci-manifest",
+      "digest": {
+        "sha256": "82639b28bacd822202969d25426732a910b9e9bd3de6833138b714dd74507e1f"
+      }
+    },
+    {
+      "name": "minimarket-cloud-api.oci.tar",
+      "digest": {
+        "sha256": "7f05a311c3dae6234ecca3fa89b7e78643bee16ef38fa35505af0d1d412533c3"
+      }
+    }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/blob/phase/f01-backend-infra/tools/supply-chain/README.md#reproducible-oci-release-candidate-local",
+      "externalParameters": {
+        "repository": "https://github.com/DevOps-Solutions-IA/minimarket-cloud",
+        "source_commit": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+        "source_tree": "43df09521d2a407b01417bfe2ac176bd4e9d6d22",
+        "platform": "linux/amd64",
+        "source_date_epoch": 1797895025,
+        "no_cache": true,
+        "pull": false,
+        "output": "type=oci,rewrite-timestamp=true",
+        "provenance_export": false,
+        "sbom_export": false,
+        "scope": "Locally generated unsigned record from measured evidence, no authenticated builder identity or SLSA level asserted."
+      },
+      "internalParameters": {
+        "builder_container": "moby/buildkit@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea"
+      },
+      "resolvedDependencies": [
+        {
+          "uri": "git+https://github.com/DevOps-Solutions-IA/minimarket-cloud",
+          "digest": {
+            "sha1": "88f4af962bf153f04bd0d40d26562d3384aa71e4"
+          }
+        },
+        {
+          "uri": "docker.io/library/node@sha256:59135993a4302ab1a0934d462b54ae756d6826c5d29122f26ea27478928689f0",
+          "digest": {
+            "sha256": "59135993a4302ab1a0934d462b54ae756d6826c5d29122f26ea27478928689f0"
+          }
+        },
+        {
+          "uri": "gcr.io/distroless/nodejs22-debian13@sha256:c9dc1b97b3c2bf6cc2186429f2f074e6f3e47d44aca76a96bee6850e1beaf684",
+          "digest": {
+            "sha256": "c9dc1b97b3c2bf6cc2186429f2f074e6f3e47d44aca76a96bee6850e1beaf684"
+          }
+        },
+        {
+          "uri": "moby/buildkit@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea",
+          "digest": {
+            "sha256": "cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea"
+          }
+        },
+        {
+          "name": "pnpm-lock.yaml",
+          "digest": {
+            "sha256": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2"
+          }
+        },
+        {
+          "name": "infra/api/Dockerfile",
+          "digest": {
+            "sha256": "0feabc3737c13f08bf11a315a9f215860e80c91968c5d77a8acd9936feed8a56"
+          }
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "urn:minimarket-cloud:local-buildkit-laboratory:self-recorded"
+      },
+      "metadata": {
+        "invocationId": "F01-B22-MINIMAL-SUPPLY-001"
+      },
+      "byproducts": [
+        {
+          "name": "application-sbom",
+          "digest": {
+            "sha256": "612e7b6136d3b92ba157e9d32a0c552e794bfb795fbf62b574c8f196c7d7a3a1"
+          }
+        },
+        {
+          "name": "os-native-inventory",
+          "digest": {
+            "sha256": "976581005c8b798620a086bc8008fd37ce9a469a4f53c38acca9a4b0bd91cfda"
+          }
+        },
+        {
+          "name": "exact-vulnerability-report",
+          "digest": {
+            "sha256": "ba2fd6352fa6781659a695343137d8e59598cd58a218de8a687bca196bddbf1f"
+          }
+        },
+        {
+          "name": "filesystem-manifest",
+          "digest": {
+            "sha256": "b9f120aef148a6e9c4442947ba25e642b41c8f5f2a8f1dfeeecd792971bd10f8"
+          }
+        },
+        {
+          "name": "elf-static-dependencies",
+          "digest": {
+            "sha256": "6fa3bd893ce21d7575a82dfaa5ea9364d892499eff7640a9a7ddddf05944e1df"
+          }
+        },
+        {
+          "name": "upstream-signature-verification",
+          "digest": {
+            "sha256": "20d971ab06cdf9a3b045a7b0a817feee5fe9ce3479478a41cd0f9454a35ffef5"
+          }
+        }
+      ]
+    }
+  }
+}

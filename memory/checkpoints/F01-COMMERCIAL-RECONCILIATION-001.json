@@ -1,0 +1,43 @@
+{
+  "id": "F01-COMMERCIAL-RECONCILIATION-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-COMMERCIAL-CONTRACTS-001.json",
+  "parent_sha": "aaa0ca64af5be9fda401838ff8953a65004c7e51",
+  "evidence": "evidence/f01-commercial-reconciliation/TESTS.json",
+  "evidence_sha256": "1b47ad4f5f3c3933b627945ad44713285490520358f11d755e3beaf01a8ce6d4",
+  "local_results": {
+    "api": 84,
+    "postgres": 42,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Exact prior official CI 50124639737; unchanged components"
+    },
+    "total": 266,
+    "executed": 126,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 67,
+    "openapi_operations": 45
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 68,
+    "elapsed_seconds": 14.79,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "3a0f918600444cc7eb5580feef6041c6ce796a7da26a3dc024cc396ef48c47dc",
+    "manifest_sha256": "fed1317b1fc443bc04336996a44eafacf89c57cadf9171e05c53f42f76a8876f"
+  },
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "51f8e21b93679b738378338e400a21c6d248f4b3bf3bb504cf04dee197ddf7eb",
+  "next_action": "Verify official CI. Recover original B21 full-duration capture without repeating it; assess resource overlap and candidate scope. Complete discounted mixed cart focal acceptance, credit terms amendments, remaining independent functional contracts and external gates. F02 locked."
+}

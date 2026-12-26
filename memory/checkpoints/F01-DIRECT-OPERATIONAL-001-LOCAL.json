@@ -1,0 +1,78 @@
+{
+  "id": "F01-DIRECT-OPERATIONAL-001-LOCAL",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-TENDERS-001.json",
+  "parent_sha": "4e1a8e9f584c227a0512a933ef68bb473e8e063a",
+  "evidence": "evidence/f01-direct-operational/TESTS.json",
+  "evidence_sha256": "37fb863713bc814d53f9c09d4b20ee2338117b4f5ae03933b97ae6797a81c7ab",
+  "local_results": {
+    "api": {
+      "passed": 53,
+      "new": 7
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 43,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-TENDERS-001",
+      "reason": "Unchanged implementation; prior official CI 50015489358 completed success"
+    }
+  },
+  "steps": [
+    {
+      "step": 1,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Full atomic cancellation of previously unrefunded identified resellable sales with known cost",
+      "residual": "Damaged, unidentified, expired or unknown-cost goods and already partly refunded sales"
+    },
+    {
+      "step": 2,
+      "result": "PARTIAL",
+      "scope": "Cash and independently attested full electronic refunds for complete cancellation",
+      "residual": "Partial electronic refunds, actual provider authentication and settlement"
+    },
+    {
+      "step": 3,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Mixed tender suspended checkout; failed checkout restores hold",
+      "residual": "Actual provider and operational acceptance"
+    },
+    {
+      "step": 4,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Immutable elapsed-day as-of cash, payment and finance snapshot; prior open shifts and unresolved funds blocked",
+      "residual": "Fiscal close, real provider settlement, late-event adjustments"
+    },
+    {
+      "step": 5,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Admin/cashier enrollment, MFA proof, cashier activation/deactivation, immutable audit",
+      "residual": "Administrator lifecycle and distributed operational acceptance"
+    },
+    {
+      "step": 6,
+      "result": "PARTIAL",
+      "scope": "Versioned cashier password reset and session revocation",
+      "residual": "Administrator emergency recovery operation awaiting connector review; distributed rate limits"
+    },
+    {
+      "step": 7,
+      "result": "LOCAL_PASS_SCOPED",
+      "scope": "Persistent PostgreSQL net sales, unit-separated quantity rank, revenue rank, known margin and stock/expiry alerts",
+      "residual": "Margin ranking, persistent alert transitions and replenishment workflow"
+    }
+  ],
+  "contracts_closed": [],
+  "publication": "HOLD_PENDING_CONNECTOR_REVIEW",
+  "next_action": "Reconcile exact pending administrator recovery review, validate recovery HTTP and Prisma if authorized, preserve these local results; recertify affected delta before publication. Real provider remains external gate."
+}

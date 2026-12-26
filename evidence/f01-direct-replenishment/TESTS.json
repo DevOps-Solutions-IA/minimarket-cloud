@@ -1,0 +1,91 @@
+{
+  "id": "F01-DIRECT-REPLENISHMENT-001",
+  "phase": "F01",
+  "parent_sha": "60cd9839d55beab81a2db16bd107f7a8b94b7a7e",
+  "recorded_at": "2026-12-17T13:28:49.905581+00:00",
+  "source_sha256": {
+    "README.md": "6327952f60ceb1254b30d720e65741ccbf1c1f1c6d1a3d8b17d5635ab53744a8",
+    "apps/api/src/app.ts": "7608893330d7747be47778aed3428603c6a58a120cf1f7198d5e7a863c5272cb",
+    "apps/api/src/contracts.ts": "e08de5a76ef3a0c36e30626aa5ce4aa1ce49381e1af88df3c90e44900dd111d4",
+    "apps/api/src/retail.ts": "9763a2684304ac81813d912e1a230050e17f958e3d7fdfc3b2648354d107aa13",
+    "apps/api/tests/http.test.mjs": "ecb727c4ae3d815153bf860c0d57c869cbdd80ba9618f63e46cfcbd53da2daba",
+    "apps/api/tests/lab.py": "fdd961151431757061cf01a2537a29b2a283118456f5dcb26455855a41d405d6",
+    "database/api_grants.sql": "860784f7135bdb0b403004a82d97f00b6e7e52b42509d242b01c2c7ccd47e8fd",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5",
+    "docs/api/openapi.v1.json": "8807a2f72f88b8a4803c2d99713fc47eea2dd224ffda0c1ec21fda65db85ade6",
+    "docs/architecture/ADR-0009-whatsapp-transport.md": "fb51ad8d1f3a5136ec34cd613079b57630e611c7fc9247d8f896ebd4a3f6fe9e",
+    "docs/architecture/ADR-0010-replenishment.md": "34eb5b0d0ebe7e6f902a569bf043a326d146717eb593d6ee0934bc0800e72455",
+    "governance/ACCEPTANCE.md": "2fbe2cb8ed37ad3ef87768d68d9342a9f8991564d5e7ca580a9e0f9aa6640f5a",
+    "governance/PRODUCT.md": "cb05a749ac3b3fc286c2f1dcd256bf48c2b1511223cc0a733149f8089be9b4a5",
+    "governance/phase-contracts.json": "658ffca4528255ecaa21e13e92e6cb32d486ab3f68bd5dd54f7d943647e24e2f",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "d92cfb1c2813ed184327780156d7656b8652ff74462d5edb864ef1dc73d87d56",
+    "memory/OPEN-DECISIONS.json": "a17b3e73bef9aae088757d379728d37b7011abad1d32480019be94067a90179f",
+    "packages/api-client/src/schema.ts": "d0a32b3e0afb67dab60c899217d09ba9459fb1b2e12fb25ba9f86ce9c4b3f0ff",
+    "prisma/schema.prisma": "2b7c2e4fc8a8f49663d7491cf7ffdc1e054eef04e2833f3457d6dc3308798cf5"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d"
+  },
+  "private_log_sha256": {
+    "recovery-first.log": "da30e3a390da6b39a5e835d56939e63e9714afb299138328f35c7f07afa53f8f",
+    "prisma-introspect.log": "3e4674d331cf52971fd992069d2c20afce5f5878221ac89f44332b602650ffbe",
+    "postgres-final.log": "9ef2d2eea9cc46ecb009b95fab2bb030686d9fe5d744f0a9389d88fbc6bfa93b",
+    "generate.log": "03f2a807dfeea931975a0bceaf9924760a3afa84d270815499fee14636a9c0e4",
+    "governance.log": "ca805b3ae2c80fa30ce8cfa43c0c21a923ecf26bfdbe7c980d259a7e3dc2310e",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": {
+      "passed": 61,
+      "new": 2
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "governance": {
+      "passed": 48
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "prisma_models": 49,
+    "openapi_operations": 34,
+    "reused": {
+      "domain": 33,
+      "hardware": 13,
+      "source": "official CI 50060255540; no source changes"
+    }
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 50,
+    "elapsed_seconds": 10.53,
+    "backup_sha256": "1343a20f23894e07e2e445e99b6d7ef4af43b283c9cf62fc559f3ea6d44a6f83",
+    "restore_manifest_sha256": "9165f5750694305e862be0f6fcd0f62f9838135f4f96a36a243db924b46447f0",
+    "tls": "TLS 1.3 verify-full with SCRAM channel binding",
+    "negative_controls": 6
+  },
+  "contracts": {
+    "B10": {
+      "status": "PARTIAL",
+      "implemented": "Versioned replenishment policy, current inventory position, net demand, outstanding receipts, shelf-life caps, unit-aware paginated suggestions",
+      "remaining": "Operational load and notifications; no automatic purchasing"
+    },
+    "B12": {
+      "status": "BLOCKED",
+      "decision": "Owner-selected Baileys provisioner supersedes official adapter; previous criterion preserved in ADR-0009",
+      "remaining": "Actual provisioner interface and version, isolated session and authorized delivery"
+    }
+  },
+  "contracts_closed": [],
+  "policy_change": "Only B12 transport in canonical phase contracts; preserve historical policy hashes in private journal. No reduced delivery or certification requirements.",
+  "limitations": "No real WhatsApp linking or sending, no purchase automation, no provider/production activation or external acceptance. No additional CLI inference."
+}

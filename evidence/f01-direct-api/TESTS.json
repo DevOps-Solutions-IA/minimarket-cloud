@@ -1,0 +1,207 @@
+{
+  "id": "F01-DIRECT-API-001",
+  "phase": "F01",
+  "scope": "Isolated authenticated HTTP API, Prisma and canonical migration adoption; partial contracts only",
+  "recorded_at": "2026-12-17T07:40:04.898727+00:00",
+  "parent_sha": "b0e5dee5a525c7462c8b2bef0e4490412a93266c",
+  "stack": {
+    "node": "22.22.2",
+    "nestjs": "11.2.14",
+    "prisma": "6.19.3",
+    "postgresql": "16.14",
+    "typescript": "5.9.3",
+    "openapi": "3.1.0"
+  },
+  "source_sha256": {
+    "package.json": "ee2f62b01be8b298afe1617f2123ab520fc2bbbab8f98427b1d73d87b613d3e6",
+    "pnpm-lock.yaml": "43964d69d120022191534b749fb48f1f9fc6da23e250cc4708ddcfd9b7c9f6d2",
+    "tsconfig.api.json": "03caef6f8412e3871d24b2466c1cd123e4f0f398db5c86c60b25c3f8ab247edc",
+    "tsconfig.sdk.json": "123ca2e16428e8c276c3c7a31009cfa97dea544e7889fba5359a3bb4bd9c5419",
+    "database/migrate.py": "c2c5c2f6dc0281a10af49e595da40199f9353b703fe41a886f4ead8962c77a04",
+    "database/api_grants.sql": "b7b6cb540eb4a63f7997f07f8ebc50452c029803a17d5668204aab25eb2f658d",
+    "prisma/schema.prisma": "a0b45be162e86f6faa9bcab6b4024af27e97c820767606be0df4971f71cf40df",
+    "scripts/api-contract.mjs": "f18477a44bfe30cb64f978209047502b5031ffa3ffe28983c537938c18139187",
+    "docs/api/openapi.v1.json": "327fd59145cc847331820720ea1142ff7501b8cdc1fdc637575fb8997149882c",
+    ".github/workflows/governance.yml": "5f7aece198be5df7441575ae04f116fcb7700907759c6df76a6dfc6c87fb8bbd",
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "apps/api/src/app.ts": "65d81ceff9468ca7615acb77ec8e8a4407c3b5eecbf4f4e016e196408cba978d",
+    "apps/api/src/auth.ts": "06fa41de18220099e161afcfd4ace1a4096a1ecc78bcdf78346e5f5063f5235c",
+    "apps/api/src/contracts.ts": "e194bd0c40173761bb1b09835498298d514b54689dbf1c153b3f4feef375a509",
+    "apps/api/src/credentials.ts": "d2ad7dc1b7512618a66175504cde40c32a9efe582cc26fd9cc44221f796c562d",
+    "apps/api/src/db.ts": "162ea7693f1fb3e6653f964c610c8fc290bdb0b812f973d4645ad77caa927865",
+    "apps/api/src/main.ts": "e2bfe44aa9ab7446160c7fe190a4d35f2b0bea1a0bdcc6d5fb4cef4effd9768a",
+    "apps/api/src/retail.ts": "d008b6d9166c38f7a0961fd29a7ffcbf3c4d3dfe5c1a287e42a7be60b1b7de77",
+    "apps/api/tests/http.test.mjs": "67d5a9dddd1b2692aa9be24f6ae2d38ef885c4d25552aa6e4e8bd94ef1cd49e8",
+    "apps/api/tests/lab.py": "bf9492f8dcf2b84aa20fb99ed04847d215eb39bfca8e216b2bf075759ff7c2fb",
+    "packages/api-client/src/client.ts": "971fedc3c57f3ae652b8ad160bad9f64d7919f4f18a2ceb57afd76428c2386cf",
+    "packages/api-client/src/schema.ts": "2758b06d3972bb29425c889db9f6bd2bf6b5bc78dc1f3363c01c22cb910c7166",
+    "packages/api-client/tests/types.ts": "4d8a8017ceef65662fb3445fa3f92b11f9efa0d1a29f6fe89575e1cd74a825a7"
+  },
+  "private_log_sha256": {
+    "api-before-sdk.log": "1b49fad52f748a85072f61b4671b89849db1497451c78cf665c622c0d7c0ab10",
+    "api-tests.log": "d8015fcbfd4730b1ac4e552ea233dec53e65c20955840ef9baae775422ac20f9",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "dependency-audit-corrected.json": "da6f19655094efbd2ead11156f02ae101a09958124393188579cffc243aa3569",
+    "dependency-audit-final.json": "d52ba1570b09a7d0191185c6f44c1541be05d21470817360738d7db883fb345e",
+    "dependency-audit-original.json": "ab16e556a9a93c14738ec4fa8e528b89e54c56be2aec11c40d5abfa1a3acd417",
+    "domain-tests.log": "3e2864098dfffa430c91686db5ebc3032a7f5b6770c2523b29affef4a38de408",
+    "domain-typecheck.log": "e22c609e7443ecd72fe330a1f7f17cf7f90e99ec82ac0e7f5243d2d04846b40a",
+    "governance-structure.log": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5",
+    "governance-tests.log": "0570efc014ab45d3b9bca535643f7be1e7c7185495e89581d50e9054bed9af63",
+    "install.log": "5e58ddb8fdd96980404140ec0be2acf3975b6a1764364212ce484e814b6c9dc4",
+    "postgres-regression.log": "55d61f84c204a27577894a3e1d457f29315c04a1b03050e502364ccee744f882",
+    "sdk-typecheck.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api_http": {
+      "passed": 18,
+      "total": 18
+    },
+    "domain": {
+      "passed": 33,
+      "total": 33
+    },
+    "postgres_regression": {
+      "passed": 42,
+      "total": 42
+    },
+    "governance": {
+      "passed": 48,
+      "total": 48
+    },
+    "sdk_typecheck": "PASS",
+    "contract_drift": "PASS",
+    "migration_history": "PASS",
+    "historical_sale_preserved": "PASS",
+    "nonlogin_schema_owner": "PASS",
+    "dependency_audit": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0
+      },
+      "dependencies": 183,
+      "devDependencies": 0,
+      "optionalDependencies": 0,
+      "totalDependencies": 183
+    },
+    "hardware_reused": {
+      "passed": 13,
+      "total": 13,
+      "source": "F01-DELEGATED-REVIEW-001",
+      "reason": "No hardware files changed"
+    }
+  },
+  "commands": [
+    {
+      "command": "pnpm install --frozen-lockfile --ignore-scripts",
+      "exit": 0,
+      "log": "install.log"
+    },
+    {
+      "command": "pnpm typecheck",
+      "exit": 0,
+      "log": "domain-typecheck.log"
+    },
+    {
+      "command": "pnpm test:domain",
+      "exit": 0,
+      "log": "domain-tests.log"
+    },
+    {
+      "command": "pnpm test:api",
+      "exit": 0,
+      "log": "api-tests.log"
+    },
+    {
+      "command": "pnpm check:contract",
+      "exit": 0,
+      "log": "contract.log"
+    },
+    {
+      "command": "pnpm check:sdk",
+      "exit": 0,
+      "log": "sdk-typecheck.log"
+    },
+    {
+      "command": "python3 scripts/verify_governance.py",
+      "exit": 0,
+      "log": "governance-structure.log"
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "exit": 0,
+      "log": "governance-tests.log"
+    },
+    {
+      "command": "python3 database/tests/test_stock.py",
+      "exit": 0,
+      "log": "postgres-regression.log"
+    }
+  ],
+  "historical_failures": [
+    {
+      "stage": "Prisma initial client generation",
+      "result": "P1012: introspected one-to-one current_price relation lacked exact composite unique list",
+      "resolution": "Mapped inverse relation as list; no database constraints modified; final Prisma generation and real API passed"
+    },
+    {
+      "stage": "TypeScript API build",
+      "result": "TS2748 ambient const enum from @node-rs/argon2 under verbatimModuleSyntax",
+      "resolution": "Use documented Argon2id enum value with typed Options; strict build and Argon2id database login passed"
+    },
+    {
+      "stage": "Standalone Prisma validation",
+      "result": "P1012 DATABASE_URL absent outside test environment",
+      "resolution": "Generate and validate through isolated laboratory configuration; no production credentials"
+    },
+    {
+      "stage": "Initial dependency audit",
+      "result": "3 high advisories in @prisma/config transitives effect and deepmerge-ts",
+      "resolution": "Prisma 6.19.3 and pinned overrides effect 3.22.1, deepmerge-ts 8.0.2; final audit 0 advisories, integration rerun"
+    }
+  ],
+  "contracts": {
+    "B01": {
+      "status": "PARTIAL",
+      "new": "NestJS real HTTP routes, versioned OpenAPI, generated SDK, ADR and drift checks",
+      "remaining": "All remaining business endpoint contracts, event schemas and full traceability/compatibility"
+    },
+    "B02": {
+      "status": "PARTIAL",
+      "new": "Argon2id, opaque hashed tokens, mandatory admin TOTP with replay prevention, encrypted secret, revocation and role/store-bound permission checks; restricted database runtime",
+      "remaining": "Real account provisioning, credential recovery/rotation workflow, durable distributed throttle, audit and session cleanup"
+    },
+    "B03": {
+      "status": "PARTIAL",
+      "new": "Authenticated paginated catalog with exact prices and available stock",
+      "remaining": "Admin CRUD, categories, taxes, promotions and import"
+    },
+    "B07": {
+      "status": "PARTIAL",
+      "new": "Authenticated atomic cash checkout and replay through HTTP",
+      "remaining": "Discounts, returns, suspended sales, external payments and fiscal scope"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "new": "Open, admin movement and blind close through HTTP with existing transactional kernel",
+      "remaining": "Mixed payments, refunds, daily consolidation, offline close gates"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "new": "18 introspected Prisma models, canonical additive migration and ordered checksummed journal, actual previous-data upgrade",
+      "remaining": "Operational database TLS, backup/restore, staging and infrastructure"
+    },
+    "B22": {
+      "status": "PARTIAL",
+      "new": "Strict API/SDK types, HTTP integration, generated contract drift and dependency audit, official CI job defined",
+      "remaining": "Full supply-chain and release certification"
+    }
+  },
+  "contracts_closed": [],
+  "restrictions": "No production deployment, no default identities, no external resources or real payments. Codex and Antigravity inference calls in this checkpoint: zero."
+}

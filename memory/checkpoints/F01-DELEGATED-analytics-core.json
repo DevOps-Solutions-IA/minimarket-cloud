@@ -1,0 +1,44 @@
+{
+  "id": "F01-DELEGATED-analytics-core",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-MULTIAGENT-001.json",
+  "base_sha": "70c95d0e6692a6a5eb94795e7f194b31fd99a38d",
+  "worker_sha": "46baedc9902f10dafa08e4a2136ab609bd2d689f",
+  "contract": "B10",
+  "contract_status": "PARTIAL",
+  "files": {
+    "packages/domain/src/analytics.ts": "f77bba82139dd06760aee7f52dbcd8612dc93cc286ac3ae09466d9d90be41e08",
+    "packages/domain/tests/analytics.test.mjs": "91137836bfd0455ac7e6a494abc5fefa9d8a41e238c99d8771f75fd43f1477ad"
+  },
+  "checks": [
+    {
+      "command": [
+        "/home/wundah/minimarket-cloud/node_modules/.bin/tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "exit": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "packages/domain/tests/analytics.test.mjs"
+      ],
+      "exit": 0,
+      "sha256": "a3c49b637f3b59e8b82eccb2b1281601f8f919f121a97795d2097a1f32a6ce8c"
+    }
+  ],
+  "provider": "antigravity",
+  "usage": {
+    "input_tokens": 60760,
+    "output_tokens": 20255,
+    "thinking_tokens": 6954,
+    "cache_read_tokens": 346830,
+    "total_tokens": 81015
+  },
+  "limitations": "Isolated implementation and selected tests; no complete contract or external acceptance."
+}

@@ -1,0 +1,1775 @@
+// SQL migrations are authoritative; never use db push or Prisma migrate.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model account_recovery {
+  tenant_id  String     @db.Uuid
+  staff_id   String     @db.Uuid
+  token_hash String     @unique
+  issued_at  DateTime   @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  used_at    DateTime?  @db.Timestamptz(6)
+  credential credential @relation(fields: [tenant_id, staff_id], references: [tenant_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, staff_id])
+}
+
+model admin_command {
+  tenant_id   String      @db.Uuid
+  store_id    String      @db.Uuid
+  request_id  String      @db.Uuid
+  actor_id    String      @db.Uuid
+  action      String
+  input       Json
+  result      Json
+  created_at  DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model auth_rate_bucket {
+  slot       Int       @id
+  kind       String?
+  digest     String?
+  expires_at DateTime? @db.Timestamptz(6)
+  attempts   Int       @default(0)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model auth_session {
+  token_hash         String      @id
+  tenant_id          String      @db.Uuid
+  store_id           String      @db.Uuid
+  staff_id           String      @db.Uuid
+  credential_version BigInt
+  role               staff_role
+  created_at         DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  expires_at         DateTime    @db.Timestamptz(6)
+  revoked_at         DateTime?   @db.Timestamptz(6)
+  credential         credential  @relation(fields: [tenant_id, staff_id], references: [tenant_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  staff_store        staff_store @relation(fields: [tenant_id, store_id, staff_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenant_id, staff_id, expires_at], map: "auth_session_staff")
+}
+
+model cart_command {
+  tenant_id   String      @db.Uuid
+  store_id    String      @db.Uuid
+  request_id  String      @db.Uuid
+  actor_id    String      @db.Uuid
+  action      String
+  input       Json
+  result      Json
+  created_at  DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart_line {
+  tenant_id        String             @db.Uuid
+  store_id         String             @db.Uuid
+  cart_id          String             @db.Uuid
+  product_id       String             @db.Uuid
+  quantity         BigInt
+  price_version    BigInt
+  suspended_cart   suspended_cart     @relation(fields: [tenant_id, store_id, cart_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  product_price    product_price      @relation(fields: [tenant_id, store_id, product_id, price_version], references: [tenant_id, store_id, product_id, version], onDelete: NoAction, onUpdate: NoAction)
+  cart_lot         cart_lot[]
+  cart_stock_event cart_stock_event[]
+
+  @@id([tenant_id, store_id, cart_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart_lot {
+  tenant_id  String    @db.Uuid
+  store_id   String    @db.Uuid
+  cart_id    String    @db.Uuid
+  product_id String    @db.Uuid
+  lot_id     String    @db.Uuid
+  quantity   BigInt
+  cart_line  cart_line @relation(fields: [tenant_id, store_id, cart_id, product_id], references: [tenant_id, store_id, cart_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot  stock_lot @relation(fields: [tenant_id, store_id, lot_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, cart_id, product_id, lot_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model cart_stock_event {
+  tenant_id      String         @db.Uuid
+  store_id       String         @db.Uuid
+  request_id     String         @db.Uuid
+  cart_id        String         @db.Uuid
+  product_id     String         @db.Uuid
+  actor_id       String         @db.Uuid
+  kind           stock_kind
+  quantity       BigInt
+  staff_store    staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  cart_line      cart_line      @relation(fields: [tenant_id, store_id, cart_id, product_id], references: [tenant_id, store_id, cart_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement stock_movement @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+  @@unique([tenant_id, store_id, cart_id, product_id, kind])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cash_movement {
+  tenant_id    String      @db.Uuid
+  store_id     String      @db.Uuid
+  request_id   String      @db.Uuid
+  shift_id     String      @db.Uuid
+  actor_id     String      @db.Uuid
+  kind         cash_kind
+  amount_minor BigInt
+  reason       String
+  sale_id      String?     @db.Uuid
+  created_at   DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store  staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  sale         sale?       @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift   cash_shift  @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+  @@unique([tenant_id, store_id, sale_id])
+  @@index([tenant_id, store_id, shift_id], map: "cash_shift_movements")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cash_shift {
+  tenant_id                                                             String                        @db.Uuid
+  store_id                                                              String                        @db.Uuid
+  id                                                                    String                        @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  register_id                                                           String                        @db.Uuid
+  actor_id                                                              String                        @db.Uuid
+  open_request_id                                                       String                        @db.Uuid
+  opening_minor                                                         BigInt
+  opened_at                                                             DateTime                      @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  close_request_id                                                      String?                       @db.Uuid
+  closed_at                                                             DateTime?                     @db.Timestamptz(6)
+  close_actor_id                                                        String?                       @db.Uuid
+  expected_minor                                                        BigInt?
+  counted_minor                                                         BigInt?
+  difference_minor                                                      BigInt?
+  cash_movement                                                         cash_movement[]
+  staff_store_cash_shift_tenant_id_store_id_actor_idTostaff_store       staff_store                   @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store", fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  staff_store_cash_shift_tenant_id_store_id_close_actor_idTostaff_store staff_store?                  @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store", fields: [tenant_id, store_id, close_actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  register                                                              register                      @relation(fields: [tenant_id, store_id, register_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_budget                                                        offline_budget[]
+  offline_reserve_batch                                                 offline_reserve_batch[]
+  offline_sale_lease                                                    offline_sale_lease[]
+  payment_confirmation                                                  payment_confirmation[]
+  sale                                                                  sale[]
+  sale_cancellation                                                     sale_cancellation[]
+  sale_discount_authorization                                           sale_discount_authorization[]
+  sale_refund                                                           sale_refund[]
+  suspended_cart                                                        suspended_cart[]
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, close_request_id])
+  @@unique([tenant_id, store_id, open_request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model category {
+  tenant_id String    @db.Uuid
+  id        String    @db.Uuid
+  name      String
+  tenant    tenant    @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product   product[]
+
+  @@id([tenant_id, id])
+  @@unique([tenant_id, name])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model closure_report {
+  tenant_id             String                 @db.Uuid
+  store_id              String                 @db.Uuid
+  kind                  String
+  closure_id            String                 @db.Uuid
+  captured_at           DateTime               @db.Timestamptz(6)
+  snapshot              Json
+  store                 store                  @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  document_delivery_job document_delivery_job?
+
+  @@id([tenant_id, store_id, kind, closure_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model completed_payment_refund {
+  tenant_id       String       @db.Uuid
+  store_id        String       @db.Uuid
+  confirmation_id String       @db.Uuid
+  cancellation_id String       @db.Uuid
+  provider        String
+  reference       String
+  evidence_sha256 String
+  amount_minor    BigInt
+  refunded_at     DateTime     @db.Timestamptz(6)
+  sale_payment    sale_payment @relation(fields: [tenant_id, store_id, confirmation_id], references: [tenant_id, store_id, confirmation_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, confirmation_id])
+  @@unique([provider, reference])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model credential {
+  tenant_id        String            @db.Uuid
+  staff_id         String            @db.Uuid
+  username         String
+  password_hash    String
+  mfa_ciphertext   String?
+  version          BigInt            @default(1)
+  last_mfa_step    BigInt?
+  account_recovery account_recovery?
+  auth_session     auth_session[]
+  staff            staff             @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, staff_id])
+  @@unique([tenant_id, username])
+}
+
+model current_price {
+  tenant_id        String             @db.Uuid
+  store_id         String             @db.Uuid
+  product_id       String             @db.Uuid
+  version          BigInt
+  product_price    product_price      @relation(fields: [tenant_id, store_id, product_id, version], references: [tenant_id, store_id, product_id, version], onDelete: NoAction, onUpdate: NoAction)
+  online_promotion online_promotion[]
+
+  @@id([tenant_id, store_id, product_id])
+}
+
+model daily_closure {
+  tenant_id            String                 @db.Uuid
+  store_id             String                 @db.Uuid
+  day                  DateTime               @db.Date
+  id                   String                 @db.Uuid
+  actor_id             String                 @db.Uuid
+  snapshot             Json
+  created_at           DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  daily_reconciliation daily_reconciliation[]
+
+  @@id([tenant_id, store_id, day])
+  @@unique([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model daily_reconciliation {
+  tenant_id     String        @db.Uuid
+  store_id      String        @db.Uuid
+  day           DateTime      @db.Date
+  id            String        @db.Uuid
+  version       BigInt
+  actor_id      String        @db.Uuid
+  reason        String
+  snapshot      Json
+  created_at    DateTime      @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store   staff_store   @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  daily_closure daily_closure @relation(fields: [tenant_id, store_id, day], references: [tenant_id, store_id, day], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, day, version])
+  @@unique([tenant_id, store_id, id])
+}
+
+model document_delivery_event {
+  tenant_id             String                @db.Uuid
+  store_id              String                @db.Uuid
+  id                    BigInt                @default(autoincrement())
+  job_id                String                @db.Uuid
+  state                 String
+  attempt               Int
+  reason                String
+  created_at            DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  document_delivery_job document_delivery_job @relation(fields: [tenant_id, store_id, job_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model document_delivery_job {
+  tenant_id                String                    @db.Uuid
+  store_id                 String                    @db.Uuid
+  id                       String                    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind                     String
+  closure_id               String                    @db.Uuid
+  target_version           BigInt
+  status                   String                    @default("PENDING")
+  attempts                 Int                       @default(0)
+  next_at                  DateTime                  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  lease_id                 String?                   @db.Uuid
+  lease_until              DateTime?                 @db.Timestamptz(6)
+  document_sha256          String?
+  provider_reference       String?
+  created_at               DateTime                  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  document_delivery_event  document_delivery_event[]
+  closure_report           closure_report            @relation(fields: [tenant_id, store_id, kind, closure_id], references: [tenant_id, store_id, kind, closure_id], onDelete: NoAction, onUpdate: NoAction)
+  document_delivery_target document_delivery_target  @relation(fields: [tenant_id, store_id, target_version], references: [tenant_id, store_id, version], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, kind, closure_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model document_delivery_target {
+  tenant_id             String                  @db.Uuid
+  store_id              String                  @db.Uuid
+  version               BigInt
+  actor_id              String                  @db.Uuid
+  request_id            String                  @db.Uuid
+  target                String
+  enabled               Boolean
+  created_at            DateTime                @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  document_delivery_job document_delivery_job[]
+  staff_store           staff_store             @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, version])
+  @@unique([tenant_id, store_id, request_id])
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model document_worker_scope {
+  login_role Unsupported("name")
+  tenant_id  String              @db.Uuid
+  store_id   String              @db.Uuid
+  store      store               @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([login_role, tenant_id, store_id])
+  @@ignore
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model inventory_alert_event {
+  tenant_id  String   @db.Uuid
+  store_id   String   @db.Uuid
+  id         BigInt   @default(autoincrement())
+  product_id String   @db.Uuid
+  alert_type String
+  transition String
+  observed   Decimal  @db.Decimal
+  threshold  Decimal  @db.Decimal
+  created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  product    product  @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  store      store    @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@index([tenant_id, store_id, product_id, alert_type, id(sort: Desc)], map: "inventory_alert_latest")
+}
+
+model inventory_alert_scan {
+  tenant_id  String   @db.Uuid
+  store_id   String   @db.Uuid
+  scanned_at DateTime @db.Timestamptz(6)
+  store      store    @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model inventory_count {
+  tenant_id        String      @db.Uuid
+  store_id         String      @db.Uuid
+  id               String      @db.Uuid
+  product_id       String      @db.Uuid
+  lot_id           String      @db.Uuid
+  actor_id         String      @db.Uuid
+  expected_version BigInt
+  prior_quantity   BigInt
+  counted_quantity BigInt
+  quantity_delta   BigInt
+  added_cost_minor BigInt?
+  reason           String
+  created_at       DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store      staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot        stock_lot   @relation(fields: [tenant_id, store_id, lot_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value      stock_value @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model legacy_opening_group {
+  tenant_id           String                @db.Uuid
+  store_id            String                @db.Uuid
+  id                  String                @db.Uuid
+  product_id          String                @db.Uuid
+  actor_id            String                @db.Uuid
+  quantity            BigInt
+  cost_minor          BigInt
+  observed_version    BigInt
+  reference           String
+  reason              String
+  created_at          DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store         staff_store           @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value         stock_value           @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  legacy_opening_item legacy_opening_item[]
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, id, product_id])
+  @@unique([tenant_id, store_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model legacy_opening_item {
+  tenant_id            String               @db.Uuid
+  store_id             String               @db.Uuid
+  id                   String               @db.Uuid
+  group_id             String               @db.Uuid
+  product_id           String               @db.Uuid
+  quantity             BigInt
+  cost_minor           BigInt
+  batch                String
+  expires_on           DateTime?            @db.Date
+  evidence_reference   String
+  legacy_opening_group legacy_opening_group @relation(fields: [tenant_id, store_id, group_id, product_id], references: [tenant_id, store_id, id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot_origin     stock_lot_origin[]
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model legacy_stock_opening {
+  tenant_id        String             @db.Uuid
+  store_id         String             @db.Uuid
+  id               String             @db.Uuid
+  product_id       String             @db.Uuid
+  actor_id         String             @db.Uuid
+  quantity         BigInt
+  cost_minor       BigInt
+  observed_version BigInt
+  batch            String
+  expires_on       DateTime?          @db.Date
+  reference        String
+  reason           String
+  created_at       DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store      staff_store        @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value      stock_value        @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot_origin stock_lot_origin[]
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model lot_allocation {
+  tenant_id      String         @db.Uuid
+  store_id       String         @db.Uuid
+  request_id     String         @db.Uuid
+  lot_id         String         @db.Uuid
+  quantity       BigInt
+  stock_lot      stock_lot      @relation(fields: [tenant_id, store_id, lot_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement stock_movement @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id, lot_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_budget {
+  tenant_id                       String                           @db.Uuid
+  store_id                        String                           @db.Uuid
+  id                              String                           @db.Uuid
+  shift_id                        String                           @db.Uuid
+  terminal_id                     String                           @db.Uuid
+  cashier_id                      String                           @db.Uuid
+  issued_at                       DateTime                         @db.Timestamptz(6)
+  expires_at                      DateTime                         @db.Timestamptz(6)
+  grant_snapshot                  Json
+  staff_store                     staff_store                      @relation(fields: [tenant_id, store_id, cashier_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift                      cash_shift                       @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  register                        register                         @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_budget_generation       offline_budget_generation[]
+  offline_budget_intent           offline_budget_intent[]
+  offline_budget_return           offline_budget_return?
+  offline_terminal_budget_binding offline_terminal_budget_binding?
+
+  @@id([tenant_id, store_id, id])
+}
+
+model offline_budget_exception {
+  tenant_id                         String                              @db.Uuid
+  store_id                          String                              @db.Uuid
+  request_id                        String                              @db.Uuid
+  reason                            String
+  created_at                        DateTime                            @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget_intent             offline_budget_intent               @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_budget_review             offline_budget_review[]
+  offline_exception_observation     offline_exception_observation[]
+  offline_historical_price_approval offline_historical_price_approval[]
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_budget_generation {
+  tenant_id      String          @db.Uuid
+  store_id       String          @db.Uuid
+  budget_id      String          @db.Uuid
+  version        Int
+  cart_id        String?         @db.Uuid
+  remaining      Json
+  created_at     DateTime        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget offline_budget  @relation(fields: [tenant_id, store_id, budget_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  suspended_cart suspended_cart? @relation(fields: [tenant_id, store_id, cart_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, budget_id, version])
+  @@unique([tenant_id, store_id, cart_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_budget_intent {
+  tenant_id                 String                     @db.Uuid
+  store_id                  String                     @db.Uuid
+  request_id                String                     @db.Uuid
+  budget_id                 String                     @db.Uuid
+  payload                   String
+  payload_hash              String
+  lines                     Json
+  total_minor               BigInt
+  received_minor            BigInt
+  change_minor              BigInt
+  created_at                DateTime                   @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget_exception  offline_budget_exception?
+  offline_budget            offline_budget             @relation(fields: [tenant_id, store_id, budget_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_budget_resolution offline_budget_resolution?
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_budget_resolution {
+  tenant_id             String                @db.Uuid
+  store_id              String                @db.Uuid
+  request_id            String                @db.Uuid
+  action                String
+  created_at            DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget_intent offline_budget_intent @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_budget_return {
+  tenant_id      String         @db.Uuid
+  store_id       String         @db.Uuid
+  budget_id      String         @db.Uuid
+  actor_id       String         @db.Uuid
+  reason         String
+  created_at     DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store    staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_budget offline_budget @relation(fields: [tenant_id, store_id, budget_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, budget_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_budget_review {
+  tenant_id                String                   @db.Uuid
+  store_id                 String                   @db.Uuid
+  request_id               String                   @db.Uuid
+  actor_id                 String                   @db.Uuid
+  action                   String
+  reason                   String
+  created_at               DateTime                 @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store              staff_store              @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_budget_exception offline_budget_exception @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id, action])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_exception_observation {
+  tenant_id                String                    @db.Uuid
+  store_id                 String                    @db.Uuid
+  kind                     String
+  request_id               String                    @db.Uuid
+  quote_request_id         String?                   @db.Uuid
+  budget_request_id        String?                   @db.Uuid
+  payload_hash             String
+  reason                   String
+  observed_at              DateTime                  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget_exception offline_budget_exception? @relation(fields: [tenant_id, store_id, budget_request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_quote_exception  offline_quote_exception?  @relation(fields: [tenant_id, store_id, quote_request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, kind, request_id, reason])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_historical_price_approval {
+  tenant_id                String                    @db.Uuid
+  store_id                 String                    @db.Uuid
+  kind                     String
+  request_id               String                    @db.Uuid
+  quote_request_id         String?                   @db.Uuid
+  budget_request_id        String?                   @db.Uuid
+  payload_hash             String
+  evidence_sha256          String
+  verified_net_cash_minor  BigInt
+  actor_id                 String                    @db.Uuid
+  reason                   String
+  created_at               DateTime                  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_budget_exception offline_budget_exception? @relation(fields: [tenant_id, store_id, budget_request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction, map: "offline_historical_price_appr_tenant_id_store_id_budget_re_fkey")
+  offline_quote_exception  offline_quote_exception?  @relation(fields: [tenant_id, store_id, quote_request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction, map: "offline_historical_price_appr_tenant_id_store_id_quote_req_fkey")
+  staff_store              staff_store               @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction, map: "offline_historical_price_appro_tenant_id_store_id_actor_id_fkey")
+
+  @@id([tenant_id, store_id, kind, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_quote_exception {
+  tenant_id                         String                              @db.Uuid
+  store_id                          String                              @db.Uuid
+  request_id                        String                              @db.Uuid
+  payload                           String
+  payload_hash                      String
+  total_minor                       BigInt
+  received_minor                    BigInt
+  change_minor                      BigInt
+  reason                            String
+  created_at                        DateTime                            @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_exception_observation     offline_exception_observation[]
+  offline_historical_price_approval offline_historical_price_approval[]
+  offline_sale_lease                offline_sale_lease                  @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_quote_review              offline_quote_review[]
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_quote_review {
+  tenant_id               String                  @db.Uuid
+  store_id                String                  @db.Uuid
+  request_id              String                  @db.Uuid
+  actor_id                String                  @db.Uuid
+  action                  String
+  reason                  String
+  created_at              DateTime                @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store             staff_store             @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_quote_exception offline_quote_exception @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id, action])
+}
+
+model offline_reserve_batch {
+  tenant_id   String      @db.Uuid
+  store_id    String      @db.Uuid
+  id          String      @db.Uuid
+  shift_id    String      @db.Uuid
+  terminal_id String      @db.Uuid
+  actor_id    String      @db.Uuid
+  input       Json
+  quotes      Json
+  created_at  DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift  cash_shift  @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  register    register    @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_sale_lease {
+  tenant_id                      String                          @db.Uuid
+  store_id                       String                          @db.Uuid
+  request_id                     String                          @db.Uuid
+  terminal_id                    String                          @db.Uuid
+  shift_id                       String                          @db.Uuid
+  cashier_id                     String                          @db.Uuid
+  issued_at                      DateTime                        @db.Timestamptz(6)
+  expires_at                     DateTime                        @db.Timestamptz(6)
+  quote                          Json
+  offline_quote_exception        offline_quote_exception?
+  staff_store                    staff_store                     @relation(fields: [tenant_id, store_id, cashier_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  suspended_cart                 suspended_cart                  @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift                     cash_shift                      @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  register                       register                        @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_sale_resolution        offline_sale_resolution?
+  offline_terminal_quote_binding offline_terminal_quote_binding?
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_sale_resolution {
+  tenant_id          String             @db.Uuid
+  store_id           String             @db.Uuid
+  request_id         String             @db.Uuid
+  actor_id           String             @db.Uuid
+  action             String
+  payload_hash       String?
+  received_minor     BigInt?
+  reason             String
+  created_at         DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store        staff_store        @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_sale_lease offline_sale_lease @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+model offline_terminal_budget_binding {
+  tenant_id                   String                      @db.Uuid
+  store_id                    String                      @db.Uuid
+  budget_id                   String                      @db.Uuid
+  credential_id               String                      @db.Uuid
+  offline_budget              offline_budget              @relation(fields: [tenant_id, store_id, budget_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction, map: "offline_terminal_budget_bindi_tenant_id_store_id_budget_id_fkey")
+  offline_terminal_credential offline_terminal_credential @relation(fields: [tenant_id, store_id, credential_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction, map: "offline_terminal_budget_bindi_tenant_id_store_id_credentia_fkey")
+
+  @@id([tenant_id, store_id, budget_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_terminal_credential {
+  tenant_id                       String                            @db.Uuid
+  store_id                        String                            @db.Uuid
+  id                              String                            @db.Uuid
+  terminal_id                     String                            @db.Uuid
+  credential_hash                 String                            @unique
+  actor_id                        String                            @db.Uuid
+  reason                          String
+  created_at                      DateTime                          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  offline_terminal_budget_binding offline_terminal_budget_binding[]
+  staff_store                     staff_store                       @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  register                        register                          @relation(fields: [tenant_id, store_id, terminal_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  offline_terminal_quote_binding  offline_terminal_quote_binding[]
+  offline_terminal_recovery       offline_terminal_recovery[]
+  offline_terminal_revocation     offline_terminal_revocation?
+
+  @@id([tenant_id, store_id, id])
+  @@index([tenant_id, store_id, terminal_id], map: "offline_terminal_register")
+}
+
+model offline_terminal_quote_binding {
+  tenant_id                   String                      @db.Uuid
+  store_id                    String                      @db.Uuid
+  request_id                  String                      @db.Uuid
+  credential_id               String                      @db.Uuid
+  offline_terminal_credential offline_terminal_credential @relation(fields: [tenant_id, store_id, credential_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction, map: "offline_terminal_quote_bindin_tenant_id_store_id_credentia_fkey")
+  offline_sale_lease          offline_sale_lease          @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction, map: "offline_terminal_quote_bindin_tenant_id_store_id_request_i_fkey")
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_terminal_recovery {
+  tenant_id                   String                      @db.Uuid
+  store_id                    String                      @db.Uuid
+  kind                        String
+  request_id                  String                      @db.Uuid
+  credential_id               String                      @db.Uuid
+  payload_hash                String
+  actor_id                    String                      @db.Uuid
+  reason                      String
+  created_at                  DateTime                    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store                 staff_store                 @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_terminal_credential offline_terminal_credential @relation(fields: [tenant_id, store_id, credential_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, kind, request_id, credential_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model offline_terminal_revocation {
+  tenant_id                   String                      @db.Uuid
+  store_id                    String                      @db.Uuid
+  credential_id               String                      @db.Uuid
+  actor_id                    String                      @db.Uuid
+  reason                      String
+  created_at                  DateTime                    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store                 staff_store                 @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  offline_terminal_credential offline_terminal_credential @relation(fields: [tenant_id, store_id, credential_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, credential_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model online_promotion {
+  tenant_id                    String                         @db.Uuid
+  store_id                     String                         @db.Uuid
+  id                           String                         @db.Uuid
+  product_id                   String                         @db.Uuid
+  admin_id                     String                         @db.Uuid
+  priority                     Int
+  minimum_quantity             BigInt
+  discount_bps                 Int
+  starts_at                    DateTime                       @db.Timestamptz(6)
+  ends_at                      DateTime                       @db.Timestamptz(6)
+  reason                       String
+  approved_at                  DateTime                       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store                  staff_store                    @relation(fields: [tenant_id, store_id, admin_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  current_price                current_price                  @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  online_promotion_application online_promotion_application[]
+  online_promotion_revocation  online_promotion_revocation?
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, id, product_id])
+  @@index([tenant_id, store_id, product_id, priority(sort: Desc), starts_at, ends_at], map: "online_promotion_selection")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model online_promotion_application {
+  tenant_id           String              @db.Uuid
+  store_id            String              @db.Uuid
+  sale_id             String              @db.Uuid
+  product_id          String              @db.Uuid
+  promotion_id        String              @db.Uuid
+  discount_minor      BigInt
+  online_promotion    online_promotion    @relation(fields: [tenant_id, store_id, promotion_id, product_id], references: [tenant_id, store_id, id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  online_sale_pricing online_sale_pricing @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, sale_id], onDelete: NoAction, onUpdate: NoAction)
+  sale_line           sale_line           @relation(fields: [tenant_id, store_id, sale_id, product_id], references: [tenant_id, store_id, sale_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, sale_id, product_id])
+  @@index([tenant_id, store_id, promotion_id], map: "online_promotion_application_rule")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model online_promotion_revocation {
+  tenant_id        String           @db.Uuid
+  store_id         String           @db.Uuid
+  promotion_id     String           @db.Uuid
+  request_id       String           @db.Uuid
+  admin_id         String           @db.Uuid
+  reason           String
+  revoked_at       DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store      staff_store      @relation(fields: [tenant_id, store_id, admin_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  online_promotion online_promotion @relation(fields: [tenant_id, store_id, promotion_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, promotion_id])
+  @@unique([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model online_sale_pricing {
+  tenant_id                    String                         @db.Uuid
+  store_id                     String                         @db.Uuid
+  sale_id                      String                         @db.Uuid
+  selected_at                  DateTime                       @db.Timestamptz(6)
+  expected_quote               String?
+  quote_hash                   String
+  mode                         String
+  lines                        Json
+  online_promotion_application online_promotion_application[]
+  sale                         sale                           @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, sale_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model operating_expense {
+  tenant_id                  String                      @db.Uuid
+  store_id                   String                      @db.Uuid
+  id                         String                      @db.Uuid
+  actor_id                   String                      @db.Uuid
+  incurred_on                DateTime                    @db.Date
+  amount_minor               BigInt
+  category                   String
+  reference                  String
+  reason                     String
+  created_at                 DateTime                    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store                staff_store                 @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  operating_expense_reversal operating_expense_reversal?
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, reference])
+  @@index([tenant_id, store_id, incurred_on], map: "operating_expense_period")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model operating_expense_reversal {
+  tenant_id         String            @db.Uuid
+  store_id          String            @db.Uuid
+  id                String            @db.Uuid
+  expense_id        String            @db.Uuid
+  actor_id          String            @db.Uuid
+  reason            String
+  created_at        DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store       staff_store       @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  operating_expense operating_expense @relation(fields: [tenant_id, store_id, expense_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, expense_id])
+}
+
+model outbox {
+  tenant_id    String    @db.Uuid
+  store_id     String    @db.Uuid
+  id           String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_type   String
+  aggregate_id String    @db.Uuid
+  payload      Json
+  created_at   DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  delivered_at DateTime? @db.Timestamptz(6)
+  store        store     @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, event_type, aggregate_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model partial_payment_refund {
+  tenant_id         String       @db.Uuid
+  store_id          String       @db.Uuid
+  id                String       @db.Uuid
+  confirmation_id   String       @db.Uuid
+  refund_request_id String       @db.Uuid
+  provider          String
+  reference         String
+  amount_minor      BigInt
+  evidence_sha256   String
+  refunded_at       DateTime     @db.Timestamptz(6)
+  recorded_at       DateTime     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  sale_payment      sale_payment @relation(fields: [tenant_id, store_id, confirmation_id], references: [tenant_id, store_id, confirmation_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([provider, reference])
+  @@index([tenant_id, store_id, confirmation_id], map: "partial_refund_confirmation")
+  @@index([tenant_id, store_id, refund_request_id], map: "partial_refund_request")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payment_confirmation {
+  tenant_id           String            @db.Uuid
+  store_id            String            @db.Uuid
+  id                  String            @db.Uuid
+  shift_id            String            @db.Uuid
+  checkout_request_id String            @db.Uuid
+  provider            String
+  provider_reference  String
+  method              String
+  amount_minor        BigInt
+  currency            String            @default("COP")
+  evidence_sha256     String
+  confirmed_at        DateTime          @db.Timestamptz(6)
+  recorded_at         DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  cash_shift          cash_shift        @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  payment_reversal    payment_reversal?
+  sale_payment        sale_payment?
+
+  @@id([tenant_id, store_id, id])
+  @@unique([provider, provider_reference])
+  @@index([tenant_id, store_id, checkout_request_id], map: "payment_confirmation_checkout")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payment_reversal {
+  tenant_id            String               @db.Uuid
+  store_id             String               @db.Uuid
+  confirmation_id      String               @db.Uuid
+  provider             String
+  provider_reference   String
+  evidence_sha256      String
+  reversed_at          DateTime             @db.Timestamptz(6)
+  recorded_at          DateTime             @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  payment_confirmation payment_confirmation @relation(fields: [tenant_id, store_id, confirmation_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, confirmation_id])
+  @@unique([provider, provider_reference])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product {
+  tenant_id             String                  @db.Uuid
+  id                    String                  @db.Uuid
+  sku                   String
+  name                  String
+  base_unit             base_unit
+  active                Boolean                 @default(true)
+  category_id           String?                 @db.Uuid
+  inventory_alert_event inventory_alert_event[]
+  category              category?               @relation(fields: [tenant_id, category_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  tenant                tenant                  @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product_code          product_code[]
+  product_price         product_price[]
+  purchase_conversion   purchase_conversion[]
+  stock_balance         stock_balance[]
+
+  @@id([tenant_id, id])
+  @@unique([tenant_id, sku])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product_code {
+  tenant_id  String  @db.Uuid
+  product_id String  @db.Uuid
+  code       String
+  kind       String
+  product    product @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, code])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product_price {
+  tenant_id     String         @db.Uuid
+  store_id      String         @db.Uuid
+  product_id    String         @db.Uuid
+  version       BigInt
+  price_minor   BigInt
+  created_at    DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  cart_line     cart_line[]
+  current_price current_price[]
+  product       product        @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  store         store          @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_line     sale_line[]
+
+  @@id([tenant_id, store_id, product_id, version])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchase_cancellation {
+  tenant_id      String         @db.Uuid
+  store_id       String         @db.Uuid
+  order_id       String         @db.Uuid
+  request_id     String         @db.Uuid
+  actor_id       String         @db.Uuid
+  reason         String
+  created_at     DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store    staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_order purchase_order @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, order_id])
+  @@unique([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchase_conversion {
+  tenant_id   String      @db.Uuid
+  store_id    String      @db.Uuid
+  supplier_id String      @db.Uuid
+  product_id  String      @db.Uuid
+  source_unit String
+  version     BigInt
+  numerator   BigInt
+  denominator BigInt
+  actor_id    String      @db.Uuid
+  product     product     @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff_store staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  supplier    supplier    @relation(fields: [tenant_id, supplier_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, supplier_id, product_id, source_unit, version])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchase_credit_terms {
+  tenant_id                       String                            @db.Uuid
+  store_id                        String                            @db.Uuid
+  order_id                        String                            @db.Uuid
+  actor_id                        String                            @db.Uuid
+  due_date                        DateTime                          @db.Date
+  reference                       String
+  staff_store                     staff_store                       @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_order                  purchase_order                    @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_credit_terms_amendment purchase_credit_terms_amendment[]
+
+  @@id([tenant_id, store_id, order_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchase_credit_terms_amendment {
+  tenant_id             String                @db.Uuid
+  store_id              String                @db.Uuid
+  order_id              String                @db.Uuid
+  version               BigInt
+  id                    String                @db.Uuid
+  actor_id              String                @db.Uuid
+  due_date              DateTime              @db.Date
+  reference             String
+  reason                String
+  created_at            DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store           staff_store           @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction, map: "purchase_credit_terms_amendmen_tenant_id_store_id_actor_id_fkey")
+  purchase_credit_terms purchase_credit_terms @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, order_id], onDelete: NoAction, onUpdate: NoAction, map: "purchase_credit_terms_amendmen_tenant_id_store_id_order_id_fkey")
+
+  @@id([tenant_id, store_id, order_id, version])
+  @@unique([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model purchase_line {
+  tenant_id           String             @db.Uuid
+  store_id            String             @db.Uuid
+  order_id            String             @db.Uuid
+  product_id          String             @db.Uuid
+  ordered             BigInt
+  received            BigInt             @default(0)
+  unit_cost_minor     BigInt
+  received_cost_minor BigInt             @default(0)
+  purchase_order      purchase_order     @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value         stock_value        @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_receipt    purchase_receipt[]
+  supplier_return     supplier_return[]
+
+  @@id([tenant_id, store_id, order_id, product_id])
+}
+
+model purchase_order {
+  tenant_id              String                   @db.Uuid
+  store_id               String                   @db.Uuid
+  id                     String                   @db.Uuid
+  supplier_id            String                   @db.Uuid
+  actor_id               String                   @db.Uuid
+  created_at             DateTime                 @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  purchase_cancellation  purchase_cancellation?
+  purchase_credit_terms  purchase_credit_terms?
+  purchase_line          purchase_line[]
+  staff_store            staff_store              @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  supplier               supplier                 @relation(fields: [tenant_id, supplier_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  supplier_credit_offset supplier_credit_offset[]
+  supplier_payment       supplier_payment[]
+
+  @@id([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model purchase_receipt {
+  tenant_id        String             @db.Uuid
+  store_id         String             @db.Uuid
+  id               String             @db.Uuid
+  order_id         String             @db.Uuid
+  product_id       String             @db.Uuid
+  actor_id         String             @db.Uuid
+  quantity         BigInt
+  cost_minor       BigInt
+  batch            String
+  expires_on       DateTime?          @db.Date
+  created_at       DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store      staff_store        @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement   stock_movement     @relation(fields: [tenant_id, store_id, id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_line    purchase_line      @relation(fields: [tenant_id, store_id, order_id, product_id], references: [tenant_id, store_id, order_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot_origin stock_lot_origin[]
+  supplier_return  supplier_return[]
+
+  @@id([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model register {
+  tenant_id                   String                        @db.Uuid
+  store_id                    String                        @db.Uuid
+  id                          String                        @db.Uuid
+  name                        String
+  active                      Boolean                       @default(true)
+  cash_shift                  cash_shift[]
+  offline_budget              offline_budget[]
+  offline_reserve_batch       offline_reserve_batch[]
+  offline_sale_lease          offline_sale_lease[]
+  offline_terminal_credential offline_terminal_credential[]
+  store                       store                         @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model replenishment_policy {
+  tenant_id   String      @db.Uuid
+  store_id    String      @db.Uuid
+  product_id  String      @db.Uuid
+  version     BigInt
+  request_id  String      @db.Uuid
+  actor_id    String      @db.Uuid
+  lead_days   Int
+  safety_days Int
+  shelf_days  Int?
+  created_at  DateTime    @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value stock_value @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, product_id, version])
+  @@unique([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sale {
+  tenant_id           String               @db.Uuid
+  store_id            String               @db.Uuid
+  id                  String               @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  request_id          String               @db.Uuid
+  shift_id            String               @db.Uuid
+  actor_id            String               @db.Uuid
+  request_lines       Json
+  currency            String               @default("COP")
+  total_minor         BigInt
+  cash_received_minor BigInt
+  change_minor        BigInt
+  created_at          DateTime             @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  noncash_minor       BigInt               @default(0)
+  request_payment_ids Json                 @default("[]")
+  cash_movement       cash_movement?
+  online_sale_pricing online_sale_pricing?
+  staff_store         staff_store          @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift          cash_shift           @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_cancellation   sale_cancellation?
+  sale_line           sale_line[]
+  sale_payment        sale_payment[]
+  sale_receipt        sale_receipt?
+  suspended_cart      suspended_cart?
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sale_cancellation {
+  tenant_id  String     @db.Uuid
+  store_id   String     @db.Uuid
+  id         String     @db.Uuid
+  sale_id    String     @db.Uuid
+  shift_id   String     @db.Uuid
+  actor_id   String     @db.Uuid
+  reason     String
+  created_at DateTime   @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  sale       sale       @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift cash_shift @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, sale_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sale_discount_authorization {
+  tenant_id                                                                          String      @db.Uuid
+  store_id                                                                           String      @db.Uuid
+  request_id                                                                         String      @db.Uuid
+  shift_id                                                                           String      @db.Uuid
+  cashier_id                                                                         String      @db.Uuid
+  admin_id                                                                           String      @db.Uuid
+  lines                                                                              Json
+  reason                                                                             String
+  expires_at                                                                         DateTime    @db.Timestamptz(6)
+  staff_store_sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store   staff_store @relation("sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store", fields: [tenant_id, store_id, admin_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  staff_store_sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store staff_store @relation("sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store", fields: [tenant_id, store_id, cashier_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift                                                                         cash_shift  @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sale_line {
+  tenant_id                    String                        @db.Uuid
+  store_id                     String                        @db.Uuid
+  sale_id                      String                        @db.Uuid
+  product_id                   String                        @db.Uuid
+  price_version                BigInt
+  base_unit                    base_unit
+  quantity                     BigInt
+  unit_price_minor             BigInt
+  line_total_minor             BigInt
+  stock_request_id             String                        @db.Uuid
+  online_promotion_application online_promotion_application?
+  product_price                product_price                 @relation(fields: [tenant_id, store_id, product_id, price_version], references: [tenant_id, store_id, product_id, version], onDelete: NoAction, onUpdate: NoAction)
+  sale                         sale                          @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement               stock_movement                @relation(fields: [tenant_id, store_id, stock_request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  sale_refund                  sale_refund[]
+
+  @@id([tenant_id, store_id, sale_id, product_id])
+  @@unique([tenant_id, store_id, stock_request_id])
+}
+
+model sale_payment {
+  tenant_id                String                    @db.Uuid
+  store_id                 String                    @db.Uuid
+  sale_id                  String                    @db.Uuid
+  confirmation_id          String                    @db.Uuid
+  completed_payment_refund completed_payment_refund?
+  partial_payment_refund   partial_payment_refund[]
+  payment_confirmation     payment_confirmation      @relation(fields: [tenant_id, store_id, confirmation_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale                     sale                      @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, confirmation_id])
+}
+
+model sale_receipt {
+  tenant_id String @db.Uuid
+  store_id  String @db.Uuid
+  sale_id   String @db.Uuid
+  snapshot  Json
+  sale      sale   @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, sale_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model sale_refund {
+  tenant_id         String         @db.Uuid
+  store_id          String         @db.Uuid
+  id                String         @db.Uuid
+  sale_id           String         @db.Uuid
+  product_id        String         @db.Uuid
+  lot_id            String         @db.Uuid
+  shift_id          String         @db.Uuid
+  actor_id          String         @db.Uuid
+  quantity          BigInt
+  refund_minor      BigInt
+  cost_minor        BigInt
+  reason            String
+  created_at        DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  cash_refund_minor BigInt?
+  cancellation_id   String?        @db.Uuid
+  staff_store       staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement    stock_movement @relation(fields: [tenant_id, store_id, id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot         stock_lot      @relation(fields: [tenant_id, store_id, lot_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  sale_line         sale_line      @relation(fields: [tenant_id, store_id, sale_id, product_id], references: [tenant_id, store_id, sale_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift        cash_shift     @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@index([tenant_id, store_id, sale_id, product_id], map: "refund_sale_line")
+  @@index([tenant_id, store_id, shift_id], map: "refund_shift")
+}
+
+model staff {
+  tenant_id   String        @db.Uuid
+  id          String        @db.Uuid
+  role        staff_role
+  active      Boolean       @default(true)
+  credential  credential?
+  tenant      tenant        @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff_store staff_store[]
+
+  @@id([tenant_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model staff_admin_event {
+  tenant_id  String   @db.Uuid
+  store_id   String   @db.Uuid
+  id         String   @db.Uuid
+  actor_id   String   @db.Uuid
+  target_id  String   @db.Uuid
+  action     String
+  created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@id([tenant_id, store_id, id])
+}
+
+model staff_store {
+  tenant_id                                                                                          String                              @db.Uuid
+  store_id                                                                                           String                              @db.Uuid
+  staff_id                                                                                           String                              @db.Uuid
+  active                                                                                             Boolean                             @default(true)
+  admin_command                                                                                      admin_command[]
+  auth_session                                                                                       auth_session[]
+  cart_command                                                                                       cart_command[]
+  cart_stock_event                                                                                   cart_stock_event[]
+  cash_movement                                                                                      cash_movement[]
+  cash_shift_cash_shift_tenant_id_store_id_actor_idTostaff_store                                     cash_shift[]                        @relation("cash_shift_tenant_id_store_id_actor_idTostaff_store")
+  cash_shift_cash_shift_tenant_id_store_id_close_actor_idTostaff_store                               cash_shift[]                        @relation("cash_shift_tenant_id_store_id_close_actor_idTostaff_store")
+  daily_reconciliation                                                                               daily_reconciliation[]
+  document_delivery_target                                                                           document_delivery_target[]
+  inventory_count                                                                                    inventory_count[]
+  legacy_opening_group                                                                               legacy_opening_group[]
+  legacy_stock_opening                                                                               legacy_stock_opening[]
+  offline_budget                                                                                     offline_budget[]
+  offline_budget_return                                                                              offline_budget_return[]
+  offline_budget_review                                                                              offline_budget_review[]
+  offline_historical_price_approval                                                                  offline_historical_price_approval[]
+  offline_quote_review                                                                               offline_quote_review[]
+  offline_reserve_batch                                                                              offline_reserve_batch[]
+  offline_sale_lease                                                                                 offline_sale_lease[]
+  offline_sale_resolution                                                                            offline_sale_resolution[]
+  offline_terminal_credential                                                                        offline_terminal_credential[]
+  offline_terminal_recovery                                                                          offline_terminal_recovery[]
+  offline_terminal_revocation                                                                        offline_terminal_revocation[]
+  online_promotion                                                                                   online_promotion[]
+  online_promotion_revocation                                                                        online_promotion_revocation[]
+  operating_expense                                                                                  operating_expense[]
+  operating_expense_reversal                                                                         operating_expense_reversal[]
+  purchase_cancellation                                                                              purchase_cancellation[]
+  purchase_conversion                                                                                purchase_conversion[]
+  purchase_credit_terms                                                                              purchase_credit_terms[]
+  purchase_credit_terms_amendment                                                                    purchase_credit_terms_amendment[]
+  purchase_order                                                                                     purchase_order[]
+  purchase_receipt                                                                                   purchase_receipt[]
+  replenishment_policy                                                                               replenishment_policy[]
+  sale                                                                                               sale[]
+  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store   sale_discount_authorization[]       @relation("sale_discount_authorization_tenant_id_store_id_admin_idTostaff_store")
+  sale_discount_authorization_sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store sale_discount_authorization[]       @relation("sale_discount_authorization_tenant_id_store_id_cashier_idTostaff_store")
+  sale_refund                                                                                        sale_refund[]
+  staff                                                                                              staff                               @relation(fields: [tenant_id, staff_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  store                                                                                              store                               @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement                                                                                     stock_movement[]
+  stock_transfer_stock_transfer_tenant_id_source_store_id_actor_idTostaff_store                      stock_transfer[]                    @relation("stock_transfer_tenant_id_source_store_id_actor_idTostaff_store")
+  stock_transfer_stock_transfer_tenant_id_target_store_id_actor_idTostaff_store                      stock_transfer[]                    @relation("stock_transfer_tenant_id_target_store_id_actor_idTostaff_store")
+  supplier_credit_offset                                                                             supplier_credit_offset[]
+  supplier_credit_recovery                                                                           supplier_credit_recovery[]
+  supplier_payment                                                                                   supplier_payment[]
+  supplier_return                                                                                    supplier_return[]
+  suspended_cart                                                                                     suspended_cart[]
+  weight_label_profile                                                                               weight_label_profile[]
+
+  @@id([tenant_id, store_id, staff_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model stock_balance {
+  tenant_id      String           @db.Uuid
+  store_id       String           @db.Uuid
+  product_id     String           @db.Uuid
+  on_hand        BigInt           @default(0)
+  reserved       BigInt           @default(0)
+  version        BigInt           @default(0)
+  product        product          @relation(fields: [tenant_id, product_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  store          store            @relation(fields: [tenant_id, store_id], references: [tenant_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement stock_movement[]
+  stock_value    stock_value?
+
+  @@id([tenant_id, store_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model stock_lot {
+  tenant_id        String            @db.Uuid
+  store_id         String            @db.Uuid
+  id               String            @db.Uuid
+  product_id       String            @db.Uuid
+  batch            String
+  expires_on       DateTime?         @db.Date
+  received_at      DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  remaining        BigInt
+  reserved         BigInt            @default(0)
+  cart_lot         cart_lot[]
+  inventory_count  inventory_count[]
+  lot_allocation   lot_allocation[]
+  sale_refund      sale_refund[]
+  stock_lot_origin stock_lot_origin  @relation(fields: [tenant_id, store_id, id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction, map: "stock_lot_origin_fk")
+  stock_value      stock_value       @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_transfer   stock_transfer[]
+
+  @@id([tenant_id, store_id, id])
+  @@index([tenant_id, store_id, product_id], map: "stock_lot_product_audit")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model stock_lot_origin {
+  tenant_id            String                @db.Uuid
+  store_id             String                @db.Uuid
+  id                   String                @db.Uuid
+  product_id           String                @db.Uuid
+  receipt_id           String?               @db.Uuid
+  opening_id           String?               @db.Uuid
+  transfer_id          String?               @db.Uuid
+  mixed_opening_id     String?               @db.Uuid
+  stock_lot            stock_lot?
+  legacy_opening_item  legacy_opening_item?  @relation(fields: [tenant_id, store_id, mixed_opening_id, product_id], references: [tenant_id, store_id, id, product_id], onDelete: NoAction, onUpdate: NoAction, map: "stock_lot_origin_mixed_fk")
+  legacy_stock_opening legacy_stock_opening? @relation(fields: [tenant_id, store_id, opening_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value          stock_value           @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_receipt     purchase_receipt?     @relation(fields: [tenant_id, store_id, receipt_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  stock_transfer       stock_transfer?       @relation(fields: [tenant_id, store_id, transfer_id], references: [tenant_id, target_store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model stock_movement {
+  tenant_id                                                                  String            @db.Uuid
+  store_id                                                                   String            @db.Uuid
+  product_id                                                                 String            @db.Uuid
+  request_id                                                                 String            @db.Uuid
+  actor_id                                                                   String            @db.Uuid
+  kind                                                                       stock_kind
+  quantity                                                                   BigInt
+  reason                                                                     String
+  physical_delta                                                             BigInt
+  reserved_delta                                                             BigInt
+  physical_after                                                             BigInt
+  reserved_after                                                             BigInt
+  balance_version                                                            BigInt
+  created_at                                                                 DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  cart_stock_event                                                           cart_stock_event?
+  lot_allocation                                                             lot_allocation[]
+  purchase_receipt                                                           purchase_receipt?
+  sale_line                                                                  sale_line?
+  sale_refund                                                                sale_refund?
+  staff_store                                                                staff_store       @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_balance                                                              stock_balance     @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_transfer_stock_transfer_tenant_id_source_store_id_idTostock_movement stock_transfer?   @relation("stock_transfer_tenant_id_source_store_id_idTostock_movement")
+  stock_transfer_stock_transfer_tenant_id_target_store_id_idTostock_movement stock_transfer?   @relation("stock_transfer_tenant_id_target_store_id_idTostock_movement")
+  stock_valuation                                                            stock_valuation?
+  supplier_return                                                            supplier_return?
+
+  @@id([tenant_id, store_id, request_id])
+  @@unique([tenant_id, store_id, product_id, balance_version])
+  @@index([tenant_id, store_id, product_id, balance_version(sort: Desc)], map: "stock_movement_product_history")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model stock_transfer {
+  tenant_id                                                                    String             @db.Uuid
+  id                                                                           String             @db.Uuid
+  source_store_id                                                              String             @db.Uuid
+  target_store_id                                                              String             @db.Uuid
+  product_id                                                                   String             @db.Uuid
+  source_lot_id                                                                String             @db.Uuid
+  actor_id                                                                     String             @db.Uuid
+  quantity                                                                     BigInt
+  cost_minor                                                                   BigInt
+  reference                                                                    String
+  created_at                                                                   DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  stock_lot_origin                                                             stock_lot_origin[]
+  staff_store_stock_transfer_tenant_id_source_store_id_actor_idTostaff_store   staff_store        @relation("stock_transfer_tenant_id_source_store_id_actor_idTostaff_store", fields: [tenant_id, source_store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement_stock_transfer_tenant_id_source_store_id_idTostock_movement   stock_movement     @relation("stock_transfer_tenant_id_source_store_id_idTostock_movement", fields: [tenant_id, source_store_id, id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value_stock_transfer_tenant_id_source_store_id_product_idTostock_value stock_value        @relation("stock_transfer_tenant_id_source_store_id_product_idTostock_value", fields: [tenant_id, source_store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_lot                                                                    stock_lot          @relation(fields: [tenant_id, source_store_id, source_lot_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  staff_store_stock_transfer_tenant_id_target_store_id_actor_idTostaff_store   staff_store        @relation("stock_transfer_tenant_id_target_store_id_actor_idTostaff_store", fields: [tenant_id, target_store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement_stock_transfer_tenant_id_target_store_id_idTostock_movement   stock_movement     @relation("stock_transfer_tenant_id_target_store_id_idTostock_movement", fields: [tenant_id, target_store_id, id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_value_stock_transfer_tenant_id_target_store_id_product_idTostock_value stock_value        @relation("stock_transfer_tenant_id_target_store_id_product_idTostock_value", fields: [tenant_id, target_store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, id])
+  @@unique([tenant_id, source_store_id, id])
+  @@unique([tenant_id, source_store_id, reference])
+  @@unique([tenant_id, target_store_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model stock_valuation {
+  tenant_id      String         @db.Uuid
+  store_id       String         @db.Uuid
+  request_id     String         @db.Uuid
+  product_id     String         @db.Uuid
+  quantity_delta BigInt
+  cost_delta     BigInt
+  value_after    BigInt
+  stock_value    stock_value    @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement stock_movement @relation(fields: [tenant_id, store_id, request_id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, request_id])
+  @@index([tenant_id, store_id, product_id], map: "stock_valuation_product_audit")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model stock_value {
+  tenant_id                                                                       String                 @db.Uuid
+  store_id                                                                        String                 @db.Uuid
+  product_id                                                                      String                 @db.Uuid
+  quantity                                                                        BigInt                 @default(0)
+  value_minor                                                                     BigInt                 @default(0)
+  minimum                                                                         BigInt
+  maximum                                                                         BigInt
+  inventory_count                                                                 inventory_count[]
+  legacy_opening_group                                                            legacy_opening_group?
+  legacy_stock_opening                                                            legacy_stock_opening?
+  purchase_line                                                                   purchase_line[]
+  replenishment_policy                                                            replenishment_policy[]
+  stock_lot                                                                       stock_lot[]
+  stock_lot_origin                                                                stock_lot_origin[]
+  stock_transfer_stock_transfer_tenant_id_source_store_id_product_idTostock_value stock_transfer[]       @relation("stock_transfer_tenant_id_source_store_id_product_idTostock_value")
+  stock_transfer_stock_transfer_tenant_id_target_store_id_product_idTostock_value stock_transfer[]       @relation("stock_transfer_tenant_id_target_store_id_product_idTostock_value")
+  stock_valuation                                                                 stock_valuation[]
+  stock_balance                                                                   stock_balance          @relation(fields: [tenant_id, store_id, product_id], references: [tenant_id, store_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, product_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model store {
+  tenant_id             String                  @db.Uuid
+  id                    String                  @db.Uuid
+  name                  String
+  closure_report        closure_report[]
+  document_worker_scope document_worker_scope[] @ignore
+  inventory_alert_event inventory_alert_event[]
+  inventory_alert_scan  inventory_alert_scan?
+  outbox                outbox[]
+  product_price         product_price[]
+  register              register[]
+  staff_store           staff_store[]
+  stock_balance         stock_balance[]
+  tenant                tenant                  @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model supplier {
+  tenant_id           String                @db.Uuid
+  id                  String                @db.Uuid
+  name                String
+  active              Boolean               @default(true)
+  purchase_conversion purchase_conversion[]
+  purchase_order      purchase_order[]
+  tenant              tenant                @relation(fields: [tenant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model supplier_credit_offset {
+  tenant_id       String          @db.Uuid
+  store_id        String          @db.Uuid
+  id              String          @db.Uuid
+  return_id       String          @db.Uuid
+  target_order_id String          @db.Uuid
+  actor_id        String          @db.Uuid
+  amount_minor    BigInt
+  reference       String
+  created_at      DateTime        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store     staff_store     @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  supplier_return supplier_return @relation(fields: [tenant_id, store_id, return_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_order  purchase_order  @relation(fields: [tenant_id, store_id, target_order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, reference])
+  @@index([tenant_id, store_id, target_order_id], map: "supplier_offset_order")
+  @@index([tenant_id, store_id, return_id], map: "supplier_offset_return")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model supplier_credit_recovery {
+  tenant_id       String          @db.Uuid
+  store_id        String          @db.Uuid
+  id              String          @db.Uuid
+  return_id       String          @db.Uuid
+  actor_id        String          @db.Uuid
+  amount_minor    BigInt
+  reference       String
+  created_at      DateTime        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store     staff_store     @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  supplier_return supplier_return @relation(fields: [tenant_id, store_id, return_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, reference])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model supplier_payment {
+  tenant_id      String         @db.Uuid
+  store_id       String         @db.Uuid
+  id             String         @db.Uuid
+  order_id       String         @db.Uuid
+  actor_id       String         @db.Uuid
+  amount_minor   BigInt
+  reference      String
+  created_at     DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  staff_store    staff_store    @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_order purchase_order @relation(fields: [tenant_id, store_id, order_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, reference])
+  @@index([tenant_id, store_id, order_id], map: "supplier_payment_order")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model supplier_return {
+  tenant_id                String                     @db.Uuid
+  store_id                 String                     @db.Uuid
+  id                       String                     @db.Uuid
+  order_id                 String                     @db.Uuid
+  receipt_id               String                     @db.Uuid
+  product_id               String                     @db.Uuid
+  actor_id                 String                     @db.Uuid
+  quantity                 BigInt
+  credit_minor             BigInt
+  carrying_cost_minor      BigInt
+  credit_reference         String
+  reason                   String
+  created_at               DateTime                   @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  recoverable_minor        BigInt                     @default(0)
+  supplier_credit_offset   supplier_credit_offset[]
+  supplier_credit_recovery supplier_credit_recovery[]
+  staff_store              staff_store                @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  stock_movement           stock_movement             @relation(fields: [tenant_id, store_id, id], references: [tenant_id, store_id, request_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_line            purchase_line              @relation(fields: [tenant_id, store_id, order_id, product_id], references: [tenant_id, store_id, order_id, product_id], onDelete: NoAction, onUpdate: NoAction)
+  purchase_receipt         purchase_receipt           @relation(fields: [tenant_id, store_id, receipt_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, credit_reference])
+  @@index([tenant_id, store_id, order_id], map: "supplier_return_order")
+  @@index([tenant_id, store_id, receipt_id], map: "supplier_return_receipt")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model suspended_cart {
+  tenant_id                 String                     @db.Uuid
+  store_id                  String                     @db.Uuid
+  id                        String                     @db.Uuid
+  shift_id                  String                     @db.Uuid
+  actor_id                  String                     @db.Uuid
+  request_lines             Json
+  created_at                DateTime                   @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  expires_at                DateTime                   @db.Timestamptz(6)
+  status                    String                     @default("HELD")
+  finished_at               DateTime?                  @db.Timestamptz(6)
+  sale_id                   String?                    @db.Uuid
+  cart_line                 cart_line[]
+  offline_budget_generation offline_budget_generation?
+  offline_sale_lease        offline_sale_lease?
+  staff_store               staff_store                @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+  sale                      sale?                      @relation(fields: [tenant_id, store_id, sale_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+  cash_shift                cash_shift                 @relation(fields: [tenant_id, store_id, shift_id], references: [tenant_id, store_id, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, id])
+  @@unique([tenant_id, store_id, sale_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model tenant {
+  id       String     @id @db.Uuid
+  name     String
+  category category[]
+  product  product[]
+  staff    staff[]
+  store    store[]
+  supplier supplier[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model weight_label_profile {
+  tenant_id   String      @db.Uuid
+  store_id    String      @db.Uuid
+  prefix      String
+  actor_id    String      @db.Uuid
+  staff_store staff_store @relation(fields: [tenant_id, store_id, actor_id], references: [tenant_id, store_id, staff_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([tenant_id, store_id, prefix])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model worker_incident {
+  id          String   @id @db.Uuid
+  instance_id String   @db.Uuid
+  worker      String
+  state       String
+  category    String
+  duration_ms Int
+  recorded_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([worker, recorded_at(sort: Desc)], map: "worker_incident_recent")
+}
+
+enum base_unit {
+  EACH
+  GRAM
+}
+
+enum cash_kind {
+  SALE
+  ENTRY
+  WITHDRAWAL
+  EXPENSE
+}
+
+enum staff_role {
+  ADMIN
+  CASHIER
+}
+
+enum stock_kind {
+  RECEIVE
+  SELL
+  RETURN
+  WASTE
+  ADJUST
+  RESERVE
+  RELEASE
+  CONSUME_RESERVED
+}

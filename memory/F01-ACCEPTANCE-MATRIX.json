@@ -1,0 +1,993 @@
+{
+  "phase": "F01",
+  "baseline_sha": "dec8f94f126ae3bbd72a45a7bf03cb54cda09ba3",
+  "baseline_ci": 50133318836,
+  "assessment": "NO_GO; partial or blocked is not contract acceptance",
+  "contracts": [
+    {
+      "id": "B01",
+      "status": "PARTIAL",
+      "implemented": "HTTP, OpenAPI SDK, ADR and transaction model; 60/60 declared HTTP operations executed successfully, 56/56 authenticated routes reject absent token, both versioned strict SQL outbox event payloads and aggregate bindings verified; current OpenAPI/SDK drift checks passed in official CI Successor local observed coverage 63/63 successful operations and 59/59 protected denials; CI successor pending.; Prior 63/63 and 59/59 official CI verified twice (security NO_GO); current 68/68 positive and 64/64 protected denials official step PASS.",
+      "remaining": "Requirement-level compatibility and independent contract review; external provider/business acceptance remains scoped to its B contract.",
+      "reference": "F01-CLOSURE-P02-PROMOTIONS-001"
+    },
+    {
+      "id": "B02",
+      "status": "PARTIAL",
+      "implemented": "Scoped roles, MFA, recovery and revocation; Actual bounded PostgreSQL distributed 8/account and 30/peer per minute across separate API replicas and restart; recovery shares gate, forwarded header ignored, raw bucket denied and DB contention/key mismatch fail closed.",
+      "remaining": "Operational key custody and rotation, trusted deployment ingress peer identity, capacity/load and full lifecycle independent acceptance.",
+      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
+    },
+    {
+      "id": "B03",
+      "status": "PARTIAL",
+      "implemented": "SKU/category/codes/price versions and atomic create-only import with price and tracked zero stock, scoped authorization, duplicate rollback and replay Local bounded CSV/XLSX decoder with hash-pinned isolated dependencies; real decoded files through scoped row-level preview and atomic import, exact prices, malformed/conflicting rows and concurrent commit regression.; Immutable branch/product promotion authorization, revocation, active interval, eligibility, explicit priority and concurrent tie rejection, bounded admin list.",
+      "remaining": "Applicable tax classification and provider/fiscal scope (D03), independent acceptance (D06). No real statutory classification assumed.",
+      "reference": "F01-CLOSURE-P02-PROMOTIONS-001"
+    },
+    {
+      "id": "B04",
+      "status": "PARTIAL",
+      "implemented": "Exact receipt conversions, immutable versioned supplier factors and scoped configurable internal variable-weight label resolver with check digit and current price Scoped read-only net gram scale quote, stable/tare/resolution/price version checks and server exact half-up amount; no stock mutation or asserted hardware identity.; Exact 1250 gram promotion calculation (4166 gross, 521 discount, 3645 net) and minimum quantity, no sensor authority claimed.",
+      "remaining": "Physical scale/scanner/printer acceptance and external label format confirmation (D02/D06); net gram reading remains unverified hardware.",
+      "reference": "F01-CLOSURE-P02-PROMOTIONS-001"
+    },
+    {
+      "id": "B05",
+      "status": "PARTIAL",
+      "implemented": "Immutable movements, valuation, counts/reservations, homogeneous and mixed evidence-backed opening (2–100 lots), exact quantities and item costs/expiry/source, concurrent/replay/FEFO/authorization validation; confirmed lot transfer conserves provenance and value Scoped stock audit cross-checks movement/reservation/lot/provenance/valuation chains, explicit mixed/single opening and unknown history; detects isolated missing valuation, checks transfer and restoration.; Promotion sales, returned stock and full-discount stock movement reconcile within existing immutable ledger.",
+      "remaining": "Unknown/unattested legacy opening costs intentionally stay unvalued; physical count/handover and in-transit only if owner requires (D02/D06); independent acceptance. No invented value.",
+      "reference": "F01-CLOSURE-P02-PROMOTIONS-001"
+    },
+    {
+      "id": "B06",
+      "status": "PARTIAL",
+      "implemented": "Orders, receipt, payable, payment, cancellation, lot returns, recoverable, recorded recovery and bounded same-supplier credit offsets, immutable original terms; immutable versioned credit terms amendments Real HTTP integrated partial receipt, exact outstanding quantities, payment/receipt replay and downstream inventory/cash reconciliation.",
+      "remaining": "Authentic credit agreements/settlement, invoice/fiscal scope D03/D07, independent acceptance D06.",
+      "reference": "F01-CLOSURE-P02-PROMOTIONS-001"
+    },
+    {
+      "id": "B07",
+      "status": "PARTIAL",
+      "implemented": "Atomic online sales and returns, approved direct/suspended discounts, original receipt PDF and historical immutable-ledger reconstruction; focal discounted mixed suspended checkout PASS 100 actual identical checkout HTTP replay requests in ten-request batches, single sale invariant; purchase-to-refund/cash/finance cross-contract test.; Authoritative automatic online pricing for direct/suspended cash and mixed sales, scoped optional quote hash, exact rounding, no stacking with approved manual mode, immutable sale/rule applications and post-expiry/revoke replay, all-discount and weighted case; actual payment/inventory rollback, receipt/refund/finance and offline fixed/budget exclusion.",
+      "remaining": "Actual physical receipt printer, fiscal/payment provider D02/D03/D07, physical/offline operational acceptance and independent review D06. Offline discounts are not expanded; approved online promotion rule now implemented.",
+      "reference": "F01-CLOSURE-P02-PROMOTIONS-001"
+    },
+    {
+      "id": "B08",
+      "status": "PARTIAL",
+      "implemented": "Shift and daily close, cash ledger and payment separation Real blind cash close after purchase settlement, sale/refund, waste and expense; exact cash and independent recorded finance reconciliation.; Verified promoted split tender, zero-cash component, exact blind close after online + reserved offline sale.",
+      "remaining": "Authentic external payment confirmation and physical/offline close acceptance D02/D06/D07.",
+      "reference": "F01-CLOSURE-P02-PROMOTIONS-001"
+    },
+    {
+      "id": "B09",
+      "status": "PARTIAL",
+      "implemented": "Historical cost, daily revisions, external expense journal and immutable reversals; supplier recoveries and offsets separate from cash; recorded operating result Integrated recorded finance reconciles purchase/payment/refund/waste/expense and blind close without double counting; not full statutory accounting.; Actual promoted sale/refund net revenue, cost and cash chain matched known fixture without double counting.",
+      "remaining": "External record completeness/settlement and applicable accrual/fiscal scope D03/D07; independent acceptance D06.",
+      "reference": "F01-CLOSURE-P02-PROMOTIONS-001"
+    },
+    {
+      "id": "B10",
+      "status": "PARTIAL",
+      "implemented": "Analytics, stock alerts, replenishment with outstanding receipts net of cancelled purchases",
+      "remaining": "Operational load and delivery notifications",
+      "reference": "F01-COMMERCIAL-COMPLETION-001"
+    },
+    {
+      "id": "B11",
+      "status": "PARTIAL",
+      "implemented": "Immutable shift/day facts, cash/tender/cost/inventory exceptions, private reproducible PDF with SHA-256 and content/auth tests",
+      "remaining": "Visual/print and load acceptance, private rendered artifact storage/retention, full shift waste attribution, legacy report policy",
+      "reference": "F01-DIRECT-REPORTS-001"
+    },
+    {
+      "id": "B12",
+      "status": "PARTIAL",
+      "implemented": "Versioned delivery target, durable PDF dispatcher, pre-send authorization, Baileys 7.0.0-rc13 structural socket adapter with verified upstream ACK contract and six synthetic tests",
+      "remaining": "Actual isolated provisioner instance, dependency review, private persistent session, QR and reconnection, real authorized recipient and authentic PDF delivery receipt",
+      "reference": "F01-DIRECT-INTEGRATION-001"
+    },
+    {
+      "id": "B13",
+      "status": "PARTIAL",
+      "implemented": "Rust protocol kernel and executable Linux same-user private Unix-domain socket, version handshake, disconnected-device reporting, bounded frames/deadline and seven integration tests",
+      "remaining": "Real scanner/scale/printer drivers, cross-user/browser authentication, Windows/platform packaging, supervision and physical acceptance",
+      "reference": "F01-DIRECT-HARDWARE-SERVICE-001"
+    },
+    {
+      "id": "B14",
+      "status": "PARTIAL",
+      "implemented": "Real PostgreSQL preallocated cash quote leases, SQLite to authenticated HTTP reconciliation, exact receipts/restart/replay/lost-response protection; atomic 2–10 quote batch reservation and terminal import with per-request bound allocations; real reverse-order HTTP settlement; centrally reserved flexible product budget with immutable generations, SQLite grant scope/price binding, exact HTTP consumption and pending review, late verified cash replay, administrative non-sale disposition, paginated status and verified return/close guard.; software terminal credential enrollment, scoped proof, immutable quote/budget binding, revocation and independently reviewed recovery; fixed quote pending review, admin approved exact late settlement or verified non-sale; private Linux credential file.; direct fixed-origin HTTPS reconciliation with scope-bound private credential, TLS failure/redirect rejection and actual socket loss after PostgreSQL commit; exact retry without duplicate; real terminal process SIGKILL after dispatch with preserved SQLite intent and budget.; automatic bounded persistent backoff, atomic due claims, fair progression, per-attempt reasons, immutable server exception observation and administrative case dossier; actual catalog price change fails closed in both routes. Exact immutable historical reserved-price cash settlement for evidenced completed physical sale with independent administrator, original immutable request/hash and price version, current catalog preserved; quote and flexible budget residual rehold; deny over-budget, expired lots and contradictory non-sale; real PostgreSQL tests and controlled database expiry fault injection.",
+      "remaining": "Physical target device enrollment/custody, power interruption, deployed authorized HTTPS and supervised OS worker; independent real operational acceptance. Actual physical completed-sale discrepancies involving expired lots or excess budget require separately authorized evidenced stock/accounting compensation; do not register an invalid sale, release reservation or fabricate evidence.",
+      "reference": "F01-OFFLINE-HISTORICAL-PRICE-001"
+    },
+    {
+      "id": "B15",
+      "status": "BLOCKED",
+      "implemented": "Tax-neutral lab only",
+      "remaining": "D03 fiscal scope and applicable provider acceptance",
+      "reference": "D03"
+    },
+    {
+      "id": "B16",
+      "status": "PARTIAL",
+      "implemented": "28 canonical migrations, 91 introspected Prisma models, 92-table isolated restore/TLS verify-full and privilege negatives; 29 additive migrations, 92 Prisma models, 93-table authenticated encrypted isolated restore with TLS/SCRAM and ACL/sequence fingerprints. Migration 0030 additive only, 92 introspected Prisma models, 93-table authenticated encrypted isolated restore with ACL/sequence fingerprints and TLS/SCRAM.; 31 additive migrations, 96 introspected Prisma models and 97-table authenticated encrypted isolated recovery, ACL/sequence fingerprints and TLS/SCRAM privilege negatives.",
+      "remaining": "Operational database acceptance and measured index/load review.",
+      "reference": "F01-CLOSURE-P02-PROMOTIONS-001"
+    },
+    {
+      "id": "B17",
+      "status": "PARTIAL",
+      "implemented": "Pinned restricted Docker image and Terraform AWS blueprint (ALB HTTPS, private Fargate, private encrypted RDS, scoped IAM, secret references) with six mock-plan tests; exact local 0022 image startup/disconnect/reconnect and restricted runtime PASS",
+      "remaining": "D04 authorized account, budget, network, ECR signature, secrets, actual plan/review and staging deploy; end-to-end TLS and runtime volume acceptance",
+      "reference": "F01-IMAGE-ADMISSION-001"
+    },
+    {
+      "id": "B18",
+      "status": "PARTIAL",
+      "implemented": "Prior durable PostgreSQL worker incident journal, actual lock fault/recovery; independent local SQLite collector with atomic cursor, stable IDs, sanitized facts, pending alert outbox, producer kill/restart tests and actual lab worker event replay; opt-in fsynced private per-process worker spool, dedicated collector watch with isolated malformed sources, real authenticated mTLS relay and exact ACK journal, persistent failure attempts/status, actual separate receiver process loss after commit and replay; strict terminal HTTPS-to-API parent/child trace and collector, actual PostgreSQL lock/recovery spool through mTLS with 3 stored events and 2 pending alerts.; 4 MiB bounded worker spool segments, positive closure checksum marker, abrupt unsealed preservation, transactional verified non-destructive archive copy bound to exact collector facts and destination ACK; actual archive of 3 worker events restored in fresh collector and replayed without duplicates, two pending alert intents unchanged.",
+      "remaining": "B18: approved offsite deployment, actual human/provider notification recipient and authentic receipt, retention period and total storage/capacity policy (no purge authorized), OS supervision and independent operational acceptance. Local immutable archival copy and restoration do not establish independent physical failure domain; broader DB/worker/provider trace coverage and persistent trace-log transport remain. B19: physical/site loss resilience and authorized comparable SLO/RPO/RTO; no production/cloud claim.",
+      "reference": "F01-B18-VERIFIED-ARCHIVE-001"
+    },
+    {
+      "id": "B19",
+      "status": "PARTIAL",
+      "implemented": "74-table isolated restore with ACL/sequence/DDL fingerprints and TLS; RDS blueprint; signed AES-256 OpenPGP encrypted backup envelope with pinned independent lab signing/recovery keys, signed manifest and dual hash/size verification, private no-overwrite output, 11 real GnuPG regression tests; actual 92-table PostgreSQL restore from authenticated decrypted current dump, ACL/DDL/sequence and TLS/SCRAM negatives PASS.",
+      "remaining": "B19: approved operational source/backup role and GnuPG key custody, encrypted disk/offsite failure domain, capacity, schedule/retention and actual recovery against agreed RPO/RTO/PITR policy, independent acceptance. CLI requires prior successful custom dump (no unattended capture or scheduler).",
+      "reference": "F01-B19-ENCRYPTED-BACKUP-001"
+    },
+    {
+      "id": "B20",
+      "status": "PARTIAL",
+      "implemented": "Scoped roles, TLS/SCRAM, negative controls, restricted containers and private infrastructure/IAM blueprint; Chapter-level ASVS 5.0 threat register, real distributed auth and Gitleaks delta zero; historical 95 findings independently unaccepted technical triage: 94 verified hashes (including 3 recovered from preserved patch), 1 correlation UUID.",
+      "remaining": "Requirement-level ASVS assessment, broader SAST, independently reviewed secret-scan triage, actual AWS IAM/TLS/secret custody and key lifecycle/security acceptance.",
+      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
+    },
+    {
+      "id": "B21",
+      "status": "PARTIAL",
+      "implemented": "Exact ebcd700 full laboratory benchmark, 585709 HTTP; 187183 reconciled sales; p95 catalog 20.34ms, checkout 20.04ms; zero HTTP errors, lost/duplicate/negative stock, worker faults or telemetry errors, 188 DB samples, 1859 resource samples; CI 50172181973 5/5 PASS",
+      "remaining": "Historical worker faults remain unattributed; container saturation/physical disk I/O/recovery telemetry, successor integrated-candidate benchmark where affected, authorized cloud SLO and independent acceptance",
+      "reference": "F01-RESIDUAL-INTEGRATION-001"
+    },
+    {
+      "id": "B22",
+      "status": "PARTIAL",
+      "implemented": "Application SBOM 144 packages/235 edges; OS/native inventory 413 Debian packages/1365 ELF paths; official CI artifact 7 checksums PASS on same source tree. Independent no-cache OCI builds byte-identical: manifest/config/all 12 layers/archive SHA verified on 8d32277. Historical exact OCI admitted by digest; current two independent no-cache OCI archives byte-identical, exact 12 layers admitted and actual 100 HTTP, startup, non-root read-only, TLS and PostgreSQL 92-table restore PASS. Exact OCI application and OS/native inventories; Trivy exact layout vulnerability and secret scan completed. Corrected official CI 5/5; independently built official exact OCI verified with eight inventory artifact checksums. Same Node 22.23.3 minimized Debian runtime option experimentally identified; application candidate not yet built. Two isolated reduction prototypes built, admitted and scanned with same DB: Debian 12 91 packages, 1 critical/29 high, actual API 100/100 and 92-table recovery; Debian 13 81 packages, 0 critical/58 high, runtime not yet tested. Neither implemented as official Dockerfile or approved. New official Distroless successor 88f4af9: same Node22.24.0 build/runtime, upstream base signature verified, 2/2 exact independent local OCI builds byte-identical, actual OCI admission, 144 application components/235 edges, 14 Debian packages/290 ELF paths. Exact current scanner 0 critical, 0 high, 0 secrets, 29 medium/12 low; historical artifact rejects same fresh DB (52 critical/1399 high). Official CI 5/5, exact separate official OCI scan PASS, 9 artifact checksums and source tree parity. Actual OCI authenticated scoped catalog and logout; in-process 100 API, 92-table actual restore, incident archive/replay. Static native review 369 resolved edges and one unused musl binding verified not loaded; all outside-app regular files/link targets match signed base. Unsigned local provenance prepared and hash-bound.; latest previous evidence-only CI 50962823282 5/5, verified 9 hashes, separate exact official OCI security 0 critical/high/secrets, 29 medium/12 low.; Two independent no-cache exact local archives byte-identical, 26 layers, exact local OCI HTTP and restoration PASS; official PR runtime, SBOM and checksums PASS; local and official current Trivy database detects one HIGH libc6 CVE-2026-146838, no stable fix. Private GHCR no-cost owner authorization recorded.",
+      "remaining": "Security gate reopened: CVE-2026-146838 in stable libc6, no fix in current database; monitor signed stable upstream, rebuild and require exact 0 HIGH/CRITICAL/secrets. Read:packages 403 blocks verification, private-only scope and least privilege, no publication or signing until security PASS; independently authenticated provenance, key custody and acceptance.",
+      "reference": "F01-CLOSURE-P01-AUTH-CONTRACTS-001"
+    },
+    {
+      "id": "B23",
+      "status": "BLOCKED",
+      "implemented": "API SDK, Docker lab and AWS disabled-by-default blueprint validated; no cloud deployment",
+      "remaining": "D04/D06 authorized real staging, independently reviewed candidate, smoke tests and external integration acceptance",
+      "reference": "F01-DIRECT-INTEGRATION-001"
+    }
+  ],
+  "verified_historical_evidence": {
+    "F01-DIRECT-001.json": {
+      "evidence": "evidence/f01-direct/TESTS.json",
+      "sha256": "5e3e45fb616f053750bb3dfb9876e0d41398d589597e1434070f9130d204ce8a"
+    },
+    "F01-DIRECT-API-001.json": {
+      "evidence": "evidence/f01-direct-api/TESTS.json",
+      "sha256": "5f37783c8c3362fee71895914775b3c3cf682a4b63bb2c4199a1e0a0a3b00b0e"
+    },
+    "F01-DIRECT-CART-001.json": {
+      "evidence": "evidence/f01-direct-cart/TESTS.json",
+      "sha256": "479498b34b74fd39b8b8f2373c60648860fa87a2c8f9806ecce3590c6e8c747a"
+    },
+    "F01-DIRECT-CONTINUITY-001.json": {
+      "evidence": "evidence/f01-direct-continuity/TESTS.json",
+      "sha256": "6f7b1669027aa9aed38978c5687a0c46f8d25503f8375c835b8ebcfa7c706db7"
+    },
+    "F01-DIRECT-OPERATIONAL-001-LOCAL.json": {
+      "evidence": "evidence/f01-direct-operational/TESTS.json",
+      "sha256": "37fb863713bc814d53f9c09d4b20ee2338117b4f5ae03933b97ae6797a81c7ab"
+    },
+    "F01-DIRECT-OPERATIONAL-002.json": {
+      "evidence": "evidence/f01-direct-operational/RECOVERY-TESTS.json",
+      "sha256": "6bf0845b4624b3cd21a3c99496f2a14d6958dcdada6996e4a38447ea42acfe8b"
+    },
+    "F01-DIRECT-RECONCILIATION-001.json": {
+      "evidence": "evidence/f01-direct-reconciliation/TESTS.json",
+      "sha256": "b19d3d50137278db785d79f5bbb29d7dc87c0292a0da3696a773ff65a0f93521"
+    },
+    "F01-DIRECT-SUPPLY-001.json": {
+      "evidence": "evidence/f01-direct-supply/TESTS.json",
+      "sha256": "24115c5bded767e79eb4328d400b7b7bdb234ed32194d9939c1aca846c66571e"
+    },
+    "F01-DIRECT-TENDERS-001.json": {
+      "evidence": "evidence/f01-direct-tenders/TESTS.json",
+      "sha256": "a63280a6c24d6808ca3047db45d78e36b69f03f9d9984279e71842d67c1206d0"
+    },
+    "F01-DIRECT-REPLENISHMENT-001.json": {
+      "evidence": "evidence/f01-direct-replenishment/TESTS.json",
+      "sha256": "4dbd9c1b9e362d3efd568db61d4afb7c8186f22952bfd1b124b3bcec564af64f"
+    },
+    "F01-CLOSURE-P01-AUTH-CONTRACTS-001.json": {
+      "evidence": "evidence/f01-closure-p1-auth/TESTS.json",
+      "sha256": "106243ff66508ffd48c2d2a0a5ad1bdbbb82687a5feb6309939356adb4e9b516"
+    },
+    "F01-CLOSURE-P02-COMMERCIAL-001.json": {
+      "evidence": "evidence/f01-closure-p02/TESTS.json",
+      "sha256": "bfe2c4139f0f911a00fd1a87ecefdfb68bccaca41acf4a07cbc37a99a5fe3918"
+    },
+    "F01-CLOSURE-P02-PROMOTIONS-001.json": {
+      "evidence": "evidence/f01-closure-p02-promotions/TESTS.json",
+      "sha256": "ddc5b0b99feecd9df8fef24a77ae32f5723e547cc24c438044f49efb626d1765"
+    }
+  },
+  "progress": {
+    "basis": "Equal-weight contract status index, not effort/time estimate or certification. CLOSED_PASS=1, PARTIAL=0.5, BLOCKED/NOT_STARTED=0. F02 all 20 not started.",
+    "f01_counts": {
+      "PARTIAL": 21,
+      "BLOCKED": 2
+    },
+    "f01_addressed_percent": 91.3,
+    "f01_development_index_percent": 45.7,
+    "project_development_index_percent": 24.4,
+    "f01_formal_closure_percent": 0,
+    "project_formal_closure_percent": 0
+  },
+  "requirements_delta": {
+    "basis": "Local verification of previously outstanding requirements, not full-contract closure",
+    "completed": [
+      {
+        "id": "B03-IMPORT",
+        "criterion": "Validated atomic new-product import, exact initial prices and zero stock, rollback/replay and authorization",
+        "status": "CI_PASS",
+        "test": "catalog import is atomic, scoped, priced, tracked and idempotent",
+        "ci_run": 50114106240
+      },
+      {
+        "id": "B06-CANCEL",
+        "criterion": "Cancel outstanding quantities without erasing received stock or liabilities; deny subsequent receipts; concurrent cancellation and receipt",
+        "status": "CI_PASS",
+        "tests": [
+          "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",
+          "concurrent purchase receipt and cancellation serialize without losing received stock"
+        ],
+        "ci_run": 50114106240
+      },
+      {
+        "id": "B10-CANCELLED-INCOMING",
+        "criterion": "Exclude cancelled orders from incoming stock forecasts",
+        "status": "CI_PASS",
+        "test": "purchase cancellation preserves received liability, blocks new receipts and removes incoming forecast",
+        "ci_run": 50114106240
+      },
+      {
+        "id": "B21-EVALUATOR",
+        "criterion": "Reproducible percentile/error/invariant evaluator with evidence bounds; synthetic data cannot certify actual workload",
+        "status": "CI_PASS",
+        "test": "tools/performance/test_profile.py (13 tests)",
+        "ci_run": 50114106240
+      },
+      {
+        "id": "B04-EXACT-RECEIPT-CONVERSION",
+        "criterion": "Exact rational conversion of purchase quantity into base units with immutable input and canonical receipt; reject fractional and overreceipt",
+        "status": "CI_PASS",
+        "test": "converted purchase receipt is exact, audited and rejects fractional base units",
+        "ci_run": 50116990196
+      },
+      {
+        "id": "B06-SUPPLIER-RETURN-PAYABLE",
+        "criterion": "Original-lot supplier return against outstanding payable, cumulative rounding, reserve and payment concurrency safeguards",
+        "status": "CI_PASS",
+        "tests": [
+          "supplier return reduces exact payable and specific free lot, with carrying cost separated",
+          "supplier return never invents a refund against a settled payable",
+          "supplier return respects reserved lot and races safely with payment"
+        ],
+        "ci_run": 50116990196
+      },
+      {
+        "id": "B09-SUPPLIER-RETURN-REPORT",
+        "criterion": "Separate credit, weighted carrying cost and variance from ordinary adjustment in a consistent financial snapshot",
+        "status": "CI_PASS",
+        "test": "supplier return reduces exact payable and specific free lot, with carrying cost separated",
+        "ci_run": 50116990196
+      },
+      {
+        "id": "B04-CONVERSION-LABEL",
+        "criterion": "Versioned exact conversion and configured weight label resolution",
+        "status": "CI_PASS",
+        "test": "versioned supplier factors reject stale version and weight label resolves exact grams",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B06-SETTLED-CREDIT",
+        "criterion": "Paid supplier return recoverable, immutable terms and capped recorded recovery",
+        "status": "CI_PASS",
+        "test": "paid supplier return creates recoverable, never cash; credit terms and recorded recovery reconcile",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B07-AUTHORIZED-DISCOUNT",
+        "criterion": "Exact authorization bound to online checkout and proportional refund",
+        "status": "CI_PASS",
+        "test": "administrator-authorized exact discount is bound to checkout and immutable receipt",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B07-RECEIPT-PDF",
+        "criterion": "Immutable original sale snapshot and deterministic non-fiscal PDF",
+        "status": "CI_PASS",
+        "test": "administrator-authorized exact discount is bound to checkout and immutable receipt",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B09-OPERATING-RESULT",
+        "criterion": "Recorded operating result and unique external expense, without invented settlement or duplicate cash posting",
+        "status": "CI_PASS",
+        "test": "operating result reconciles recorded operations and does not claim complete accounting",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B21-SHORT-LATENCY",
+        "criterion": "Real short HTTP workload meets latency/invariant thresholds; full-duration acceptance excluded",
+        "status": "CI_PASS",
+        "test": "benchmark-optimized.json (private hashed capture)",
+        "ci_run": 50124639737
+      },
+      {
+        "id": "B07-SUSPENDED-DISCOUNT",
+        "criterion": "Approved online cash suspended-cart discount, rollback of reservations and concurrent replay",
+        "status": "CI_PASS",
+        "test": "authorized suspended cart discount preserves reservation on failure and sells exactly once",
+        "ci_run": 50127294685
+      },
+      {
+        "id": "B07-LEGACY-RECEIPT",
+        "criterion": "Historical receipt with immutable monetary facts, explicit absent labels and deterministic PDF",
+        "status": "CI_PASS",
+        "test": "legacy receipt uses immutable original money and does not invent historic descriptions",
+        "ci_run": 50127294685
+      },
+      {
+        "id": "B09-EXPENSE-REVERSAL",
+        "criterion": "Immutable expense correction with replay and duplicate reversal denial",
+        "status": "CI_PASS",
+        "test": "expense reversal preserves original journal and revises recorded result exactly once",
+        "ci_run": 50127294685
+      },
+      {
+        "id": "B06-CREDIT-OFFSET",
+        "criterion": "Same-supplier credit offset bounded by source credit and target liability with concurrent recovery exclusion",
+        "status": "CI_PASS",
+        "test": "supplier credit offset reconciles two same-supplier orders without cash or duplicate recovery",
+        "ci_run": 50127294685
+      },
+      {
+        "id": "B06-CREDIT-TERMS-AMEND",
+        "criterion": "Versioned immutable credit term changes, expected version and concurrent replay protection",
+        "status": "CI_PASS",
+        "test": "supplier credit terms amendment is versioned immutable and does not change balances",
+        "ci_run": 50129276837
+      },
+      {
+        "id": "B07-DISCOUNT-MIXED-CART",
+        "criterion": "Approved mixed suspended checkout with reservation rollback, independent evidence, exact change and idempotence",
+        "status": "CI_PASS",
+        "test": "discounted mixed suspended checkout reconciles independent tender evidence and preserves reservation",
+        "ci_run": 50129276837
+      },
+      {
+        "id": "B05-LEGACY-OPENING",
+        "criterion": "Adopt exact reconciled homogeneous legacy balance with explicit cost/lot evidence; preserve history and unknown historic cost",
+        "status": "CI_PASS",
+        "test": "legacy opening preserves ledger and historical unknown cost without fabricating purchases",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B05-LOT-TRANSFER",
+        "criterion": "Confirmed dual-scope same-tenant lot transfer with exact quantity/cost and no profit, reservation/permission/replay guards",
+        "status": "CI_PASS",
+        "test": "same-tenant lot transfer conserves exact quantity cost and provenance under concurrent replay",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B18-OPERATIONS-STATUS",
+        "criterion": "Scoped operational aggregate and durable delivery failure alerts without recipient disclosure",
+        "status": "CI_PASS",
+        "test": "operational status is scoped and reports durable delivery failures without recipient data",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B18-BOUNDED-METRICS",
+        "criterion": "Bounded histogram labels and deduplicated process-local worker failure alert",
+        "status": "CI_PASS",
+        "test": "apps/api/tests/observability.test.mjs",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B14-OFFLINE-BATCH",
+        "criterion": "Atomic known multi-sale offline quote batch and real SQLite reconciliation; rollback and replay",
+        "status": "CI_PASS",
+        "test": "atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B22-APP-SBOM-GRAPH",
+        "criterion": "Deterministic actual installed dependency graph, missing required and external paths fail closed",
+        "status": "CI_PASS",
+        "test": "tools/supply-chain/sbom.test.mjs",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B21-FULL-NUMERICAL-BOUNDS",
+        "criterion": "Historical aaa0ca6 actual full duration numerical bounds only, not operational closure",
+        "status": "LAB_BOUNDS_MET",
+        "candidate": "aaa0ca64af5be9fda401838ff8953a65004c7e51",
+        "test": "evidence/f01-b21-full/AAA0CA6.json"
+      },
+      {
+        "id": "B22-ACTUAL-APP-SBOM",
+        "criterion": "Actual built-image installed app graph, deterministic repeat, verified hash and local runtime isolation/recovery",
+        "status": "CI_PASS",
+        "candidate": "3eef351d8f3db5e017b675e4d46c80b02289a241",
+        "test": "evidence/f01-image-admission/provenance.json",
+        "ci_run": 50133318836
+      },
+      {
+        "id": "B18-WORKER-INCIDENTS",
+        "criterion": "Append-only exact replay classified incident journal and bounded retry/overflow reporting",
+        "status": "LOCAL_PASS",
+        "test": "worker incident journal records exact replay and recovery; raw runtime access denied; observability.test.mjs"
+      },
+      {
+        "id": "B18-REAL-LOCK-FAULT",
+        "criterion": "Actual PostgreSQL lock timeout and recovery persisted by running worker",
+        "status": "LOCAL_PASS",
+        "test": "real worker lock timeout is classified and persisted after lock release"
+      },
+      {
+        "id": "B21-SUCCESSOR-TELEMETRY",
+        "criterion": "Actual short diagnostic with DB/host/queue/worker telemetry in stable and burst phases, zero telemetry errors; not full-duration acceptance",
+        "status": "LOCAL_PASS",
+        "test": "benchmark-corrected.json (private hash)"
+      },
+      {
+        "id": "B05-MIXED-LEGACY-OPENING",
+        "criterion": "Atomic exact quantity/cost split, immutable item origins, old ledger unaffected, concurrent replay and FEFO",
+        "status": "CI_PASS",
+        "test": "mixed legacy opening is atomic, evidence-backed and preserves historical balances",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+      },
+      {
+        "id": "B14-ATOMIC-TERMINAL-IMPORT",
+        "criterion": "Atomic authenticated batch snapshot import with per-quote bound allocations, rollback, replay, reopen, actual reverse HTTP reconciliation",
+        "status": "CI_PASS",
+        "test": "authenticated batch snapshot imports atomically and consumes only its bound quote, including restart; atomic multi-sale offline batch reserves independently reconciled quotes and rolls back invalid second sale",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+      },
+      {
+        "id": "B18-INDEPENDENT-LOCAL-COLLECTOR",
+        "criterion": "Producer SIGKILL/restart, durable SQLite cursor/events/alert intent, actual prior real worker fault log replay",
+        "status": "CI_PASS",
+        "test": "services/observability-collector/test_collector.py; private actual-worker-events.jsonl",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+      },
+      {
+        "id": "B21-FULL-SUCCESSOR-TELEMETRY",
+        "criterion": "Actual full-duration benchmark with zero worker and telemetry faults, numerical bounds met",
+        "status": "LAB_BOUNDS_MET",
+        "candidate": "ebcd70037723e94e3422edce5012592e10b4d66f",
+        "test": "evidence/f01-b21-full/EBCD700.json",
+        "ci_run": 50172181973
+      },
+      {
+        "id": "B22-OS-NATIVE-INVENTORY",
+        "criterion": "Actual immutable prior image dpkg+ELF inventory byte-identical repeat",
+        "status": "CI_PASS",
+        "candidate": "3eef351d8f3db5e017b675e4d46c80b02289a241",
+        "test": "evidence/f01-image-admission/os-native.json",
+        "ci_run": 50222108974,
+        "ci_head": "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+      },
+      {
+        "id": "B22-OCI-REPRODUCIBILITY",
+        "criterion": "Two independent no-cache OCI builds identical by manifest, config, 12 layer digests and complete archive SHA",
+        "status": "LOCAL_PASS",
+        "candidate": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+        "test": "evidence/f01-image-admission/repro-8d32277.json"
+      },
+      {
+        "id": "B14-FLEXIBLE-CENTRAL-BUDGET",
+        "criterion": "Central flexible multi-product budget, immutable generation and scope-bound SQLite grant, replay, over-budget pending, exact late admin-approved sale, verified return and cash closure",
+        "status": "CI_PASS",
+        "test": "flexible offline budget consumes independent cash sales, retains exceptions, and requires verified return; flexible grants bind multiple products to one shift and budget across durable restart",
+        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7",
+        "ci_run": 50451309329,
+        "ci_head": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
+      },
+      {
+        "id": "B16-0025-RESTORE",
+        "criterion": "Additive actual PostgreSQL migration, 83 table fingerprints with ACL/sequence and TLS isolation",
+        "status": "CI_PASS",
+        "candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7",
+        "ci_run": 50451309329,
+        "ci_head": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7"
+      },
+      {
+        "id": "B14-TERMINAL-TRUST",
+        "criterion": "Scoped software proof, enrollment/revocation, immutable grant binding, reviewed exact recovery and direct runtime denial",
+        "test": "HTTP revoked quote/budget recovery and Linux private credential test",
+        "status": "CI_PASS",
+        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2",
+        "ci_run": 50868303907,
+        "ci_head": "89d60164add28e2942143265ee585f83ad33d4f2"
+      },
+      {
+        "id": "B14-FIXED-QUOTE-REVIEW",
+        "criterion": "Late exact quote pending review, independent admin approval and verified non-sale; historical unbound grandfathered reconciliation",
+        "test": "HTTP expired fixed quote, reviewed late commit and verified abandonment",
+        "status": "CI_PASS",
+        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2",
+        "ci_run": 50868303907,
+        "ci_head": "89d60164add28e2942143265ee585f83ad33d4f2"
+      },
+      {
+        "id": "B16-0026-RESTORE",
+        "criterion": "Additive migration, real 90-table isolated restore with ACL/sequence and TLS negatives",
+        "test": "lab-1.log",
+        "status": "CI_PASS",
+        "candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2",
+        "ci_run": 50868303907,
+        "ci_head": "89d60164add28e2942143265ee585f83ad33d4f2"
+      },
+      {
+        "id": "B14-HTTPS-RECONCILIATION",
+        "criterion": "Actual HTTPS socket to isolated API with scoped credential file, untrusted CA/bad scope/no redirects, exact lost response replay and flexible budget settlement",
+        "test": "offline HTTPS transport validates TLS, fixed origin, credential scope and refuses redirects; authoritative preallocated offline checkout reconciles a real SQLite intent to PostgreSQL once; flexible offline budget consumes independent cash sales, retains exceptions, and requires verified return",
+        "status": "CI_PASS",
+        "candidate_sha": "27ee20111011fb044d355a65c97312e57b9c4ace",
+        "ci_run": 50869504661,
+        "ci_head": "27ee20111011fb044d355a65c97312e57b9c4ace"
+      },
+      {
+        "id": "B14-TERMINAL-ABRUPT-PROCESS",
+        "criterion": "Actual Linux child process SIGKILL after durable dispatch; reopen preserves uncertain intent/hash, quantity and close guard",
+        "test": "actual terminal process SIGKILL after durable dispatch preserves intent and stock across restart",
+        "status": "CI_PASS",
+        "candidate_sha": "27ee20111011fb044d355a65c97312e57b9c4ace",
+        "ci_run": 50869504661,
+        "ci_head": "27ee20111011fb044d355a65c97312e57b9c4ace"
+      },
+      {
+        "id": "B14-AUTOMATIC-RETRY",
+        "criterion": "Durable fair exponential retry, SQLite atomic due claim, reopen, stale result suppression, quarantine exclusion and unattended actual HTTPS replay",
+        "status": "CI_PASS",
+        "candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+        "ci_run": 50871976538,
+        "ci_head": "d8aeb2897e8589f353236876281030dd8b7c5788"
+      },
+      {
+        "id": "B14-EXCEPTION-OBSERVATIONS",
+        "criterion": "Immutable scoped distinct failure observations and admin case, actual stale price and overbudget block without ledger mutation",
+        "status": "CI_PASS",
+        "candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+        "ci_run": 50871976538,
+        "ci_head": "d8aeb2897e8589f353236876281030dd8b7c5788"
+      },
+      {
+        "id": "B16-0027-RESTORE",
+        "criterion": "Additive 91-table actual restore with ACL/sequence and TLS negatives",
+        "status": "CI_PASS",
+        "candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+        "ci_run": 50871976538,
+        "ci_head": "d8aeb2897e8589f353236876281030dd8b7c5788"
+      },
+      {
+        "id": "B14-HISTORICAL-PRICE-APPROVAL",
+        "criterion": "Independent administrator exact evidence hash, verified cash and original reserved price; fixed and flexible sale settlement, concurrent replay and preservation of current catalog and remainder",
+        "test": "HTTP actual PostgreSQL historical price reconciliation",
+        "status": "CI_PASS",
+        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+        "ci_run": 50873767290,
+        "ci_head": "46afcd1d0130d031211438a4cb012f463b94febc"
+      },
+      {
+        "id": "B14-HISTORICAL-CAP-LOT-GUARD",
+        "criterion": "Wrong role/digest/cash/evidence, direct checkout, contradictory non-sale, excess budget and expiry after approval fail closed; controlled isolated PostgreSQL expiry injection, not physical expiry",
+        "test": "HTTP historical price negative paths and lot/cap/shift invariants",
+        "status": "CI_PASS",
+        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+        "ci_run": 50873767290,
+        "ci_head": "46afcd1d0130d031211438a4cb012f463b94febc"
+      },
+      {
+        "id": "B16-0028-RESTORE",
+        "criterion": "Additive migration, 92-table actual restore with ACL/sequence and TLS negatives",
+        "test": "lab-2.log",
+        "status": "CI_PASS",
+        "candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+        "ci_run": 50873767290,
+        "ci_head": "46afcd1d0130d031211438a4cb012f463b94febc"
+      },
+      {
+        "id": "B18-PRODUCER-SPOOL",
+        "criterion": "Actual fsync then Linux SIGKILL, dedicated scan, permission denial, malformed source isolation and explicit degraded spool signal",
+        "test": "observability-2.log; collector-2.log",
+        "status": "CI_PASS",
+        "candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf",
+        "ci_run": 50896726836,
+        "ci_head": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf"
+      },
+      {
+        "id": "B18-MTLS-RELAY",
+        "criterion": "Actual independent mTLS receiver dies after commit before ACK; exact replay, persistent failure journal, no duplicates, wrong certificate/hostname/source/digest and conflict denied",
+        "test": "relay-6.log",
+        "status": "CI_PASS",
+        "candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf",
+        "ci_run": 50896726836,
+        "ci_head": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf"
+      },
+      {
+        "id": "B18-DISTRIBUTED-TRACE",
+        "criterion": "Actual terminal HTTPS to API child span with sanitized collector, malformed/zero parent rejection and historical compatibility",
+        "test": "lab-2.log; observability-2.log; collector-2.log",
+        "status": "CI_PASS",
+        "candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf",
+        "ci_run": 50896726836,
+        "ci_head": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf"
+      },
+      {
+        "id": "B18-ACTUAL-INCIDENT-RELAY",
+        "criterion": "Actual PostgreSQL worker lock timeout/recovery from configured API spool to independent authenticated inbox; 3 events stored and 2 pending alerts, no external notification",
+        "test": "runtime-relay-2.log",
+        "status": "CI_PASS",
+        "candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf",
+        "ci_run": 50896726836,
+        "ci_head": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf"
+      },
+      {
+        "id": "B18-BOUNDED-SEALED-SEGMENTS",
+        "criterion": "Actual 4 MiB default bounded rotation, small explicit test threshold, exact hash/size/event-count marker, abrupt process death leaves unsealed file and originals preserved",
+        "test": "observability-1.log",
+        "status": "CI_PASS",
+        "candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+        "ci_run": 50898316609,
+        "ci_head": "3480d355f40942d6cd40b697fc04c1c4d001177b"
+      },
+      {
+        "id": "B18-ACK-BOUND-ARCHIVE",
+        "criterion": "Verified private immutable copy only with full sealed source and exact destination ACK; reject unsealed, altered source/archive, missing or wrong destination ACK; no deletion",
+        "test": "relay-1.log",
+        "status": "CI_PASS",
+        "candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+        "ci_run": 50898316609,
+        "ci_head": "3480d355f40942d6cd40b697fc04c1c4d001177b"
+      },
+      {
+        "id": "B18-ACTUAL-ARCHIVE-RESTORE",
+        "criterion": "Actual running API PostgreSQL incident spool archived after mTLS ACK, restored into fresh collector from copies alone and replayed with no duplicates or alert changes",
+        "test": "runtime-1.log",
+        "status": "CI_PASS",
+        "candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+        "ci_run": 50898316609,
+        "ci_head": "3480d355f40942d6cd40b697fc04c1c4d001177b"
+      },
+      {
+        "id": "B22-OCI-EXACT-ADMISSION",
+        "criterion": "Historic and current exact manifest/config/compressed blobs/diff IDs/RepoDigest, read-only lab loopback registry",
+        "test": "historical/current-admission.json; unit.log",
+        "status": "CI_PASS",
+        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+        "ci_run": 50916564561,
+        "ci_head": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+        "ci_separate_oci_manifest": "sha256:dfa957182db02325064ccbf2ab324b74dfcbf53708c41173db7eadf79dd78df6"
+      },
+      {
+        "id": "B22-CURRENT-REPRODUCIBILITY",
+        "criterion": "Two independent no-cache pinned builds equal entire archive and 12 layers",
+        "test": "archives.sha256; current-2-verified.json",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6"
+      },
+      {
+        "id": "B22-OCI-RUNTIME-CERTIFICATION",
+        "criterion": "Exact OCI runtime image, 100 authenticated/API tests, 92 tables, actual archive lab restore",
+        "test": "lab.log; runtime.log",
+        "status": "CI_PASS",
+        "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+        "ci_run": 50916564561,
+        "ci_head": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+        "ci_separate_oci_manifest": "sha256:dfa957182db02325064ccbf2ab324b74dfcbf53708c41173db7eadf79dd78df6"
+      },
+      {
+        "id": "B22-SIGNED-MINIMAL-UPSTREAM",
+        "criterion": "Pinned distroless base vendor keyless signature and actual non-root minimal Node runtime",
+        "test": "final-base-signature summary; final-lab.log",
+        "status": "CI_PASS",
+        "candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+        "ci_run": 50923378734,
+        "ci_head": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+        "ci_separate_oci_manifest": "sha256:f901eb5d76f5ff8934398d02cf8a1465ad05686db78b7ce23347022a1c077642"
+      },
+      {
+        "id": "B22-MINIMAL-EXACT-SECURITY",
+        "criterion": "No high/critical/secret on exact current local and official OCI; previous exact image still rejected same DB",
+        "test": "final-security and historical-negative-security summaries",
+        "status": "CI_PASS",
+        "candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+        "ci_run": 50923378734,
+        "ci_head": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+        "ci_separate_oci_manifest": "sha256:f901eb5d76f5ff8934398d02cf8a1465ad05686db78b7ce23347022a1c077642"
+      },
+      {
+        "id": "B22-MINIMAL-REPRODUCIBILITY",
+        "criterion": "Two independent no-cache complete archives identical with verified manifest/config/layers",
+        "test": "final-archives.sha256 and final-admission.json",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4"
+      },
+      {
+        "id": "B22-EXACT-AUTHENTICATED-RUNTIME",
+        "criterion": "Actual exact OCI cashier login, catalog scope, wrong credentials, logout, readiness/reconnect and no runtime admin tools",
+        "test": "final-lab.log",
+        "status": "CI_PASS",
+        "candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+        "ci_run": 50923378734,
+        "ci_head": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+        "ci_separate_oci_manifest": "sha256:f901eb5d76f5ff8934398d02cf8a1465ad05686db78b7ce23347022a1c077642"
+      },
+      {
+        "id": "B22-STATIC-NATIVE-ORIGIN-SCOPE",
+        "criterion": "Full regular file SHA256 inventory and static ELF edges, outside-app unchanged from signed base, actual glibc native binding",
+        "test": "final-native-review summary and actual-native.json",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4"
+      },
+      {
+        "id": "B19-AUTHENTICATED-ENCRYPTED-ENVELOPE",
+        "criterion": "Actual GnuPG separate signer/recovery keyrings, exact pinned fingerprint, signed ciphertext/plaintext SHA256 and size, tamper/unauthorized key/replay boundary and no overwrite; eleven tests, synthetic envelope-only bytes",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "57cf2e4346a3c21031453a4dd08e1ebd335667e5",
+        "test": "tools/recovery/test_backup_bundle.py",
+        "evidence": "evidence/f01-b19-encrypted-backup/TESTS.json"
+      },
+      {
+        "id": "B19-ACTUAL-ENCRYPTED-RESTORE",
+        "criterion": "Actual PostgreSQL custom dump, authenticated decrypt and 92-table network-none restore with DDL/ACL/sequence hashes and TLS/SCRAM negatives; 100 in-process HTTP regressions",
+        "status": "LOCAL_PASS",
+        "candidate_sha": "57cf2e4346a3c21031453a4dd08e1ebd335667e5",
+        "test": "apps/api/tests/recovery_lab.py",
+        "evidence": "evidence/f01-b19-encrypted-backup/TESTS.json"
+      },
+      {
+        "id": "B22-LATEST-SEALED-EVIDENCE-CI",
+        "criterion": "Previous evidence commit actual official separate OCI and exact vulnerability gate; 9 artifact hashes verified, no high/critical/secrets",
+        "status": "CI_PASS",
+        "candidate_sha": "585aa3619259aed2eb6ab4d3fd42f6a8d1a91928",
+        "ci_run": 50962823282,
+        "ci_separate_oci_manifest": "sha256:aa0e50306cad143b147bdab5f4614def77d51152b6876d2c431b762be4207a8c"
+      },
+      {
+        "id": "B01-HTTP-TRACEABILITY",
+        "criterion": "60/60 actual positive HTTP, 56/56 absent-token denials, actual strict outbox aggregate event contracts",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "ci_run": 51059909283,
+        "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4"
+      },
+      {
+        "id": "B02-DISTRIBUTED-ADMISSION",
+        "criterion": "PostgreSQL and HTTP cross-replica shared login/recovery limiter, saturation, concurrent guards, canonical peer, denied raw access and fail-closed lock/key mismatch",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "ci_run": 51059909283,
+        "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4"
+      },
+      {
+        "id": "B16-RESTORE-0029",
+        "criterion": "93-table authenticated encrypted independent restore, TLS, SCRAM and ACL/sequence checks",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "ci_run": 51059909283,
+        "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4"
+      },
+      {
+        "id": "B03-FILE-PREVIEW",
+        "criterion": "Bounded actual CSV/XLSX decoder, exact text and scoped advisory preview, atomic import integration and conflicts",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+        "later_ci_reconciliation": {
+          "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+          "run_ids": [
+            51066088483,
+            51066551974
+          ],
+          "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+        }
+      },
+      {
+        "id": "B04-SCALE-QUOTE",
+        "criterion": "Exact server net grams and price/version with negative cases; no stock change or hardware claim",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+        "later_ci_reconciliation": {
+          "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+          "run_ids": [
+            51066088483,
+            51066551974
+          ],
+          "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+        }
+      },
+      {
+        "id": "B05-STOCK-AUDIT",
+        "criterion": "Ledger/lot/reserved/valuation chain read and isolated divergence; opening/transfer provenance",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+        "later_ci_reconciliation": {
+          "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+          "run_ids": [
+            51066088483,
+            51066551974
+          ],
+          "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+        }
+      },
+      {
+        "id": "B06-B09-INTEGRATED-CHAIN",
+        "criterion": "Actual purchase receipt/payment/sale/refund/waste/expense and exact blind cash/recorded finance chain",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+        "later_ci_reconciliation": {
+          "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+          "run_ids": [
+            51066088483,
+            51066551974
+          ],
+          "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+        }
+      },
+      {
+        "id": "B07-100-REPLAY",
+        "criterion": "100 actual HTTP checkout replays, single sale",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+        "later_ci_reconciliation": {
+          "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+          "run_ids": [
+            51066088483,
+            51066551974
+          ],
+          "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+        }
+      },
+      {
+        "id": "B01-HTTP-63",
+        "criterion": "63 successful versioned operations, 59 protected absent credentials denied",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+        "later_ci_reconciliation": {
+          "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+          "run_ids": [
+            51066088483,
+            51066551974
+          ],
+          "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+        }
+      },
+      {
+        "id": "B16-RESTORE-0030",
+        "criterion": "93-table authenticated encrypted isolated restoration and fingerprints",
+        "status": "LOCAL_PASS_CI_PENDING",
+        "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+        "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+        "later_ci_reconciliation": {
+          "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+          "run_ids": [
+            51066088483,
+            51066551974
+          ],
+          "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+        }
+      },
+      {
+        "id": "B03-PROMOTION-RULE",
+        "criterion": "Admin-only immutable scoped product promotion/create/revoke, explicit priority, minimum qty/bps, concurrency tie rejection, history and paginated list",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+        "ci_run": 51070235112,
+        "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+      },
+      {
+        "id": "B07-PROMOTION-CHECKOUT",
+        "criterion": "Server priced online direct cash/mixed and suspended cash/mixed; exact scope, optional quote hash, stale price/rule, expiry, revocation, idempotency, rollback and manual no stacking",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+        "ci_run": 51070235112,
+        "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+      },
+      {
+        "id": "B04-PROMOTION-WEIGHT",
+        "criterion": "Exact 1250g half-up gross/discount/net; minimum eligible grams, multiple products and 100% discount",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+        "ci_run": 51070235112,
+        "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+      },
+      {
+        "id": "B07-B09-PROMOTION-RECONCILIATION",
+        "criterion": "Receipt, partial refund, cash/tender and cost reconciliation, immutable exact sale/rule application and zero-cash discounted sale",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+        "ci_run": 51070235112,
+        "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+      },
+      {
+        "id": "B14-PROMOTION-OFFLINE-ISOLATION",
+        "criterion": "Fixed reserved quote before new promotion and flexible budget during active promotion actual SQLite/HTTPS/PG acknowledgements preserve reserved amounts, no promotion evidence",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+        "ci_run": 51070235112,
+        "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+      },
+      {
+        "id": "B01-HTTP-68",
+        "criterion": "68 successful versioned operations and 64 actual absent credential denials",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+        "ci_run": 51070235112,
+        "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+      },
+      {
+        "id": "B16-RESTORE-0031",
+        "criterion": "97-table authenticated encrypted isolated restore, exact fingerprints,TLS/SCRAM and privilege negatives",
+        "status": "CI_STEP_PASS_FULL_RUN_NO_GO",
+        "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+        "ci_run": 51070235112,
+        "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001"
+      }
+    ],
+    "security_blocker": {
+      "id": "CVE-2026-146838",
+      "status": "REOPENED_NO_GO",
+      "previous_result": {
+        "id": "B22-EXACT-SECURITY-SCAN",
+        "status": "RESOLVED_TECHNICALLY_CI_PASS",
+        "previous_failure_preserved": {
+          "id": "B22-EXACT-SECURITY-SCAN",
+          "execution": "PASS_SCAN_COMPLETED",
+          "status": "FAIL",
+          "candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+          "critical": 52,
+          "high": 1397,
+          "report_sha256": "449d8eeafa61d81bb7e287e465ef07d204334ba98ddc58ff3b2a903f0c35a6b6"
+        },
+        "candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+        "current_critical": 0,
+        "current_high": 0,
+        "secrets": 0,
+        "report_sha256": "ba2fd6352fa6781659a695343137d8e59598cd58a218de8a687bca196bddbf1f",
+        "ci_run": 50923378734,
+        "signed_application_and_independent_acceptance": "PENDING"
+      },
+      "candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4",
+      "ci_run": 51059909283,
+      "package": "libc6",
+      "version": "2.41-12+deb13u6",
+      "severity": "HIGH",
+      "fix_available_in_scanner": false,
+      "debian_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+      "stable_debian13_fix": "not available as of 2026-12-22; Debian tracker lists Trixie vulnerable",
+      "decision": "NO_GO_NO_WAIVER",
+      "local_manifest": "sha256:d46a6a97f47e2f86ede0c1461fa9e6b8ba023a6f1cb521fdf46106ba14b74b76",
+      "official_manifest": "sha256:891e0d71eb94068ea64e02921f08901fbebec626a2b1524f86cbb47531be2a3d",
+      "local_security_report_sha256": "c9707591a3bdc2233d6a1a9c330047545ac7f9708eb2bb2fa5ed72f16d76a091",
+      "official_security_report_sha256": "f78e1126a59fceb34cc110b7b6752ff987e9437fd20becde9f9d6f294ac4eb84"
+    }
+  }
+}

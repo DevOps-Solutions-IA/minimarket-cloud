@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "phase": "F01",
+  "strategy": "CLOSE_PARTIALS_ONLY",
+  "phase_count": 2,
+  "baseline_sha": "9f5d3fcda6a1ace1df590a4387e90beb2bb9b656",
+  "status": "IN_PROGRESS",
+  "rules": [
+    "BACKEND FIRST",
+    "FORWARD ONLY",
+    "NADA SE PIERDE",
+    "EVIDENCE FIRST",
+    "No main, no F02, no producción, no recursos pagados.",
+    "No aceptar evidencia sintética como aceptación física, fiscal, financiera o de terceros.",
+    "Solo publicar OCI sanitizada a GHCR privado sin costes, autorizada por propietario 2026-12-22; verificar política, cuota, permisos y visibilidad antes de publicar. Firma del digest exacto sin exponer claves ni datos; revisión independiente pendiente.",
+    "Cada contrato conserva criterios canónicos y obligaciones de la matriz, sin borrar fallos o disminuir umbrales.",
+    "Cierre técnico separado de cierre formal: CI exacta y revisión independiente identificada. Ningún bloqueo externo impide trabajo técnico independiente, pero permanece abierto.",
+    "Cada paquete termina con checkpoint, hashes, estado por contrato, bloqueos, siguiente prompt preciso y botón de continuación."
+  ],
+  "packages": [
+    {
+      "id": "P01",
+      "title": "Contratos, identidad, seguridad y cadena de suministro",
+      "contracts": [
+        {
+          "id": "B01",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Complete requirement-test/event coverage and compatibility review"
+        },
+        {
+          "id": "B02",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Distributed limits, operational key custody and full lifecycle acceptance"
+        },
+        {
+          "id": "B20",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Independent security review, actual AWS IAM/TLS/secret custody, ASVS and distributed security acceptance"
+        },
+        {
+          "id": "B22",
+          "initial_status": "PARTIAL",
+          "original_remaining": "B22: cryptographically sign the exact application OCI and publish/verify registry digest plus authenticated provenance with real authorized identity; GHCR authorization/visibility not confirmed. Upstream base signature is verified, unsigned local provenance is not this gate. No release or production. B22: independent review and acceptance of evidence, medium/low findings (29/12 with no fix indicated by scanner), optional unused musl binary and limits of static ELF/non-ELF analysis. B18/B19 external notification/retention/offsite physical resilience, agreed SLO/RPO/RTO and independent operational acceptance; B14/B05 physical acceptance and open D02–D07. F02 remains locked."
+        }
+      ],
+      "dependencies": [
+        "D04",
+        "D06",
+        "GHCR-PRIVATE"
+      ],
+      "status": "TECHNICAL_PROGRESS_BLOCKED",
+      "residual": [
+        "B01 independent compatibility",
+        "B02/B20 operational key custody, full ASVS/SAST and independent acceptance, trusted ingress and capacity",
+        "B22 CVE-2026-146838 stable correction, read:packages 403, private visibility and exact application signing only after security PASS"
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "Integridad comercial",
+      "contracts": [
+        {
+          "id": "B03",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Applicable tax classification (D03) and final contract acceptance"
+        },
+        {
+          "id": "B04",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Physical scale/scanner/printer acceptance, external label format confirmation and independent contract acceptance"
+        },
+        {
+          "id": "B05",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Unknown/unattested opening costs intentionally stay unvalued; physical count and handover, in-transit if required, independent acceptance"
+        },
+        {
+          "id": "B06",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Authentic external credit agreements and settlement, invoice/fiscal scope and independent acceptance"
+        },
+        {
+          "id": "B07",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Offline discount authorization if required, physical printer, fiscal/payment provider acceptance and independent review"
+        },
+        {
+          "id": "B08",
+          "initial_status": "PARTIAL",
+          "original_remaining": "External payment confirmation and offline close acceptance"
+        },
+        {
+          "id": "B09",
+          "initial_status": "PARTIAL",
+          "original_remaining": "External record completeness and settlement, full applicable accrual/fiscal scope, independent acceptance"
+        }
+      ],
+      "dependencies": [
+        "D02",
+        "D03",
+        "D06",
+        "D07"
+      ],
+      "status": "TECHNICAL_PASS_EXTERNAL_GATES_OPEN",
+      "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001",
+      "residual": [
+        "B03: Applicable tax classification and provider/fiscal scope (D03), independent acceptance (D06). No real statutory classification assumed.",
+        "B04: Physical scale/scanner/printer acceptance and external label format confirmation (D02/D06); net gram reading remains unverified hardware.",
+        "B05: Unknown/unattested legacy opening costs intentionally stay unvalued; physical count/handover and in-transit only if owner requires (D02/D06); independent acceptance. No invented value.",
+        "B06: Authentic credit agreements/settlement, invoice/fiscal scope D03/D07, independent acceptance D06.",
+        "B07: Actual physical receipt printer, fiscal/payment provider D02/D03/D07, physical/offline operational acceptance and independent review D06. Offline discounts are not expanded; approved online promotion rule now implemented.",
+        "B08: Authentic external payment confirmation and physical/offline close acceptance D02/D06/D07.",
+        "B09: External record completeness/settlement and applicable accrual/fiscal scope D03/D07; independent acceptance D06."
+      ],
+      "promotion_owner_authorization": {
+        "date": "2026-12-22",
+        "owner_answer": "Sí, con esa regla exacta",
+        "authorized_rule": "Automatic online sales promotions scoped by branch and effective period, explicit priority, no stacking, and administrator authorization. Offline sales preserve reserved terms and receive no new promotions.",
+        "implementation": "IMPLEMENTED_LOCAL_AND_CI_FUNCTIONAL_PASS",
+        "scope": "B03/B07 only; no offline expansion, no production, no fiscal assumption",
+        "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+        "design": "Immutable branch/product scoped percentage (basis points) and minimum base quantity, explicit higher priority, half-open validity, admin create/revoke, one promotion per line; any exact approved manual discount excludes automatic promotions for the entire sale. Server-authoritative optional quote hash; offline private route disabled for promotions.",
+        "verification": "Actual 112/112 HTTP (two full promotion scenarios), 44/44 PostgreSQL, 68/68 observed operations and 64/64 missing-session denials; 97-table isolated encrypted recovery. Independent acceptance still open."
+      }
+    },
+    {
+      "id": "P03",
+      "title": "Analítica, informes, mensajería, hardware, offline y fiscal",
+      "contracts": [
+        {
+          "id": "B10",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Operational load and delivery notifications"
+        },
+        {
+          "id": "B11",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Visual/print and load acceptance, private rendered artifact storage/retention, full shift waste attribution, legacy report policy"
+        },
+        {
+          "id": "B12",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Actual isolated provisioner instance, dependency review, private persistent session, QR and reconnection, real authorized recipient and authentic PDF delivery receipt"
+        },
+        {
+          "id": "B13",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Real scanner/scale/printer drivers, cross-user/browser authentication, Windows/platform packaging, supervision and physical acceptance"
+        },
+        {
+          "id": "B14",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Physical target device enrollment/custody, power interruption, deployed authorized HTTPS and supervised OS worker; independent real operational acceptance. Actual physical completed-sale discrepancies involving expired lots or excess budget require separately authorized evidenced stock/accounting compensation; do not register an invalid sale, release reservation or fabricate evidence."
+        },
+        {
+          "id": "B15",
+          "initial_status": "BLOCKED",
+          "original_remaining": "D03 fiscal scope and applicable provider acceptance"
+        }
+      ],
+      "dependencies": [
+        "D02",
+        "D03",
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "status": "READY_INDEPENDENT_SCOPE"
+    },
+    {
+      "id": "P04",
+      "title": "Persistencia, infraestructura, resiliencia y rendimiento",
+      "contracts": [
+        {
+          "id": "B16",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Operational database acceptance and measured index/load review"
+        },
+        {
+          "id": "B17",
+          "initial_status": "PARTIAL",
+          "original_remaining": "D04 authorized account, budget, network, ECR signature, secrets, actual plan/review and staging deploy; end-to-end TLS and runtime volume acceptance"
+        },
+        {
+          "id": "B18",
+          "initial_status": "PARTIAL",
+          "original_remaining": "B18: approved offsite deployment, actual human/provider notification recipient and authentic receipt, retention period and total storage/capacity policy (no purge authorized), OS supervision and independent operational acceptance. Local immutable archival copy and restoration do not establish independent physical failure domain; broader DB/worker/provider trace coverage and persistent trace-log transport remain. B19: physical/site loss resilience and authorized comparable SLO/RPO/RTO; no production/cloud claim."
+        },
+        {
+          "id": "B19",
+          "initial_status": "PARTIAL",
+          "original_remaining": "B19: approved operational source/backup role and GnuPG key custody, encrypted disk/offsite failure domain, capacity, schedule/retention and actual recovery against agreed RPO/RTO/PITR policy, independent acceptance. CLI requires prior successful custom dump (no unattended capture or scheduler)."
+        },
+        {
+          "id": "B21",
+          "initial_status": "PARTIAL",
+          "original_remaining": "Historical worker faults remain unattributed; container saturation/physical disk I/O/recovery telemetry, successor integrated-candidate benchmark where affected, authorized cloud SLO and independent acceptance"
+        }
+      ],
+      "dependencies": [
+        "D04",
+        "D06"
+      ],
+      "status": "PENDING"
+    },
+    {
+      "id": "P05",
+      "title": "Admisión integral y cierre formal F01",
+      "contracts": [
+        {
+          "id": "B23",
+          "initial_status": "BLOCKED",
+          "original_remaining": "D04/D06 authorized real staging, independently reviewed candidate, smoke tests and external integration acceptance"
+        }
+      ],
+      "dependencies": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "GHCR-PRIVATE"
+      ],
+      "status": "PENDING"
+    }
+  ],
+  "exit_gate": {
+    "required_contracts": [
+      "B01",
+      "B02",
+      "B03",
+      "B04",
+      "B05",
+      "B06",
+      "B07",
+      "B08",
+      "B09",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B15",
+      "B16",
+      "B17",
+      "B18",
+      "B19",
+      "B20",
+      "B21",
+      "B22",
+      "B23"
+    ],
+    "condition": "Todos los contratos CLOSED_PASS conforme a los criterios canónicos, D02-D07 resueltas con evidencia, CI exacta y artefactos verificados, revisión técnica independiente y aceptación formal. F02 solo tras F01 CLOSED_PASS en main por autorización y protección de rama; no integrar main en estos paquetes."
+  },
+  "current_checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001",
+  "next_action": "P03 B10–B15 independent technical work only once P02 exact CI functional steps and artifacts verified; P01/P02 external/security gates remain open. No phase transition."
+}

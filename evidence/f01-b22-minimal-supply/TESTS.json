@@ -1,0 +1,659 @@
+{
+  "id": "F01-B22-MINIMAL-SUPPLY-001",
+  "phase": "F01",
+  "recorded_at": "2026-12-22T03:24:36.042705+00:00",
+  "previous_evidence": "evidence/f01-b22-runtime-reduction/TESTS.json",
+  "previous_evidence_sha256": "e336ecdb4cca70750d2ac5f8195b4e77286d4933f13430a99eaa6b8ee2658635",
+  "functional_candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+  "source_tree": "43df09521d2a407b01417bfe2ac176bd4e9d6d22",
+  "source_sha256": {
+    "infra/api/Dockerfile": "0feabc3737c13f08bf11a315a9f215860e80c91968c5d77a8acd9936feed8a56",
+    "pnpm-lock.yaml": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2",
+    "package.json": "411d064775e8d2cecf2d57140fe27f4cbc5598ab05355107fd93219bed18d07e",
+    "apps/api/tests/container_lab.py": "739deb3b82586abed84a48d6452d3fa9425b800e5b2a00df773864ac939ec035",
+    "apps/api/tests/lab.py": "5eab5f3c5845c60152a52fc27d4936412df1b6493b41fcfc90413ab8040ac5cf",
+    "tools/supply-chain/oci_admission.py": "4a1e30e5db1c6b3a405901f0d0e2a79ef2128e080a1ab589a3dbf3f5c303a03b",
+    "tools/supply-chain/os-native.py": "e8fcde59f3120f129f8d667d6827f40252a18baefa703476f5c5414ff8923623",
+    "tools/supply-chain/security_gate.py": "2b7a69ea332b144cf36d179bf4258d20c439d3883b408fa0e6c598e49939c59d",
+    "tools/supply-chain/test_security_gate.py": "413e76678234373e9f37e3ccbb9f1bfa8e2f04ee21548c918daf9074faa6ae2a",
+    "tools/supply-chain/verify_runtime_base.sh": "30843d015c02afbe01c2128d1b4071688bf41aa4216e500e4be76ce4d9dbae19",
+    ".github/workflows/governance.yml": "79bfca275415e79000eddd5c086a551dc11ac863f7b40ab4ae9d822d9cbbb5a3"
+  },
+  "current_oci": {
+    "archive_sha256": "sha256:7f05a311c3dae6234ecca3fa89b7e78643bee16ef38fa35505af0d1d412533c3",
+    "archive_bytes": 154002432,
+    "manifest": "sha256:82639b28bacd822202969d25426732a910b9e9bd3de6833138b714dd74507e1f",
+    "config": "sha256:73ecb8b8b5f4684c2eec7b7d076ec1a0af0406b5c7dfab21851d28728f6251f8",
+    "layers": [
+      {
+        "digest": "sha256:47022ed985f76a5fc9035a24238b283fb1b3e1e27bee9de15b134cdbb39bcfea",
+        "size": 124560,
+        "diff_id": "sha256:a840dc2895e4fad2818f1924cbc18b764eedb5ef8e014ac085b9f70532578c48",
+        "uncompressed_bytes": 491520
+      },
+      {
+        "digest": "sha256:c172f21841dff4c8cf45cde46589c1c2616cefe7e819965e92e6d3475c428aa0",
+        "size": 12675,
+        "diff_id": "sha256:621c35e751a51a9a9dc3e80aa0b7fe8be2a93402ea6ccd307d30852cd7776cda",
+        "uncompressed_bytes": 40960
+      },
+      {
+        "digest": "sha256:fc4330146a1cc76e06ce6def693f5da42c16e2615be6f49e1ea5b6e249ff8262",
+        "size": 290159,
+        "diff_id": "sha256:b64fe4bb89ff075efc03878811052cbaf4f9dd891aed968e9ed6993fedf1f4a7",
+        "uncompressed_bytes": 1157120
+      },
+      {
+        "digest": "sha256:777e9d0975e474519f4f14ff87e547cbb8f9fff4cfc4f1a147ac81906880e503",
+        "size": 257706,
+        "diff_id": "sha256:b5764396d8d3f88c6c91b8e97022f147ec721afcf85710d96775922e0df881af",
+        "uncompressed_bytes": 1341440
+      },
+      {
+        "digest": "sha256:d6b1b89eccacc15c2420b2776d72c1dae334a00805ed9af54bf2f71e4d536f28",
+        "size": 32093,
+        "diff_id": "sha256:275a30dd8ce958b21daa9ad962c6fbc09f98306ee2f486b65c9075dc257b1412",
+        "uncompressed_bytes": 102400
+      },
+      {
+        "digest": "sha256:2780920e5dbfbe103d03a583ed75345306e572ec5a48cb10361f046767d9f29a",
+        "size": 67,
+        "diff_id": "sha256:4d049f83d9cf21d1f5cc0e11deaf36df02790d0e60c1a3829538fb4b61685368",
+        "uncompressed_bytes": 1536
+      },
+      {
+        "digest": "sha256:7c12895b777bcaa8ccae0605b4de635b68fc32d60fa08f421dc3818bf55ee212",
+        "size": 188,
+        "diff_id": "sha256:af5aa97ebe6ce1604747ec1e21af7136ded391bcabe4acef882e718a87c86bcc",
+        "uncompressed_bytes": 2560
+      },
+      {
+        "digest": "sha256:3214acf345c0cc6bbdb56b698a41ccdefc624a09d6beb0d38b5de0b2303ecaf4",
+        "size": 123,
+        "diff_id": "sha256:6f1cdceb6a3146f0ccb986521156bef8a422cdbb0863396f7f751f575ba308f4",
+        "uncompressed_bytes": 2560
+      },
+      {
+        "digest": "sha256:52630fc75a18675c530ed9eba5f55eca09b03e91bd5bc15307918bbc1a7e7296",
+        "size": 162,
+        "diff_id": "sha256:bd3cdfae1d3fdd83a2231d608969b38b82349777c2fff9a7c12d54f8ac5c9b38",
+        "uncompressed_bytes": 2560
+      },
+      {
+        "digest": "sha256:dd64bf2dd177757451a98fcdc999a339c35dee5d9872d8f4dc69c8f3c4dd0112",
+        "size": 80,
+        "diff_id": "sha256:4cde6b0bb6f50a5f255eef7b2a42162c661cf776b803225dcac9a659e396bb6b",
+        "uncompressed_bytes": 1536
+      },
+      {
+        "digest": "sha256:b839dfae01f66e15c6a8b63520557ed315bdfe036342fa7a0c537259f10d7a9a",
+        "size": 351,
+        "diff_id": "sha256:ad51d0769d16ba578106a177987dfe3d2e02c1668c852b795b2f6b024068242a",
+        "uncompressed_bytes": 2048
+      },
+      {
+        "digest": "sha256:c3c9c2f21e6c3293a061cee538a81f4cb29ea224f43d075750ec702b923b77d7",
+        "size": 312,
+        "diff_id": "sha256:f0e42608573850bddc6e1dcabb8a6ea34676a336964b3dbf006a4451f448be9f",
+        "uncompressed_bytes": 3072
+      },
+      {
+        "digest": "sha256:ec1b04bf2eb2122e86781f791b03ea0cf6588694e0f4a88245250224c186cdf0",
+        "size": 142002,
+        "diff_id": "sha256:0762a1f6557d1e88a761ab05aa7f65a10dc0e559913ea13befb873d907e1a396",
+        "uncompressed_bytes": 276480
+      },
+      {
+        "digest": "sha256:388a4a825d2dd0a7efec6a47c1167eb42f55871b0b23be7b7d56d749c693f375",
+        "size": 5080812,
+        "diff_id": "sha256:afc005091a8de57f178ebcaecac966a18146bc7ba5349c1957060a58382176a8",
+        "uncompressed_bytes": 13291520
+      },
+      {
+        "digest": "sha256:dc3a277fba81a32013228a49c15249a064cd6ff510a269ceba8da17a98ad759c",
+        "size": 3093496,
+        "diff_id": "sha256:31eacdff65db45cfe115d22046039c7ba3de4c356b5616fd6e2bd68b3ff7bf25",
+        "uncompressed_bytes": 8058880
+      },
+      {
+        "digest": "sha256:7c99b5774dc0ec8700e207cadc616517b6e3b95913855c7a4d06ff36563bd5b3",
+        "size": 373053,
+        "diff_id": "sha256:64a4236ce5c6e24ef4f2f81303dd695ba7e0e0906e27a9c52e99bebe4745abe4",
+        "uncompressed_bytes": 870400
+      },
+      {
+        "digest": "sha256:208bf18bfcdc726b93ead2fc48fe5c02345604d3f4654a96b9d809618f0f5025",
+        "size": 95974,
+        "diff_id": "sha256:2e7e048c8b43ab2a1f69ee041025502f890b3faaee2053015a3c3e7256d9ec25",
+        "uncompressed_bytes": 174080
+      },
+      {
+        "digest": "sha256:dd0d9bfd3bee080ad25a464362ec4f37ec5ca625695a4d7179fe69d207dc068d",
+        "size": 158447,
+        "diff_id": "sha256:1f5d28bd51650f429293f7730ede274b81dc0744aa918bc887133c4ad610258c",
+        "uncompressed_bytes": 358400
+      },
+      {
+        "digest": "sha256:7cc70dfd88cf2327bb827123c9156f7cb95de95b2f98f3a7a931296aacec5786",
+        "size": 901291,
+        "diff_id": "sha256:6e18ad80f3d64a8cbbcd1ff2e8a0d5ce7282cf664e816b86183a59d30a618e8a",
+        "uncompressed_bytes": 2662400
+      },
+      {
+        "digest": "sha256:8224d91da70b7992430d3b04040ea38ecdef4a7b719bee38397c89aaa886e198",
+        "size": 84214,
+        "diff_id": "sha256:c16b2ec4b1493bad1b1de23d659c899e60abb166bda756d02792f0a03ba54a43",
+        "uncompressed_bytes": 194560
+      },
+      {
+        "digest": "sha256:1a4be5562d92d659f95e0b44b245ea5208bf5317481b9a351b07fad7fe5265ec",
+        "size": 51535,
+        "diff_id": "sha256:7db505d90756626f425c6c5468eca565c82f589b144ecaa4f411ad9bbf79e614",
+        "uncompressed_bytes": 122880
+      },
+      {
+        "digest": "sha256:e02dc079e98b2700df5725a8cc22f9ca8f86b7b713405d69755bd3bd330ace8c",
+        "size": 44100507,
+        "diff_id": "sha256:a05af4bbf47fe2e88ac7b55486cda7da01b681924837fc6ea9e18caf293cdbe4",
+        "uncompressed_bytes": 124876800
+      },
+      {
+        "digest": "sha256:67fb84b29dcea202828172684641a0113ce6b2b928de1fffd65ed79c32a24edb",
+        "size": 98,
+        "diff_id": "sha256:da46feadedcdd43e6c26441690abb2f49a44c1465d3b3e7a27de9dbe88cf6d9c",
+        "uncompressed_bytes": 1536
+      },
+      {
+        "digest": "sha256:8cc01fc0cf8841c91f2be5853e8e01c1403b3a49098a62832239d59906fe2e65",
+        "size": 769,
+        "diff_id": "sha256:08b2131a128e28c98429e104dc133ed0e2a62bd41a60825e660819af7a72872b",
+        "uncompressed_bytes": 4096
+      },
+      {
+        "digest": "sha256:c8208cb6fa7f8324b32cd4006c76933759f774ab6792f5e6d9ca3e512441ab8c",
+        "size": 99111661,
+        "diff_id": "sha256:20c66ebb519e102aec6565f6d90424590132588df737328a80d87c7aa9ff8b3f",
+        "uncompressed_bytes": 321481216
+      },
+      {
+        "digest": "sha256:0c5ab4c36b2dac5f8d12eabbf674a4d4040bca2877d3b75501f73d7844668bc3",
+        "size": 52525,
+        "diff_id": "sha256:92885a8cc96495846fee11d0f11e0530176b14c6e1d23564d3af070600432a69",
+        "uncompressed_bytes": 308224
+      }
+    ],
+    "platform": "linux/amd64",
+    "user": "1000:1000",
+    "digest_admitted": true
+  },
+  "reproducibility": {
+    "result": "PASS_BYTE_IDENTICAL",
+    "builds": 2,
+    "cache": "disabled",
+    "source_date_epoch": 1797895025,
+    "builder": "moby/buildkit@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea"
+  },
+  "upstream_runtime_signature": {
+    "base": "gcr.io/distroless/nodejs22-debian13@sha256:c9dc1b97b3c2bf6cc2186429f2f074e6f3e47d44aca76a96bee6850e1beaf684",
+    "verifier": "ghcr.io/sigstore/cosign/cosign@sha256:3db384ac964445d8fc521d9284d7a59e2c54796870b9eaa69ea4cff7d06a4ff2",
+    "verifier_config": "sha256:0de63954009d9b983894f632c1e41da47e215c812df9a04ee74a66961c9bc498",
+    "certificate_identity": "keyless@distroless.iam.gserviceaccount.com",
+    "certificate_oidc_issuer": "https://accounts.google.com",
+    "signatures_verified": 1,
+    "verification_sha256": "20d971ab06cdf9a3b045a7b0a817feee5fe9ce3479478a41cd0f9454a35ffef5",
+    "decision": "PASS",
+    "scope": "Upstream runtime base only; not application image signature."
+  },
+  "application_sbom": {
+    "image_config_id": "sha256:73ecb8b8b5f4684c2eec7b7d076ec1a0af0406b5c7dfab21851d28728f6251f8",
+    "source_commit": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+    "lock_sha256": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2",
+    "application_components": 144,
+    "edges": 235,
+    "application_sbom_sha256": "612e7b6136d3b92ba157e9d32a0c552e794bfb795fbf62b574c8f196c7d7a3a1",
+    "layer_list_sha256": "6e2454af7577f232f023b99cbf112a94b78d4b904e42a2215d817c4404a77db5",
+    "deterministic_inventory": true,
+    "scope": "Actual local image reachable Node production packages; not OS/native-binary SBOM, signature, registry digest or reproducible image proof."
+  },
+  "os_native_inventory": {
+    "image_config_id": "sha256:73ecb8b8b5f4684c2eec7b7d076ec1a0af0406b5c7dfab21851d28728f6251f8",
+    "os_packages": 14,
+    "native_elf_paths": 290,
+    "sha256": "976581005c8b798620a086bc8008fd37ce9a469a4f53c38acca9a4b0bd91cfda",
+    "deterministic_inventory": true,
+    "scope": "Installed dpkg status or status.d package records and final filesystem ELF regular files/hardlinks; no vulnerability or native dependency graph claim"
+  },
+  "security": {
+    "manifest": "sha256:82639b28bacd822202969d25426732a910b9e9bd3de6833138b714dd74507e1f",
+    "config": "sha256:73ecb8b8b5f4684c2eec7b7d076ec1a0af0406b5c7dfab21851d28728f6251f8",
+    "archive_sha256": "sha256:7f05a311c3dae6234ecca3fa89b7e78643bee16ef38fa35505af0d1d412533c3",
+    "scanner": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+    "scanner_config": "sha256:1105aaf5e7223aac9caeb251ff2ad4eb09d9f4d97ba4e5afde52e0f017f848aa",
+    "db": {
+      "Version": 2,
+      "NextUpdate": "2026-12-23T01:12:17.000658396Z",
+      "UpdatedAt": "2026-12-22T01:12:17.000658676Z",
+      "DownloadedAt": "2026-12-22T03:20:07.727206534Z"
+    },
+    "db_sha256": "0a165e405616ddc7074c3c226955f0d956c02fe1034d0b7c92de1543ea2430bb",
+    "db_metadata_sha256": "d828cf9d11369f6c065b64197bb64c6b022bca0bccb032dc53ff95da1abcadbf",
+    "report_sha256": "ba2fd6352fa6781659a695343137d8e59598cd58a218de8a687bca196bddbf1f",
+    "scope": "Exact OCI offline vuln/secret scan, no ignored findings; includes installed OS and Node scanner package records. No claim of absence of all risk.",
+    "counts": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 29,
+      "LOW": 12,
+      "UNKNOWN": 0
+    },
+    "fix_available": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0,
+      "UNKNOWN": 0
+    },
+    "secrets_detected": 0,
+    "scopes": [
+      {
+        "class": "os-pkgs",
+        "type": "debian",
+        "packages": 14,
+        "severity": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "MEDIUM": 29,
+          "LOW": 12,
+          "UNKNOWN": 0
+        },
+        "secret_findings": 0
+      },
+      {
+        "class": "lang-pkgs",
+        "type": "node-pkg",
+        "packages": 148,
+        "severity": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "MEDIUM": 0,
+          "LOW": 0,
+          "UNKNOWN": 0
+        },
+        "secret_findings": 0
+      }
+    ],
+    "decision": "PASS"
+  },
+  "historical_negative_same_database": {
+    "manifest": "sha256:b0e913836f194694e059ed3e31732706b045f430fc8ad605f877bb07691d9685",
+    "config": "sha256:4d4222e1eab87278bfd2342dc43b8175ef3fed77b93521b7cbe7d57171848e6b",
+    "archive_sha256": "sha256:7e2459283972f35778484713a0b1a2c90e466f2e6d2a24a30943f5c49bc15b2f",
+    "scanner": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+    "scanner_config": "sha256:1105aaf5e7223aac9caeb251ff2ad4eb09d9f4d97ba4e5afde52e0f017f848aa",
+    "db": {
+      "Version": 2,
+      "NextUpdate": "2026-12-23T01:12:17.000658396Z",
+      "UpdatedAt": "2026-12-22T01:12:17.000658676Z",
+      "DownloadedAt": "2026-12-22T03:20:07.727206534Z"
+    },
+    "db_sha256": "0a165e405616ddc7074c3c226955f0d956c02fe1034d0b7c92de1543ea2430bb",
+    "db_metadata_sha256": "d828cf9d11369f6c065b64197bb64c6b022bca0bccb032dc53ff95da1abcadbf",
+    "report_sha256": "23f720026007c32d1271dc04e105fbe8b284adfc1478bc9824bf2d49ee9533df",
+    "scope": "Exact OCI offline vuln/secret scan, no ignored findings; includes installed OS and Node scanner package records. No claim of absence of all risk.",
+    "counts": {
+      "CRITICAL": 52,
+      "HIGH": 1399,
+      "MEDIUM": 5196,
+      "LOW": 2511,
+      "UNKNOWN": 546
+    },
+    "fix_available": {
+      "CRITICAL": 32,
+      "HIGH": 856,
+      "MEDIUM": 3735,
+      "LOW": 1092,
+      "UNKNOWN": 18
+    },
+    "secrets_detected": 0,
+    "scopes": [
+      {
+        "class": "os-pkgs",
+        "type": "debian",
+        "packages": 413,
+        "severity": {
+          "CRITICAL": 51,
+          "HIGH": 1363,
+          "MEDIUM": 5181,
+          "LOW": 2510,
+          "UNKNOWN": 546
+        },
+        "secret_findings": 0
+      },
+      {
+        "class": "lang-pkgs",
+        "type": "node-pkg",
+        "packages": 346,
+        "severity": {
+          "CRITICAL": 1,
+          "HIGH": 36,
+          "MEDIUM": 15,
+          "LOW": 1,
+          "UNKNOWN": 0
+        },
+        "secret_findings": 0
+      }
+    ],
+    "decision": "FAIL"
+  },
+  "native_filesystem_review": {
+    "summary": {
+      "image_config": "sha256:73ecb8b8b5f4684c2eec7b7d076ec1a0af0406b5c7dfab21851d28728f6251f8",
+      "regular_files": 12444,
+      "non_elf_regular_files": 12154,
+      "symlinks": 705,
+      "hardlinks": 0,
+      "elf_paths": 290,
+      "unique_elf_hashes": 288,
+      "machines": {
+        "Advanced Micro Devices X86-64": 290
+      },
+      "resolved_static_edges": 369,
+      "unresolved_static_edges": 1,
+      "package_md5_records": 14,
+      "package_md5_matches": 1247,
+      "package_md5_absent_from_curated_image": 164,
+      "package_md5_mismatches": 1,
+      "package_covered_present_regular_files": 1247,
+      "app_regular_files": 11145,
+      "filesystem_manifest_sha256": "b9f120aef148a6e9c4442947ba25e642b41c8f5f2a8f1dfeeecd792971bd10f8",
+      "dependency_manifest_sha256": "6fa3bd893ce21d7575a82dfaa5ea9364d892499eff7640a9a7ddddf05944e1df",
+      "scope": "Static ELF DT_NEEDED/PT_INTERP and ordinary RPATH resolution only, not all dlopen/runtime lookup or complete package provenance. Package MD5 is consistency metadata, not independent cryptographic provenance. Non-ELF and all regular files hashed from exact exported image."
+    },
+    "base_origin_delta": {
+      "signed_base_config": "sha256:eb6c63a4a8bbcc67154b24d2e9350c619e029908fc0aac7a7bad44283e25e005",
+      "runtime_config": "sha256:73ecb8b8b5f4684c2eec7b7d076ec1a0af0406b5c7dfab21851d28728f6251f8",
+      "base_to_final_outside_app": {
+        "files": {
+          "removed": [],
+          "added": [],
+          "changed": [],
+          "unchanged": 1299
+        },
+        "symlinks": {
+          "removed": [],
+          "added": [],
+          "changed": [],
+          "unchanged": 344
+        },
+        "hardlinks": {
+          "removed": [],
+          "added": [],
+          "changed": [],
+          "unchanged": 0
+        }
+      },
+      "explicit_app_regular_files": 11145,
+      "scope": "Final regular files and link targets outside /app compared to exact externally signed upstream base. Directories and virtual mounts excluded."
+    },
+    "actual_native_binding": {
+      "actual_glibc": "2.41",
+      "loaded_native_binding": [
+        "argon2.linux-x64-gnu.node"
+      ],
+      "argon2_positive_negative": "PASS",
+      "musl_loaded": false,
+      "os_release_sha256": "b4d56a90bdd55b9d5b9b4acabfe748f559e505e340d2d93097937e11ee423cc1"
+    },
+    "signed_base_os_release_sha256": "b4d56a90bdd55b9d5b9b4acabfe748f559e505e340d2d93097937e11ee423cc1",
+    "unresolved_scope": "Single optional incompatible argon2 musl ELF; real GNU binding verified on glibc with positive and negative hash verification. Not a runtime unresolved dependency; unused binary remains in image. Single MD5 mismatch inherited unchanged from signed upstream base /usr/lib/os-release; all 1299 outside-app regular files and 344 symlinks unchanged. Does not establish all dynamic dlopen or package provenance.",
+    "review_method_sha256": "633c1b2899571f4a83f2ac8291074be16beeb27e91d2cbaca1cbc55f3c02c68e"
+  },
+  "unsigned_provenance": {
+    "path": "evidence/f01-b22-minimal-supply/PROVENANCE-UNSIGNED.json",
+    "sha256": "8a4875dfb7a23e8a0f81b4cd2093e93ed6591bc6b5c1601fc6a56905e8445496",
+    "status": "UNSIGNED_LOCAL_RECORD",
+    "authentic_application_signature": "NOT_EXECUTED",
+    "registry_publication": "NOT_AUTHORIZED"
+  },
+  "local_results": {
+    "executed": 170,
+    "api_in_process": 100,
+    "governance": 48,
+    "application_sbom": 4,
+    "os_native": 6,
+    "oci_admission": 5,
+    "security_gate": 7,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "postgres": 42,
+      "offline": 21,
+      "observability": 9,
+      "collector": 6,
+      "relay": 5,
+      "source": "Prior local suites unchanged; official CI new candidate passed all five jobs. Reused not counted as new local execution."
+    },
+    "total": 331,
+    "separate_exact_oci_black_box": "PASS authenticated cashier, scoped real catalog, denial and logout; non-root, absence admin tools, DB readiness/disconnect/recovery, sanitized logs. 100 in-process HTTP cases are not all run inside OCI."
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 92,
+    "elapsed_seconds": 18.68,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "7f0bc39a73fdc60d9f9838f3f7205942ebe41e3e922a02b2d37b40e39cf4d800",
+    "manifest_sha256": "b871b8ffb210eb25f5f9e58c52645ce7ac924406fb3087a4d163a027b5f2f578"
+  },
+  "actual_runtime_relay_archive": {
+    "result": "PASS_ACTUAL_LAB",
+    "producer_files": 2,
+    "collected": 3,
+    "remote_stored": 3,
+    "pending_alerts": 2,
+    "archived_segments": 2,
+    "archived_events": 3,
+    "restored_events": 3,
+    "remote_duplicates": 0,
+    "source_deletion": "NOT_EXECUTED",
+    "external_notification": "NOT_EXECUTED"
+  },
+  "ci": {
+    "run": 50923378734,
+    "head_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": "success"
+      },
+      {
+        "name": "governance",
+        "conclusion": "success"
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50923378734",
+    "source_merge_commit": "6cc3601588ef1707233dfe5e5c271cedbcfae8de",
+    "source_tree": "43df09521d2a407b01417bfe2ac176bd4e9d6d22",
+    "runtime_manifest": "sha256:f901eb5d76f5ff8934398d02cf8a1465ad05686db78b7ce23347022a1c077642",
+    "config": "sha256:c2a399ff9b1359857d286318561a8d3743ec3ce898f57cfabcb3d49eb832902e",
+    "archive_sha256": "sha256:eaa767da7ca531e56e0ea606657b29c287832717a268236996cdf1e72168b9a1",
+    "artifact_checksums_verified": 9,
+    "security": {
+      "manifest": "sha256:f901eb5d76f5ff8934398d02cf8a1465ad05686db78b7ce23347022a1c077642",
+      "config": "sha256:c2a399ff9b1359857d286318561a8d3743ec3ce898f57cfabcb3d49eb832902e",
+      "archive_sha256": "sha256:eaa767da7ca531e56e0ea606657b29c287832717a268236996cdf1e72168b9a1",
+      "scanner": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+      "scanner_config": "sha256:1105aaf5e7223aac9caeb251ff2ad4eb09d9f4d97ba4e5afde52e0f017f848aa",
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-12-22T19:15:13.241790939Z",
+        "UpdatedAt": "2026-12-21T19:15:13.24179118Z",
+        "DownloadedAt": "2026-12-21T23:21:45.695651307Z"
+      },
+      "db_sha256": "f0eaf3a528a345ac81119a679002dec5017dbd487130c5e84dddb4887b51e78a",
+      "db_metadata_sha256": "809390edb9b54978e26debb85addd292e44f8cda263566cc2ae54b0b79a9a305",
+      "report_sha256": "a4203e19d527a031440a758542f20a86db5e3642b9c2efddb61eae99ad417820",
+      "scope": "Exact OCI offline vuln/secret scan, no ignored findings; includes installed OS and Node scanner package records. No claim of absence of all risk.",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 29,
+        "LOW": 12,
+        "UNKNOWN": 0
+      },
+      "fix_available": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "secrets_detected": 0,
+      "scopes": [
+        {
+          "class": "os-pkgs",
+          "type": "debian",
+          "packages": 14,
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 29,
+            "LOW": 12,
+            "UNKNOWN": 0
+          },
+          "secret_findings": 0
+        },
+        {
+          "class": "lang-pkgs",
+          "type": "node-pkg",
+          "packages": 148,
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "UNKNOWN": 0
+          },
+          "secret_findings": 0
+        }
+      ],
+      "decision": "PASS"
+    },
+    "source_tree_parity": "PASS",
+    "scope": "Separately built official CI OCI, same tree but different manifest/source epoch; not the local reproducibility artifact."
+  },
+  "prototype": {
+    "source": "private prototype prior to functional commit, not official",
+    "manifest": "sha256:93f79f3dec989680d14f71d0d12bf22db750bf6e11bd49780e92c5e430838226",
+    "security": {
+      "manifest": "sha256:93f79f3dec989680d14f71d0d12bf22db750bf6e11bd49780e92c5e430838226",
+      "config": "sha256:3704b219103b62cb6946bc270ab34607dc56b9eb3d02804f21c0ae70c5dbd927",
+      "archive_sha256": "sha256:437edd6379b9f4aa9dddb7d2949d03c2b44180b3795904f981219319cb2abfec",
+      "scanner": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+      "scanner_config": "sha256:1105aaf5e7223aac9caeb251ff2ad4eb09d9f4d97ba4e5afde52e0f017f848aa",
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-12-22T19:15:13.241790939Z",
+        "UpdatedAt": "2026-12-21T19:15:13.24179118Z",
+        "DownloadedAt": "2026-12-21T22:34:39.312275015Z"
+      },
+      "db_sha256": "f0eaf3a528a345ac81119a679002dec5017dbd487130c5e84dddb4887b51e78a",
+      "db_metadata_sha256": "f114c4d402c95f214d38bc46b781ce706fe8b5a5752d8a4c754858198d2ff7f7",
+      "report_sha256": "ad1d8b99161cc09ca59d342bc9c758ba5750f87593c1e569ede75e7584a3e1bd",
+      "scope": "Exact OCI offline vuln/secret scan, no ignored findings; includes installed OS and Node scanner package records. No claim of absence of all risk.",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 29,
+        "LOW": 12,
+        "UNKNOWN": 0
+      },
+      "fix_available": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "secrets_detected": 0,
+      "scopes": [
+        {
+          "class": "os-pkgs",
+          "type": "debian",
+          "packages": 14,
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 29,
+            "LOW": 12,
+            "UNKNOWN": 0
+          },
+          "secret_findings": 0
+        },
+        {
+          "class": "lang-pkgs",
+          "type": "node-pkg",
+          "packages": 148,
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "UNKNOWN": 0
+          },
+          "secret_findings": 0
+        }
+      ],
+      "decision": "PASS"
+    },
+    "lab": "PASS actual exact OCI black-box, 100 in-process HTTP, recovery and incident relay",
+    "upstream_signature_sha256": "20d971ab06cdf9a3b045a7b0a817feee5fe9ce3479478a41cd0f9454a35ffef5"
+  },
+  "private_log_sha256": {
+    "final-build-1.log": "090006fbde2a2d6e596c443c71f8eaea4c9ff173ce12d7db00a7de7da0c39ab1",
+    "final-build-2.log": "070e4c99a00757be118eb8c06f0aa5574982f433f1bfc1df58d0a281e721f34a",
+    "final-archives.sha256": "d8e94982ef64bccf1624bfb4ff96d70b0aa345405a64d7920121e68b5cf2a3ce",
+    "final-admission.json": "6aaa5d5abdbd2819f63dc04536175d99d8ae6d606ca74bb1c9c66425cf184c7c",
+    "final-2-verified.json": "0f2b9d43f01941e124e8a7e792c641fd4d4eeec192bb013cdac230afa87f0b98",
+    "final-sbom.log": "c470b0179de61be5ac832ac491acb3b35b9872b3fee9e3adabdb8beb682c53a7",
+    "final-os-native.log": "9a4c6964a5c379b5c86ae1e69ac20da05601c810755877c4c68966ae47046964",
+    "final-security.log": "e2050e1bb11a2ccc072af5020b15da3c0e03320bf0f865c7db594d86e49cf93a",
+    "historical-negative-security.log": "a8f433f5c71a0d992e0bb9ed87aecec94bf21881de3bb03aff4fdc04d204512c",
+    "final-lab.log": "da22b93da3906d2ccbaf5eb9da4eb514ee0fb51510df28c05cc6841a34b846c6",
+    "final-runtime.log": "91131550f56cf6644da6cb8b3103576f360bca52604745dec810bb116f137da1",
+    "final-oci-unit.log": "81ae7d8bbd1466d2e95d5e6de00d6e6386e9b1e611a82c7dbb4b7d46a9cb7b0b",
+    "final-os-native-unit.log": "62cfbeb2911bb226088bfb0918eb4b05008ea70b20bce854ee2ca8a564bd37a5",
+    "final-security-unit.log": "fe836cbecd3b6b4f70bec51b58d30c3e45ad72ae7fb3cb63421a0f7337e651ae",
+    "final-governance.log": "f3753ed8104019c03e106c2e80cd81e5bd326de9128adafe817cbcb4a358122f",
+    "final-sbom-unit.log": "7032cf7813ff12e0a631f6790502c0ef77cf33fa4ae2e01a4b2a0c0a5a81a6d5",
+    "final-native-review.log": "91b0c98fdd25a9159fd9e34d82bcb0ca782868a01e9011f012134c754b4a5298",
+    "signed-base-native-review.log": "ec8abe6fa176302ca0a636d1e18ba29411f020ee371a94681fc15023b9f97205",
+    "ci-tree-parity.log": "84a8501ec355d6b0b4e75b03ab3cc21251cafb78d6e1a2bd5f6505e5e47a84a2",
+    "prototype-lab.log": "d8ee0bffb02c990055c0ee3ee7960e77eb880b80c4f7b5f20c6ffce820f8eed9",
+    "prototype-runtime.log": "91131550f56cf6644da6cb8b3103576f360bca52604745dec810bb116f137da1"
+  },
+  "decision": "NO_GO",
+  "pending": [
+    "B22: cryptographically sign the exact application OCI and publish/verify registry digest plus authenticated provenance with real authorized identity; GHCR authorization/visibility not confirmed. Upstream base signature is verified, unsigned local provenance is not this gate. No release or production.",
+    "B22: independent review and acceptance of evidence, medium/low findings (29/12 with no fix indicated by scanner), optional unused musl binary and limits of static ELF/non-ELF analysis.",
+    "B18/B19 external notification/retention/offsite physical resilience, agreed SLO/RPO/RTO and independent operational acceptance; B14/B05 physical acceptance and open D02–D07. F02 remains locked."
+  ],
+  "matrix_sha256": "536a743392861b6e7e84862bf2b7a823af98e7c2bff31b703596cf859c380323"
+}

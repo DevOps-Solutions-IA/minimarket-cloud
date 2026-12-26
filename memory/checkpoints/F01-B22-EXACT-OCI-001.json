@@ -1,0 +1,118 @@
+{
+  "id": "F01-B22-EXACT-OCI-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-B18-VERIFIED-ARCHIVE-001.json",
+  "parent_sha": "26458c1cd689172a8536927fcc810ae7c525aa20",
+  "functional_candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+  "workflow_correction_head": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+  "evidence": "evidence/f01-b22-exact-oci/TESTS.json",
+  "evidence_sha256": "6e5165e4ae3dfa0ee79b2dce690f5adab9da3ad748b2573e54db5b43ada095c0",
+  "local_results": {
+    "executed": 160,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "postgres": 42,
+      "offline": 21,
+      "observability": 9,
+      "collector": 6,
+      "relay": 5,
+      "source": "Unchanged prior B18 suites, official run 50898316609; reused not freshly executed."
+    },
+    "total": 321,
+    "api": 100,
+    "governance": 48,
+    "application_sbom": 4,
+    "os_native": 3,
+    "oci_admission": 5
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 92,
+    "elapsed_seconds": 16.51,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "c4e29d1490ada1d1ffe1a1e9e6b5df964b6fbf13f3eabe1ba14ab730409f80f7",
+    "manifest_sha256": "4be21e59e1d2bf813747a884d54c05189a63e9879a7820595122c00c7675b6ad"
+  },
+  "actual_runtime_relay_archive": {
+    "result": "PASS_ACTUAL_LAB",
+    "producer_files": 2,
+    "collected": 3,
+    "remote_stored": 3,
+    "pending_alerts": 2,
+    "archived_segments": 2,
+    "archived_events": 3,
+    "restored_events": 3,
+    "remote_duplicates": 0,
+    "source_deletion": "NOT_EXECUTED",
+    "external_notification": "NOT_EXECUTED"
+  },
+  "exact_manifest": "sha256:b0e913836f194694e059ed3e31732706b045f430fc8ad605f877bb07691d9685",
+  "exact_archive_sha256": "sha256:7e2459283972f35778484713a0b1a2c90e466f2e6d2a24a30943f5c49bc15b2f",
+  "security": {
+    "status": "FAIL",
+    "critical": 52,
+    "high": 1397,
+    "report_sha256": "449d8eeafa61d81bb7e287e465ef07d204334ba98ddc58ff3b2a903f0c35a6b6"
+  },
+  "ci": {
+    "run": 50916564561,
+    "head_sha": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+    "status": "in_progress",
+    "conclusion": null,
+    "jobs": [
+      {
+        "name": "governance",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": null
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50916564561"
+  },
+  "failed_ci": {
+    "run": 50915202661,
+    "head_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+    "status": "completed",
+    "conclusion": "failure",
+    "jobs_pass": 4,
+    "failure": "api-integration: direct Python invocation lost pinned pnpm executable on PATH; OCI admission and inventory upload had already succeeded.",
+    "artifact_checksums_verified": 8,
+    "artifact_manifest": "sha256:f88f1d9aa957519363d3e913e23602d6a41a5c38912aee785d21b897e6aef248",
+    "artifact_config": "sha256:bcf525112a0261c20390e50b72703901c3d2f096d6f9f3d1072482265c940590",
+    "artifact_source_commit": "9e66d28c4696173acd1222f7d6a7ca0a0c7555d6",
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50915202661"
+  },
+  "prior_b18_ci": {
+    "run": 50898316609,
+    "head_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs_pass": 5
+  },
+  "pending": [
+    "B22: High/critical security findings require remediation, exact reproducible replacement OCI scan, native dependency/non-ELF provenance review and independent approval; authenticated external registry/signature/attestation not performed or authorized.",
+    "B18: real external notification acknowledgement, authorized offsite independent storage, retention/capacity, OS supervision, broader trace coverage and operational review.",
+    "B19: physical/site loss and owner-approved SLO/RPO/RTO. B14/B05 physical acceptance; D02–D07. No main merge, production or F02."
+  ]
+}

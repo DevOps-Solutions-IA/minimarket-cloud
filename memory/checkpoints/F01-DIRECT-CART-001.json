@@ -1,0 +1,60 @@
+{
+  "id": "F01-DIRECT-CART-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-RECONCILIATION-001.json",
+  "parent_sha": "7b09213800a3e0b8bfa33b236458a9f61fff1785",
+  "evidence": "evidence/f01-direct-cart/TESTS.json",
+  "evidence_sha256": "479498b34b74fd39b8b8f2373c60648860fa87a2c8f9806ecce3590c6e8c747a",
+  "local_results": {
+    "api": {
+      "passed": 41,
+      "new": 7
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 36,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-RECONCILIATION-001",
+      "reason": "No changes to those implementations; official CI repeats them"
+    }
+  },
+  "contracts": {
+    "B05": {
+      "status": "PARTIAL",
+      "implemented": "Shift-owner scoped reservations of tracked stock, FEFO lot holds, release, available-stock protection, immutable reservation events and automatic due-cart worker",
+      "remaining": "Operational worker recovery with no active actor, multi-instance load, opening reconciliation, untracked cart policy and residual inventory contracts"
+    },
+    "B07": {
+      "status": "PARTIAL",
+      "implemented": "Persistent suspended carts, same-owner recovery, transactional cash checkout, revalidated prices, idempotency and concurrency",
+      "remaining": "Mixed tenders, cart editing/transfer, whole-sale cancellation and remaining fiscal contracts"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "implemented": "Shift close refuses held carts; daily closed-shift cash summary with ledger reconciliation",
+      "remaining": "Mixed tenders, verified external payments, final daily closure, offline closure gates"
+    },
+    "B09": {
+      "status": "PARTIAL",
+      "implemented": "Daily closed-shift cash consolidation, refund-aware expected cash and count differences",
+      "remaining": "Bank reconciliation, payment media, complete operating profit and accounting"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Sixth additive SQL migration, 36 actual Prisma models and previous migration preservation",
+      "remaining": "Operational TLS, backup/restore and staging"
+    }
+  },
+  "contracts_closed": [],
+  "next_action": "Implement mixed tenders with independently verified external payment boundary, cash-only movement reconciliation and safe refund/whole-sale cancellation; then identity provisioning/recovery and persisted analytics. Preserve all preceding evidence, F02 lock and provider quota hold."
+}

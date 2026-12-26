@@ -1,0 +1,95 @@
+{
+  "id": "F01-DIRECT-TENDERS-001",
+  "phase": "F01",
+  "parent_sha": "47098655447943f54c2d885ed1f944e06edddef9",
+  "recorded_at": "2026-12-17T08:58:33.749511+00:00",
+  "scope": "Mixed tender kernel and independent attestation boundary with synthetic issuer; no external payment certification",
+  "source_sha256": {
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/api_grants.sql": "867be232a646c1968a86cce51b1ee482d72aec7785355d135b444018827e9346",
+    "database/payment_verifier_grants.sql": "94f9c1a4df03d45c397a5517acbf07bb4131aac0a9c73acf16b8c3a0514cc12f",
+    "apps/api/src/app.ts": "3ed01a943bb8162952b121c02d646e3e8e9ba7f877d77928898240296a235235",
+    "apps/api/src/contracts.ts": "0ec5bf82116737d739724c8be225e7fd38faa7754f5dda345c81afc28db1093a",
+    "apps/api/src/retail.ts": "75e5679025a0716c89a6872273811621d52eff8fac930afdf46d9e00088dfa3f",
+    "apps/api/tests/lab.py": "f64b464376dfe1f20dbc63a552f3583cf128770ff97f3ae04154474eb314412c",
+    "apps/api/tests/http.test.mjs": "ebddef113569db7857764281459c0a14ea0d71a97506ae0ab128bd4fb5d20586",
+    "docs/api/openapi.v1.json": "0c67c082a6bd572b2cf74eeffa514c06697fdefe5813cc37e41e75132c006db6",
+    "packages/api-client/src/schema.ts": "7eb03e22cd8409d23340f06a5b70f7a573b4daa662cbe373a761b807283377c9",
+    "prisma/schema.prisma": "7af0c459162142846c27829e6d2607674a807293a210f09c922f101cbcc45aeb",
+    "docs/architecture/ADR-0006-mixed-tenders.md": "5cca3041ff325f6759f86da15d2bc9ba150fc04f0af5aff4c29a402299aac46f"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b"
+  },
+  "private_log_sha256": {
+    "api-final.log": "e6ba6cc57f70f3f64628383fd1638544b1d46536dbf5f33c06352385d5f79baf",
+    "api-first.log": "94b9cd77f4f5c1410fc2df617efaa9703d3c89d2d88c58eb2d109cf01f4f0000",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "governance.log": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5",
+    "postgres-final.log": "f25e4779ae7ba642bc3d28d916f31c41d893e1953cd0a93a3d71094123a7413b",
+    "prisma-final.log": "e163fa302c1d292948a15fc0cdec0877378401b8501f0a5b514b3c3c7639dd80",
+    "prisma-introspect.log": "145f35b410d48667b1f37af8ced2d2228ceba43e41c757b4d0df494c96d0d194",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": {
+      "passed": 46,
+      "new": 5
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 39,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-CART-001",
+      "reason": "Unchanged implementation; official CI independently repeats them"
+    }
+  },
+  "historical_failure": {
+    "result": "42/46 API first run; duplicate reference correctly rejected SQLSTATE 23505 but test matched incorrect error wording, leading to missing fixture confirmation and three dependent failures",
+    "resolution": "Assert exact Prisma SQLSTATE and correct insufficient-cash fixture from 400 to 399; final 46/46 PASS; preserve initial log"
+  },
+  "contracts": {
+    "B07": {
+      "status": "PARTIAL",
+      "implemented": "Shared atomic checkout kernel, cash plus independently attested card and transfer tenders, exact change, replay, single-use scoped confirmations",
+      "remaining": "Actual provider adapter and external confirmation, mixed suspended cart recovery, full cancellation and completed-sale tender-aware refunds, fiscal acceptance"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "implemented": "Cash-only movements for mixed sales, unresolved confirmation close guard, separately attested full reversal of unapplied funds",
+      "remaining": "Real provider verification, completed-sale electronic refunds, late confirmation operational resolution, final daily closure and offline gates"
+    },
+    "B09": {
+      "status": "PARTIAL",
+      "implemented": "Daily cash/noncash sales plus card/transfer confirmations and applied/reversed/unapplied current disposition by confirmation date",
+      "remaining": "Bank settlement reconciliation, immutable daily report and complete operating profit"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Seventh additive canonical migration, 39 introspected models, preserved historical cash sales and database regression",
+      "remaining": "Operational TLS, backup/restore and staging"
+    }
+  },
+  "contracts_closed": [],
+  "policy_decisions": [
+    "Separate database verifier role and POS role; laboratory issuer synthetic; no actual bank confirmation",
+    "Exact integer cash/noncash arithmetic; immutable confirmation/reversal and single-use sale links",
+    "Unapplied funds block open shift closing until applied or independently attested fully reversed; late funds preserved",
+    "Mixed/electronic completed-sale cash refund fails closed; no electronic refund initiated",
+    "Daily report uses confirmation-date and sale-date bases; current disposition is not historical snapshot"
+  ],
+  "limitations": "No actual provider account, provider authentication adapter, external funds movement, completed-sale mixed refund, final daily closure, identity recovery or persistent analytics. No CLI inference or production deployment."
+}

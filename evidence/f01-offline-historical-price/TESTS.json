@@ -1,0 +1,251 @@
+{
+  "id": "F01-OFFLINE-HISTORICAL-PRICE-001",
+  "phase": "F01",
+  "recorded_at": "2026-12-21T18:52:15.048520+00:00",
+  "parent_sha": "71a30ccbd953238d7eb81933fc5ebd28811b6411",
+  "functional_candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+  "source_sha256": {
+    "apps/api/src/app.ts": "e4bf0f80be0ce1da51455940d24a8da52508c8735bf3decd3b5b2b61d12d8db9",
+    "apps/api/src/contracts.ts": "947d544ee871098997b4b0e568f61269aaca6e9eb4e5e3dbcde84195ccfeace4",
+    "apps/api/src/retail.ts": "6244881e54f48f575cc942378489916701c12d00b49357b308dd887877ff3b24",
+    "apps/api/tests/http.test.mjs": "0409820453515d9ebee6614b0bf3a7eca3baeeb49a14f7a4296e198971bdb322",
+    "apps/api/tests/lab.py": "4c2f6352fd649c1f86e7e7496479777313dcf0a0c5ff9248c95eee987d7d6b44",
+    "database/api_grants.sql": "085ce676487932e3f675e0285feced0a82639bd5089bb05e4ddf1f361b3dcef8",
+    "database/migrations/0028_offline_historical_price.sql": "6e9c16ed1d25f99ad6346c0d4887a2c896dcfdb09c0816baae52c7593cbfcd69",
+    "docs/api/openapi.v1.json": "c87a608f4d0223eecda166bd15690e1d483de5ca96b42dd1fe79f31b7697c6cb",
+    "docs/architecture/ADR-0027-offline-historical-price-approval.md": "49124419153236ec2fa7e7ee5f2d5bea46ad0c39d20a6fd539d720d8137ba581",
+    "packages/api-client/src/schema.ts": "8f67647296adba5fe1e1d05e5fabca146a393491bb05cfbda750a70a6cc5306f",
+    "prisma/schema.prisma": "4f738a94ea2cd0f53364e73960af03026872878756ff96a51bf6b7dc5c35128b"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5",
+    "database/migrations/0011_closure_reports.sql": "aaca108e33bda497b32d515399ae9975350f8f328951b9a7b1877012fe84b134",
+    "database/migrations/0012_document_delivery.sql": "7a6c6f0e22ea2664fcf4c584f2e82900ec974461c049f8baf40601f2e2169166",
+    "database/migrations/0013_document_dispatch.sql": "6ce594b233ae732673ac82467b4508e97686b3cd5e138718692ac3f7c219be6c",
+    "database/migrations/0014_offline_preallocated_sale.sql": "8b0d9f8124b74095fc5630df29d4b4437be4c62a6a52595c560e025f16c187e6",
+    "database/migrations/0015_catalog_purchase_completion.sql": "774856790c79f67bb34672ea4d6e906cd14fb32ab7b9fa5cd6ae948686c44d50",
+    "database/migrations/0016_supplier_return_conversion.sql": "59c8cfdab23c71697ed822c7cea34acbff0a7ff256db604e1ac2a82c36c36d2b",
+    "database/migrations/0017_commercial_contracts.sql": "8fe9e29a2eaf50853aff249c491d9346f5acadeeca6b73421fcac643da5c84f8",
+    "database/migrations/0018_commercial_reconciliation.sql": "5caf920936583677df4a7be10fc1f313533da517df5f634c62743cb06b25d683",
+    "database/migrations/0019_credit_terms_amendment.sql": "405aaed243c28c93909c01d4cb686842b2f9d7b88eb99b6d1df7c334b636f499",
+    "database/migrations/0020_inventory_origins.sql": "cd2f97218d761acbe16770e2d668f50d92a43b0c2eb42c1020482f633ee9e15c",
+    "database/migrations/0021_operational_status.sql": "f53bb203a30217033d78ec7f8e506698090ae91f7d54412781ad731397fe1f89",
+    "database/migrations/0022_offline_batch.sql": "76cd6e343bcfa041dc490e59adcfa0042a03421dbd88dfaac82f14b40c6c373a",
+    "database/migrations/0023_worker_incidents.sql": "d085f6e162cb6ee29d8b9c9fe0cf3c42e867168cf7d316b3cf4970aff83111ab",
+    "database/migrations/0024_legacy_mixed_opening.sql": "d51ffef90199960f54c9a460b4bf509eaf6e70b59d1342c47af196eed142f666",
+    "database/migrations/0025_offline_flexible_budget.sql": "a783a6a0dc2aa957b96cedeb914e8b660fd9401fd03bc1222bca3e7d2fbfe1a3",
+    "database/migrations/0026_offline_terminal_trust.sql": "d90a7fc3b13586df6fb5e1c12681fbda55a1027f002247a514bf31fc3a60abad",
+    "database/migrations/0027_offline_exception_observations.sql": "f62c07dde41781a34fb2e87e52b1d217c9da00c5e08957594fb6501467c171c8"
+  },
+  "local_results": {
+    "api": 99,
+    "postgres": 42,
+    "governance": 48,
+    "offline": 21,
+    "executed": 210,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "application_sbom": 4,
+      "observability": 5,
+      "collector": 4,
+      "os_native": 3,
+      "source": "Prior accepted exact-tree evidence for unaffected source; not newly executed or candidate image admission"
+    },
+    "total": 304,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "migrations": 28,
+    "prisma_models": 91,
+    "openapi_operations": 60
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 92,
+    "elapsed_seconds": 16.86,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "7afec243e38ddd14135a73c4d754cdfc108db0401c656fa331c824caefcc533b",
+    "manifest_sha256": "0383bbd43c080cb5a7c866d533d14fd486556562bf42354c874abaae1a4a6ef0"
+  },
+  "ci": {
+    "run": 50873767290,
+    "head_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+    "status": "in_progress",
+    "conclusion": null,
+    "jobs": [
+      {
+        "name": "governance",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": ""
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50873767290"
+  },
+  "prior_ci": [
+    {
+      "run": 50869504661,
+      "head_sha": "27ee20111011fb044d355a65c97312e57b9c4ace",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50869504661"
+    },
+    {
+      "run": 50869695991,
+      "head_sha": "5d4d248b5f15607904aaf58b4a635bb871276c91",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50869695991"
+    },
+    {
+      "run": 50871976538,
+      "head_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        },
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50871976538"
+    },
+    {
+      "run": 50872118948,
+      "head_sha": "71a30ccbd953238d7eb81933fc5ebd28811b6411",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50872118948"
+    }
+  ],
+  "owner_decision": "Owner expressly authorized historical reserved exact-price settlement only for evidenced completed physical cash sale with independent administrator; excludes expired lots, excess budget and production.",
+  "matrix_sha256": "a195abda7695ba706fe977bc4d7bee362918a0aef9b19d76f5f32eef30a8939c",
+  "private_log_sha256": {
+    "contracts.log": "40ee69b50e01c344c273ed1eb2d28979777e42e85a31249a5f784059696c81c1",
+    "governance-2.log": "b859a141e77b1b7418935544c9f1314a1fcaa266683be4c6bf1eb4f0f341c9bd",
+    "governance.log": "1890da5eaff923733d5d1f48dc8e7626e7b8b606378fd741376b1dac05735381",
+    "introspect.log": "7831200d81c2794e3f4ffdef11a9ca34dd099fc51ebdbcc849439b8759b89ab8",
+    "lab-1.log": "44623564131e03dae044a928a59cd11bac85a7aa519c4f2d60d6fb54d03e9ad0",
+    "lab-2.log": "9a6532d8ef2f57b453da89c51d7a1db5810f19f665556ee562e92e1283970702",
+    "offline.log": "4a64ece1a5dd173cb9c386fe603d08033de7ff4e26328abd77c8b2e2860fe633",
+    "postgres-2.log": "87e7b211bd2fc754a62a8753d5436c0e153db82aefb57f4bb75f1db3793472a0",
+    "postgres.log": "29144c002fdfc6d5e87f0f5b6995e8f1788d14c008c662fdb306b96d7cc1fa09"
+  },
+  "failure_preserved": "lab-1: 97/99; safe rejection error ordering and subsequent open-shift cascade. Corrected early explicit lease guard and retested 99/99; original log and hash retained.",
+  "limitations": "Laboratory transactions only; evidence digest and cash confirmation are administrator attestations, not independent verification of physical receipt contents. Controlled owner-only database expiry injection is not elapsed physical lot expiry.",
+  "pending": [
+    "Physical target device enrollment/custody, power interruption, deployed authorized HTTPS and supervised OS worker; independent real operational acceptance.",
+    "Actual physical completed-sale discrepancies involving expired lots or excess budget require separately authorized evidenced stock/accounting compensation; do not register an invalid sale, release reservation or fabricate evidence.",
+    "B18 durable deployed transport through API/DB/site outage, distributed trace propagation, authorized actual alert delivery/retention; then B22/B05 and D02–D07. Independent review; no main merge, production or F02."
+  ],
+  "decision": "NO_GO"
+}

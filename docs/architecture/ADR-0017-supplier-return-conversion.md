@@ -1,0 +1,13 @@
+# ADR-0017 — Supplier credits, lot returns and exact receipt conversions
+
+Scope: B04/B06/B09 local acceptance. No real supplier, fiscal document or bank transaction is inferred.
+
+An authenticated administrator may receive a purchase using a declared source quantity and exact rational conversion into the existing product base unit. Nonintegral base units, overflow and overreceipt are rejected. The command journal retains original conversion facts and the canonical receipt retains normalized quantity and cost. Conversion is per receipt, not yet a versioned supplier packaging catalog; the administrator attests the ratio. Ordered quantities and unit costs remain expressed in the canonical base quantity and pricing convention.
+
+A supplier return references the original receipt/lot and an administrator-recorded credit reference. Physical quantity is bounded by the original receipt net of prior supplier returns and by current free stock in that lot. The order lock serializes credit and payment, and the stock balance/valuation/lot locks preserve reserved stock. Original receipt cost is credited by cumulative integer rounding; inventory is reduced at current weighted carrying cost. A difference between the two is reported separately, not silently incorporated into sale margin or waste. Credit cannot exceed the remaining payable. Already settled purchases requiring a cash refund, unapplied vendor credit or different credit amount remain explicitly unsupported. The operation records an attestation of an external credit, not an authenticated provider settlement.
+
+The immutable supplier_return journal is linked to the canonical ADJUST stock movement and lot allocation. Financial reports distinguish supplier credits, carrying cost and variance from ordinary inventory adjustments. Historical reports without supplier returns retain their prior shape. A single SQL statement computes financial period amounts from a consistent snapshot. No historical sale, receipt or closure is overwritten.
+
+Tests: normalized exact receipt and rejection of fractional/overreceipt; cumulative credit, exact replay, scoped permissions, cost and payable reconciliation, immutable ledger; settled payable refusal; reserved lot protection and simultaneous payment/return. Initial database regression exposed the new FK before the existing truncate trigger; both denial paths are now explicitly tested, and the original failure log is preserved.
+
+Residual: versioned supplier unit conversions, variable-weight codes and physical scale; independently verified credit documents, returns against already settled orders, credit terms, fiscal scope, operating profit and final acceptance. No full contract closure.

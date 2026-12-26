@@ -1,0 +1,81 @@
+{
+  "id": "F01-SUPPLIER-RETURN-001",
+  "phase": "F01",
+  "parent_sha": "62c4dd24a225db66a03416a4bf4361334f61210c",
+  "recorded_at": "2026-12-17T17:42:15.860992+00:00",
+  "source_sha256": {
+    "README.md": "6498799db5a0ec9315eb27312e0518b8d362e670051b910cd2089bd39912d212",
+    "apps/api/src/app.ts": "4d284252bbebaf6f6dc893f9314405ef55fccd0265bc27991b1fa617c6210f88",
+    "apps/api/src/contracts.ts": "d07cb733061f4b5d1cfa1c54d250c344c6d714a2aa22d33436acf2551a463f6b",
+    "apps/api/src/reports.ts": "2acc76a14795a8c30d44e28184f007ae1776840084fb22b4a85f33e24f2e978b",
+    "apps/api/tests/http.test.mjs": "530bf0861359572c22dd636c5dbe8ce4f3daa481de5562bbdc940c88d3a87503",
+    "apps/api/tests/lab.py": "e1a2ac38f88a41fb0a814629ec621be83cf1c3dfb17611ac29a9ce571ea0368e",
+    "database/migrations/0016_supplier_return_conversion.sql": "59c8cfdab23c71697ed822c7cea34acbff0a7ff256db604e1ac2a82c36c36d2b",
+    "database/tests/test_stock.py": "de0b7e90002a74ff5739db83cc35735f7092b27bee7ef4e6b1a0b6558e76d2f6",
+    "docs/api/openapi.v1.json": "a8894595ff6076e9071041b108b6a926117cc80a826f1bbda1296c5eda8e9ff7",
+    "docs/architecture/ADR-0017-supplier-return-conversion.md": "f15dda68db0486a4acf0e7e10275c1745720a6339491a00cff187dbd82479109",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "c9a0bcd57f9f5093f3ad2ada4bf42b80b0be771faf45a9c74a0c38662386e413",
+    "packages/api-client/src/schema.ts": "6fa806051ca25224e5a8100fb7e61673eac3782aff8d9c1124b32f2014fc3b57",
+    "prisma/schema.prisma": "9937674505d179ae8ca14a9c50b955c53b1eda9da43bdd1c24df4a1855ecdc1b"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5",
+    "database/migrations/0011_closure_reports.sql": "aaca108e33bda497b32d515399ae9975350f8f328951b9a7b1877012fe84b134",
+    "database/migrations/0012_document_delivery.sql": "7a6c6f0e22ea2664fcf4c584f2e82900ec974461c049f8baf40601f2e2169166",
+    "database/migrations/0013_document_dispatch.sql": "6ce594b233ae732673ac82467b4508e97686b3cd5e138718692ac3f7c219be6c",
+    "database/migrations/0014_offline_preallocated_sale.sql": "8b0d9f8124b74095fc5630df29d4b4437be4c62a6a52595c560e025f16c187e6",
+    "database/migrations/0015_catalog_purchase_completion.sql": "774856790c79f67bb34672ea4d6e906cd14fb32ab7b9fa5cd6ae948686c44d50"
+  },
+  "private_log_sha256": {
+    "lab-first.log": "a4c5c47740dd5c7efca47b1596c4026ff57c09abafde4156f566f1225bab4361",
+    "lab-final.log": "bbfbfa893bc68fd0f268b602b2ed7cc5315cbd3e9e3821e5cdc3e858046481b8",
+    "build.log": "b0d09aa46c1df7a01c0bbf10f0fbbaf67b5358486422e8cbb37a8987e32f7c27",
+    "prisma.log": "bdf9d3c648e3896865477890b9415a6a6573ff842ef8462415c3969d78857e86",
+    "postgres-final.log": "cc72544ad727f404ffaa163a4e6ed2c9f03c2183494d3581cfa7d81d4d424c26",
+    "postgres.log": "02cf79c730fbcb4e9957a2d44d93d8e96a735dca3661d1b1c4336890d4b5cb52",
+    "generate.log": "36aeea8440dba8d141e45bc9695cd90df5f9acbed10702fab83e578907d4cc81",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": 76,
+    "postgres": 42,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Exact prior official CI 50114106240; unaffected components"
+    },
+    "total": 258,
+    "executed": 118,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 58,
+    "openapi_operations": 40
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 59,
+    "elapsed_seconds": 12.57,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "1639162355584f1fe19ee926781c005677d73d7e4f881129092c99a8a1f683c9",
+    "manifest_sha256": "90823bd942e6ea76f5d57f6f6fb7336653dba2889a600a208a761af15bceb672"
+  },
+  "original_failure": "Initial PostgreSQL test_ledger_immutable expected trigger before newly added FK denial; retained log and assert both FK and trigger after correction. No weakened protection.",
+  "contracts_closed": [],
+  "limitations": "Admin-attested conversion and credit reference; no authenticated external credit, settled-payable refund or fiscal/provider operation. Antigravity quota preserved for substantive independent work, no inference this block. F02 blocked."
+}

@@ -1,0 +1,173 @@
+{
+  "id": "F01-B22-MINIMAL-SUPPLY-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-B22-RUNTIME-REDUCTION-001.json",
+  "functional_candidate_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+  "evidence": "evidence/f01-b22-minimal-supply/TESTS.json",
+  "evidence_sha256": "b933959cc417b13f34e4d182756055f68b51b4a3c95b0cc5719bc28539e52a26",
+  "unsigned_provenance": "evidence/f01-b22-minimal-supply/PROVENANCE-UNSIGNED.json",
+  "unsigned_provenance_sha256": "8a4875dfb7a23e8a0f81b4cd2093e93ed6591bc6b5c1601fc6a56905e8445496",
+  "local_results": {
+    "executed": 170,
+    "api_in_process": 100,
+    "governance": 48,
+    "application_sbom": 4,
+    "os_native": 6,
+    "oci_admission": 5,
+    "security_gate": 7,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "postgres": 42,
+      "offline": 21,
+      "observability": 9,
+      "collector": 6,
+      "relay": 5,
+      "source": "Prior local suites unchanged; official CI new candidate passed all five jobs. Reused not counted as new local execution."
+    },
+    "total": 331,
+    "separate_exact_oci_black_box": "PASS authenticated cashier, scoped real catalog, denial and logout; non-root, absence admin tools, DB readiness/disconnect/recovery, sanitized logs. 100 in-process HTTP cases are not all run inside OCI."
+  },
+  "exact_manifest": "sha256:82639b28bacd822202969d25426732a910b9e9bd3de6833138b714dd74507e1f",
+  "exact_archive_sha256": "sha256:7f05a311c3dae6234ecca3fa89b7e78643bee16ef38fa35505af0d1d412533c3",
+  "security": {
+    "status": "PASS_TECHNICAL",
+    "critical": 0,
+    "high": 0,
+    "medium": 29,
+    "low": 12,
+    "secrets": 0,
+    "report_sha256": "ba2fd6352fa6781659a695343137d8e59598cd58a218de8a687bca196bddbf1f",
+    "historical_negative": "PASS_REJECTED"
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 92,
+    "elapsed_seconds": 18.68,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "7f0bc39a73fdc60d9f9838f3f7205942ebe41e3e922a02b2d37b40e39cf4d800",
+    "manifest_sha256": "b871b8ffb210eb25f5f9e58c52645ce7ac924406fb3087a4d163a027b5f2f578"
+  },
+  "actual_runtime_relay_archive": {
+    "result": "PASS_ACTUAL_LAB",
+    "producer_files": 2,
+    "collected": 3,
+    "remote_stored": 3,
+    "pending_alerts": 2,
+    "archived_segments": 2,
+    "archived_events": 3,
+    "restored_events": 3,
+    "remote_duplicates": 0,
+    "source_deletion": "NOT_EXECUTED",
+    "external_notification": "NOT_EXECUTED"
+  },
+  "ci": {
+    "run": 50923378734,
+    "head_sha": "88f4af962bf153f04bd0d40d26562d3384aa71e4",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": "success"
+      },
+      {
+        "name": "governance",
+        "conclusion": "success"
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50923378734",
+    "source_merge_commit": "6cc3601588ef1707233dfe5e5c271cedbcfae8de",
+    "source_tree": "43df09521d2a407b01417bfe2ac176bd4e9d6d22",
+    "runtime_manifest": "sha256:f901eb5d76f5ff8934398d02cf8a1465ad05686db78b7ce23347022a1c077642",
+    "config": "sha256:c2a399ff9b1359857d286318561a8d3743ec3ce898f57cfabcb3d49eb832902e",
+    "archive_sha256": "sha256:eaa767da7ca531e56e0ea606657b29c287832717a268236996cdf1e72168b9a1",
+    "artifact_checksums_verified": 9,
+    "security": {
+      "manifest": "sha256:f901eb5d76f5ff8934398d02cf8a1465ad05686db78b7ce23347022a1c077642",
+      "config": "sha256:c2a399ff9b1359857d286318561a8d3743ec3ce898f57cfabcb3d49eb832902e",
+      "archive_sha256": "sha256:eaa767da7ca531e56e0ea606657b29c287832717a268236996cdf1e72168b9a1",
+      "scanner": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+      "scanner_config": "sha256:1105aaf5e7223aac9caeb251ff2ad4eb09d9f4d97ba4e5afde52e0f017f848aa",
+      "db": {
+        "Version": 2,
+        "NextUpdate": "2026-12-22T19:15:13.241790939Z",
+        "UpdatedAt": "2026-12-21T19:15:13.24179118Z",
+        "DownloadedAt": "2026-12-21T23:21:45.695651307Z"
+      },
+      "db_sha256": "f0eaf3a528a345ac81119a679002dec5017dbd487130c5e84dddb4887b51e78a",
+      "db_metadata_sha256": "809390edb9b54978e26debb85addd292e44f8cda263566cc2ae54b0b79a9a305",
+      "report_sha256": "a4203e19d527a031440a758542f20a86db5e3642b9c2efddb61eae99ad417820",
+      "scope": "Exact OCI offline vuln/secret scan, no ignored findings; includes installed OS and Node scanner package records. No claim of absence of all risk.",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 29,
+        "LOW": 12,
+        "UNKNOWN": 0
+      },
+      "fix_available": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "secrets_detected": 0,
+      "scopes": [
+        {
+          "class": "os-pkgs",
+          "type": "debian",
+          "packages": 14,
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 29,
+            "LOW": 12,
+            "UNKNOWN": 0
+          },
+          "secret_findings": 0
+        },
+        {
+          "class": "lang-pkgs",
+          "type": "node-pkg",
+          "packages": 148,
+          "severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "UNKNOWN": 0
+          },
+          "secret_findings": 0
+        }
+      ],
+      "decision": "PASS"
+    },
+    "source_tree_parity": "PASS",
+    "scope": "Separately built official CI OCI, same tree but different manifest/source epoch; not the local reproducibility artifact."
+  },
+  "pending": [
+    "B22: cryptographically sign the exact application OCI and publish/verify registry digest plus authenticated provenance with real authorized identity; GHCR authorization/visibility not confirmed. Upstream base signature is verified, unsigned local provenance is not this gate. No release or production.",
+    "B22: independent review and acceptance of evidence, medium/low findings (29/12 with no fix indicated by scanner), optional unused musl binary and limits of static ELF/non-ELF analysis.",
+    "B18/B19 external notification/retention/offsite physical resilience, agreed SLO/RPO/RTO and independent operational acceptance; B14/B05 physical acceptance and open D02–D07. F02 remains locked."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "F01-B19-ENCRYPTED-BACKUP-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-B22-MINIMAL-SUPPLY-001.json",
+  "functional_candidate_sha": "57cf2e4346a3c21031453a4dd08e1ebd335667e5",
+  "evidence": "evidence/f01-b19-encrypted-backup/TESTS.json",
+  "evidence_sha256": "62578c903c0228e3dc6f0ea68bf691431dba7f857cca713d6c945f5ac07260ac",
+  "local_results": {
+    "executed": 159,
+    "http_in_process": 100,
+    "envelope_real_gpg": 11,
+    "governance": 48,
+    "failures": 0,
+    "restored_tables": 92
+  },
+  "previous_official_ci": {
+    "run": 50962823282,
+    "head_sha": "585aa3619259aed2eb6ab4d3fd42f6a8d1a91928",
+    "conclusion": "success",
+    "jobs_pass": 5,
+    "artifact_checksums_verified": 9,
+    "separate_manifest": "sha256:aa0e50306cad143b147bdab5f4614def77d51152b6876d2c431b762be4207a8c"
+  },
+  "successor_ci": "PENDING",
+  "pending": [
+    "B19: approved operational source/backup role and GnuPG key custody, encrypted disk/offsite failure domain, capacity, schedule/retention and actual recovery against agreed RPO/RTO/PITR policy, independent acceptance. CLI requires prior successful custom dump (no unattended capture or scheduler).",
+    "B22: exact application OCI signature, authenticated provenance and GHCR authorization/visibility still unconfirmed; no external publication.",
+    "B18: external receipt, independent failure domain and retention; D02-D07 operational decisions."
+  ]
+}

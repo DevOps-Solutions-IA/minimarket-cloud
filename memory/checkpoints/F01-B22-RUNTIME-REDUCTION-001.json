@@ -1,0 +1,85 @@
+{
+  "id": "F01-B22-RUNTIME-REDUCTION-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-B22-EXACT-CI-001.json",
+  "functional_candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+  "evidence": "evidence/f01-b22-runtime-reduction/TESTS.json",
+  "evidence_sha256": "e336ecdb4cca70750d2ac5f8195b4e77286d4933f13430a99eaa6b8ee2658635",
+  "last_functional_ci": {
+    "run": 50916564561,
+    "head_sha": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "governance",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50916564561"
+  },
+  "experimental_results": [
+    {
+      "os": "Debian 12",
+      "manifest": "sha256:72c4f7bbf356b4c942fa90191e1d79c6d4c4cf5925b495ff18ae1e07deec8d94",
+      "archive_bytes": 182488064,
+      "critical": 1,
+      "high": 29,
+      "runtime": {
+        "result": "PASS_ACTUAL_LAB",
+        "api": 100,
+        "tables_restored": 92,
+        "tls": "TLS 1.3 verify-full SCRAM channel binding",
+        "recovery_elapsed_seconds": 16.97,
+        "backup_sha256": "46888536e8138457c34be80b782c648a58443b0b3f33dd2cb6ad23d0c0e08e66",
+        "manifest_sha256": "80625a83e1097b16b35726f50d5ff10a49bd5555aad10aa8dd5408390c8a15f3",
+        "relay_archive": {
+          "result": "PASS_ACTUAL_LAB",
+          "producer_files": 2,
+          "collected": 3,
+          "remote_stored": 3,
+          "pending_alerts": 2,
+          "archived_segments": 2,
+          "archived_events": 3,
+          "restored_events": 3,
+          "remote_duplicates": 0,
+          "source_deletion": "NOT_EXECUTED",
+          "external_notification": "NOT_EXECUTED"
+        }
+      },
+      "status": "SECURITY_FAIL"
+    },
+    {
+      "os": "Debian 13",
+      "manifest": "sha256:b27cd95792f741cbe2a91553a59a710cab654a64ca0e9633fcf9baea8a2fb0fd",
+      "archive_bytes": 184794624,
+      "critical": 0,
+      "high": 58,
+      "runtime": "NOT_EXECUTED",
+      "status": "SECURITY_FAIL"
+    }
+  ],
+  "pending": [
+    "Neither reduced image passes security gate; Debian 12 has one critical and 29 high, Debian 13 zero critical and 58 high. Debian 13 full runtime, both exact independent reproducibility builds, source-to-release binding and CI not performed.",
+    "Next evaluate supported minimal runtime without apt/dpkg execution tools, util-linux, unneeded shell/packages or global package managers; retain truthful package metadata, content pins, Node ABI, Prisma, TLS and full behavior. Remediate all fixable high/critical, review unfixed and scan with independent approval. No suppression or release.",
+    "External registry/signature/provenance and B18/B19/physical acceptance remain pending."
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "id": "F01-B18-DURABLE-TRANSPORT-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-OFFLINE-HISTORICAL-PRICE-001.json",
+  "parent_sha": "8f5c48032e40087bab2703510ee11a62208887b0",
+  "functional_candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf",
+  "evidence": "evidence/f01-b18-durable-transport/TESTS.json",
+  "evidence_sha256": "d797f19d6e62fe051dcfb88c9cafd958d3d50215b585227e65ad47da9b655cc3",
+  "local_results": {
+    "api": 100,
+    "postgres": 42,
+    "governance": 48,
+    "offline": 21,
+    "executed": 229,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "application_sbom": 4,
+      "os_native": 3,
+      "source": "Prior accepted exact-tree evidence for unaffected source; not newly executed or candidate image admission"
+    },
+    "total": 314,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "migrations": 28,
+    "prisma_models": 91,
+    "openapi_operations": 60,
+    "observability": 8,
+    "collector": 6,
+    "relay": 4
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 92,
+    "elapsed_seconds": 16.77,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "871ab6712206dc51a1de8d409f1ea3a02d2fa7250deb954f88fb7c6a247828c9",
+    "manifest_sha256": "29d82aadacc75b1ef410dbc6d5d7cbb9c3c822bf8f4caf99bb64dc8bc23c6792"
+  },
+  "actual_runtime_relay": {
+    "result": "PASS_ACTUAL_LAB",
+    "producer_files": 2,
+    "collected": 3,
+    "remote_stored": 3,
+    "pending_alerts": 2,
+    "external_notification": "NOT_EXECUTED"
+  },
+  "ci": {
+    "run": 50896726836,
+    "head_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf",
+    "status": "in_progress",
+    "conclusion": null,
+    "jobs": [
+      {
+        "name": "api-integration",
+        "conclusion": ""
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "governance",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50896726836"
+  },
+  "prior_ci": [
+    {
+      "run": 50873767290,
+      "head_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "governance",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        },
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50873767290"
+    },
+    {
+      "run": 50873968092,
+      "head_sha": "8f5c48032e40087bab2703510ee11a62208887b0",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50873968092"
+    }
+  ],
+  "pending": [
+    "B18: authorized independent off-site staging and live alert destination, genuine notification/receipt, retention and archival/capacity/rotation policy, OS supervision and operational acceptance. Local receiver STORED is not a human/provider notification; broader DB/worker/provider trace coverage and validated persistent trace-log transport remain pending.",
+    "B18/B19: complete physical/site loss resilience, independent failure domain, measured authorized SLO/RPO/RTO; laboratory single host cannot certify these.",
+    "B14: physical target terminal and independently evidenced separately authorized stock/accounting corrections; no scope expansion to expired or excess-budget sale.",
+    "B22/B05 and external D02–D07 remain; independent review, no main merge, production or F02."
+  ]
+}

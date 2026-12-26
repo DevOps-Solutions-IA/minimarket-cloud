@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "phase": "F01",
+  "groups": [
+    {
+      "id": "architecture",
+      "contracts": [
+        "B01"
+      ],
+      "kind": "architecture",
+      "risks": []
+    },
+    {
+      "id": "identity-data",
+      "contracts": [
+        "B02",
+        "B16"
+      ],
+      "kind": "critical",
+      "risks": [
+        "auth",
+        "migration"
+      ]
+    },
+    {
+      "id": "catalog-stock-purchases",
+      "contracts": [
+        "B03",
+        "B04",
+        "B05",
+        "B06"
+      ],
+      "kind": "critical",
+      "risks": [
+        "stock",
+        "money",
+        "concurrency"
+      ]
+    },
+    {
+      "id": "pos-cash-finance",
+      "contracts": [
+        "B07",
+        "B08",
+        "B09"
+      ],
+      "kind": "critical",
+      "risks": [
+        "money",
+        "stock",
+        "concurrency"
+      ]
+    },
+    {
+      "id": "analytics",
+      "contracts": [
+        "B10"
+      ],
+      "kind": "feature",
+      "risks": []
+    },
+    {
+      "id": "reports-whatsapp",
+      "contracts": [
+        "B11",
+        "B12"
+      ],
+      "kind": "architecture",
+      "risks": []
+    },
+    {
+      "id": "hardware-offline-fiscal",
+      "contracts": [
+        "B13",
+        "B14",
+        "B15"
+      ],
+      "kind": "critical",
+      "risks": [
+        "offline",
+        "hardware-integrity",
+        "fiscal"
+      ]
+    },
+    {
+      "id": "infrastructure-recovery",
+      "contracts": [
+        "B17",
+        "B18",
+        "B19"
+      ],
+      "kind": "critical",
+      "risks": [
+        "security",
+        "recovery"
+      ]
+    },
+    {
+      "id": "quality-delivery",
+      "contracts": [
+        "B20",
+        "B21",
+        "B22",
+        "B23"
+      ],
+      "kind": "critical",
+      "risks": [
+        "security",
+        "release"
+      ]
+    }
+  ]
+}

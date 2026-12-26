@@ -1,0 +1,29 @@
+{
+  "id": "F01-DIRECT-HARDWARE-SERVICE-001",
+  "phase": "F01",
+  "parent_sha": "34eec8d03d46c1ee26429942764c619ec5f779b3",
+  "recorded_at": "2026-12-17T14:40:49.416488+00:00",
+  "delegated_checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-service.json",
+  "source_sha256": {
+    ".github/workflows/governance.yml": "3103b75cf7b872670979a12b81201375d97de45e3b357c14a1f361df0b98aa87",
+    "README.md": "ee0199554fbd4e09b081685f9b757c8c8aed7c6793033d3d167827730f705638",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "366689bdc3c742eea209d500f9ac1339dd3dc119cdc7d0d2c8ef9a96d66572f1",
+    "services/hardware-service/README.md": "fb3cddab95ba2ac246ec43adc3a824ae37685d2f6b4a859779ec9e21ddedf89f",
+    "services/hardware-service/src/lib.rs": "2d6989ff7cbf5ce6dd98ad6ec662c13bb93872081982cc23830e04e48fc19bd2",
+    "services/hardware-service/src/main.rs": "d6a881ef3aff30ebb6210980e1d91fa596ffecddc768933bc62b6757d446d953",
+    "services/hardware-service/tests/service_tests.rs": "6c63a7e99caa6f62863954b0e497e00d421afc3464328b5a988bd4329d9550a6"
+  },
+  "private_log_sha256": {
+    "clippy.log": "dc3150fcdead542787ca4759e3f3a26fdc64f3f6caf0177a7fbfb96ff3a0decf",
+    "tests.log": "ac6a27bd23c6bc4e6f61bf5ddba3d403a3a89924d1674622c577734f6d02b7a9"
+  },
+  "local_results": {
+    "hardware_service": 7,
+    "agent_original": 4,
+    "additional": 3,
+    "clippy": "PASS",
+    "format": "PASS"
+  },
+  "contracts_closed": [],
+  "limitations": "Linux same-OS-user IPC, not remote browser authentication. Logical devices only, no physical I/O. Socket lifecycle, supervised service, real driver/platform acceptance remain pending."
+}

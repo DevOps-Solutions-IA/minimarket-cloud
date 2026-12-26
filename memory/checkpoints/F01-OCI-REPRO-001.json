@@ -1,0 +1,86 @@
+{
+  "id": "F01-OCI-REPRO-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-RESIDUAL-INTEGRATION-001.json",
+  "parent_sha": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+  "functional_candidate_sha": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+  "evidence": "evidence/f01-image-admission/repro-8d32277.json",
+  "evidence_sha256": "676512d72e43fca88d6065343eca08933b6e6cec74a641dd7d2a25158a5f8984",
+  "local_results": {
+    "api": 93,
+    "postgres": 42,
+    "governance": 48,
+    "offline": 15,
+    "collector": 4,
+    "os_native": 3,
+    "executed": 205,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "application_sbom": 4,
+      "observability": 5,
+      "source": "official CI 50172181973 exact parent; unaffected source"
+    },
+    "total": 292,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "migrations": 24,
+    "prisma_models": 75,
+    "openapi_operations": 47
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 76,
+    "elapsed_seconds": 14.7,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "7e115fdef9fa2acd3beb67bb3eee4dd02948c4fe578f3948fd319591088dffd1",
+    "manifest_sha256": "a04c12831771ee9f24ca35ff1812f58689c1fa0fdd4deb946c245dcd2668da10",
+    "source": "lab-session-order.log; later delta only SQLite terminal/test, not DB migration"
+  },
+  "ci": {
+    "run": 50222108974,
+    "head_sha": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+    "checkout_merge_sha": "75ef1560980ea2b9a65357fdd81f3696dcbe61ed",
+    "merge_parents": [
+      "33fa568cbf1eb77faf6d446fb626774ea6918d24",
+      "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+    ],
+    "same_tree": "c22af36dde627891a562b26b5006c1ca157bdc31",
+    "jobs_passed": 5,
+    "conclusion": "success",
+    "previous_functional_run": 50221251226,
+    "artifact_manifest_verified_files": 7,
+    "application": {
+      "image_config_id": "sha256:015e337f4e6a7f1c56152ed7bd2e60e495c96d944fb6df47b93dbea09ddc993d",
+      "source_commit": "75ef1560980ea2b9a65357fdd81f3696dcbe61ed",
+      "lock_sha256": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2",
+      "application_components": 144,
+      "edges": 235,
+      "application_sbom_sha256": "5ac4a09a0f1671675574320bfa1f940082156d8a89ec593269b9d5d172b5ec33",
+      "layer_list_sha256": "8daee504b5f86114af7638349a1026d4d467c15e74543a6abf46e44635ce501c",
+      "deterministic_inventory": true,
+      "scope": "Actual local image reachable Node production packages; not OS/native-binary SBOM, signature, registry digest or reproducible image proof."
+    },
+    "os_native": {
+      "image_config_id": "sha256:015e337f4e6a7f1c56152ed7bd2e60e495c96d944fb6df47b93dbea09ddc993d",
+      "os_packages": 413,
+      "native_elf_paths": 1365,
+      "sha256": "4853d6d48ab426250d9bfbd85cdefe2e2146ee8a8340fdf2b8909ba0f3833802",
+      "deterministic_inventory": true,
+      "scope": "Installed dpkg package records and final filesystem ELF regular files/hardlinks; no vulnerability or native dependency graph claim"
+    },
+    "note": "Official PR runner checks GitHub synthetic merge SHA (same source tree as candidate), not the exact local OCI archive. Sign and deploy only later with gates."
+  },
+  "oci_manifest": "sha256:144d58d6b57ea79f6df7e98103a4fed9e9574b465acf141db216b776090ddad0",
+  "oci_archive_sha256": "867d964e9a27caa78ad79a5babafaa9528a51696b229d9877d26456c3c7ca9c6",
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "958b5706b5d0ee2204d1c49771c22c802c8d7939dfad7972f5812a47e5b651f0",
+  "next_action": "B14 flexible general centrally reserved product budgets, trusted terminal enrollment/revocation and late completed-sale compensation; B18 actual deployed durable transport, distributed propagation and authorized alert delivery; B22 exact OCI runtime admission, authentic registry signature/provenance and applicable scan; B05 physical count/unknown-cost exception; external D02–D07 and protected review. F02 blocked."
+}

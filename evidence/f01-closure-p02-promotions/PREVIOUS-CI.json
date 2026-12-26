@@ -1,0 +1,88 @@
+{
+  "51066088483": {
+    "head_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+    "status": "completed",
+    "conclusion": "failure",
+    "jobs_pass": 4,
+    "jobs_fail": 1,
+    "failed_step": "Exact OCI security gate (no high or critical or secrets)",
+    "artifact_checksums_verified": 9,
+    "http_coverage": {
+      "declared": 63,
+      "observed": 63,
+      "positive": 63,
+      "authenticated": 59,
+      "authenticatedDenied": 59,
+      "missingPositive": [],
+      "missingAuthentication": []
+    },
+    "security_counts": {
+      "CRITICAL": 0,
+      "HIGH": 1,
+      "MEDIUM": 28,
+      "LOW": 12,
+      "UNKNOWN": 0
+    },
+    "secrets_detected": 0,
+    "oci_manifest": "sha256:4709c38647752ce8881b94c37d6b6f87e7d4b13761a218974f5615eeff08b2e6",
+    "oci_config": "sha256:799e0c054d8628349866272d57828f3040ba5a0b650a10e42418c58285f4ed47",
+    "artifact_sha256": {
+      "application-sbom/SHA256SUMS": "361d2aaa2fed1fe261690be57047c692de9d8898b9b96ee1b7a9f2218f6dd300",
+      "application-sbom/application-repeat.cdx.json": "0c645b883c116c60ea348c2e3bda9012920669290009bce591d6232c69e88512",
+      "application-sbom/application.cdx.json": "0c645b883c116c60ea348c2e3bda9012920669290009bce591d6232c69e88512",
+      "application-sbom/layers.json": "cf59ede33cb0f47073c9447445a8a5c8e44f0a1bc07f062f2fdaca6c15c53a84",
+      "application-sbom/oci-admission.json": "6c8217d625e4bfec4bc72790fe49dc0430be7205e6b3d9ad13f9960a27a08c1a",
+      "application-sbom/os-native/SHA256SUMS": "867a31ea52c7834ed71018b2fb824e17fc80af36022e346866fe1f83a088c40d",
+      "application-sbom/os-native/os-native-repeat.cdx.json": "684ea9c21fc955f0c9af74b3afb9eff2f661cf2d2ccb129761bedd21f7a3869e",
+      "application-sbom/os-native/os-native.cdx.json": "684ea9c21fc955f0c9af74b3afb9eff2f661cf2d2ccb129761bedd21f7a3869e",
+      "application-sbom/os-native/summary.json": "141871d2c040ee1a9dba7be920f852ebf5cbc725d7a75ab13b2e8322e2dec76c",
+      "application-sbom/provenance.json": "9472a002f70c33ed1a51263e90c1915591178d1812deaeceb240739062c8b3ee",
+      "application-sbom/runtime-base-signature.json": "9746e2af095e81c44448cd3bc53a2a61c7567979e9bf8625c216e3471bc5b785",
+      "b01-http-coverage/b01-http-coverage.json": "1c3fe535bfdf0a6601dad46a0332f10366fed11343903905609241b1917a5de5",
+      "exact-oci-security-summary/summary.json": "3995883846c94587b53fba45dc0c39889a7d71d6a19c6210c3074a575b3d5014"
+    }
+  },
+  "51066551974": {
+    "head_sha": "fe39aeab6218cd173eafd17e91f98181ff686cad",
+    "status": "completed",
+    "conclusion": "failure",
+    "jobs_pass": 4,
+    "jobs_fail": 1,
+    "failed_step": "Exact OCI security gate (no high or critical or secrets)",
+    "artifact_checksums_verified": 9,
+    "http_coverage": {
+      "declared": 63,
+      "observed": 63,
+      "positive": 63,
+      "authenticated": 59,
+      "authenticatedDenied": 59,
+      "missingPositive": [],
+      "missingAuthentication": []
+    },
+    "security_counts": {
+      "CRITICAL": 0,
+      "HIGH": 1,
+      "MEDIUM": 28,
+      "LOW": 12,
+      "UNKNOWN": 0
+    },
+    "secrets_detected": 0,
+    "oci_manifest": "sha256:3151b3006fc13730e46bda71f482e5584f73a35c8e3263bfbd6752a241023af3",
+    "oci_config": "sha256:8081db3c7da5c88c34642134da4acea1b20df4fce2b9779ebbbe8e84a95d14aa",
+    "artifact_sha256": {
+      "application-sbom/SHA256SUMS": "a1a5f10a9e55db6c800c7b0b56af73d8100b0de2777873f2c71f74ea993a97ee",
+      "application-sbom/application-repeat.cdx.json": "c4ee785b12145bb8ede1ada36ca970650a4f4105a798c4d53d98bfd97344f59d",
+      "application-sbom/application.cdx.json": "c4ee785b12145bb8ede1ada36ca970650a4f4105a798c4d53d98bfd97344f59d",
+      "application-sbom/layers.json": "1bd253388a89a71c48d243f814ffe13758c4befc8038f0c9ad308851917a7622",
+      "application-sbom/oci-admission.json": "1735c3827324b055a7df4a83a9612b97aead9062cfcc0379ef5acc7435c78d6d",
+      "application-sbom/os-native/SHA256SUMS": "b46b075b68bc7325731a0e0c1dbdfee47a55d83689fc362943505314a9998a43",
+      "application-sbom/os-native/os-native-repeat.cdx.json": "a342ef8440b00d5b7cd697a30f231f6824cc16049297073747310e94a722f530",
+      "application-sbom/os-native/os-native.cdx.json": "a342ef8440b00d5b7cd697a30f231f6824cc16049297073747310e94a722f530",
+      "application-sbom/os-native/summary.json": "9fa007d90491d117b4781f816a10e6b5f88d126fa85b7e43a311481a95bc357d",
+      "application-sbom/provenance.json": "1850b3d7c9c6566fa066b5ec0fc265d47d26b16f1f7e71f55086d1338e5bb5a0",
+      "application-sbom/runtime-base-signature.json": "9746e2af095e81c44448cd3bc53a2a61c7567979e9bf8625c216e3471bc5b785",
+      "b01-http-coverage/b01-http-coverage.json": "6585a92331c0d92a863088406fa4cecd39c608b57c47e1b5aaadc5aab94381b9",
+      "exact-oci-security-summary/summary.json": "777850129800b1afffb0788f123501e6bf686ece5a097717f5579869ab88a925"
+    }
+  }
+}

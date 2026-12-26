@@ -2,17 +2,338 @@
   "schema_version": 1,
   "active_phase": "F01",
   "phase_states": {
-    "F01": "NOT_STARTED",
+    "F01": "IN_PROGRESS",
     "F02": "BLOCKED"
   },
   "decision": "NO_GO",
   "certified_main_sha": null,
-  "last_checkpoint": "memory/checkpoints/BOOTSTRAP-001.json",
+  "last_checkpoint": "memory/checkpoints/F01-CLOSURE-P02-PROMOTIONS-001.json",
   "candidate_sha": null,
   "blockers": [
-    "Official CI and main protection verification pending",
-    "Product acceptance criteria and external integration decisions pending"
+    "Product acceptance criteria and external integration decisions pending",
+    "Codex provider usage limit; entitlement restoration required before inference resumes.",
+    "D07 actual financial provider and authentic settlement/reversal acceptance; D04 authorized cloud and RPO/RTO/SLO remain open.",
+    "B22 exact local and official OCI security FAIL: CVE-2026-146838 HIGH libc6 stable, no fix; GHCR private/no-cost authorized but package listing 403 and signature/provenance/independent acceptance pending.",
+    "P02 technical controls implemented; D02/D03/D06/D07 external and independent acceptance, exact security and integrated performance gates remain open."
   ],
-  "next_action": "Verify repository initialization, CI and branch protection; prepare F01 operative prompt.",
-  "history": []
+  "next_action": "Read prompts/F01-CLOSURE-NEXT.md. Reconcile exact P02 successor CI and continue independent P03 B10–B15 only after functional CI passes; preserve NO_GO and F02 lock.",
+  "history": [
+    {
+      "checkpoint": "BOOTSTRAP-002",
+      "baseline_sha": "33fa568cbf1eb77faf6d446fb626774ea6918d24",
+      "official_ci_run": 49987588151,
+      "attempt": 2,
+      "result": "PASS_GOVERNANCE_ONLY"
+    },
+    {
+      "checkpoint": "BOOTSTRAP-003",
+      "previous": "BOOTSTRAP-002",
+      "purpose": "CLI preparation and product contract baseline"
+    },
+    {
+      "checkpoint": "BOOTSTRAP-004",
+      "previous": "BOOTSTRAP-003",
+      "purpose": "Integrate adaptive model selection and token discipline before F01 execution"
+    },
+    {
+      "checkpoint": "BOOTSTRAP-005",
+      "previous": "BOOTSTRAP-004",
+      "purpose": "Bounded adaptive orchestration with private usage journal and deterministic local checkpoints"
+    },
+    {
+      "checkpoint": "BOOTSTRAP-006",
+      "previous": "BOOTSTRAP-005",
+      "purpose": "Provider usage-limit diagnosis; previous-generation-first routing; persistent quota hold"
+    },
+    {
+      "checkpoint": "F01-DIRECT-001",
+      "previous": "BOOTSTRAP-006",
+      "purpose": "Direct ChatGPT implementation: exact domain, PostgreSQL stock and cash checkout kernel"
+    },
+    {
+      "checkpoint": "F01-MULTIAGENT-001",
+      "purpose": "Add audited Antigravity adapter and scoped worktree delegation without releasing Codex hold"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-analytics-core",
+      "purpose": "Scoped delegated implementation analytics-core"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-hardware-core",
+      "purpose": "Scoped delegated implementation hardware-core"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-REVIEW-001",
+      "purpose": "Reconcile actual Antigravity handoffs, source and test hashes, measured quota and Rust CI coverage"
+    },
+    {
+      "checkpoint": "F01-DIRECT-API-001",
+      "purpose": "Direct implementation of authenticated NestJS/Prisma API and versioned SDK without CLI inference"
+    },
+    {
+      "checkpoint": "F01-DIRECT-SUPPLY-001",
+      "purpose": "Direct authenticated supply, lot FEFO and exact moving weighted cost implementation"
+    },
+    {
+      "checkpoint": "F01-DIRECT-RECONCILIATION-001",
+      "purpose": "Direct cash refunds, stock count adjustments, supplier payment records and period finance"
+    },
+    {
+      "checkpoint": "F01-DIRECT-CART-001",
+      "purpose": "Direct terminal reservations, suspended cart recovery, expiry worker and daily cash summary"
+    },
+    {
+      "checkpoint": "F01-DIRECT-TENDERS-001",
+      "purpose": "Direct mixed tender kernel, independent verifier role, unapplied reversal and payment reconciliation"
+    },
+    {
+      "checkpoint": "F01-DIRECT-OPERATIONAL-001-LOCAL",
+      "purpose": "Preserved local operational evidence and original pending review"
+    },
+    {
+      "checkpoint": "F01-DIRECT-OPERATIONAL-002",
+      "purpose": "Authorized recovery and operational integration; 54 API tests"
+    },
+    {
+      "checkpoint": "F01-DIRECT-CONTINUITY-001",
+      "purpose": "Partial tender refunds, daily revisions, margin ranking, automatic persistent alerts and isolated restore/TLS evidence"
+    },
+    {
+      "checkpoint": "F01-DIRECT-REPLENISHMENT-001",
+      "purpose": "Versioned replenishment, complete 23-contract gap assessment and owner Baileys transport decision"
+    },
+    {
+      "checkpoint": "F01-DIRECT-REPORTS-001",
+      "purpose": "Immutable closure PDF and daily report capture event; progress matrix and real restore evidence"
+    },
+    {
+      "checkpoint": "F01-DIRECT-DELIVERY-001",
+      "purpose": "Scoped document delivery state machine and separate worker authority"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-offline-queue",
+      "purpose": "Scoped delegated implementation offline-queue"
+    },
+    {
+      "checkpoint": "F01-DIRECT-RUNTIME-001",
+      "purpose": "Actual restricted API image and bounded DB readiness with disconnect/recovery evidence"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-hardware-service",
+      "purpose": "Scoped delegated implementation hardware-service"
+    },
+    {
+      "checkpoint": "F01-DIRECT-HARDWARE-SERVICE-001",
+      "purpose": "Reviewed delegated hardware IPC, executable and absolute request deadline; enforce selected CI"
+    },
+    {
+      "checkpoint": "F01-DIRECT-DISPATCH-001",
+      "purpose": "Actual PDF dispatch state and authorization boundary"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-offline-sync-boundary",
+      "purpose": "Scoped delegated implementation offline-sync-boundary"
+    },
+    {
+      "checkpoint": "F01-DIRECT-INTEGRATION-001",
+      "purpose": "Authenticated SQLite to PostgreSQL preallocated sale authority; Baileys transport compatibility; disabled AWS Terraform blueprint and mock acceptance"
+    },
+    {
+      "checkpoint": "F01-COMMERCIAL-COMPLETION-001",
+      "purpose": "Validated catalog import, purchase cancellation and replenishment reconciliation"
+    },
+    {
+      "checkpoint": "F01-DELEGATED-performance-profile",
+      "purpose": "Scoped delegated implementation performance-profile"
+    },
+    {
+      "checkpoint": "F01-PERFORMANCE-HARDENING-001",
+      "purpose": "Independently reviewed B21 evaluator, hardened evidence semantics, required CI regression"
+    },
+    {
+      "checkpoint": "F01-SUPPLIER-RETURN-001",
+      "purpose": "Exact purchase conversion, supplier lot return and credit/payable/stock reconciliation"
+    },
+    {
+      "checkpoint": "F01-COMMERCIAL-CONTRACTS-001",
+      "purpose": "Commercial residual implementation and real performance diagnosis/optimization"
+    },
+    {
+      "checkpoint": "F01-COMMERCIAL-RECONCILIATION-001",
+      "purpose": "Suspended discounts, reconstructed historical receipts, immutable expense reversal and bounded supplier credit offset"
+    },
+    {
+      "checkpoint": "F01-CREDIT-TERMS-001",
+      "purpose": "Immutable credit terms amendments and discounted mixed suspended focal acceptance"
+    },
+    {
+      "checkpoint": "F01-INVENTORY-OPERATIONS-001",
+      "purpose": "Inventory provenance/transfer, operational status/metrics, offline multi-quote batch, historical benchmark and supply-chain tooling"
+    },
+    {
+      "checkpoint": "F01-IMAGE-ADMISSION-001",
+      "purpose": "Exact candidate image runtime and deterministic application SBOM capture"
+    },
+    {
+      "checkpoint": "F01-IMAGE-MANIFEST-001",
+      "purpose": "Complete published image evidence manifest from existing original capture"
+    },
+    {
+      "checkpoint": "F01-WORKER-INCIDENTS-001",
+      "purpose": "Durable classified worker incidents, real fault injection and expanded benchmark telemetry"
+    },
+    {
+      "checkpoint": "F01-RESIDUAL-INTEGRATION-001",
+      "purpose": "Real completed B21 benchmark, mixed opening, bound offline batch import, separate collector, OS/native inventory"
+    },
+    {
+      "checkpoint": "F01-OCI-REPRO-001",
+      "purpose": "OCI reproducibility corrected via pinned isolated exporter; exact local archives and official CI artifact hashes retained. Not signed or deployed."
+    },
+    {
+      "checkpoint": "F01-OFFLINE-BUDGET-001",
+      "purpose": "Centrally reserved flexible offline budget with bound terminal SQLite queue, late exception workflow, status and verified return; actual HTTP and restoration PASS, independent acceptance pending",
+      "functional_candidate_sha": "1b167ddfef15581c2bfb04d88ba9d3bbbf2bf0b7",
+      "ci_run": 50451309329,
+      "ci_status": "in_progress"
+    },
+    {
+      "checkpoint": "F01-OFFLINE-TRUST-001",
+      "purpose": "Scoped software terminal trust, immutable revocation/recovery, fixed late quote review; real isolated PostgreSQL restoration",
+      "functional_candidate_sha": "89d60164add28e2942143265ee585f83ad33d4f2",
+      "ci_run": 50868303907,
+      "ci_status": "in_progress",
+      "ci_conclusion": null
+    },
+    {
+      "checkpoint": "F01-OFFLINE-HTTPS-001",
+      "purpose": "Actual HTTPS reconciliation, private terminal enrollment in laboratory, socket loss after server commit and abrupt process recovery; lab physical simulation not hardware acceptance",
+      "functional_candidate_sha": "27ee20111011fb044d355a65c97312e57b9c4ace",
+      "ci_run": 50869504661,
+      "ci_status": "in_progress",
+      "ci_conclusion": null
+    },
+    {
+      "checkpoint": "F01-OFFLINE-RETRY-001",
+      "purpose": "Durable automatic retry and immutable scoped exception observations",
+      "functional_candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+      "ci_run": 50871976538,
+      "ci_status": "in_progress",
+      "owner_decision": "Owner expressly authorized historical reserved exact-price settlement only for evidenced completed physical cash sale with independent administrator; excludes expired lots, excess budget and production."
+    },
+    {
+      "checkpoint": "F01-OFFLINE-HISTORICAL-PRICE-001",
+      "purpose": "Exact owner-authorized historical cash price and fail-closed cap/expiry/contradictory non-sale guards",
+      "functional_candidate_sha": "46afcd1d0130d031211438a4cb012f463b94febc",
+      "ci_run": 50873767290,
+      "ci_status": "in_progress",
+      "ci_conclusion": null,
+      "owner_decision": "Owner expressly authorized historical reserved exact-price settlement only for evidenced completed physical cash sale with independent administrator; excludes expired lots, excess budget and production."
+    },
+    {
+      "checkpoint": "F01-B18-DURABLE-TRANSPORT-001",
+      "purpose": "Persistent independently authenticated incident transport, exact ACK, actual worker failure recovery and terminal/API trace",
+      "functional_candidate_sha": "a0a7bd1c0c7bc5b6fda708002da41ebc8e4b0abf",
+      "ci_run": 50896726836,
+      "ci_status": "in_progress",
+      "ci_conclusion": null
+    },
+    {
+      "checkpoint": "F01-B18-VERIFIED-ARCHIVE-001",
+      "purpose": "Bounded sealed incident rotation and verified non-destructive archive, actual restoration and idempotent replay",
+      "functional_candidate_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+      "ci_run": 50898316609,
+      "ci_status": "in_progress",
+      "ci_conclusion": null
+    },
+    {
+      "checkpoint": "F01-B22-EXACT-OCI-001",
+      "purpose": "Exact OCI admission, reproducibility, real runtime and vulnerability gate. Security NO_GO; prior B18 CI verified."
+    },
+    {
+      "checkpoint": "F01-B22-EXACT-CI-001",
+      "purpose": "Corrected official CI 5/5, artifact checksum verification, exact same Node slim base feasibility; security remains NO_GO."
+    },
+    {
+      "checkpoint": "F01-B22-RUNTIME-REDUCTION-001",
+      "purpose": "Reduced runtime prototypes comparison exact OCI, scanner and Debian12 actual runtime; both security FAIL."
+    },
+    {
+      "checkpoint": "F01-B22-MINIMAL-SUPPLY-001",
+      "purpose": "Certified technical exact minimal OCI, reproducibility and security gate; upstream signature verified and unsigned local provenance bound, application signing and independence pending."
+    },
+    {
+      "checkpoint": "F01-B19-ENCRYPTED-BACKUP-001",
+      "purpose": "Real GnuPG signed encrypted bundle, exact local recovery and negative regression with separate lab keyrings; prior latest official CI 5/5; no operational backup or registry authorization.",
+      "functional_candidate_sha": "57cf2e4346a3c21031453a4dd08e1ebd335667e5",
+      "previous_official_ci": 50962823282,
+      "successor_ci_status": "pending"
+    },
+    {
+      "checkpoint": "F01-CLOSURE-P01-AUTH-CONTRACTS-001",
+      "purpose": "Distributed auth and complete executed HTTP contract traceability; two reproducible OCI archives, historical secret-scan triage and newly reopened exact security gate",
+      "functional_candidate_sha": "a466152dc40909065ff6df572c57cc02468e5ae4",
+      "ci_run": 51059909283,
+      "ci_status": "completed",
+      "ci_conclusion": "failure",
+      "owner_decision": "2026-12-22: Sí, solo GHCR privado sin costes"
+    },
+    {
+      "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+      "previous": "F01-CLOSURE-P01-AUTH-CONTRACTS-001",
+      "purpose": "Local commercial integrity controls and 110 HTTP regression; owner authorized automatic scoped online promotions, still pending",
+      "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+      "ci_run": 51066088483,
+      "ci_status": "in_progress",
+      "owner_decision": "Sí, con esa regla exacta"
+    },
+    {
+      "checkpoint": "F01-CLOSURE-P02-PROMOTIONS-001",
+      "previous": "F01-CLOSURE-P02-COMMERCIAL-001",
+      "purpose": "Authorized online promotion mechanics complete in real isolated PostgreSQL/HTTP; previous CI both verified, new 112 HTTP, 97 tables; preserve external gates",
+      "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+      "ci_run": 51070235112,
+      "ci_status": "completed",
+      "ci_conclusion": "failure",
+      "owner_decision": "Sí, con esa regla exacta"
+    }
+  ],
+  "delegated_slices": {
+    "analytics-core": {
+      "contract": "B10",
+      "status": "PARTIAL",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-analytics-core.json",
+      "worker_sha": "46baedc9902f10dafa08e4a2136ab609bd2d689f"
+    },
+    "hardware-core": {
+      "contract": "B13",
+      "status": "PARTIAL",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-core.json",
+      "worker_sha": "5bb1d7a8c074c26b9970858f7b078e88c57ceaff"
+    },
+    "offline-queue": {
+      "contract": "B14",
+      "status": "PARTIAL",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-offline-queue.json",
+      "worker_sha": "cad7dc17c1675a4636aeabe95be1362ec8c51036"
+    },
+    "hardware-service": {
+      "contract": "B13",
+      "status": "PARTIAL",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-hardware-service.json",
+      "worker_sha": "ffe55967ab3528b6453779ea7269943cc182eead"
+    },
+    "offline-sync-boundary": {
+      "contract": "B14",
+      "status": "PARTIAL",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-offline-sync-boundary.json",
+      "worker_sha": "72b30780713533540337504f804a4232d2b89c6e"
+    },
+    "performance-profile": {
+      "contract": "B21",
+      "status": "PARTIAL",
+      "checkpoint": "memory/checkpoints/F01-DELEGATED-performance-profile.json",
+      "worker_sha": "e5a3e73b420eb1828054c319281a823215712289"
+    }
+  }
 }

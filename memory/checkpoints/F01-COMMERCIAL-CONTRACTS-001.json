@@ -1,0 +1,43 @@
+{
+  "id": "F01-COMMERCIAL-CONTRACTS-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-SUPPLIER-RETURN-001.json",
+  "parent_sha": "bada792ad8b8e5486b6f7e3f32153a9d35c089ff",
+  "evidence": "evidence/f01-commercial-contracts/TESTS.json",
+  "evidence_sha256": "0e91e37d76a0f769d2e9f081a9adb0266c3425f16d580ebf3c47f675a65e3a5c",
+  "local_results": {
+    "api": 80,
+    "postgres": 42,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Exact prior official CI 50116990196; unaffected components"
+    },
+    "total": 262,
+    "executed": 122,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 65,
+    "openapi_operations": 45
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 66,
+    "elapsed_seconds": 13.14,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "fab1eaddb93144732283c1bca12dead13730c202fe7d3595cfbd0436459ba01f",
+    "manifest_sha256": "47098ea2dc450ce6d8da31cd677e229ec6882fcb2f479f1acdcf8e46131233bf"
+  },
+  "contracts_closed": [],
+  "matrix": "memory/F01-ACCEPTANCE-MATRIX.json",
+  "matrix_sha256": "e86e16d3d8af634ad32616610477735a21b9181a4ff7030318707ba5bffbefd5",
+  "next_action": "Verify exact CI and full B21 duration capture on immutable candidate; preserve external acceptance gates, F02 locked."
+}

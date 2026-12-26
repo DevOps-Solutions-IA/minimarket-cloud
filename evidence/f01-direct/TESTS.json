@@ -1,0 +1,159 @@
+{
+  "id": "F01-DIRECT-001",
+  "scope": "Synthetic local laboratory evidence; not full contract certification",
+  "executed_at": "2026-12-17T06:58:30.950356+00:00",
+  "source_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/tests/test_stock.py": "0a66ec2c2deac12ac5eca430d5a0428a4551691c825ed8af5e74985b639b516f",
+    "package.json": "6ffe81e8440bbfc3662ff95a2b2c73fd31d02f97370bb2d046bdb844cef406cc",
+    "packages/domain/src/commerce.ts": "63ee39b4d2fc860b06e5ee510265a9a42a24946937b7c5ffec2c8ffeaa234328",
+    "packages/domain/src/exact.ts": "cd65ae721e19ca4f8201211ecda8ae7eb0dc44c4d3800fe6b4c1c8c916eb887d",
+    "packages/domain/tests/commerce.test.mjs": "83e4b7b1d4a1b3dcfa3b2b8ecd879b269001e25efec6ed8e7d2f2971b4386d72",
+    "pnpm-lock.yaml": "9747995ee6c20d5990a84006b6353d66070f7a2bb23b92133c1c81e02a1e5693",
+    "tsconfig.json": "691f671f2dce1bcf83169c465cd735646f3cb9fee3b259a193b5dadd208f8537",
+    "tests/test_orchestrator.py": "ef33aee8eec0dc7b664cf029ca3dbfccb1355b7a7b0f20c4a04dc9c60c4fd0fc"
+  },
+  "commands": [
+    {
+      "command": "pnpm install --frozen-lockfile --ignore-scripts",
+      "exit": 0,
+      "log": "dependency-install.log"
+    },
+    {
+      "command": "pnpm typecheck",
+      "exit": 0,
+      "log": "typecheck.log"
+    },
+    {
+      "command": "pnpm test:domain",
+      "exit": 0,
+      "tests": 24,
+      "log": "domain.log"
+    },
+    {
+      "command": "python3 database/tests/test_stock.py",
+      "exit": 0,
+      "tests": 42,
+      "postgres": "16.14",
+      "log": "commerce-final.log"
+    },
+    {
+      "command": "python3 scripts/verify_governance.py",
+      "exit": 0,
+      "log": "governance-structure.log"
+    },
+    {
+      "command": "python3 -m unittest discover -s tests -v",
+      "exit": 0,
+      "tests": 38,
+      "log": "governance-tests.log"
+    }
+  ],
+  "private_log_sha256": {
+    "commerce-corrected.log": "cab41e19ade810db12e17adc4f4007f674c6a103bdfb6ec59c61fbe09920f19c",
+    "commerce-final.log": "5df7c5b419648d72b8c37a254e26f933db6417810d2077a842e7b0905d44928c",
+    "commerce-first-failure.log": "5c5925a002615105a0f42252f5650e258a11abad3c8ddda596cd71c4ac7b297d",
+    "dependency-install.log": "62c0a34c223abcc72c992f8c3ce0ac04a47a5029b753798dc668c771d7bf9d69",
+    "domain.log": "57b01ce2348a3a321b0e0a71b64bb1337dd069c218a4c5dfe05bf55ee82ecef5",
+    "governance-permissions-fixture-failure.log": "458ffcd79c925e692519012dd3ed09b3ba39e963d8b5a2f993d0ccec73346b4b",
+    "governance-structure.log": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5",
+    "governance-tests.log": "b5d1dfb690819ba319f61dc94e6eeb2eb58ac517ce8b76d5ebb62749779c3978",
+    "stock-baseline.log": "2e20ceaffac476b37f1770392e6c79231b572967ae2dfea4e400cfc6185a0e1d",
+    "typecheck.log": "e22c609e7443ecd72fe330a1f7f17cf7f90e99ec82ac0e7f5243d2d04846b40a"
+  },
+  "historical_failure": "Initial expanded database suite: 40/41 PASS; original TRUNCATE test expected trigger error, but new sale_line FK rejected before trigger. Corrected test checks both FK rejection and trigger rejection when truncating both related tables; no control disabled. Final suite also added least privilege checkout grant test. Governance suite under umask 077: the nonprivate-directory test fixture was created as 0700 despite requesting 0755; explicitly set 0755 in the fixture and reran successfully. Production permission check unchanged.",
+  "contract_matrix": {
+    "B01": {
+      "status": "PARTIAL",
+      "implemented": "ADR transaction boundaries, ER diagram, SQL command/error contracts",
+      "remaining": "Complete full product architecture, versioned OpenAPI, SDK and traceability matrix"
+    },
+    "B02": {
+      "status": "PARTIAL",
+      "implemented": "Composite tenant/store keys, active staff membership and role checks, no PUBLIC execution, isolated runtime permission tests",
+      "remaining": "Authenticated NestJS identity, MFA, revocation, scoped runtime/read isolation and session-derived actor"
+    },
+    "B03": {
+      "status": "PARTIAL",
+      "implemented": "SKU, unique codes, immutable price versions and current-price reference",
+      "remaining": "Catalog service, categories, promotions, import, tax configuration, price administration"
+    },
+    "B04": {
+      "status": "PARTIAL",
+      "implemented": "Exact gram/unit conversion, scale tare arithmetic, weighted price",
+      "remaining": "Physical hardware, lot/FEFO and configured variable-weight code formats"
+    },
+    "B05": {
+      "status": "PARTIAL",
+      "implemented": "Append-only movement ledger, available stock, idempotency, reservations aggregate, reconciliation view, concurrency",
+      "remaining": "Lot/FEFO, per-terminal reservation ownership, weighted costing, counts, alerts and full inventory service"
+    },
+    "B06": {
+      "status": "NOT_STARTED",
+      "remaining": "Purchase orders, supplier accounting and linked receipts; stock receipt primitive exists only"
+    },
+    "B07": {
+      "status": "PARTIAL",
+      "implemented": "Atomic cash checkout with server price, replay, multiple products, stock debit, cash ledger, change",
+      "remaining": "Authentication adapter, discounts, suspended sales, returns, confirmed external/mixed tenders, tax/fiscal and complete acceptance"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "implemented": "Shift opening, manual admin cash movements, counted/expected difference, one close outbox event, serialized sale vs close",
+      "remaining": "Full blind-close application contract, refunds, external payments, daily consolidation and offline outstanding checks"
+    },
+    "B09": {
+      "status": "NOT_STARTED",
+      "remaining": "Historical COGS, gross margin and financial reports; exact arithmetic foundation exists"
+    },
+    "B10": {
+      "status": "NOT_STARTED"
+    },
+    "B11": {
+      "status": "NOT_STARTED",
+      "remaining": "Actual PDF renderer and closure snapshot beyond cash event"
+    },
+    "B12": {
+      "status": "NOT_STARTED",
+      "remaining": "Outbox delivery worker and real authorized WhatsApp"
+    },
+    "B13": {
+      "status": "NOT_STARTED"
+    },
+    "B14": {
+      "status": "NOT_STARTED"
+    },
+    "B15": {
+      "status": "NOT_STARTED"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Two canonical SQL migrations executed on PostgreSQL 16.14 in disposable isolated containers",
+      "remaining": "Prisma mapping and adoption, upgrade fixture with persisted data, runtime roles, TLS and restoration"
+    },
+    "B17": {
+      "status": "NOT_STARTED"
+    },
+    "B18": {
+      "status": "NOT_STARTED"
+    },
+    "B19": {
+      "status": "NOT_STARTED"
+    },
+    "B20": {
+      "status": "NOT_STARTED"
+    },
+    "B21": {
+      "status": "NOT_STARTED"
+    },
+    "B22": {
+      "status": "PARTIAL",
+      "implemented": "Pinned TypeScript dependency and lockfile, strict typecheck, domain and PostgreSQL suites, CI jobs defined",
+      "remaining": "Full dependency/SBOM/security/build/provenance gates"
+    },
+    "B23": {
+      "status": "NOT_STARTED"
+    }
+  }
+}

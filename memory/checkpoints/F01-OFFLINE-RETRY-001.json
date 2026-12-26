@@ -1,0 +1,140 @@
+{
+  "id": "F01-OFFLINE-RETRY-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-OFFLINE-HTTPS-001.json",
+  "parent_sha": "5d4d248b5f15607904aaf58b4a635bb871276c91",
+  "functional_candidate_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+  "evidence": "evidence/f01-offline-retry/TESTS.json",
+  "evidence_sha256": "5dcfd8d910ebb9842cfe17bfd986f56df34ad515e450c125a71ad87424f6cd89",
+  "local_results": {
+    "api": 98,
+    "postgres": 42,
+    "governance": 48,
+    "offline": 21,
+    "executed": 209,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "application_sbom": 4,
+      "observability": 5,
+      "collector": 4,
+      "os_native": 3,
+      "source": "Prior accepted exact-tree evidence for unaffected source; not newly executed or candidate image admission"
+    },
+    "total": 303,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "migrations": 27,
+    "prisma_models": 90,
+    "openapi_operations": 59
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 91,
+    "elapsed_seconds": 17.75,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "52e3524df153cafef747fd19ec99d1132731ae510faef5f09ba5963b3492b20e",
+    "manifest_sha256": "d1b8ec41c264e066ae29f1ccc142ab94c843952a0f7e567e15925c56e6cc60a4"
+  },
+  "ci": {
+    "run": 50871976538,
+    "head_sha": "d8aeb2897e8589f353236876281030dd8b7c5788",
+    "status": "in_progress",
+    "conclusion": null,
+    "jobs": [
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "governance",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": ""
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50871976538"
+  },
+  "prior_ci": [
+    {
+      "run": 50869504661,
+      "head_sha": "27ee20111011fb044d355a65c97312e57b9c4ace",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50869504661"
+    },
+    {
+      "run": 50869695991,
+      "head_sha": "5d4d248b5f15607904aaf58b4a635bb871276c91",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "hardware-core",
+          "conclusion": "success"
+        },
+        {
+          "name": "domain",
+          "conclusion": "success"
+        },
+        {
+          "name": "governance",
+          "conclusion": "success"
+        },
+        {
+          "name": "api-integration",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres-invariants",
+          "conclusion": "success"
+        }
+      ],
+      "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50869695991"
+    }
+  ],
+  "owner_decision": "Owner expressly authorized historical reserved exact-price settlement only for evidenced completed physical cash sale with independent administrator; excludes expired lots, excess budget and production.",
+  "pending": [
+    "Implement and test exact owner-authorized historical price settlement; preserve current catalog, no over-budget or expired lot override.",
+    "Target physical device enrollment/custody, actual power interruption, deployed authorized transport and OS worker supervision; independently verified actual stock/cash compensation for expired lots and over-budget discrepancies.",
+    "B18/B22/B05 and external D02–D07; independent review, no main merge or production/F02."
+  ]
+}

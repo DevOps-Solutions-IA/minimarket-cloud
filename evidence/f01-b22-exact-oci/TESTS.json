@@ -1,0 +1,398 @@
+{
+  "id": "F01-B22-EXACT-OCI-001",
+  "phase": "F01",
+  "recorded_at": "2026-12-21T22:42:29.379196+00:00",
+  "parent_sha": "26458c1cd689172a8536927fcc810ae7c525aa20",
+  "functional_candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+  "workflow_correction_head": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+  "historic_admission": {
+    "archive_sha256": "sha256:867d964e9a27caa78ad79a5babafaa9528a51696b229d9877d26456c3c7ca9c6",
+    "manifest": "sha256:144d58d6b57ea79f6df7e98103a4fed9e9574b465acf141db216b776090ddad0",
+    "config": "sha256:e5d387c507af385cc91a8d772099ea2e2c05acb84dddf32d863b83792d329423",
+    "layers": [
+      {
+        "digest": "sha256:eaac70c68abdf6ffacf6de10d31ed9de4813505d1a794eb7393cb27fceb624a6",
+        "size": 48503440,
+        "diff_id": "sha256:737d268d6aa353999a322965e8e9874052e8e73359ae648db6e84a9cf8c7d3a3",
+        "uncompressed_bytes": 121384960
+      },
+      {
+        "digest": "sha256:7b2de2423ebd9d3290883175c0e46dccd6de955b08e6e9a5bd20909e3face240",
+        "size": 24056077,
+        "diff_id": "sha256:4d8c2ccf9393033def9eeba57fbe0134a871e39af44c68678192ffa39d60d046",
+        "uncompressed_bytes": 49573888
+      },
+      {
+        "digest": "sha256:81578410df169380efec491bfdc60a7e586d4b48ef4c0aeb9b6ff085812d9a7d",
+        "size": 64424271,
+        "diff_id": "sha256:a3c6ba7097931456badcfd4f54b267116c7195ebc3ab37e8150e3fcddecd178d",
+        "uncompressed_bytes": 181956096
+      },
+      {
+        "digest": "sha256:de9e8d0a007171cac57d643a3982902d45431cd860400eea55e18df75fc0b12a",
+        "size": 211707818,
+        "diff_id": "sha256:8e889e4fbbc14e8b9594834d1a5393d08b201edf84433726fbcc79de794008a1",
+        "uncompressed_bytes": 597411328
+      },
+      {
+        "digest": "sha256:b92563fa790f8dd92d7adfdd88dfe3682717345457c18ae480cb81faeb8a78f2",
+        "size": 3321,
+        "diff_id": "sha256:fa1e0843bf6512c43e404c715f4395535f5778081a951513f17d5770e0ccded9",
+        "uncompressed_bytes": 21504
+      },
+      {
+        "digest": "sha256:0d48f423dff09aa1ec458c0ccc8e3d690ca8a9a302fd7233adb9493cdc0d0600",
+        "size": 58456192,
+        "diff_id": "sha256:f5589482f11c5ec43be06a36d74963a991e8d14339f66885bd23af4f24ac8ad5",
+        "uncompressed_bytes": 200635904
+      },
+      {
+        "digest": "sha256:105754cf457c052e3214fc88da72777f5e777d7b6c0a2c287cfcffa03d5d3a0a",
+        "size": 1250673,
+        "diff_id": "sha256:d8f8ba5f159715f397c231984f45088805c3bb8cb1ced3121b630b43b87439e8",
+        "uncompressed_bytes": 5355520
+      },
+      {
+        "digest": "sha256:0c06829c34adf939f5d8cae866bdbab1519529e3d355e3bfe8d2517a8562ebcf",
+        "size": 449,
+        "diff_id": "sha256:0b11cc217f262f11be6d9fb93681c118196969e9f045d5491caa2323b367a82c",
+        "uncompressed_bytes": 3584
+      },
+      {
+        "digest": "sha256:8ae9b4c98ff5bb8a20377be016d5ea5f26e82b4058a2df1cce9a8ec62f1adc54",
+        "size": 93,
+        "diff_id": "sha256:c7921b72fd14614e30e8ace8542df63511f7e3feaadb599d4e2535a58ed44664",
+        "uncompressed_bytes": 1536
+      },
+      {
+        "digest": "sha256:ddcabe128e17c1fbdbf79a9b186d8ea0d46e03eb115016e7081886b2c6fde43f",
+        "size": 765,
+        "diff_id": "sha256:c769bfd6ec2e588165a4d0941cca45a4580b0894dc217c7ed215e56601a1f113",
+        "uncompressed_bytes": 4096
+      },
+      {
+        "digest": "sha256:f75b8ea21351339d744f982b9a196a63bea3f2d70d85c9463a35e2a1ddff8697",
+        "size": 98970809,
+        "diff_id": "sha256:e0e277d793cb744425f0558463c617a3999e0dccba563957af45d3afe60e5b3e",
+        "uncompressed_bytes": 319547904
+      },
+      {
+        "digest": "sha256:a4b9aa84fbb8ec296ef7333d97b43c3d0afc0f429826ee4652add6f37b48b44f",
+        "size": 45584,
+        "diff_id": "sha256:3c5ff691127f690947f42d65a25a1a69245e501608ae45ccce09a1f47d119a16",
+        "uncompressed_bytes": 259584
+      }
+    ],
+    "digest_admitted": true
+  },
+  "current_oci": {
+    "archive_sha256": "sha256:7e2459283972f35778484713a0b1a2c90e466f2e6d2a24a30943f5c49bc15b2f",
+    "archive_bytes": 507593728,
+    "manifest": "sha256:b0e913836f194694e059ed3e31732706b045f430fc8ad605f877bb07691d9685",
+    "config": "sha256:4d4222e1eab87278bfd2342dc43b8175ef3fed77b93521b7cbe7d57171848e6b",
+    "layers": [
+      {
+        "digest": "sha256:eaac70c68abdf6ffacf6de10d31ed9de4813505d1a794eb7393cb27fceb624a6",
+        "size": 48503440,
+        "diff_id": "sha256:737d268d6aa353999a322965e8e9874052e8e73359ae648db6e84a9cf8c7d3a3",
+        "uncompressed_bytes": 121384960
+      },
+      {
+        "digest": "sha256:7b2de2423ebd9d3290883175c0e46dccd6de955b08e6e9a5bd20909e3face240",
+        "size": 24056077,
+        "diff_id": "sha256:4d8c2ccf9393033def9eeba57fbe0134a871e39af44c68678192ffa39d60d046",
+        "uncompressed_bytes": 49573888
+      },
+      {
+        "digest": "sha256:81578410df169380efec491bfdc60a7e586d4b48ef4c0aeb9b6ff085812d9a7d",
+        "size": 64424271,
+        "diff_id": "sha256:a3c6ba7097931456badcfd4f54b267116c7195ebc3ab37e8150e3fcddecd178d",
+        "uncompressed_bytes": 181956096
+      },
+      {
+        "digest": "sha256:de9e8d0a007171cac57d643a3982902d45431cd860400eea55e18df75fc0b12a",
+        "size": 211707818,
+        "diff_id": "sha256:8e889e4fbbc14e8b9594834d1a5393d08b201edf84433726fbcc79de794008a1",
+        "uncompressed_bytes": 597411328
+      },
+      {
+        "digest": "sha256:b92563fa790f8dd92d7adfdd88dfe3682717345457c18ae480cb81faeb8a78f2",
+        "size": 3321,
+        "diff_id": "sha256:fa1e0843bf6512c43e404c715f4395535f5778081a951513f17d5770e0ccded9",
+        "uncompressed_bytes": 21504
+      },
+      {
+        "digest": "sha256:0d48f423dff09aa1ec458c0ccc8e3d690ca8a9a302fd7233adb9493cdc0d0600",
+        "size": 58456192,
+        "diff_id": "sha256:f5589482f11c5ec43be06a36d74963a991e8d14339f66885bd23af4f24ac8ad5",
+        "uncompressed_bytes": 200635904
+      },
+      {
+        "digest": "sha256:105754cf457c052e3214fc88da72777f5e777d7b6c0a2c287cfcffa03d5d3a0a",
+        "size": 1250673,
+        "diff_id": "sha256:d8f8ba5f159715f397c231984f45088805c3bb8cb1ced3121b630b43b87439e8",
+        "uncompressed_bytes": 5355520
+      },
+      {
+        "digest": "sha256:0c06829c34adf939f5d8cae866bdbab1519529e3d355e3bfe8d2517a8562ebcf",
+        "size": 449,
+        "diff_id": "sha256:0b11cc217f262f11be6d9fb93681c118196969e9f045d5491caa2323b367a82c",
+        "uncompressed_bytes": 3584
+      },
+      {
+        "digest": "sha256:336ec4e9b95c0bd0acf99253655e52706cec2eccc54592de03ffcb915fcb9915",
+        "size": 93,
+        "diff_id": "sha256:fde5f2bf5ef9a81148cb018ff13ffecf5835382270a4c11292a579bb99903128",
+        "uncompressed_bytes": 1536
+      },
+      {
+        "digest": "sha256:27e555b7617a2ab896bd7c18b816457df5ec7014b75b0a47152af4a028afdb19",
+        "size": 765,
+        "diff_id": "sha256:6e6bdd49e2443c2f50fe8cd2fa11be363bb2db5fc6175ad857895faddf1f1151",
+        "uncompressed_bytes": 4096
+      },
+      {
+        "digest": "sha256:eec05f7ebdad1291a5a278e3ee2aaba25167b63315ae909b6ed3a37cc80efb03",
+        "size": 99111765,
+        "diff_id": "sha256:4eb0a303b1b39301ec8497c1777c57127176b181b3ba4b332b52f547d1423b0b",
+        "uncompressed_bytes": 321481216
+      },
+      {
+        "digest": "sha256:379a755089566ca72a614814bb7ab664ec5f0c052f9bc44e378bf07952b71105",
+        "size": 52515,
+        "diff_id": "sha256:03b9494805a63e61fe71157b42bd7250071666bc7d94b7b034fc1abfdbcb8a4a",
+        "uncompressed_bytes": 308224
+      }
+    ],
+    "platform": "linux/amd64",
+    "user": "1000:1000",
+    "digest_admitted": true
+  },
+  "reproducibility": {
+    "result": "PASS_BYTE_IDENTICAL",
+    "builds": 2,
+    "cache": "disabled",
+    "source_date_epoch": 1797892265,
+    "builder": "moby/buildkit@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea"
+  },
+  "application_sbom": {
+    "image_config_id": "sha256:4d4222e1eab87278bfd2342dc43b8175ef3fed77b93521b7cbe7d57171848e6b",
+    "source_commit": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+    "lock_sha256": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2",
+    "application_components": 144,
+    "edges": 235,
+    "application_sbom_sha256": "711c22a53b16f25f255db277852dae6f4e637980a7440b69862721c50a4eb29e",
+    "layer_list_sha256": "686cac0bc77913e5bbbe1678a0c7a01a4369013df476855fc8cb348d8bd544e9",
+    "deterministic_inventory": true,
+    "scope": "Actual local image reachable Node production packages; not OS/native-binary SBOM, signature, registry digest or reproducible image proof."
+  },
+  "os_native_inventory": {
+    "image_config_id": "sha256:4d4222e1eab87278bfd2342dc43b8175ef3fed77b93521b7cbe7d57171848e6b",
+    "os_packages": 413,
+    "native_elf_paths": 1365,
+    "sha256": "aa147af2753d0dacfff4657cd77f9053cd675ad1060a2dc0f3cc0dd412583ec3",
+    "deterministic_inventory": true,
+    "scope": "Installed dpkg package records and final filesystem ELF regular files/hardlinks; no vulnerability or native dependency graph claim"
+  },
+  "security": {
+    "execution": "PASS_SCAN_COMPLETED",
+    "acceptance": "FAIL_HIGH_CRITICAL",
+    "image_config_id": "sha256:4d4222e1eab87278bfd2342dc43b8175ef3fed77b93521b7cbe7d57171848e6b",
+    "image_manifest": "sha256:b0e913836f194694e059ed3e31732706b045f430fc8ad605f877bb07691d9685",
+    "scanner": "aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969",
+    "version": "0.74.0",
+    "db": {
+      "Version": 2,
+      "NextUpdate": "2026-12-22T19:15:13.241790939Z",
+      "UpdatedAt": "2026-12-21T19:15:13.24179118Z",
+      "DownloadedAt": "2026-12-21T22:34:39.312275015Z"
+    },
+    "db_sha256": "f0eaf3a528a345ac81119a679002dec5017dbd487130c5e84dddb4887b51e78a",
+    "report_sha256": "449d8eeafa61d81bb7e287e465ef07d204334ba98ddc58ff3b2a903f0c35a6b6",
+    "scope": "Offline vulnerability and secret scan of byte-verified OCI layout; initial TAR input unsupported, extracted layout digest reverified. Finding counts are package/advisory records, not proven exploitable or unique CVEs. No findings suppressed.",
+    "severity": {
+      "CRITICAL": {
+        "findings": 52,
+        "fix_available": 32,
+        "unique_advisory_ids": 20
+      },
+      "HIGH": {
+        "findings": 1397,
+        "fix_available": 855,
+        "unique_advisory_ids": 716
+      },
+      "MEDIUM": {
+        "findings": 5196,
+        "fix_available": 3735,
+        "unique_advisory_ids": 3982
+      },
+      "LOW": {
+        "findings": 2511,
+        "fix_available": 1092,
+        "unique_advisory_ids": 1126
+      },
+      "UNKNOWN": {
+        "findings": 546,
+        "fix_available": 18,
+        "unique_advisory_ids": 85
+      }
+    },
+    "categories": {
+      "os-pkgs": {
+        "type": "debian",
+        "counts": {
+          "HIGH": 1363,
+          "LOW": 2510,
+          "MEDIUM": 5181,
+          "UNKNOWN": 546,
+          "CRITICAL": 51
+        },
+        "secret_findings": 0
+      },
+      "lang-pkgs": {
+        "type": "node-pkg",
+        "counts": {
+          "MEDIUM": 15,
+          "HIGH": 34,
+          "CRITICAL": 1,
+          "LOW": 1
+        },
+        "secret_findings": 0
+      }
+    },
+    "secrets_detected": 0,
+    "pending": "Minimize runtime base, remediate reachable and installed packages, review unfixed findings and native/non-ELF coverage, rerun exact scan; no release/sign/publication while blocked."
+  },
+  "local_results": {
+    "executed": 160,
+    "reused": {
+      "domain": 33,
+      "hardware": 20,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "postgres": 42,
+      "offline": 21,
+      "observability": 9,
+      "collector": 6,
+      "relay": 5,
+      "source": "Unchanged prior B18 suites, official run 50898316609; reused not freshly executed."
+    },
+    "total": 321,
+    "api": 100,
+    "governance": 48,
+    "application_sbom": 4,
+    "os_native": 3,
+    "oci_admission": 5
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 92,
+    "elapsed_seconds": 16.51,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "c4e29d1490ada1d1ffe1a1e9e6b5df964b6fbf13f3eabe1ba14ab730409f80f7",
+    "manifest_sha256": "4be21e59e1d2bf813747a884d54c05189a63e9879a7820595122c00c7675b6ad"
+  },
+  "actual_runtime_relay_archive": {
+    "result": "PASS_ACTUAL_LAB",
+    "producer_files": 2,
+    "collected": 3,
+    "remote_stored": 3,
+    "pending_alerts": 2,
+    "archived_segments": 2,
+    "archived_events": 3,
+    "restored_events": 3,
+    "remote_duplicates": 0,
+    "source_deletion": "NOT_EXECUTED",
+    "external_notification": "NOT_EXECUTED"
+  },
+  "ci": {
+    "run": 50916564561,
+    "head_sha": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+    "status": "in_progress",
+    "conclusion": null,
+    "jobs": [
+      {
+        "name": "governance",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": null
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50916564561"
+  },
+  "failed_ci": {
+    "run": 50915202661,
+    "head_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+    "status": "completed",
+    "conclusion": "failure",
+    "jobs_pass": 4,
+    "failure": "api-integration: direct Python invocation lost pinned pnpm executable on PATH; OCI admission and inventory upload had already succeeded.",
+    "artifact_checksums_verified": 8,
+    "artifact_manifest": "sha256:f88f1d9aa957519363d3e913e23602d6a41a5c38912aee785d21b897e6aef248",
+    "artifact_config": "sha256:bcf525112a0261c20390e50b72703901c3d2f096d6f9f3d1072482265c940590",
+    "artifact_source_commit": "9e66d28c4696173acd1222f7d6a7ca0a0c7555d6",
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50915202661"
+  },
+  "prior_b18_ci": {
+    "run": 50898316609,
+    "head_sha": "3480d355f40942d6cd40b697fc04c1c4d001177b",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs_pass": 5
+  },
+  "source_sha256": {
+    "tools/supply-chain/oci_admission.py": "4a1e30e5db1c6b3a405901f0d0e2a79ef2128e080a1ab589a3dbf3f5c303a03b",
+    "tools/supply-chain/test_oci_admission.py": "76eadabda28741e76f4314827273c276b19fb09fa05d0a46666f5d7dbca0e180",
+    "tools/supply-chain/README.md": "ab80514a0bea7a90d17f29ecb73bc65a862ccd670574de1b4b2931d92480e1f2",
+    ".github/workflows/governance.yml": "8c48d7388f99616b5ca360ba0d2c673999ed2aec4d7cabef6b014314a848ff3a",
+    "infra/api/Dockerfile": "9c824f4f4570516521960bd09af801b587ffade681da80cf9d9266475c987937",
+    "pnpm-lock.yaml": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2"
+  },
+  "private_log_sha256": {
+    "build-1.log": "5dbe35c1cbf35299ef934b049572d7987942c56c7677d75eac72a0cd3f54672e",
+    "build-2.log": "98108b5046f290bcebafd840c723ee63f4883dcad80906b2c4717df3a12e42d5",
+    "archives.sha256": "aaa6190f3a673c9d96268a26d7cb858ffc59bf68e778d40c0bc241593051f763",
+    "builder.log": "ab7aa5643fe9384bcc0d13f12e2b2c78fb53420d1d431e44455b32e740ad2721",
+    "unit.log": "81ae7d8bbd1466d2e95d5e6de00d6e6386e9b1e611a82c7dbb4b7d46a9cb7b0b",
+    "preflight-1.log": "88aa673340234be2a07aa743bb3bb72c612734367a7fed8eb5bc9f7d90404872",
+    "preflight-2.log": "b11c1cf99743ef6db4cfd0ba81f56950ad17f3784c14a974692f55339298ac3e",
+    "historical-admission.json": "af10469a224e8d66e93c52893c6b666914949bc92db53524d5561aa3cff66bc9",
+    "current-admission.json": "4432bf2059c6811217d4df5d1664caac9b4ca1f8d882dff41a817985912a4771",
+    "current-2-verified.json": "8bba6ea2c737f3293d7bd58ac86b09584131852a4e17c80c34e9bcfa52f48826",
+    "sbom.log": "da5e8cf7c634b5b82150aaee41ae193fecbbe55849925aa0a874410daa229348",
+    "os-native.log": "885a908a71545545e995aa64705c492a718f37c1ba553cd1e4461fac77c5aecc",
+    "lab.log": "cd4c336caa0d452525f212da1f5340d2c40638eae5a165e67a1f05ab935e4d67",
+    "runtime.log": "91131550f56cf6644da6cb8b3103576f360bca52604745dec810bb116f137da1",
+    "governance.log": "cffade5df3ebc5e517c6b91c2bf41c28b0ca54ef3b3d77d45e2112b9f3e99943",
+    "sbom-unit.log": "3d51c15c0bc0f2acec3371274bbeefdad43a03c00d279d76308655fef691329a",
+    "os-native-unit.log": "921b60a7fd52e978fbb551cacd29df2d6708879400278e1fcc70fceeb0c6f8e0",
+    "trivy-db.log": "7d63e7e815890744ce95936e894b2919847c3848a2b4d0bfa6af95b75c8e995a",
+    "trivy-db-2.log": "bd7bfba83dd72b52eab542fc365cff4883e3888d6fedbfc01a37477dee2416b3",
+    "trivy-scan.log": "7c694976ca85edd59945f725660dbc8a90f2d4bfbfdf8834d9ff32d6ebe6e3ce",
+    "trivy-scan-layout.log": "55517017d2bb37b1e281a536ec993ea191f4b720beef9ea2e2279b8973e2cae4",
+    "ci-50915202661-failed.log": "b5b044bfbc43d951fc4d5364593b95b3ff17bcb2b27949d2878039df51bef76e"
+  },
+  "matrix_sha256": "aff3cd97382c27f33379600bb2422dd62e3ed5eefe9b189821c7dd0c03a6437f",
+  "decision": "NO_GO",
+  "pending": [
+    "B22: High/critical security findings require remediation, exact reproducible replacement OCI scan, native dependency/non-ELF provenance review and independent approval; authenticated external registry/signature/attestation not performed or authorized.",
+    "B18: real external notification acknowledgement, authorized offsite independent storage, retention/capacity, OS supervision, broader trace coverage and operational review.",
+    "B19: physical/site loss and owner-approved SLO/RPO/RTO. B14/B05 physical acceptance; D02–D07. No main merge, production or F02."
+  ]
+}

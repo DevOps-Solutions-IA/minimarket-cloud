@@ -1,0 +1,90 @@
+{
+  "id": "F01-DIRECT-CONTINUITY-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DIRECT-OPERATIONAL-002.json",
+  "parent_sha": "2a160e760b254dead35b256fba7821f4c4f25ed8",
+  "evidence": "evidence/f01-direct-continuity/TESTS.json",
+  "evidence_sha256": "6f7b1669027aa9aed38978c5687a0c46f8d25503f8375c835b8ebcfa7c706db7",
+  "local_results": {
+    "api": {
+      "passed": 59,
+      "new": 5
+    },
+    "postgres_regression": {
+      "passed": 42
+    },
+    "contract_drift": "PASS",
+    "sdk_typecheck": "PASS",
+    "governance_structure": "PASS",
+    "migration_upgrade": "PASS",
+    "prisma_models": 48,
+    "openapi_operations": 32,
+    "reused": {
+      "domain": 33,
+      "governance": 48,
+      "hardware": 13,
+      "source": "F01-DIRECT-OPERATIONAL-002",
+      "official_ci": 50056093154,
+      "reason": "Unchanged implementations; official CI repeats them"
+    }
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 49,
+    "backup_sha256": "c2777aa1f55f8d6963a13eb1a844e2087e7826f28ded68a264b3ffa9b845d489",
+    "restored_manifest_sha256": "289f01d1e4ca887c87a8b49d48c8f6e2db3e38ce6e420b25422c620f4c067692",
+    "elapsed_seconds": 10.66,
+    "scope": "Independent network-none PostgreSQL instance; table row hashes, routines/ACL/relations/constraints/indexes/triggers/sequences; exact three equivalent AND-parenthesis normalizations",
+    "tls": "TLS 1.3 verify-full + SCRAM channel binding",
+    "negative_controls": [
+      "plaintext",
+      "untrusted CA",
+      "hostname mismatch",
+      "wrong password",
+      "POS direct ledger read",
+      "verifier direct ledger read"
+    ],
+    "verifier_privilege": "PASS"
+  },
+  "contracts": {
+    "B07": {
+      "status": "PARTIAL",
+      "implemented": "Partial mixed/electronic refunds with exact tender caps and immutable independently attested evidence, original lot/cost restoration and idempotency",
+      "remaining": "Real provider/operational acceptance; residual POS/fiscal scope"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "implemented": "Cross-path refund-reference uniqueness, cash-only drawer reconciliation and unresolved partial-refund visibility",
+      "remaining": "Actual provider settlement and operational exceptions"
+    },
+    "B09": {
+      "status": "PARTIAL",
+      "implemented": "Immutable versioned late-event daily reconciliation with prior/current facts and unresolved/reconciled status",
+      "remaining": "Real bank settlement, formal accounting adjustments and remaining profit scope"
+    },
+    "B10": {
+      "status": "PARTIAL",
+      "implemented": "Numeric gross-margin ranking with unknown costs excluded; persistent deduplicated stock/expiry alert events, automatic scan and pagination",
+      "remaining": "Persistent replenishment workflow and operational notifications/load acceptance"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "implemented": "Additive ninth migration, 48 introspected retail models; historical migration preservation; isolated PostgreSQL restore with table/DDL/ACL/sequence comparison",
+      "remaining": "Production TLS, operational credentials and cloud staging"
+    },
+    "B19": {
+      "status": "PARTIAL",
+      "implemented": "Logical backup SHA and isolated network-none restoration, fresh restricted login credentials, measured lab elapsed time",
+      "remaining": "Authorized backup storage, automated scheduling/retention and target RPO/RTO"
+    },
+    "B20": {
+      "status": "PARTIAL",
+      "implemented": "TLS 1.3 verify-full SCRAM channel binding, six negative controls and separate verifier privilege after restore",
+      "remaining": "Deployment security assessment, key custody, distributed limits and independent security review"
+    }
+  },
+  "contracts_closed": [],
+  "next_action": "Verify official CI; reconcile all B01-B23 against acceptance criteria and implement remaining independent backend contracts, prioritizing deployable infrastructure, durable queues/alerts, reports/PDF, hardware/offline and security. D02-D07 external decisions remain open. Preserve F02 lock and provider hold."
+}

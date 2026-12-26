@@ -1,0 +1,136 @@
+{
+  "id": "F01-OCI-REPRO-001",
+  "candidate": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+  "recorded_at": "2026-12-18T04:11:24.694984+00:00",
+  "prior_failed_default_docker_build": {
+    "source_commit": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+    "source_date_epoch": 1797566549,
+    "image_config_ids": [
+      "sha256:46eac4715d851aff22cd474b49e6e3dc022fe9ecb4e8e0886bad12b9f4f26f90",
+      "sha256:ee90a6f21158e1e1e1d9fb1fa4ac6f7d0793961ac9699c5655307b45a3ce4c7a"
+    ],
+    "config_equal": false,
+    "rootfs_layers_equal": false,
+    "rootfs_layer_counts": [
+      12,
+      12
+    ],
+    "layer_diff_indices": [
+      9,
+      10,
+      11
+    ],
+    "private_log_sha256": {
+      "preflight-1.log": "1cddd088432b53e8200e16a9cadfa54a1d8057ed984c65a9ce46d18aafd23eb2",
+      "source.txt": "e24278d2de37c5e3320b52bb76d0d874867df59e25bf77e5b70f35fa488bd894",
+      "build-2.log": "c34d9e142a51681fadbffd582e05f7e2b18b43d5b6f2e4eaa33a60d85f1e11af",
+      "build-1.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "build-1.log": "87d4f94abe56bd81884339e473bd77014bc90f5963fbdad6b6e708f1b96ed808",
+      "image-1.json": "8806522c04c8f608d3c4d2aff32b8bc02209a63bf926288de7b965af21d73e8b",
+      "build-2.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "preflight-2.log": "93581ee2b0bf0c4ddb787d4be497fa91f7e313067e6b55601bfb44dbd6cd06b7",
+      "image-2.json": "2cf4b2a69bba97ed7755834eca44a62e3d4a989192b242e2a86101fb83915959"
+    },
+    "scope": "Two no-cache local builds with fixed SOURCE_DATE_EPOCH; local image config and uncompressed layers only; no signed registry digest or independent certification."
+  },
+  "default_docker_rewrite_probe": {
+    "result": "No change in image digest under default driver; `COPY` directory mtime remained volatile",
+    "log_sha256": "714a55360680d8f03725872ed8dd0926ae66fb6abf4368a0f16b6a318d6fc33b"
+  },
+  "reproducible_oci": {
+    "evidence": {
+      "candidate": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+      "first": {
+        "manifest": "sha256:144d58d6b57ea79f6df7e98103a4fed9e9574b465acf141db216b776090ddad0",
+        "config": "sha256:e5d387c507af385cc91a8d772099ea2e2c05acb84dddf32d863b83792d329423",
+        "layers": [
+          "sha256:eaac70c68abdf6ffacf6de10d31ed9de4813505d1a794eb7393cb27fceb624a6",
+          "sha256:7b2de2423ebd9d3290883175c0e46dccd6de955b08e6e9a5bd20909e3face240",
+          "sha256:81578410df169380efec491bfdc60a7e586d4b48ef4c0aeb9b6ff085812d9a7d",
+          "sha256:de9e8d0a007171cac57d643a3982902d45431cd860400eea55e18df75fc0b12a",
+          "sha256:b92563fa790f8dd92d7adfdd88dfe3682717345457c18ae480cb81faeb8a78f2",
+          "sha256:0d48f423dff09aa1ec458c0ccc8e3d690ca8a9a302fd7233adb9493cdc0d0600",
+          "sha256:105754cf457c052e3214fc88da72777f5e777d7b6c0a2c287cfcffa03d5d3a0a",
+          "sha256:0c06829c34adf939f5d8cae866bdbab1519529e3d355e3bfe8d2517a8562ebcf",
+          "sha256:8ae9b4c98ff5bb8a20377be016d5ea5f26e82b4058a2df1cce9a8ec62f1adc54",
+          "sha256:ddcabe128e17c1fbdbf79a9b186d8ea0d46e03eb115016e7081886b2c6fde43f",
+          "sha256:f75b8ea21351339d744f982b9a196a63bea3f2d70d85c9463a35e2a1ddff8697",
+          "sha256:a4b9aa84fbb8ec296ef7333d97b43c3d0afc0f429826ee4652add6f37b48b44f"
+        ]
+      },
+      "second": {
+        "manifest": "sha256:144d58d6b57ea79f6df7e98103a4fed9e9574b465acf141db216b776090ddad0",
+        "config": "sha256:e5d387c507af385cc91a8d772099ea2e2c05acb84dddf32d863b83792d329423",
+        "layers": [
+          "sha256:eaac70c68abdf6ffacf6de10d31ed9de4813505d1a794eb7393cb27fceb624a6",
+          "sha256:7b2de2423ebd9d3290883175c0e46dccd6de955b08e6e9a5bd20909e3face240",
+          "sha256:81578410df169380efec491bfdc60a7e586d4b48ef4c0aeb9b6ff085812d9a7d",
+          "sha256:de9e8d0a007171cac57d643a3982902d45431cd860400eea55e18df75fc0b12a",
+          "sha256:b92563fa790f8dd92d7adfdd88dfe3682717345457c18ae480cb81faeb8a78f2",
+          "sha256:0d48f423dff09aa1ec458c0ccc8e3d690ca8a9a302fd7233adb9493cdc0d0600",
+          "sha256:105754cf457c052e3214fc88da72777f5e777d7b6c0a2c287cfcffa03d5d3a0a",
+          "sha256:0c06829c34adf939f5d8cae866bdbab1519529e3d355e3bfe8d2517a8562ebcf",
+          "sha256:8ae9b4c98ff5bb8a20377be016d5ea5f26e82b4058a2df1cce9a8ec62f1adc54",
+          "sha256:ddcabe128e17c1fbdbf79a9b186d8ea0d46e03eb115016e7081886b2c6fde43f",
+          "sha256:f75b8ea21351339d744f982b9a196a63bea3f2d70d85c9463a35e2a1ddff8697",
+          "sha256:a4b9aa84fbb8ec296ef7333d97b43c3d0afc0f429826ee4652add6f37b48b44f"
+        ]
+      },
+      "identical": true,
+      "scope": "Independent no-cache local OCI archives; exact digest verification, no registry publication/signature."
+    },
+    "archive_sha256": "867d964e9a27caa78ad79a5babafaa9528a51696b229d9877d26456c3c7ca9c6",
+    "archive_bytes": 507446272,
+    "manifest_bytes_verified": true,
+    "builder": "BuildKit v0.33.1, pinned moby/buildkit digest sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea, project isolated docker-container",
+    "command": "docker buildx build --builder minimarket-cloud-repro-8d32277 --platform linux/amd64 --no-cache --pull=false --build-arg SOURCE_DATE_EPOCH=1797566549 --provenance=false --sbom=false --output type=oci,dest=<private-archive>,rewrite-timestamp=true -f infra/api/Dockerfile .",
+    "scope": "Two independent no-cache builds, byte-identical OCI archives, all 12 compressed layer blobs, config and manifest hash checked. No external registry authentication/signature; exact OCI runtime admission not established."
+  },
+  "ci": {
+    "run": 50222108974,
+    "head_sha": "8d322776c0fa8d1d657fade9ccac0ce88646471d",
+    "checkout_merge_sha": "75ef1560980ea2b9a65357fdd81f3696dcbe61ed",
+    "merge_parents": [
+      "33fa568cbf1eb77faf6d446fb626774ea6918d24",
+      "8d322776c0fa8d1d657fade9ccac0ce88646471d"
+    ],
+    "same_tree": "c22af36dde627891a562b26b5006c1ca157bdc31",
+    "jobs_passed": 5,
+    "conclusion": "success",
+    "previous_functional_run": 50221251226,
+    "artifact_manifest_verified_files": 7,
+    "application": {
+      "image_config_id": "sha256:015e337f4e6a7f1c56152ed7bd2e60e495c96d944fb6df47b93dbea09ddc993d",
+      "source_commit": "75ef1560980ea2b9a65357fdd81f3696dcbe61ed",
+      "lock_sha256": "dd0345b738e50a857466ae6df1dba6679298756b1f2517620a26d6f5b68c11f2",
+      "application_components": 144,
+      "edges": 235,
+      "application_sbom_sha256": "5ac4a09a0f1671675574320bfa1f940082156d8a89ec593269b9d5d172b5ec33",
+      "layer_list_sha256": "8daee504b5f86114af7638349a1026d4d467c15e74543a6abf46e44635ce501c",
+      "deterministic_inventory": true,
+      "scope": "Actual local image reachable Node production packages; not OS/native-binary SBOM, signature, registry digest or reproducible image proof."
+    },
+    "os_native": {
+      "image_config_id": "sha256:015e337f4e6a7f1c56152ed7bd2e60e495c96d944fb6df47b93dbea09ddc993d",
+      "os_packages": 413,
+      "native_elf_paths": 1365,
+      "sha256": "4853d6d48ab426250d9bfbd85cdefe2e2146ee8a8340fdf2b8909ba0f3833802",
+      "deterministic_inventory": true,
+      "scope": "Installed dpkg package records and final filesystem ELF regular files/hardlinks; no vulnerability or native dependency graph claim"
+    },
+    "note": "Official PR runner checks GitHub synthetic merge SHA (same source tree as candidate), not the exact local OCI archive. Sign and deploy only later with gates."
+  },
+  "private_log_sha256": {
+    "load.log": "196debab7e854cee2652c9f8228a061d5a81e9e6c9de6fd226e39014ce8f8f51",
+    "preflight-1.log": "fd841c391b006c4f25442fa605c679283ff450c5256ad6fe5a06640262a7e622",
+    "build-2.log": "1bebd3ff4940302bd6a6e22b449b16f1d98679b38d90bdea8d890e890c18f0c1",
+    "builder.log": "c13bf8eb32f17298cb7c7b8d0f13548778ad3a7b61591fd9c242c86ab7e225b7",
+    "build-1.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "build-1.log": "613931c6093fe3a29506a425082d6dbe6fd5b5221872a49e1ab2d85a108bd814",
+    "build-2.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "preflight-2.log": "464ce8eaafe9a15007907747c4791e6f2b5d4581cacbee77b2a1f114d6ea3a0e",
+    "archive.sha256": "d4ef746af3fe6f4fdaa4cf0915e70111faab3d07f2c38c90b6b174d31a2dfe71",
+    "evaluation.json": "8749738e2d2807898d3502737de2046bbc9e57d6806450077600698feffcfd2f"
+  },
+  "failure_retained": "docker load on this host rejected the OCI archive layout; no registry publication or exact OCI runtime smoke. The official CI verified separate runtime image on same source tree."
+}

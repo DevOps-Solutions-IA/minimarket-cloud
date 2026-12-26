@@ -1,0 +1,80 @@
+{
+  "id": "F01-B22-EXACT-CI-001",
+  "phase": "F01",
+  "recorded_at": "2026-12-21T22:45:34.828684+00:00",
+  "previous_evidence": "evidence/f01-b22-exact-oci/TESTS.json",
+  "previous_evidence_sha256": "6e5165e4ae3dfa0ee79b2dce690f5adab9da3ad748b2573e54db5b43ada095c0",
+  "ci": {
+    "run": 50916564561,
+    "head_sha": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "governance",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50916564561"
+  },
+  "official_oci": {
+    "manifest": "sha256:dfa957182db02325064ccbf2ab324b74dfcbf53708c41173db7eadf79dd78df6",
+    "config": "sha256:5514166963f80e0aa82544b2ea2aa7fd219cff64ac70da399cb1185ff46e876e",
+    "source_commit": "049634e369b0c66cdf4364b09b05f963abfe7ccf",
+    "layer_count": 12,
+    "artifact_checksums_verified": 8,
+    "application_components": 144,
+    "os_packages": 413,
+    "native_elf_paths": 1365,
+    "scope": "Official independently built OCI, not identical to historical local archive; original exact scan security failure remains. No external registry/signature or production."
+  },
+  "candidate_runtime_base_research": {
+    "status": "PRELIMINARY_BASE_VERIFICATION_ONLY",
+    "runtime_candidate_index": "sha256:3ed98443660ff48413b5af19ecefce3b9d50845a901a43420d47cc63a9fddbe9",
+    "runtime_candidate_amd64_manifest": "sha256:bbf39cb344bb33c1f2eedb3b45b4a890eecfbac91a4f7bac020a95d4e4ea147e",
+    "verified_node": "22.23.3",
+    "verified_internal_openssl": "3.5.8",
+    "base_os": "Debian 12 bookworm",
+    "base_os_packages": 88,
+    "previous_base_os_packages": 413,
+    "missing_runtime_dependencies": [
+      "libssl3",
+      "openssl CLI",
+      "CA certificates"
+    ],
+    "apt_resolved_exact_versions": {
+      "libssl3": "3.0.22-1~deb12u2",
+      "openssl": "3.0.22-1~deb12u2",
+      "ca-certificates": "20250419~deb12u2"
+    },
+    "not_executed": "New application build, actual full runtime regression, reproducibility or security scan; no reduction claim for final image yet.",
+    "private_log_sha256": {
+      "slim-base-inspect.log": "7c7e631bdd19d6eb370bf647a22f8732e910259143ea8fd5280723e9ac24d011",
+      "slim-base-pull.log": "e8249e68f650c332efc5b8a29218ea081daf4291d3afd74429a227c13e506516",
+      "slim-base-runtime.log": "a84223aa5d856d77812ed1eec2231f9986bd40a829b40b776f751b454f886a59",
+      "slim-apt-resolution.log": "c31821e344ae2a89c4b081d6c2cce6000638886162c79e2dc5ec485de199691d"
+    }
+  },
+  "decision": "NO_GO",
+  "pending": [
+    "B22: High/critical security findings require remediation, exact reproducible replacement OCI scan, native dependency/non-ELF provenance review and independent approval; authenticated external registry/signature/attestation not performed or authorized.",
+    "B18: real external notification acknowledgement, authorized offsite independent storage, retention/capacity, OS supervision, broader trace coverage and operational review.",
+    "B19: physical/site loss and owner-approved SLO/RPO/RTO. B14/B05 physical acceptance; D02–D07. No main merge, production or F02."
+  ]
+}

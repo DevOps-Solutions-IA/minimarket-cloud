@@ -1,0 +1,78 @@
+{
+  "id": "F01-CREDIT-TERMS-001",
+  "phase": "F01",
+  "parent_sha": "b4c77d753417569df81ddf0ce01b948a0243d486",
+  "recorded_at": "2026-12-17T18:42:30.821120+00:00",
+  "source_sha256": {
+    "apps/api/src/app.ts": "88e73674136b984be2df0a7a63bc77a9cf32e025b098f8e3f9c08268c7e46ce3",
+    "apps/api/src/contracts.ts": "1f0a388a7c27cd23c8866e556efb66f36a3a4ee0fe6219da27f544930ba25cce",
+    "apps/api/tests/http.test.mjs": "5e7190fe61754594064606964c8888fb2b7f2a0140c447f38b956cea63e6669d",
+    "apps/api/tests/lab.py": "6ffa161505ede3ab828f2a64766da5580420fd3349ac8e62abeb5f54c609a717",
+    "database/migrations/0019_credit_terms_amendment.sql": "405aaed243c28c93909c01d4cb686842b2f9d7b88eb99b6d1df7c334b636f499",
+    "docs/api/openapi.v1.json": "ddb97aa7a185dc881603e4293c942fbd7b41dc7ffd8bd255faf87d04de654020",
+    "docs/architecture/ADR-0020-credit-terms.md": "dcc689a894c354b72003a238122060080cba0b0a2855ab0a0adc4b68f64bf16b",
+    "memory/F01-ACCEPTANCE-MATRIX.json": "4ef657356bbf177c57a99d37d54b246ad1ba0dc3066329142ffb13f9e363cda8",
+    "packages/api-client/src/schema.ts": "56bb2bb99c86f9d91d740221b189268830b1760d32f065277170b9cf72a51cb7",
+    "prisma/schema.prisma": "c6c972747aa237521c0be8c0a27274737743249a434e23b71b90b5fdf25a2f0a"
+  },
+  "original_migrations_sha256": {
+    "database/migrations/0001_stock_core.sql": "0e8b2600e4ec334058d2f5a46e284ebe710a7ae7065b00ce06029a8346deafe7",
+    "database/migrations/0002_cash_checkout.sql": "973f6ead2947f04ed931ff770ce9ec4a819d51379ec581bbf059f04a3b16c5b0",
+    "database/migrations/0003_identity_api.sql": "f6893dc0e4d2a119a092b6d27293fedc22f1a9fdba7cf59d05fcf6de7f74a10f",
+    "database/migrations/0004_supply_cost.sql": "b0b57f5d6a7f70b26e5d9f3266484313bac13a3ebea49ee6f7fd44aad03299b5",
+    "database/migrations/0005_reconciliation.sql": "916e4540eea9882e1af526cd2b644c5e2a6b1eb06fc97a9ae50e4edd3fe89cf4",
+    "database/migrations/0006_suspended_cart.sql": "dbabec58cfb774c6c8b53ed19f80206398917ae6c290460d79271eee7890545b",
+    "database/migrations/0007_mixed_tenders.sql": "d0da9b349a94cb4fc95c19c989145f06253285d30fd30160fd1e6afa775e5f0d",
+    "database/migrations/0008_operational_closure.sql": "f3e975006e46ee8955d4c8ad669980e60cbd166a4577cb5fa66349a1745ce0a8",
+    "database/migrations/0009_financial_alert_continuity.sql": "2e3ac53153b0735c1119c0e163e7666cd123323cf345cd4d6e870c456312951d",
+    "database/migrations/0010_replenishment.sql": "eb59998ef8f4016f9ce2f6c5befe1b9b506b11f997fed62fd25e877a3886c7c5",
+    "database/migrations/0011_closure_reports.sql": "aaca108e33bda497b32d515399ae9975350f8f328951b9a7b1877012fe84b134",
+    "database/migrations/0012_document_delivery.sql": "7a6c6f0e22ea2664fcf4c584f2e82900ec974461c049f8baf40601f2e2169166",
+    "database/migrations/0013_document_dispatch.sql": "6ce594b233ae732673ac82467b4508e97686b3cd5e138718692ac3f7c219be6c",
+    "database/migrations/0014_offline_preallocated_sale.sql": "8b0d9f8124b74095fc5630df29d4b4437be4c62a6a52595c560e025f16c187e6",
+    "database/migrations/0015_catalog_purchase_completion.sql": "774856790c79f67bb34672ea4d6e906cd14fb32ab7b9fa5cd6ae948686c44d50",
+    "database/migrations/0016_supplier_return_conversion.sql": "59c8cfdab23c71697ed822c7cea34acbff0a7ff256db604e1ac2a82c36c36d2b",
+    "database/migrations/0017_commercial_contracts.sql": "8fe9e29a2eaf50853aff249c491d9346f5acadeeca6b73421fcac643da5c84f8",
+    "database/migrations/0018_commercial_reconciliation.sql": "5caf920936583677df4a7be10fc1f313533da517df5f634c62743cb06b25d683"
+  },
+  "private_log_sha256": {
+    "lab-first.log": "68a1c9f5387b1bf036bcdc365b3421628ce3bc587f321cd6049acc7178dbee49",
+    "prisma.log": "11e7a24f68fd20b628481473727346e1fbe86e8d879dd8ca25d92d0ace523052",
+    "benchmark-overlap.log": "28d913ba3752c0d0c123ac7d068c067c618c9c40a01ad1d7518c3c34aff9e89a",
+    "postgres.log": "b705a63fa0f27d320907cd539b748238208a8d531b546ec1b375c0ae3e401790",
+    "generate.log": "506a76d35a6745a5ca96d2821e89d67fd78f6422f0629630dfa2879cc62d0a95",
+    "contract.log": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344",
+    "sdk.log": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+  },
+  "local_results": {
+    "api": 86,
+    "postgres": 42,
+    "reused": {
+      "governance": 48,
+      "domain": 33,
+      "hardware": 20,
+      "offline": 14,
+      "performance_evaluator": 13,
+      "baileys": 6,
+      "terraform_mock": 6,
+      "source": "Exact prior official CI 50127294685; unaffected components"
+    },
+    "total": 268,
+    "executed": 128,
+    "contract": "PASS",
+    "sdk": "PASS",
+    "prisma_models": 68,
+    "openapi_operations": 45
+  },
+  "recovery": {
+    "result": "PASS_LAB",
+    "tables": 69,
+    "elapsed_seconds": 13.79,
+    "tls": "TLS 1.3 verify-full SCRAM channel binding",
+    "negatives": 6,
+    "backup_sha256": "4df464601a6303710f31a8d6ef3411f5fccd99ff030bc2418b6d83b8ecce64f1",
+    "manifest_sha256": "13f2982b9128a1d8aa0c324079a67d3a0de658fdf7f9835dc8fb0c0cb265b06f"
+  },
+  "contracts_closed": [],
+  "limitations": "External agreement/payment/fiscal/physical acceptance not established. Original B21 capture overlapped this regression. No new provider inference. F02 blocked."
+}

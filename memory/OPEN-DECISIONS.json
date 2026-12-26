@@ -2,8 +2,8 @@
   "items": [
     {
       "id": "D01",
-      "status": "OPEN",
-      "decision": "Ruta local y repositorio privado exactos; permisos y plan GitHub."
+      "status": "RESOLVED",
+      "decision": "Official root and organization repository verified; owner authorized temporary public visibility; main protected; official CI PASS on bootstrap baseline."
     },
     {
       "id": "D02",
@@ -18,17 +18,47 @@
     {
       "id": "D04",
       "status": "OPEN",
-      "decision": "AWS cuenta/región, presupuesto, concurrencia objetivo, RPO/RTO y SLO."
+      "decision": "AWS cuenta/región, presupuesto, concurrencia objetivo, RPO/RTO y SLO.",
+      "technical_evidence": "Terraform 1.14.5 / AWS provider 6.0.0 locked blueprint validated; six plan-only mock tests. No cloud access, plan against real account, apply or cost incurred. Account, region, network, budget, sizing, secrets and acceptance still OPEN."
     },
     {
       "id": "D05",
       "status": "OPEN",
-      "decision": "WhatsApp Business cuenta de prueba, remitente, destinatarios y plantillas autorizadas."
+      "decision": "Transporte decidido por propietario: aprovisionador basado en Baileys. Pendiente identificar contrato/versión exacta, cuenta de prueba, sesión aislada, destinatarios autorizados, recuperación y entrega PDF real. No se presupone compatibilidad con Meta Cloud API.",
+      "previous_decision": "WhatsApp Business cuenta de prueba, remitente, destinatarios y plantillas autorizadas.",
+      "transport": "BAILEYS_PROVISIONER",
+      "transport_status": "OWNER_DECIDED",
+      "technical_evidence": "Baileys MIT 7.0.0-rc13 public package contract verified from installed library of owner-authorized reference project; adapter implemented. No session, credentials or source copied. Exact isolated provisioner instance and authorized actual linking/delivery still OPEN."
     },
     {
       "id": "D06",
       "status": "OPEN",
       "decision": "Dispositivos objetivo, responsables de aceptación y revisión, permisos de despliegue."
+    },
+    {
+      "id": "D07",
+      "status": "OPEN",
+      "decision": "Proveedor financiero, cuenta y destinos autorizados, credenciales de prueba, confirmaciones/reintegros auténticos, conciliación de liquidación y aceptación operativa. Laboratorio sintético no acredita proveedor real."
     }
-  ]
+  ],
+  "registry_private_authorization": {
+    "owner_authorization": "2026-12-22: Sí, solo GHCR privado sin costes",
+    "scope": "Sanitized exact application image and signature, private only, no costs, no production",
+    "billing_reference": "https://docs.github.com/en/billing/concepts/product-billing/github-packages",
+    "visibility_reference": "https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility",
+    "permission_check": "403: read:packages scope required to list organization packages; private-package inventory unverified",
+    "registry_mutation": "NOT_EXECUTED",
+    "app_signature": "NOT_EXECUTED",
+    "reason": "Security gate FAIL; no confirmed existing private package or authorized signing custody; no private upload until exact PASS and authenticated verification"
+  },
+  "promotion_owner_authorization": {
+    "date": "2026-12-22",
+    "owner_answer": "Sí, con esa regla exacta",
+    "authorized_rule": "Automatic online sales promotions scoped by branch and effective period, explicit priority, no stacking, and administrator authorization. Offline sales preserve reserved terms and receive no new promotions.",
+    "implementation": "IMPLEMENTED_LOCAL_AND_CI_FUNCTIONAL_PASS",
+    "scope": "B03/B07 only; no offline expansion, no production, no fiscal assumption",
+    "functional_candidate_sha": "49ea6cc97c6b4f2b21bb6c15ea998964d938d06a",
+    "design": "Immutable branch/product scoped percentage (basis points) and minimum base quantity, explicit higher priority, half-open validity, admin create/revoke, one promotion per line; any exact approved manual discount excludes automatic promotions for the entire sale. Server-authoritative optional quote hash; offline private route disabled for promotions.",
+    "verification": "Actual 112/112 HTTP (two full promotion scenarios), 44/44 PostgreSQL, 68/68 observed operations and 64/64 missing-session denials; 97-table isolated encrypted recovery. Independent acceptance still open."
+  }
 }

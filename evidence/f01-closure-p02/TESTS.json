@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "checkpoint": "F01-CLOSURE-P02-COMMERCIAL-001",
+  "phase": "F01",
+  "package": "P02",
+  "state": "TECHNICAL_PROGRESS",
+  "decision": "NO_GO",
+  "baseline_sha": "fb7bf4c1d7e06497be8679ba08d96353ca9212c5",
+  "functional_candidate_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+  "previous_evidence": {
+    "path": "evidence/f01-closure-p1-auth/TESTS.json",
+    "sha256": "106243ff66508ffd48c2d2a0a5ad1bdbbb82687a5feb6309939356adb4e9b516",
+    "verified": true
+  },
+  "previous_consolidation_ci": {
+    "run": 51061761085,
+    "head_sha": "fb7bf4c1d7e06497be8679ba08d96353ca9212c5",
+    "conclusion": "failure",
+    "jobs_pass": 4,
+    "jobs_fail": 1,
+    "failed_step": "Exact OCI security gate"
+  },
+  "local_results": {
+    "http": 110,
+    "postgres": 44,
+    "governance": 48,
+    "domain": 33,
+    "file_parser": 5,
+    "migrations": 30,
+    "prisma_models": 92,
+    "restored_tables": 93,
+    "coverage": {
+      "declared": 63,
+      "observed": 63,
+      "positive": 63,
+      "authenticated": 59,
+      "authenticatedDenied": 59,
+      "missingPositive": [],
+      "missingAuthentication": []
+    },
+    "identical_checkout_http_replays": 100,
+    "delta_secret_findings": 0,
+    "contract_sdk": "PASS",
+    "outbox_contract": "PASS",
+    "scope": "Actual local source API and disposable PostgreSQL; no physical acceptance, exact image or independent certification claimed."
+  },
+  "local_log_integrity": {
+    "build-contract-1": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "catalog-install-1": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "f612fc372c25026f52cba485b0a9eb814af0a49b8accfd804ca23a9482fe221c"
+    },
+    "catalog-parser-1": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "cb93c9bfc61db8abf06b8db1dc9c28060c0973ff44ca357ed7061e8ea9b23d1c"
+    },
+    "catalog-parser-2": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "43d87cfd183e1d35f73653571650807966e4da506fae99e39931dfc7101c5e07"
+    },
+    "catalog-wheel-download-1": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "7d5cbb5d1544e9f594d8529cdee6f5228358242b8369efce809d88dba426d9f0"
+    },
+    "contract": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "633e12695b9300b85e44b8cf6a45807ca55bb3f56ff9f90bc44150624284e344"
+    },
+    "diff": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "domain": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "98439fd463846f10acca6710d674419d4e9bf1d29e0d08ca5f67a33d5bee7d4e"
+    },
+    "gitleaks-1": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "e32b742399f8937520519c4db1e06db7657a3a7c7cff05fc64507c684c97dba6"
+    },
+    "governance-tests": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "cb6d45eccf23302f232ee9240c3e426c1ddcb2e043f3c55712984f29f0a7b3d5"
+    },
+    "governance": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "2fffbacff3ad7b308037b5ac062dfc4bb1cd14243744dabb81591c0dc509e7f5"
+    },
+    "introspect-1": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "7f66b739dd18c68ef7b7577bb5a4de3b7499790225d0ead4c902e30984cbac3c"
+    },
+    "lab-1": {
+      "exit_code": 1,
+      "exit_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "private_log_sha256": "f23396fded26cb90406d95a6a58d1722072c28e6af31991d09d79da988734140"
+    },
+    "lab-2": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "5d248b129af6ea236a4ccd955ed5efae5fcef54238b533c1610b4a0dbf728358"
+    },
+    "outbox": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "a8ae12f368b85d5efc6e251ce8452b16d1f29851ac06d055155a9caec789bb9a"
+    },
+    "sdk": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "11a1104d7cd5ce5d27284265d52ca9c3edceb55e34dd8677a8c266626e7fc23f"
+    },
+    "stock-1": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "368fe10e8a132d4f81b02799af8637732c2c211473884199993efafadc1bb224"
+    },
+    "typecheck": {
+      "exit_code": 0,
+      "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "private_log_sha256": "e22c609e7443ecd72fe330a1f7f17cf7f90e99ec82ac0e7f5243d2d04846b40a"
+    },
+    "additional_private_files": {
+      "build-1.log": "b0d09aa46c1df7a01c0bbf10f0fbbaf67b5358486422e8cbb37a8987e32f7c27",
+      "contract-generate-1.log": "20baeeaf307bf120c49296f90165446ad4692def358a4ac5ad8d95b59d4d6e36",
+      "introspect-1.log": "7f66b739dd18c68ef7b7577bb5a4de3b7499790225d0ead4c902e30984cbac3c",
+      "http-coverage-1.json": "106329cd7ad61efd4b52b5eb3ef851168bb3316e68207260d84b413f8fe321c4",
+      "http-coverage-2.json": "6585a92331c0d92a863088406fa4cecd39c608b57c47e1b5aaadc5aab94381b9",
+      "gitleaks-1.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "coverage_file": {
+    "path": "evidence/f01-closure-p02/HTTP-COVERAGE.json",
+    "sha256": "6585a92331c0d92a863088406fa4cecd39c608b57c47e1b5aaadc5aab94381b9"
+  },
+  "original_failure": {
+    "attempt": "lab-1",
+    "result": "108/109 PASS; 1 failure",
+    "reason": "New commercial chain assertion omitted actual remaining quantity 6 from exact partial receipt response. Corrected expectation to include remaining 6; no application/runtime behavior or threshold relaxed. Full rerun including actual file import test 110/110; original retained private."
+  },
+  "official_ci": {
+    "run": 51066088483,
+    "head_sha": "d9dbbb4034c3a374fdda4892abc522b3c55944d9",
+    "status": "in_progress",
+    "conclusion": null,
+    "observed_jobs": {
+      "hardware-core": "success",
+      "api-integration": "in_progress",
+      "postgres-invariants": "in_progress",
+      "domain": "in_progress",
+      "governance": "in_progress"
+    },
+    "artifact_checksums": "PENDING",
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/51066088483"
+  },
+  "security_blocker_retained": {
+    "id": "CVE-2026-146838",
+    "package": "libc6",
+    "version": "2.41-12+deb13u6",
+    "severity": "HIGH",
+    "fix_available_in_scanner": false,
+    "debian_tracker": "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+    "stable_debian13_fix": "not available as of 2026-12-22; Debian tracker lists Trixie vulnerable",
+    "decision": "NO_GO_NO_WAIVER"
+  },
+  "promotion_authorization": {
+    "date": "2026-12-22",
+    "owner_answer": "Sí, con esa regla exacta",
+    "authorized_rule": "Automatic online sales promotions scoped by branch and effective period, explicit priority, no stacking, and administrator authorization. Offline sales preserve reserved terms and receive no new promotions.",
+    "implementation": "PENDING_NOT_IMPLEMENTED",
+    "scope": "B03/B07 only; no offline expansion, no production, no fiscal assumption"
+  },
+  "remaining_by_contract": {
+    "B03": "Implement and prove authorized automatic online promotion rule (B03/B07); applicable tax classification (D03) and independent contract acceptance. Import preview is advisory, not commit.",
+    "B04": "Physical scale/scanner/printer acceptance, external label format confirmation (D02), independent acceptance. Net-gram quote does not authenticate sensor readings.",
+    "B05": "Unknown/unattested opening costs intentionally stay unvalued; physical count and handover, in-transit if required, independent acceptance (D02/D06). Audit does not invent historical costs or repair divergences.",
+    "B06": "Authentic external credit agreements and settlement, invoice/fiscal scope (D03/D07), independent acceptance.",
+    "B07": "Implement and prove authorized automatic online promotion in direct and suspended checkout, no accumulation, preserve reserved offline terms; physical printer and fiscal/payment provider acceptance (D02/D03/D07), independent review. Existing offline discount scope is not expanded.",
+    "B08": "External payment confirmation and offline close acceptance (D02/D07), independent acceptance.",
+    "B09": "External record completeness and settlement, full applicable accrual/fiscal scope (D03/D07), independent acceptance."
+  },
+  "decisions": {
+    "main": "UNCHANGED",
+    "F02": "BLOCKED",
+    "production": "NOT_EXECUTED",
+    "paid_resources": "NOT_AUTHORIZED_OR_CREATED",
+    "registry": "NOT_EXECUTED",
+    "independent_review": "PENDING"
+  }
+}

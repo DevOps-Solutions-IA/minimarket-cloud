@@ -1,0 +1,93 @@
+{
+  "id": "F01-DIRECT-API-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-DELEGATED-REVIEW-001.json",
+  "parent_sha": "b0e5dee5a525c7462c8b2bef0e4490412a93266c",
+  "evidence": "evidence/f01-direct-api/TESTS.json",
+  "evidence_sha256": "5f37783c8c3362fee71895914775b3c3cf682a4b63bb2c4199a1e0a0a3b00b0e",
+  "local_results": {
+    "api_http": {
+      "passed": 18,
+      "total": 18
+    },
+    "domain": {
+      "passed": 33,
+      "total": 33
+    },
+    "postgres_regression": {
+      "passed": 42,
+      "total": 42
+    },
+    "governance": {
+      "passed": 48,
+      "total": 48
+    },
+    "sdk_typecheck": "PASS",
+    "contract_drift": "PASS",
+    "migration_history": "PASS",
+    "historical_sale_preserved": "PASS",
+    "nonlogin_schema_owner": "PASS",
+    "dependency_audit": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0
+      },
+      "dependencies": 183,
+      "devDependencies": 0,
+      "optionalDependencies": 0,
+      "totalDependencies": 183
+    },
+    "hardware_reused": {
+      "passed": 13,
+      "total": 13,
+      "source": "F01-DELEGATED-REVIEW-001",
+      "reason": "No hardware files changed"
+    }
+  },
+  "contracts": {
+    "B01": {
+      "status": "PARTIAL",
+      "new": "NestJS real HTTP routes, versioned OpenAPI, generated SDK, ADR and drift checks",
+      "remaining": "All remaining business endpoint contracts, event schemas and full traceability/compatibility"
+    },
+    "B02": {
+      "status": "PARTIAL",
+      "new": "Argon2id, opaque hashed tokens, mandatory admin TOTP with replay prevention, encrypted secret, revocation and role/store-bound permission checks; restricted database runtime",
+      "remaining": "Real account provisioning, credential recovery/rotation workflow, durable distributed throttle, audit and session cleanup"
+    },
+    "B03": {
+      "status": "PARTIAL",
+      "new": "Authenticated paginated catalog with exact prices and available stock",
+      "remaining": "Admin CRUD, categories, taxes, promotions and import"
+    },
+    "B07": {
+      "status": "PARTIAL",
+      "new": "Authenticated atomic cash checkout and replay through HTTP",
+      "remaining": "Discounts, returns, suspended sales, external payments and fiscal scope"
+    },
+    "B08": {
+      "status": "PARTIAL",
+      "new": "Open, admin movement and blind close through HTTP with existing transactional kernel",
+      "remaining": "Mixed payments, refunds, daily consolidation, offline close gates"
+    },
+    "B16": {
+      "status": "PARTIAL",
+      "new": "18 introspected Prisma models, canonical additive migration and ordered checksummed journal, actual previous-data upgrade",
+      "remaining": "Operational database TLS, backup/restore, staging and infrastructure"
+    },
+    "B22": {
+      "status": "PARTIAL",
+      "new": "Strict API/SDK types, HTTP integration, generated contract drift and dependency audit, official CI job defined",
+      "remaining": "Full supply-chain and release certification"
+    }
+  },
+  "contracts_closed": [],
+  "codex_hold_preserved": true,
+  "delegated_slices_preserved": true,
+  "next_action": "Implement catalog administration and purchase/receipt costing B03/B05/B06, identity enrollment/recovery residuals, then complete POS and financial contracts. Reuse existing authenticated API and SQL history. Keep F02 blocked."
+}

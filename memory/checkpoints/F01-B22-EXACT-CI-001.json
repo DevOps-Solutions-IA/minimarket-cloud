@@ -1,0 +1,62 @@
+{
+  "id": "F01-B22-EXACT-CI-001",
+  "phase": "F01",
+  "state": "IN_PROGRESS",
+  "decision": "NO_GO",
+  "previous_checkpoint": "memory/checkpoints/F01-B22-EXACT-OCI-001.json",
+  "functional_candidate_sha": "403b89b1c29c88fa8f626070e340c1f27aa293d6",
+  "workflow_correction_head": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+  "evidence": "evidence/f01-b22-exact-ci/TESTS.json",
+  "evidence_sha256": "a2b55e4e30482660ae215a79a068c713c4c50c920de7a4a10366f275536efb06",
+  "ci": {
+    "run": 50916564561,
+    "head_sha": "e176aaefbac85edb2019d2186d979809fcf0dd02",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "governance",
+        "conclusion": "success"
+      },
+      {
+        "name": "hardware-core",
+        "conclusion": "success"
+      },
+      {
+        "name": "api-integration",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-invariants",
+        "conclusion": "success"
+      },
+      {
+        "name": "domain",
+        "conclusion": "success"
+      }
+    ],
+    "url": "https://github.com/DevOps-Solutions-IA/minimarket-cloud/actions/runs/50916564561"
+  },
+  "previous_security_failure": {
+    "status": "FAIL",
+    "critical": 52,
+    "high": 1397,
+    "report_sha256": "449d8eeafa61d81bb7e287e465ef07d204334ba98ddc58ff3b2a903f0c35a6b6"
+  },
+  "official_oci": {
+    "manifest": "sha256:dfa957182db02325064ccbf2ab324b74dfcbf53708c41173db7eadf79dd78df6",
+    "config": "sha256:5514166963f80e0aa82544b2ea2aa7fd219cff64ac70da399cb1185ff46e876e",
+    "source_commit": "049634e369b0c66cdf4364b09b05f963abfe7ccf",
+    "layer_count": 12,
+    "artifact_checksums_verified": 8,
+    "application_components": 144,
+    "os_packages": 413,
+    "native_elf_paths": 1365,
+    "scope": "Official independently built OCI, not identical to historical local archive; original exact scan security failure remains. No external registry/signature or production."
+  },
+  "pending": [
+    "B22: High/critical security findings require remediation, exact reproducible replacement OCI scan, native dependency/non-ELF provenance review and independent approval; authenticated external registry/signature/attestation not performed or authorized.",
+    "B18: real external notification acknowledgement, authorized offsite independent storage, retention/capacity, OS supervision, broader trace coverage and operational review.",
+    "B19: physical/site loss and owner-approved SLO/RPO/RTO. B14/B05 physical acceptance; D02–D07. No main merge, production or F02."
+  ]
+}

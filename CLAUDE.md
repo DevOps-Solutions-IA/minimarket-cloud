@@ -1,3 +1,3 @@
-# Adaptador de agente
-Lee `AGENTS.md` completo y todos sus archivos referenciados. Claude Code: no uses memoria privada como autoridad; sincroniza decisiones al repositorio.
-No dupliques las reglas canónicas ni sustituyas la evidencia por texto generado.
+# Claude Code — canonical project context
+@AGENTS.md
+Explicitly read every referenced canonical document and checkpoint before coding. Claude Code is proposed F02 lead; F01 only when explicitly delegated. Do not use private Claude memory as project authority. Respect native permission controls, never self-approve a PR. On context compaction repeat read-only entry reconciliation, not certified work.

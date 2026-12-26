@@ -1,0 +1,15 @@
+{
+  "id": "BOOTSTRAP-005",
+  "phase": "F01",
+  "state": "NOT_STARTED",
+  "decision": "NO_GO",
+  "previous_checkpoint": "BOOTSTRAP-004",
+  "parent_sha": "37410bca996274b75a1549d52ac3fa839a278f19",
+  "scope": "Sequential Codex F01 controller; no commercial execution",
+  "model_policy": "Sol low; Astra medium/high/xhigh; no API-key fallback",
+  "limits": "10 CLI calls and 180000 observed uncached-input-plus-output tokens per invocation, soft boundary between calls",
+  "limitations": "No live inference test; Claude/Gemini selector only; independent review and external acceptance pending",
+  "next_action": "F01 not started. Use scripts/orchestrator.py dry plan, then owner-authorized --run after official governance check.",
+  "historical_test_failure": "Eight fixture cases rejected by git diff --cached --check for blank EOF in synthetic ACTUAL.json; fixture corrected to update valid JSON field; gate retained.",
+  "verification": "Local suite to be executed before commit; CI independently verifies candidate."
+}
